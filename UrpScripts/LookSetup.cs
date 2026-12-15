@@ -50,7 +50,7 @@ public static class LookSetup
             sky.SetFloat("_AtmosphereThickness", 0.95f);
             sky.SetColor("_SkyTint", new Color(0.52f, 0.62f, 0.78f));
             sky.SetColor("_GroundColor", new Color(0.45f, 0.40f, 0.34f));
-            sky.SetFloat("_Exposure", 1.2f);
+            sky.SetFloat("_Exposure", 1.35f);
             sky.name = "Sky";
             ReplaceAsset(sky, SettingsDir + "/Sky.mat");
             RenderSettings.skybox = sky;
@@ -61,7 +61,7 @@ public static class LookSetup
         }
 
         RenderSettings.ambientMode = AmbientMode.Skybox;
-        RenderSettings.ambientIntensity = 1.15f;
+        RenderSettings.ambientIntensity = 1.6f;
         DynamicGI.UpdateEnvironment();
     }
 
@@ -79,7 +79,7 @@ public static class LookSetup
         bloom.scatter.Override(0.62f);
 
         var grading = profile.Add<ColorAdjustments>(true);
-        grading.postExposure.Override(0.1f);
+        grading.postExposure.Override(0.55f);
         grading.contrast.Override(14f);
         grading.saturation.Override(8f);
 
@@ -98,16 +98,25 @@ public static class LookSetup
 
     static void AddInteriorLights()
     {
-        for (float z = -80f; z <= 80f; z += 40f)
+        // Diffuse skylight through the glazing: a soft overhead fill with no shadows.
+        var fillGo = new GameObject("Skylight fill");
+        var fill = fillGo.AddComponent<Light>();
+        fill.type = LightType.Directional;
+        fill.intensity = 0.85f;
+        fill.color = new Color(0.86f, 0.91f, 1f);
+        fill.shadows = LightShadows.None;
+        fillGo.transform.rotation = Quaternion.Euler(88f, 12f, 0f);
+
+        for (float z = -90f; z <= 60f; z += 20f)
         {
             var go = new GameObject("Shed light " + z.ToString("0"));
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
-            light.range = 60f;
-            light.intensity = 18f;
+            light.range = 34f;
+            light.intensity = 9f;
             light.color = new Color(1f, 0.93f, 0.82f);
             light.shadows = LightShadows.None;
-            go.transform.position = new Vector3(0f, 9.5f, z);
+            go.transform.position = new Vector3(0f, 8.5f, z);
         }
     }
 

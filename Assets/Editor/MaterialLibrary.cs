@@ -23,9 +23,9 @@ public static class MaterialLibrary
         PaintedSteel("YellowSteel", new Color(0.80f, 0.66f, 0.10f), 0.35f);
         RailSteel("RailSteel", new Color(0.34f, 0.34f, 0.36f));
         Timber("Timber", new Color(0.42f, 0.26f, 0.13f));
-        PaintedSteel("TrainRed", new Color(0.62f, 0.11f, 0.09f), 0.28f);
-        Metal("TrainSilver", new Color(0.74f, 0.75f, 0.76f), 0.30f);
-        Glass("RoofGlass", new Color(0.80f, 0.88f, 0.94f));
+        PaintedSteel("TrainRed", new Color(0.74f, 0.14f, 0.11f), 0.30f);
+        Metal("TrainSilver", new Color(0.82f, 0.83f, 0.84f), 0.34f);
+        Glass("RoofGlass", new Color(0.72f, 0.82f, 0.90f));
         Concrete("CreamWall", new Color(0.84f, 0.79f, 0.68f), 0.9f, 0.0f);
         PaintedSteel("BlueEnamel", new Color(0.10f, 0.30f, 0.62f), 0.2f);
         PaintedSteel("DarkGlass", new Color(0.10f, 0.13f, 0.17f), 0.1f);
@@ -93,7 +93,7 @@ public static class MaterialLibrary
 
     static void Glass(string name, Color color)
     {
-        Save(name, null, null, new Color(color.r, color.g, color.b, 0.22f), 0.92f, 0f, true);
+        Save(name, null, null, new Color(color.r, color.g, color.b, 0.30f), 0.92f, 0f, true);
     }
 
     static void Save(string name, Texture2D albedo, Texture2D normal, Color color, float smoothness, float metallic, bool transparent)

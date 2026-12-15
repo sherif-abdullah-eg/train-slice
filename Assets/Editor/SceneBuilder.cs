@@ -215,23 +215,47 @@ public static class SceneBuilder
     {
         var root = new GameObject("Facade arch");
         float z = -TrackLength / 2f - 3.2f;
+        float halfSpan = Span / 2f;
+        float springHeight = ShedHeight * 0.44f;
+        float rise = ShedHeight * 0.52f;
 
-        for (int i = -11; i <= 11; i++)
+        for (int i = -12; i <= 12; i++)
         {
-            string mat = (Mathf.Abs(i) % 2 == 0) ? "BlueEnamel" : "YellowSteel";
-            Box("Facade stripe", new Vector3(i * 2.4f, 9f, z), new Vector3(2.4f, 18f, 0.5f), mat, new Vector2(1f, 6f), root.transform);
+            float x = i * (Span / 26f);
+            float t = Mathf.Clamp01(Mathf.Abs(x) / halfSpan);
+            float height = springHeight + Mathf.Sqrt(Mathf.Max(0f, 1f - t * t)) * rise;
+            Box("Facade mullion", new Vector3(x, height / 2f, z), new Vector3(0.18f, height, 0.3f),
+                "YellowSteel", new Vector2(1f, 8f), root.transform);
+            Box("Facade glass", new Vector3(x + Span / 52f, height / 2f, z + 0.06f),
+                new Vector3(Span / 26f, height, 0.1f), "RoofGlass", new Vector2(2f, 8f), root.transform);
         }
 
-        for (int i = -7; i <= 7; i++)
+        int segments = 22;
+        Vector3 previous = Vector3.zero;
+        for (int s = 0; s <= segments; s++)
         {
-            float t = Mathf.Abs(i) / 8f;
-            float y = 18f + Mathf.Cos(t * Mathf.PI / 2f) * 5.5f;
-            string mat = (Mathf.Abs(i) % 2 == 0) ? "YellowSteel" : "BlueEnamel";
-            Box("Facade arch", new Vector3(i * 2.4f, y, z), new Vector3(2.4f, 1.6f, 0.5f), mat, new Vector2(1f, 1f), root.transform);
+            float t = Mathf.PI * s / segments;
+            var point = new Vector3(-Mathf.Cos(t) * halfSpan, springHeight + Mathf.Sin(t) * rise, z);
+            if (s > 0)
+            {
+                Vector3 direction = point - previous;
+                var ring = Box("Arch ring", (point + previous) / 2f, new Vector3(0.34f, 0.34f, direction.magnitude),
+                    "YellowSteel", new Vector2(1f, 1f), root.transform);
+                ring.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.forward);
+            }
+            previous = point;
         }
 
-        Box("Arch centre window", new Vector3(0f, 12f, z + 0.45f), new Vector3(9f, 8f, 0.3f), "DarkGlass",
-            new Vector2(1f, 1f), root.transform);
+        for (float y = 4f; y <= springHeight; y += 4f)
+            Box("Transom", new Vector3(0f, y, z), new Vector3(Span, 0.16f, 0.26f), "YellowSteel",
+                new Vector2(10f, 1f), root.transform);
+
+        Box("Facade pier L", new Vector3(-halfSpan - 1.6f, springHeight * 0.5f, z), new Vector3(3.2f, springHeight, 1.4f),
+            "CreamWall", new Vector2(2f, 6f), root.transform);
+        Box("Facade pier R", new Vector3(halfSpan + 1.6f, springHeight * 0.5f, z), new Vector3(3.2f, springHeight, 1.4f),
+            "CreamWall", new Vector2(2f, 6f), root.transform);
+        Box("Facade lintel", new Vector3(0f, springHeight + rise + 1.1f, z), new Vector3(Span + 6f, 2.2f, 1.4f),
+            "CreamWall", new Vector2(8f, 1f), root.transform);
     }
 
     static void BuildBenches()
