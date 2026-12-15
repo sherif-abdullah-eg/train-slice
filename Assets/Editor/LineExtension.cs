@@ -1122,7 +1122,7 @@ public static class LineExtension
     {
         var root = new GameObject("Ramses throat fan");
         root.transform.SetParent(parent, false);
-        SceneBuilder.Box("Fan ballast", new Vector3(0f, 0.14f, 210f), new Vector3(SceneBuilder.TrackX(0) * 2f + 6f, 0.28f, 232f),
+        SceneBuilder.Box("Fan ballast", new Vector3(0f, 0.14f, 210f), new Vector3(66f, 0.28f, 232f),
             "Ballast", new Vector2(8f, 8f), root.transform);
 
         var rails = new Mesher();
