@@ -177,6 +177,7 @@ public static class LineExtension
         BuildOverbridges(root.transform);
         BuildSoundBarriers(root.transform);
         BuildTracksideIndustry(root.transform);
+        BuildLitter(root.transform);
         BuildThroatPointwork(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
@@ -199,14 +200,19 @@ public static class LineExtension
 
     static void BuildBallast(Transform parent)
     {
-        var m = new Mesher();
-        for (float s = 0f; s < Length + Overrun; s += Step)
+        for (int side = -1; side <= 1; side += 2)
         {
-            var p = new Vector3(X(s + Step * 0.5f), 0.15f, Z(s + Step * 0.5f));
-            m.Box(p, HeadingDeg(s + Step * 0.5f), new Vector3(BallastHalf * 2f, 0.3f, Step + 0.6f),
-                new Vector2(3f, 3f));
+            var m = new Mesher();
+            for (float s = 0f; s < Length + Overrun; s += Step)
+            {
+                float mid = s + Step * 0.5f;
+                var p = PointOnLine(mid, side, 0.16f);
+                m.Box(p, HeadingDeg(mid), new Vector3(5.6f, 0.32f, Step + 0.6f), new Vector2(2f, 2f));
+                var shoulder = PointOnLine(mid, side, 0.06f);
+                m.Box(shoulder, HeadingDeg(mid), new Vector3(8.2f, 0.12f, Step + 0.6f), new Vector2(2f, 2f));
+            }
+            m.Commit("Ballast " + (side < 0 ? "west" : "east"), "Ballast", new Vector2(2f, 20f), parent);
         }
-        m.Commit("Extension ballast", "Ballast", new Vector2(3f, 40f), parent);
     }
 
     static void BuildTrack(Transform parent, int side)
@@ -469,6 +475,8 @@ public static class LineExtension
         m.Commit("Construction fence", "FenceGreen", new Vector2(1f, 1f), parent);
     }
 
+    // Continuous urban frontage: brick blocks packed against the corridor on both sides,
+    // with window bands on every face and the rooftop clutter the reference shows.
     static void BuildTracksideBuildings(Transform parent)
     {
         var root = new GameObject("Trackside buildings");
@@ -476,39 +484,75 @@ public static class LineExtension
         var walls = new Mesher();
         var glass = new Mesher();
         var tanks = new Mesher();
-        float[] blocks = { 380f, 900f, 1600f, 2300f, 3000f, 3550f, 4100f, 4900f, 5450f, 6050f };
+        var shutters = new Mesher();
         int seed = 11;
-        foreach (float s0 in blocks)
+        for (float s0 = 60f; s0 < Length - 80f; s0 += 46f)
         {
-            for (int i = 0; i < 6; i++)
+            if (NearCrossing(s0)) continue;
+            for (int side = -1; side <= 1; side += 2)
             {
                 seed = seed * 1103515245 + 12345;
-                float s = s0 + (Mathf.Abs(seed >> 16) % 100) * 0.8f;
-                float off = 13f + (Mathf.Abs(seed >> 8) % 100) * 0.14f;
-                if (Mathf.Abs(seed >> 4) % 2 == 0) off = -off;
-                float h = 12f + Mathf.Abs(seed >> 12) % 8;
-                float w = 9f + Mathf.Abs(seed >> 3) % 10;
-                float yaw = HeadingDeg(s) + 90f;
-                var rot = Quaternion.Euler(0f, yaw, 0f);
-                var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-                var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
-                walls.Box(p, yaw, new Vector3(w, h, w * 0.85f), new Vector2(3f, 4f));
-                for (int floor = 0; floor < 5; floor++)
+                int count = 1 + Mathf.Abs(seed >> 9) % 2;
+                for (int k = 0; k < count; k++)
                 {
-                    float y = 2.4f + floor * 2.9f;
-                    if (y > h - 1.6f) break;
-                    glass.Box(p + Vector3.up * (y - h * 0.5f) + rot * new Vector3(0f, 0f, w * 0.43f), yaw,
-                        new Vector3(w * 0.72f, 1.3f, 0.1f), Vector2.one);
+                    seed = seed * 1103515245 + 12345;
+                    float s = s0 + k * 20f + (Mathf.Abs(seed >> 16) % 100) * 0.12f;
+                    float off = (14f + (Mathf.Abs(seed >> 8) % 100) * 0.22f) * side;
+                    float h = 9f + Mathf.Abs(seed >> 12) % 12;
+                    float w = 12f + Mathf.Abs(seed >> 3) % 14;
+                    float d = 10f + Mathf.Abs(seed >> 5) % 10;
+                    float yaw = HeadingDeg(s) + 90f;
+                    var rot = Quaternion.Euler(0f, yaw, 0f);
+                    var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+                    var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
+                    walls.Box(p, yaw, new Vector3(w, h, d), new Vector2(4f, 5f));
+                    for (int floor = 0; floor < 6; floor++)
+                    {
+                        float y = 2.2f + floor * 2.9f;
+                        if (y > h - 1.6f) break;
+                        var band = p + Vector3.up * (y - h * 0.5f);
+                        glass.Box(band + rot * new Vector3(0f, 0f, d * 0.5f + 0.02f), yaw, new Vector3(w * 0.74f, 1.2f, 0.08f), Vector2.one);
+                        glass.Box(band - rot * new Vector3(0f, 0f, d * 0.5f + 0.02f), yaw, new Vector3(w * 0.74f, 1.2f, 0.08f), Vector2.one);
+                        glass.Box(band + rot * new Vector3(w * 0.5f + 0.02f, 0f, 0f), yaw, new Vector3(0.08f, 1.2f, d * 0.7f), Vector2.one);
+                        glass.Box(band - rot * new Vector3(w * 0.5f + 0.02f, 0f, 0f), yaw, new Vector3(0.08f, 1.2f, d * 0.7f), Vector2.one);
+                    }
+                    shutters.Box(p + Vector3.down * (h * 0.5f - 1.7f) + rot * new Vector3(0f, 0f, d * 0.5f + 0.07f), yaw,
+                        new Vector3(w * 0.78f, 3.4f, 0.1f), Vector2.one);
+                    tanks.Box(p + Vector3.up * (h * 0.5f + 0.6f) + rot * new Vector3(w * 0.2f, 0f, d * 0.15f), yaw,
+                        new Vector3(1.5f, 1.2f, 1.5f), Vector2.one);
+                    tanks.Box(p + Vector3.up * (h * 0.5f + 0.5f) + rot * new Vector3(-w * 0.22f, 0f, -d * 0.12f), yaw,
+                        new Vector3(1.1f, 1.0f, 1.8f), Vector2.one);
                 }
-                tanks.Box(p + Vector3.up * (h * 0.5f + 0.7f) + rot * new Vector3(w * 0.22f, 0f, w * 0.2f), yaw,
-                    new Vector3(1.6f, 1.2f, 1.6f), Vector2.one);
-                tanks.Box(p + Vector3.up * (h * 0.5f + 0.5f) + rot * new Vector3(-w * 0.25f, 0f, -w * 0.18f), yaw,
-                    new Vector3(1.2f, 1.0f, 2.0f), Vector2.one);
             }
         }
         walls.Commit("Brick blocks", "BrickWall", new Vector2(4f, 5f), parent);
         glass.Commit("Brick block windows", "DarkGlass", Vector2.one, parent);
         tanks.Commit("Rooftop tanks", "Concrete", Vector2.one, parent);
+        shutters.Commit("Shopfront shutters", "RailSteel", Vector2.one, parent);
+        Debug.Log("[SCENE] urban frontage built on both sides of the corridor");
+    }
+
+    // Litter along the ballast shoulders, as in the footage: the corridor is never clean.
+    static void BuildLitter(Transform parent)
+    {
+        var m = new Mesher();
+        int seed = 5;
+        for (float s = 40f; s < Length; s += 7f)
+        {
+            seed = seed * 1103515245 + 12345;
+            int n = 1 + Mathf.Abs(seed >> 7) % 3;
+            for (int i = 0; i < n; i++)
+            {
+                seed = seed * 1103515245 + 12345;
+                float off = ((Mathf.Abs(seed >> 9) % 100) / 100f - 0.5f) * 17f;
+                float along = s + (Mathf.Abs(seed >> 3) % 100) * 0.06f;
+                var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
+                var p = new Vector3(X(along), 0.2f, Z(along)) + across * off;
+                float w = 0.16f + (Mathf.Abs(seed >> 5) % 100) * 0.004f;
+                m.Box(p, HeadingDeg(along) + Mathf.Abs(seed) % 90, new Vector3(w, 0.06f, w * 1.4f), Vector2.one);
+            }
+        }
+        m.Commit("Lineside litter", "CreamWall", Vector2.one, parent);
     }
 
     // Dense pointwork in the platform area, as in the footage shot leaving the platforms.
