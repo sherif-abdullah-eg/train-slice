@@ -66,7 +66,8 @@ public static class RenderShots
                 new Vector3(LineExtension.X(2350f) + 26f, 13f, LineExtension.Z(2350f)),
                 LineExtension.PointOnLine(6280f, -1, 4.4f),
                 new Vector3(LineExtension.X(3350f) - 210f, 320f, LineExtension.Z(3350f) - 320f),
-                new Vector3(52f, 70f, 330f)
+                new Vector3(52f, 70f, 330f),
+                LineExtension.PointOnLine(6660f, -1, 3.2f) + new Vector3(-5.2f, 0f, 0f)
             };
             Vector3[] targets =
             {
@@ -75,7 +76,8 @@ public static class RenderShots
                 LineExtension.PointOnLine(2750f, -1, 1.5f),
                 LineExtension.PointOnLine(6800f, -1, 3.4f),
                 new Vector3(LineExtension.X(4300f), 0f, LineExtension.Z(4300f)),
-                new Vector3(-8f, 4f, -20f)
+                new Vector3(-8f, 4f, -20f),
+                LineExtension.PointOnLine(6900f, -1, 2.6f)
             };
 
             for (int i = 0; i < positions.Length; i++)
@@ -256,13 +258,13 @@ public static class RenderShots
     static void ApplyBuiltInLighting()
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.13f, 0.145f, 0.17f);
+        RenderSettings.ambientLight = new Color(0.23f, 0.21f, 0.19f);
         RenderSettings.reflectionIntensity = 0.12f;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
-        RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
-        RenderSettings.fogStartDistance = 400f;
-        RenderSettings.fogEndDistance = 6000f;
+        RenderSettings.fogColor = new Color(0.87f, 0.81f, 0.71f);
+        RenderSettings.fogStartDistance = 120f;
+        RenderSettings.fogEndDistance = 2600f;
 
         // The capture is not saved back to the scene. Isolate it from the existing URP light rig.
         var sun = RenderSettings.sun;
@@ -277,8 +279,8 @@ public static class RenderShots
         Debug.Log($"[RENDER] disabled {disabled} scene lights before adding capture fills");
         if (sun != null)
         {
-            sun.intensity = 1.0f;
-            sun.color = Color.white;
+            sun.intensity = 1.15f;
+            sun.color = new Color(1f, 0.92f, 0.78f);
             sun.enabled = true;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
@@ -293,7 +295,7 @@ public static class RenderShots
         AddBuiltInFill("Platform bounce west", 0.48f, new Vector3(-32f, 270f, 0f));
 
         var sky = RenderSettings.skybox;
-        if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);
+        if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.72f);
     }
 
     static void AddBuiltInFill(string name, float intensity, Vector3 euler)
@@ -302,7 +304,7 @@ public static class RenderShots
         var light = go.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = intensity;
-        light.color = new Color(0.96f, 0.97f, 1f);
+        light.color = new Color(1f, 0.96f, 0.88f);
         light.shadows = LightShadows.None;
         go.transform.rotation = Quaternion.Euler(euler);
     }
