@@ -14,7 +14,7 @@ public static class SceneBuilder
     const float TrackLength = 200f;
     const float Gauge = 1.435f;
     const float TrackSpacing = 4.6f;
-    public const float IslandTrackSpacing = 7.65f;
+    public const float IslandTrackSpacing = 14.5f;
     public const int TrackCount = 7;
     const int PlatformCount = 3;
     const float SleeperSpacing = 1.3f;
@@ -127,16 +127,20 @@ public static class SceneBuilder
     static void BuildIslandPlatform(float x, string name)
     {
         var root = new GameObject(name);
-        Box("Deck", new Vector3(x, 0.62f, 0f), new Vector3(3.6f, 1.24f, TrackLength), "Concrete",
-            new Vector2(2f, 60f), root.transform);
-        Box("Fascia L", new Vector3(x - 1.78f, 0.52f, 0f), new Vector3(0.12f, 0.75f, TrackLength), "Concrete",
+        const float halfWidth = 5.3f;
+        Box("Deck", new Vector3(x, 0.62f, 0f), new Vector3(halfWidth * 2f, 1.24f, TrackLength), "PlatformPaver",
+            new Vector2(6f, 60f), root.transform);
+        Box("Fascia L", new Vector3(x - halfWidth - 0.06f, 0.52f, 0f), new Vector3(0.12f, 0.75f, TrackLength), "Concrete",
             new Vector2(1f, 60f), root.transform);
-        Box("Fascia R", new Vector3(x + 1.78f, 0.52f, 0f), new Vector3(0.12f, 0.75f, TrackLength), "Concrete",
+        Box("Fascia R", new Vector3(x + halfWidth + 0.06f, 0.52f, 0f), new Vector3(0.12f, 0.75f, TrackLength), "Concrete",
             new Vector2(1f, 60f), root.transform);
-        Box("Edge L", new Vector3(x - 1.72f, 1.245f, 0f), new Vector3(0.14f, 0.02f, TrackLength), "YellowSteel",
-            new Vector2(1f, 40f), root.transform);
-        Box("Edge R", new Vector3(x + 1.72f, 1.245f, 0f), new Vector3(0.14f, 0.02f, TrackLength), "YellowSteel",
-            new Vector2(1f, 40f), root.transform);
+        for (int edge = -1; edge <= 1; edge += 2)
+        {
+            Box("Edge band", new Vector3(x + edge * (halfWidth - 0.55f), 1.245f, 0f), new Vector3(1.1f, 0.02f, TrackLength),
+                "EdgeStone", new Vector2(1f, 40f), root.transform);
+            Box("Edge line", new Vector3(x + edge * (halfWidth - 0.12f), 1.248f, 0f), new Vector3(0.16f, 0.02f, TrackLength),
+                "YellowSteel", new Vector2(1f, 40f), root.transform);
+        }
     }
 
     static void BuildTrainshed()
@@ -148,9 +152,9 @@ public static class SceneBuilder
         {
             BuildArch(z, halfSpan, shed.transform);
             Box("Column L", new Vector3(-halfSpan, ShedHeight * 0.22f, z), new Vector3(0.55f, ShedHeight * 0.44f, 0.55f),
-                "YellowSteel", new Vector2(1f, 4f), shed.transform);
+                "ShedSteel", new Vector2(1f, 4f), shed.transform);
             Box("Column R", new Vector3(halfSpan, ShedHeight * 0.22f, z), new Vector3(0.55f, ShedHeight * 0.44f, 0.55f),
-                "YellowSteel", new Vector2(1f, 4f), shed.transform);
+                "ShedSteel", new Vector2(1f, 4f), shed.transform);
         }
 
         // Glazed panels follow the same arch profile as the yellow trusses.
@@ -211,7 +215,7 @@ public static class SceneBuilder
             {
                 Vector3 direction = point - previous;
                 var segment = Box("Truss", (point + previous) / 2f,
-                    new Vector3(0.4f, 0.4f, direction.magnitude), "YellowSteel", new Vector2(1f, 1f), parent);
+                    new Vector3(0.4f, 0.4f, direction.magnitude), "ShedSteel", new Vector2(1f, 1f), parent);
                 segment.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
             }
             previous = point;
@@ -226,12 +230,12 @@ public static class SceneBuilder
             Vector3 direction = top - tie;
             if (direction.magnitude < 0.4f) continue;
             var brace = Box("Brace", (top + tie) / 2f, new Vector3(0.22f, 0.22f, direction.magnitude),
-                "YellowSteel", new Vector2(1f, 1f), parent);
+                "ShedSteel", new Vector2(1f, 1f), parent);
             brace.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.forward);
         }
 
         Box("Tie beam", new Vector3(0f, ShedHeight * 0.44f, z), new Vector3(halfSpan * 2f, 0.3f, 0.3f),
-            "YellowSteel", new Vector2(1f, 1f), parent);
+            "ShedSteel", new Vector2(1f, 1f), parent);
     }
 
     static void BuildEndWalls()
@@ -356,8 +360,15 @@ public static class SceneBuilder
             int leftTrack = p * 2 + 1;
             float x = (TrackX(leftTrack) + TrackX(leftTrack + 1)) / 2f;
             int n = 0;
-            for (float z = -85f; z <= 85f; z += 17f)
-                PlatformProps.PlaceBench(root.transform, x, z, n++ % 2 != 0);
+            for (float z = -80f; z <= 80f; z += 22f)
+            {
+                for (int seat = 0; seat < 9; seat++)
+                    Box("Bench seat", new Vector3(x + (n % 2 == 0 ? 1.2f : -1.2f), 1.68f, z + seat * 0.62f),
+                        new Vector3(0.55f, 0.08f, 0.56f), "RailSteel", Vector2.one, root.transform);
+                Box("Bench back", new Vector3(x + (n % 2 == 0 ? 1.45f : -1.45f), 1.98f, z + 2.5f),
+                    new Vector3(0.08f, 0.5f, 5.6f), "RailSteel", Vector2.one, root.transform);
+                n++;
+            }
         }
         Debug.Log("[SCENE] placed 55 instances of the CC0 Poly Haven painted wooden bench");
     }
