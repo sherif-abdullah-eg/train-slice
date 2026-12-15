@@ -57,19 +57,23 @@ public static class RenderShots
             rt.Create();
             cam.targetTexture = rt;
 
-            float heroX = SceneBuilder.TrackX(3);
-            float island = (heroX + SceneBuilder.TrackX(4)) * 0.5f;
+            // Frames along the line north out of Ramses toward Shubra El Kheima.
+            float centre = LineExtension.PairCentreX;
             Vector3[] positions =
             {
-                new Vector3(island + 0.45f, 2.95f, -24f),
-                new Vector3(island - 0.55f, 3.05f, -56f),
-                new Vector3(island + 5.0f, 3.20f, 109f)
+                LineExtension.PointOnLine(185f, 1, 3.7f),
+                LineExtension.PointOnLine(700f, -1, 4.4f),
+                new Vector3(LineExtension.X(2350f) + 26f, 13f, LineExtension.Z(2350f)),
+                LineExtension.PointOnLine(6280f, -1, 4.4f),
+                new Vector3(LineExtension.X(3350f) - 210f, 320f, LineExtension.Z(3350f) - 320f)
             };
             Vector3[] targets =
             {
-                new Vector3(heroX, 3.1f, -51f),
-                new Vector3(heroX + 3f, 4.8f, 25f),
-                new Vector3(0f, 9.45f, 54f)
+                new Vector3(centre, 6.2f, LineExtension.Z(30f)),
+                LineExtension.PointOnLine(1000f, -1, 2.6f),
+                LineExtension.PointOnLine(2750f, -1, 1.5f),
+                LineExtension.PointOnLine(6800f, -1, 3.4f),
+                new Vector3(LineExtension.X(4300f), 0f, LineExtension.Z(4300f))
             };
 
             for (int i = 0; i < positions.Length; i++)
@@ -255,8 +259,8 @@ public static class RenderShots
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
-        RenderSettings.fogStartDistance = 200f;
-        RenderSettings.fogEndDistance = 800f;
+        RenderSettings.fogStartDistance = 400f;
+        RenderSettings.fogEndDistance = 6000f;
 
         // The capture is not saved back to the scene. Isolate it from the existing URP light rig.
         var sun = RenderSettings.sun;
