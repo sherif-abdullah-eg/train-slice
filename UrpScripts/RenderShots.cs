@@ -43,15 +43,15 @@ public static class RenderShots
 
             Vector3[] positions =
             {
-                new Vector3(-9.2f, 2.6f, -70f),
-                new Vector3(0f, 7.5f, -95f),
-                new Vector3(0f, 10f, -125f)
+                new Vector3(-9.4f, 1.95f, -88f),
+                new Vector3(5.2f, 2.3f, -46f),
+                new Vector3(0f, 9.5f, -148f)
             };
             Vector3[] targets =
             {
-                new Vector3(-4.6f, 4.0f, 30f),
-                new Vector3(-2.3f, 5.0f, 10f),
-                new Vector3(0f, 9.0f, -95f)
+                new Vector3(-2.3f, 3.4f, 45f),
+                new Vector3(-6.9f, 3.0f, 25f),
+                new Vector3(0f, 11.0f, -98f)
             };
 
             for (int i = 0; i < positions.Length; i++)

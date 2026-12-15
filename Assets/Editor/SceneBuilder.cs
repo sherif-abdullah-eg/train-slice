@@ -120,11 +120,15 @@ public static class SceneBuilder
     static void BuildIslandPlatform(float x, string name)
     {
         var root = new GameObject(name);
-        Box("Deck", new Vector3(x, 0.55f, 0f), new Vector3(3.4f, 1.1f, TrackLength), "Concrete",
+        Box("Deck", new Vector3(x, 0.62f, 0f), new Vector3(3.6f, 1.24f, TrackLength), "Concrete",
             new Vector2(2f, 60f), root.transform);
-        Box("Edge L", new Vector3(x - 1.62f, 1.11f, 0f), new Vector3(0.12f, 0.02f, TrackLength), "YellowSteel",
+        Box("Fascia L", new Vector3(x - 1.78f, 0.52f, 0f), new Vector3(0.12f, 0.75f, TrackLength), "Concrete",
+            new Vector2(1f, 60f), root.transform);
+        Box("Fascia R", new Vector3(x + 1.78f, 0.52f, 0f), new Vector3(0.12f, 0.75f, TrackLength), "Concrete",
+            new Vector2(1f, 60f), root.transform);
+        Box("Edge L", new Vector3(x - 1.72f, 1.245f, 0f), new Vector3(0.14f, 0.02f, TrackLength), "YellowSteel",
             new Vector2(1f, 40f), root.transform);
-        Box("Edge R", new Vector3(x + 1.62f, 1.11f, 0f), new Vector3(0.12f, 0.02f, TrackLength), "YellowSteel",
+        Box("Edge R", new Vector3(x + 1.72f, 1.245f, 0f), new Vector3(0.14f, 0.02f, TrackLength), "YellowSteel",
             new Vector2(1f, 40f), root.transform);
     }
 
@@ -133,7 +137,7 @@ public static class SceneBuilder
         var shed = new GameObject("Trainshed");
         float halfSpan = Span / 2f;
 
-        for (float z = -TrackLength / 2f; z <= TrackLength / 2f; z += 11f)
+        for (float z = -TrackLength / 2f; z <= TrackLength / 2f - 45f; z += 11f)
         {
             BuildArch(z, halfSpan, shed.transform);
             Box("Column L", new Vector3(-halfSpan, ShedHeight * 0.22f, z), new Vector3(0.55f, ShedHeight * 0.44f, 0.55f),
@@ -143,14 +147,16 @@ public static class SceneBuilder
         }
 
         // Glazed roof: two slopes, no shadow casting so daylight reaches the platforms.
-        var left = Box("Roof glass L", new Vector3(-halfSpan / 2f, ShedHeight * 0.94f, 0f),
-            new Vector3(halfSpan, 0.08f, TrackLength), "RoofGlass", new Vector2(6f, 60f), shed.transform);
-        var right = Box("Roof glass R", new Vector3(halfSpan / 2f, ShedHeight * 0.94f, 0f),
-            new Vector3(halfSpan, 0.08f, TrackLength), "RoofGlass", new Vector2(6f, 60f), shed.transform);
+        float roofLength = TrackLength - 45f;
+        float roofCentre = -45f / 2f;
+        var left = Box("Roof glass L", new Vector3(-halfSpan / 2f, ShedHeight * 0.94f, roofCentre),
+            new Vector3(halfSpan, 0.08f, roofLength), "RoofGlass", new Vector2(6f, 60f), shed.transform);
+        var right = Box("Roof glass R", new Vector3(halfSpan / 2f, ShedHeight * 0.94f, roofCentre),
+            new Vector3(halfSpan, 0.08f, roofLength), "RoofGlass", new Vector2(6f, 60f), shed.transform);
         NoShadow(left);
         NoShadow(right);
 
-        Box("Ridge beam", new Vector3(0f, ShedHeight * 0.99f, 0f), new Vector3(0.9f, 0.35f, TrackLength),
+        Box("Ridge beam", new Vector3(0f, ShedHeight * 0.99f, roofCentre), new Vector3(0.9f, 0.35f, roofLength),
             "YellowSteel", new Vector2(1f, 40f), shed.transform);
     }
 
@@ -237,10 +243,10 @@ public static class SceneBuilder
             float x = (TrackX(leftTrack) + TrackX(leftTrack + 1)) / 2f;
             for (float z = -85f; z <= 85f; z += 17f)
             {
-                Box("Bench seat", new Vector3(x, 1.62f, z), new Vector3(2.2f, 0.12f, 0.6f), "Timber", new Vector2(1f, 1f), root.transform);
-                Box("Bench back", new Vector3(x, 1.95f, z - 0.28f), new Vector3(2.2f, 0.5f, 0.1f), "Timber", new Vector2(1f, 1f), root.transform);
-                Box("Bench leg L", new Vector3(x - 0.9f, 1.36f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
-                Box("Bench leg R", new Vector3(x + 0.9f, 1.36f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
+                Box("Bench seat", new Vector3(x, 1.75f, z), new Vector3(2.2f, 0.12f, 0.6f), "Timber", new Vector2(1f, 1f), root.transform);
+                Box("Bench back", new Vector3(x, 2.08f, z - 0.28f), new Vector3(2.2f, 0.5f, 0.1f), "Timber", new Vector2(1f, 1f), root.transform);
+                Box("Bench leg L", new Vector3(x - 0.9f, 1.49f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
+                Box("Bench leg R", new Vector3(x + 0.9f, 1.49f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
             }
         }
     }
