@@ -382,6 +382,16 @@ public static class SceneBuilder
         Box("Bogie front", new Vector3(centreX, 0.55f, 12f + offsetZ), new Vector3(2.2f, 0.8f, 3.2f), "RailSteel", new Vector2(1f, 1f), root.transform);
         Box("Bogie rear", new Vector3(centreX, 0.55f, 0f + offsetZ), new Vector3(2.2f, 0.8f, 3.2f), "RailSteel", new Vector2(1f, 1f), root.transform);
 
+        Box("Nose slope", new Vector3(centreX, 2.95f, 15.1f + offsetZ), new Vector3(2.86f, 1.5f, 1.1f), "TrainRed", new Vector2(1f, 1f), root.transform);
+        Box("Pilot", new Vector3(centreX, 0.62f, 16.5f + offsetZ), new Vector3(3.0f, 0.55f, 0.45f), "Hazard", new Vector2(4f, 1f), root.transform);
+        Box("Side window band", new Vector3(centreX, 3.35f, 8f + offsetZ), new Vector3(3.04f, 0.6f, 6.5f), "DarkGlass", new Vector2(1f, 3f), root.transform);
+        Box("Roof fan 1", new Vector3(centreX, 4.22f, 3f + offsetZ), new Vector3(1.3f, 0.25f, 1.3f), "RailSteel", new Vector2(1f, 1f), root.transform);
+        Box("Roof fan 2", new Vector3(centreX, 4.22f, 9f + offsetZ), new Vector3(1.3f, 0.25f, 1.3f), "RailSteel", new Vector2(1f, 1f), root.transform);
+        Box("Handrail L", new Vector3(centreX - 1.53f, 2.6f, 12f + offsetZ), new Vector3(0.05f, 0.05f, 8f), "YellowSteel", new Vector2(1f, 4f), root.transform);
+        Box("Handrail R", new Vector3(centreX + 1.53f, 2.6f, 12f + offsetZ), new Vector3(0.05f, 0.05f, 8f), "YellowSteel", new Vector2(1f, 4f), root.transform);
+        Box("Headlight L", new Vector3(centreX - 0.72f, 3.95f, 16.15f + offsetZ), new Vector3(0.3f, 0.3f, 0.12f), "LampGlow", new Vector2(1f, 1f), root.transform);
+        Box("Headlight R", new Vector3(centreX + 0.72f, 3.95f, 16.15f + offsetZ), new Vector3(0.3f, 0.3f, 0.12f), "LampGlow", new Vector2(1f, 1f), root.transform);
+
         for (int i = 0; i < 3; i++)
         {
             float z = -12f - i * 26f + offsetZ;
