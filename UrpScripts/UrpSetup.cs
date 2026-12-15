@@ -28,6 +28,7 @@ public static class UrpSetup
             pipelineAsset.maxAdditionalLightsCount = 8;
             AssetDatabase.CreateAsset(pipelineAsset, SettingsDir + "/URP-Pipeline.asset");
 
+            PlayerSettings.colorSpace = ColorSpace.Linear;
             GraphicsSettings.defaultRenderPipeline = pipelineAsset;
             QualitySettings.renderPipeline = pipelineAsset;
             AssetDatabase.SaveAssets();

@@ -38,7 +38,7 @@ public static class RenderShots
             QualitySettings.renderPipeline = null;
             ConvertMaterialsToStandard();
             ApplyBuiltInLighting();
-            ForceGreyProbe();
+            if (Environment.GetEnvironmentVariable("RAMSES_GREY_PROBE") == "1") ForceGreyProbe();
 
             Directory.CreateDirectory(OutDir);
             Camera cam = Camera.main;
@@ -49,19 +49,23 @@ public static class RenderShots
                 return;
             }
 
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
+            cam.allowHDR = true;
+            cam.renderingPath = RenderingPath.Forward;
+            if (QualitySettings.activeColorSpace != ColorSpace.Linear)
+                throw new InvalidOperationException("Capture requires linear project color space.");
+            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
             rt.Create();
             cam.targetTexture = rt;
 
             Vector3[] positions =
             {
-                new Vector3(-2.3f, 2.85f, -88f),
+                new Vector3(-6.8f, 2.9f, -84f),
                 new Vector3(6.9f, 2.9f, -30f),
                 new Vector3(0f, 9.0f, 58f)
             };
             Vector3[] targets =
             {
-                new Vector3(-2.3f, 3.6f, 40f),
+                new Vector3(-4.3f, 4.0f, 34f),
                 new Vector3(-6.9f, 3.6f, 30f),
                 new Vector3(-2.0f, 5.0f, -30f)
             };
@@ -73,12 +77,35 @@ public static class RenderShots
                 cam.Render();
 
                 RenderTexture.active = rt;
-                var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                var linear = new Texture2D(Width, Height, TextureFormat.RGBAHalf, false, true);
+                linear.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                linear.Apply();
+                var px = linear.GetPixels();
+                var output = new Color32[px.Length];
+                float peak = 0f;
+                int aboveWhite = 0, outputNearWhite = 0;
+                for (int n = 0; n < px.Length; n++)
+                {
+                    var c = px[n];
+                    var max = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+                    peak = Mathf.Max(peak, max);
+                    if (max > 1f) aboveWhite++;
+                    // Display transform: a simple luminance-preserving shoulder and explicit sRGB encoding.
+                    float luminance = Mathf.Max(0f, 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
+                    float scale = 1f / (1f + luminance);
+                    output[n] = new Color(Mathf.LinearToGammaSpace(Mathf.Max(0f, c.r * scale)),
+                        Mathf.LinearToGammaSpace(Mathf.Max(0f, c.g * scale)),
+                        Mathf.LinearToGammaSpace(Mathf.Max(0f, c.b * scale)), 1f);
+                    if (output[n].r >= 250 && output[n].g >= 250 && output[n].b >= 250) outputNearWhite++;
+                }
+                var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false, true);
+                tex.SetPixels32(output);
                 tex.Apply();
                 string file = string.Format("{0}/frame_{1:00}.png", OutDir, i);
                 File.WriteAllBytes(file, tex.EncodeToPNG());
+                Debug.Log($"[RENDER] frame {i}: linear peak {peak:F2}, above 1.0 {aboveWhite}/{px.Length}, output near-white {outputNearWhite}/{px.Length}");
                 UnityEngine.Object.DestroyImmediate(tex);
+                UnityEngine.Object.DestroyImmediate(linear);
                 RenderTexture.active = null;
                 Debug.Log("[RENDER] wrote " + file + " from " + positions[i]);
             }
@@ -204,18 +231,29 @@ public static class RenderShots
         RenderSettings.fogStartDistance = 200f;
         RenderSettings.fogEndDistance = 800f;
 
-        // One strong key plus two shadowless fills read as daylight without GI.
+        // The capture is not saved back to the scene. Isolate it from the existing URP light rig.
         var sun = RenderSettings.sun;
+        int disabled = 0;
+        foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+        {
+            if (light != sun && light.enabled) { light.enabled = false; disabled++; }
+        }
+        foreach (var probe in UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
+            probe.enabled = false;
+        QualitySettings.pixelLightCount = 4;
+        Debug.Log($"[RENDER] disabled {disabled} scene lights before adding capture fills");
         if (sun != null)
         {
-            sun.intensity = 0.34f;
+            sun.intensity = 1.0f;
+            sun.color = Color.white;
+            sun.enabled = true;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
         }
 
-        AddBuiltInFill("Capture fill down", 0.07f, new Vector3(85f, 10f, 0f));
-        AddBuiltInFill("Capture fill front", 0.06f, new Vector3(30f, 180f, 0f));
-        AddBuiltInFill("Capture fill side", 0.05f, new Vector3(22f, 285f, 0f));
+        AddBuiltInFill("Capture fill down", 0.27f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.17f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.12f, new Vector3(22f, 285f, 0f));
 
         var sky = RenderSettings.skybox;
         if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);
