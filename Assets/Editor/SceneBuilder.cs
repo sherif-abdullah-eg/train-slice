@@ -15,8 +15,8 @@ public static class SceneBuilder
     const float Gauge = 1.435f;
     const float TrackSpacing = 4.6f;
     public const float IslandTrackSpacing = 7.65f;
-    const int TrackCount = 11;
-    const int PlatformCount = 5;
+    public const int TrackCount = 7;
+    const int PlatformCount = 3;
     const float SleeperSpacing = 1.3f;
     const float ShedHeight = 14f;
     const float TotalTrackSpan = PlatformCount * IslandTrackSpacing + (TrackCount - 1 - PlatformCount) * TrackSpacing;
