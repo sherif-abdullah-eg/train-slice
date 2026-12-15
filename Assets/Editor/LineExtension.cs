@@ -14,7 +14,7 @@ using UnityEngine;
 // corrected against the reference video when it arrives.
 public static class LineExtension
 {
-    public const float Length = 7000f;        // approximate Ramses to Shubra El Kheima
+    public const float Length = 7663f;        // Ramses to Shubra El Kheima, from the OSM alignment
     public const float Overrun = 220f;        // built past Shubra so the cut is not visible
     public const float StationEndZ = 100f;    // where the Ramses tracks stop today
     public const float RunSpacing = 4.2f;     // double-track spacing once out of the throat
@@ -45,15 +45,15 @@ public static class LineExtension
     {
         int n = Mathf.CeilToInt((Length + Overrun) / Step) + 2;
         px = new float[n]; pz = new float[n]; ph = new float[n];
-        float x = PairCentreX, z = StationEndZ, heading = 0f;
+        // The alignment is the real one, sampled from OpenStreetMap, anchored at the Ramses end
+        // so the station block and the corridor share a frame.
         for (int i = 0; i < n; i++)
         {
-            float s = i * Step;
-            px[i] = x; pz[i] = z; ph[i] = heading;
-            float k = Curvature(s);
-            heading += k * Step;
-            x += Mathf.Sin(heading) * Step;
-            z += Mathf.Cos(heading) * Step;
+            float tx, tz, th;
+            OsmPath.Sample(i * Step, out tx, out tz, out th);
+            px[i] = PairCentreX + tx;
+            pz[i] = StationEndZ + tz;
+            ph[i] = th;
         }
     }
 
@@ -241,7 +241,8 @@ public static class LineExtension
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Extension ground";
         ground.transform.SetParent(parent, false);
-        ground.transform.position = new Vector3(0f, -0.03f, (StationEndZ + Length) * 0.5f);
+        EnsurePath();
+        ground.transform.position = new Vector3(X(Length * 0.5f), -0.03f, Z(Length * 0.5f));
         ground.transform.localScale = new Vector3(1500f, 1f, 1500f);
         var renderer = ground.GetComponent<Renderer>();
         renderer.sharedMaterial = MaterialLibrary.Get("Ground", new Vector2(240f, 240f));
