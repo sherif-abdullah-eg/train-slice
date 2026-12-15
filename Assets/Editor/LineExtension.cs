@@ -569,6 +569,29 @@ public static class LineExtension
         Debug.Log("[SCENE] urban frontage: windows, balconies, clear ground held around the landmarks");
     }
 
+    // Litter along the ballast shoulders, as in the footage: the corridor is never clean.
+    static void BuildLitter(Transform parent)
+    {
+        var m = new Mesher();
+        int seed = 5;
+        for (float s = 40f; s < Length; s += 7f)
+        {
+            seed = seed * 1103515245 + 12345;
+            int n = 1 + Mathf.Abs(seed >> 7) % 3;
+            for (int i = 0; i < n; i++)
+            {
+                seed = seed * 1103515245 + 12345;
+                float off = ((Mathf.Abs(seed >> 9) % 100) / 100f - 0.5f) * 17f;
+                float along = s + (Mathf.Abs(seed >> 3) % 100) * 0.06f;
+                var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
+                var p = new Vector3(X(along), 0.2f, Z(along)) + across * off;
+                float w = 0.16f + (Mathf.Abs(seed >> 5) % 100) * 0.004f;
+                m.Box(p, HeadingDeg(along) + Mathf.Abs(seed) % 90, new Vector3(w, 0.06f, w * 1.4f), Vector2.one);
+            }
+        }
+        m.Commit("Lineside litter", "CreamWall", Vector2.one, parent);
+    }
+
     // Dense pointwork in the platform area, as in the footage shot leaving the platforms.
     static void BuildThroatPointwork(Transform parent)
     {
