@@ -435,6 +435,37 @@ public static class SceneBuilder
         }
     }
 
+    static GameObject LoadLocoAsset()
+    {
+        string[] paths = { "Assets/Models/loco_final.obj", "Assets/Models/loco_final.fbx" };
+        foreach (var p in paths)
+        {
+            var main = AssetDatabase.LoadAssetAtPath<GameObject>(p);
+            if (main != null)
+            {
+                var bounds = new Bounds(Vector3.zero, Vector3.zero);
+                var filters = main.GetComponentsInChildren<MeshFilter>();
+                foreach (var f in filters) bounds.Encapsulate(f.sharedMesh.bounds);
+                Debug.Log("[SCENE] loco model " + p + ": loaded " + main.name + " with " + filters.Length +
+                          " mesh parts, bounds " + bounds.size.ToString("0.00"));
+                return main;
+            }
+            var all = AssetDatabase.LoadAllAssetsAtPath(p);
+            Debug.Log("[SCENE] loco model " + p + ": main object null, " + all.Length + " sub-assets");
+            foreach (var a in all)
+            {
+                var go = a as GameObject;
+                if (go != null && go.transform.parent == null)
+                {
+                    Debug.Log("[SCENE] loco model " + p + ": using root " + go.name);
+                    return go;
+                }
+            }
+        }
+        Debug.Log("[SCENE] loco model: NOT FOUND in either format, drawing the fallback boxes");
+        return null;
+    }
+
     static void BuildTrains()
     {
         BuildTrain(TrackX(0), 0f);
@@ -448,8 +479,7 @@ public static class SceneBuilder
         var root = new GameObject("Train at " + centreX.ToString("0.0"));
 
         // The scanned ENR diesel, cleaned up and made double-ended, when it is in the project.
-        var locoAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/loco_final.fbx");
-        Debug.Log("[SCENE] loco model at Assets/Models/loco_final.fbx: " + (locoAsset != null ? "loaded " + locoAsset.name : "NOT FOUND"));
+        var locoAsset = LoadLocoAsset();
         if (locoAsset != null)
         {
             var loco = (GameObject)UnityEngine.Object.Instantiate(locoAsset);
