@@ -294,19 +294,17 @@ public static class SceneBuilder
 
     static void BuildBenches()
     {
+        PlatformProps.PrepareBench();
         var root = new GameObject("Platform furniture");
         for (int p = 0; p < PlatformCount; p++)
         {
             int leftTrack = p * 2 + 1;
             float x = (TrackX(leftTrack) + TrackX(leftTrack + 1)) / 2f;
+            int n = 0;
             for (float z = -85f; z <= 85f; z += 17f)
-            {
-                Box("Bench seat", new Vector3(x, 1.75f, z), new Vector3(2.2f, 0.12f, 0.6f), "Timber", new Vector2(1f, 1f), root.transform);
-                Box("Bench back", new Vector3(x, 2.08f, z - 0.28f), new Vector3(2.2f, 0.5f, 0.1f), "Timber", new Vector2(1f, 1f), root.transform);
-                Box("Bench leg L", new Vector3(x - 0.9f, 1.49f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
-                Box("Bench leg R", new Vector3(x + 0.9f, 1.49f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
-            }
+                PlatformProps.PlaceBench(root.transform, x, z, n++ % 2 != 0);
         }
+        Debug.Log("[SCENE] placed 55 instances of the CC0 Poly Haven painted wooden bench");
     }
 
     static void BuildCatenary()
