@@ -14,7 +14,7 @@ public static class SceneBuilder
     const float TrackLength = 200f;
     const float Gauge = 1.435f;
     const float TrackSpacing = 4.6f;
-    const float IslandTrackSpacing = 7.65f;
+    public const float IslandTrackSpacing = 7.65f;
     const int TrackCount = 11;
     const int PlatformCount = 5;
     const float SleeperSpacing = 1.3f;
@@ -42,6 +42,7 @@ public static class SceneBuilder
             BuildPlatformFurniture();
             BuildPeople();
             RollingStockProps.Build(TrackX(3));
+            LineExtension.Build();
             BuildCamera();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -490,12 +491,12 @@ public static class SceneBuilder
         var cam = camGo.AddComponent<Camera>();
         cam.fieldOfView = 45f;
         cam.nearClipPlane = 0.1f;
-        cam.farClipPlane = 1200f;
+        cam.farClipPlane = 12000f;
         camGo.transform.position = new Vector3(-9.2f, 2.6f, -70f);
         camGo.transform.LookAt(new Vector3(-2f, 4f, 30f));
     }
 
-    static GameObject Box(string name, Vector3 position, Vector3 scale, string materialName, Vector2 tiling, Transform parent = null)
+    public static GameObject Box(string name, Vector3 position, Vector3 scale, string materialName, Vector2 tiling, Transform parent = null)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
