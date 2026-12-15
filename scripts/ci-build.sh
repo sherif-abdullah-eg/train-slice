@@ -9,6 +9,9 @@ PROJECT="/tmp/TrainSlice"
 LOG_DIR="${PWD}/build-logs"
 mkdir -p "$LOG_DIR"
 
+echo "== shared memory =="
+df -h /dev/shm 2>&1 | tail -2
+
 echo "== unityci image contents =="
 ls -la "$UNITY_ROOT/Editor/Unity" 2>/dev/null || { echo "editor binary not found at $UNITY_BIN"; ls "$UNITY_ROOT" 2>/dev/null; exit 1; }
 "$UNITY_BIN" -version || true
