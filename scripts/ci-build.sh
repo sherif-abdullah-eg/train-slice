@@ -9,6 +9,19 @@ PROJECT="/tmp/TrainSlice"
 LOG_DIR="${PWD}/build-logs"
 mkdir -p "$LOG_DIR"
 
+# On any failure, publish the log with the frames branch so the failure is readable
+# from outside the runner. Without this a failed step leaves no evidence at all.
+publish_failure() {
+  local log="$1" stage="$2"
+  mkdir -p renders
+  {
+    echo "FAILED at stage: $stage"
+    echo "---- tail of $log ----"
+    tail -250 "$log" 2>/dev/null || echo "(no log at $log)"
+  } > renders/failure-log.txt
+  echo "wrote renders/failure-log.txt"
+}
+
 echo "== shared memory =="
 df -h /dev/shm 2>&1 | tail -2
 
@@ -41,7 +54,7 @@ fi
 echo "== create project =="
 rm -rf "$PROJECT"
 "$UNITY_BIN" -batchmode -quit -nographics -createProject "$PROJECT" -logFile "$LOG_DIR/create.log" || {
-  echo "project creation failed; tail of log:"; tail -60 "$LOG_DIR/create.log"; exit 3; }
+  echo "project creation failed; tail of log:"; tail -60 "$LOG_DIR/create.log"; publish_failure "$LOG_DIR/create.log" "create project"; exit 3; }
 echo "created $PROJECT"
 
 echo "== copy project assets =="
@@ -50,7 +63,7 @@ cp -r Assets/. "$PROJECT/Assets/"
 
 echo "== add URP =="
 "$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod AddUrp.Run -nographics -logFile "$LOG_DIR/urp-add.log" || {
-  echo "URP add failed; tail:"; tail -60 "$LOG_DIR/urp-add.log"; exit 4; }
+  echo "URP add failed; tail:"; tail -60 "$LOG_DIR/urp-add.log"; publish_failure "$LOG_DIR/urp-add.log" "add URP"; exit 4; }
 grep -E "URP resolved|URP add failed" "$LOG_DIR/urp-add.log" || true
 
 echo "== add URP-dependent scripts =="
@@ -80,8 +93,11 @@ grep -E "^\[MATS\]" "$LOG_DIR/mats.log" || true
 
 echo "== build scene =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod SceneBuilder.Build -logFile "$LOG_DIR/scene.log" || {
-  echo "scene build failed; tail:"; tail -60 "$LOG_DIR/scene.log"; exit 7; }
+  echo "scene build failed; tail:"; tail -60 "$LOG_DIR/scene.log"; publish_failure "$LOG_DIR/scene.log" "build scene"; exit 7; }
 grep -E "^\[SCENE\]" "$LOG_DIR/scene.log" || true
+# publish the scene log straight away, so it survives whatever happens to the render step
+mkdir -p renders
+grep -E "^\[SCENE\]|Exception|error CS|NullReference" "$LOG_DIR/scene.log" | tail -400 > renders/scene-log.txt || true
 
 echo "== look: sky, post, lighting =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod LookSetup.Apply -logFile "$LOG_DIR/look.log" || {

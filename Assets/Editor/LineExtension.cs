@@ -37,6 +37,7 @@ public static class LineExtension
     };
 
     static float[] px, pz, ph;
+    static float MinY;
     static int Count => px.Length;
 
     public static float PairCentreX => (SceneBuilder.TrackX(3) + SceneBuilder.TrackX(4)) * 0.5f;
@@ -54,6 +55,8 @@ public static class LineExtension
             px[i] = PairCentreX + tx;
             pz[i] = StationEndZ + tz;
             ph[i] = th;
+            float elev = OsmPath.Elevation(i * Step);
+            if (elev < MinY) MinY = elev;
         }
     }
 
@@ -80,6 +83,7 @@ public static class LineExtension
     public static float X(float s) { EnsurePath(); int i = Index(s); return px[i]; }
     public static float Z(float s) { EnsurePath(); int i = Index(s); return pz[i]; }
     public static float Heading(float s) { EnsurePath(); int i = Index(s); return ph[i]; }
+    public static float Y(float s) { return OsmPath.Elevation(Mathf.Clamp(s, 0f, Length + Overrun)); }
     public static float HeadingDeg(float s) => Heading(s) * Mathf.Rad2Deg;
 
     static float Spacing(float s)
@@ -95,7 +99,7 @@ public static class LineExtension
     {
         float half = Spacing(s) * 0.5f * side;
         float h = Heading(s);
-        return new Vector3(X(s) + Mathf.Cos(h) * half, height, Z(s) - Mathf.Sin(h) * half);
+        return new Vector3(X(s) + Mathf.Cos(h) * half, height + Y(s), Z(s) - Mathf.Sin(h) * half);
     }
 
     // Accumulates boxes into one mesh so seven kilometres of sleepers is a handful of
@@ -242,7 +246,7 @@ public static class LineExtension
         ground.name = "Extension ground";
         ground.transform.SetParent(parent, false);
         EnsurePath();
-        ground.transform.position = new Vector3(X(Length * 0.5f), -0.03f, Z(Length * 0.5f));
+        ground.transform.position = new Vector3(X(Length * 0.5f), MinY - 0.6f, Z(Length * 0.5f));
         ground.transform.localScale = new Vector3(1500f, 1f, 1500f);
         var renderer = ground.GetComponent<Renderer>();
         renderer.sharedMaterial = MaterialLibrary.Get("Ground", new Vector2(240f, 240f));
@@ -254,6 +258,7 @@ public static class LineExtension
     static void BuildBallast(Transform parent)
     {
         const float crownY = 0.34f;
+        var formation = new Mesher();
         for (int side = -1; side <= 1; side += 2)
         {
             var crown = new Mesher();
@@ -276,6 +281,14 @@ public static class LineExtension
                     var mesh = i < 2 ? crown : shoulder;
                     mesh.Box(p, yaw, new Vector3(width, 0.075f, Step + 0.5f), Vector2.one);
                 }
+                // a wide formation strip that follows the grade, so the ground under the
+                // corridor rises and falls with the line instead of sitting on one plane
+                if (side < 0)
+                {
+                    var form = PointOnLine(mid, 1, -0.22f);
+                    formation.Box(form, yaw, new Vector3(240f, 0.3f, Step + 0.6f), new Vector2(40f, 40f));
+                }
+
                 // weeds and rubbish caught at the toe of the ballast
                 seed = seed * 1103515245 + 12345;
                 if (Mathf.Abs(seed >> 9) % 3 == 0)
@@ -292,6 +305,7 @@ public static class LineExtension
             shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 1.6f), parent);
             weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
+        formation.Commit("Formation ground", "Ground", new Vector2(40f, 40f), parent);
     }
 
     // Sleepers at 0.6 m centres, square to the rail and bedded into the ballast, and rails
@@ -334,7 +348,7 @@ public static class LineExtension
             float h = Heading(mid);
             float yaw = h * Mathf.Rad2Deg;
             var right = new Vector3(Mathf.Cos(h), 0f, -Mathf.Sin(h));
-            var centre = new Vector3(X(mid), 0f, Z(mid)) + right * (Spacing(mid) * 0.5f * side);
+            var centre = new Vector3(X(mid), 0f + Y(mid), Z(mid)) + right * (Spacing(mid) * 0.5f * side);
             for (int rail = -1; rail <= 1; rail += 2)
             {
                 var line = centre + right * (halfRail * rail);
@@ -455,7 +469,7 @@ public static class LineExtension
         {
             float yaw = HeadingDeg(s);
             var rot = Quaternion.Euler(0f, yaw, 0f);
-            var centre = new Vector3(X(s), 0.34f, Z(s));
+            var centre = new Vector3(X(s), 0.34f + Y(s), Z(s));
             var road = GameObject.CreatePrimitive(PrimitiveType.Cube);
             road.name = "Crossing road";
             road.transform.SetParent(root.transform, false);
@@ -493,7 +507,7 @@ public static class LineExtension
         var water = Surface("CanalWater", new Color(0.16f, 0.29f, 0.28f), 0.82f);
         for (float s = 2150f; s < 3650f; s += Step)
         {
-            var p = new Vector3(X(s), -0.55f, Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -34f;
+            var p = new Vector3(X(s), -0.55f + Y(s), Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -34f;
             var strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
             strip.name = "Canal water";
             strip.transform.SetParent(root.transform, false);
@@ -503,7 +517,7 @@ public static class LineExtension
             strip.GetComponent<Renderer>().sharedMaterial = water;
             Object.DestroyImmediate(strip.GetComponent<Collider>());
 
-            var bank = new Vector3(X(s), 0.35f, Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -11.5f;
+            var bank = new Vector3(X(s), 0.35f + Y(s), Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -11.5f;
             SceneBuilder.Box("Canal bank", bank, new Vector3(2.4f, 0.8f, Step + 0.4f), "Concrete", Vector2.one, root.transform);
         }
     }
@@ -545,7 +559,7 @@ public static class LineExtension
         {
             var rot = Quaternion.Euler(0f, HeadingDeg(s), 0f);
             var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-            var centre = new Vector3(X(s), 7.0f, Z(s));
+            var centre = new Vector3(X(s), 7.0f + Y(s), Z(s));
             var deck = SceneBuilder.Box("Overbridge deck", centre, new Vector3(30f, 1.1f, 9f), "Concrete",
                 new Vector2(6f, 2f), root.transform);
             deck.transform.rotation = rot;
@@ -568,7 +582,7 @@ public static class LineExtension
         root.transform.SetParent(parent, false);
         float s = 270f;
         var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-        var basePos = new Vector3(X(s), 0f, Z(s)) + across * -26f;
+        var basePos = new Vector3(X(s), 0f + Y(s), Z(s)) + across * -26f;
         SceneBuilder.Box("Industrial shed", basePos + Vector3.up * 6f, new Vector3(22f, 12f, 44f), "CreamWall",
             new Vector2(6f, 3f), root.transform);
         var roof = SceneBuilder.Box("Industrial shed roof", basePos + Vector3.up * 12.4f, new Vector3(24f, 0.5f, 46f),
@@ -622,7 +636,7 @@ public static class LineExtension
                     float d = 12f + Mathf.Abs(seed >> 10) % 10;
                     float yaw = HeadingDeg(s) + 90f;
                     var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-                    var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
+                    var p = new Vector3(X(s), h * 0.5f + Y(s), Z(s)) + across * off;
                     int tint = Mathf.Abs(seed >> 14) % 3;
                     var mesh = tint == 0 ? walls : (tint == 1 ? wallsPale : wallsDark);
                     mesh.Box(p, yaw, new Vector3(w, h, d), new Vector2(4f, 5f));
@@ -659,7 +673,7 @@ public static class LineExtension
                 float d = 5f + Mathf.Abs(seed >> 3) % 6;
                 float yaw = HeadingDeg(s) + 90f;
                 var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-                var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
+                var p = new Vector3(X(s), h * 0.5f + Y(s), Z(s)) + across * off;
                 sheds.Box(p, yaw, new Vector3(w, h, d), new Vector2(2f, 2f));
                 roofs.Box(p + Vector3.up * (h * 0.5f + 0.12f), yaw, new Vector3(w + 0.5f, 0.22f, d + 0.5f), new Vector2(2f, 2f));
                 wallsLow.Box(p + across * (3.5f * side), yaw, new Vector3(0.3f, 1.6f, d + 6f), Vector2.one);
@@ -700,7 +714,7 @@ public static class LineExtension
                     float yaw = HeadingDeg(s) + 90f;
                     var rot = Quaternion.Euler(0f, yaw, 0f);
                     var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-                    var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
+                    var p = new Vector3(X(s), h * 0.5f + Y(s), Z(s)) + across * off;
                     int tint = Mathf.Abs(seed >> 11) % 3;
                     var wallMesh = tint == 0 ? walls : (tint == 1 ? wallsPale : wallsDark);
                     wallMesh.Box(p, yaw, new Vector3(w, h, d), new Vector2(4f, 5f));
@@ -762,7 +776,7 @@ public static class LineExtension
                 float off = ((Mathf.Abs(seed >> 9) % 100) / 100f - 0.5f) * 17f;
                 float along = s + (Mathf.Abs(seed >> 3) % 100) * 0.06f;
                 var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
-                var p = new Vector3(X(along), 0.2f, Z(along)) + across * off;
+                var p = new Vector3(X(along), 0.2f + Y(along), Z(along)) + across * off;
                 float w = 0.16f + (Mathf.Abs(seed >> 5) % 100) * 0.004f;
                 m.Box(p, HeadingDeg(along) + Mathf.Abs(seed) % 90, new Vector3(w, 0.06f, w * 1.4f), Vector2.one);
             }
@@ -882,7 +896,7 @@ public static class LineExtension
             }
         }
 
-        var bridgeCentre = new Vector3(X(mid), 6.2f, Z(mid));
+        var bridgeCentre = new Vector3(X(mid), 6.2f + Y(mid), Z(mid));
         var deck = SceneBuilder.Box("Footbridge deck", bridgeCentre, new Vector3(17f, 0.3f, 1.2f), "Concrete", Vector2.one, root.transform);
         deck.transform.rotation = rot;
         for (int side = -1; side <= 1; side += 2)
@@ -1011,7 +1025,7 @@ public static class LineExtension
         root.transform.SetParent(parent, false);
         float s = 430f;
         var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-        var basePos = new Vector3(X(s), 0f, Z(s)) + across * -46f;
+        var basePos = new Vector3(X(s), 0f + Y(s), Z(s)) + across * -46f;
 
         var hall = SceneBuilder.Box("Yard workshop", basePos + Vector3.up * 4.5f, new Vector3(20f, 9f, 92f),
             "CreamWall", new Vector2(8f, 3f), root.transform);
@@ -1030,12 +1044,12 @@ public static class LineExtension
         for (int k = 0; k < 5; k++)
         {
             float off = -14f - k * 5.2f;
-            var p = new Vector3(X(s), 0.16f, Z(s)) + across * off;
+            var p = new Vector3(X(s), 0.16f + Y(s), Z(s)) + across * off;
             m.Box(p, HeadingDeg(s), new Vector3(4.2f, 0.32f, 320f), new Vector2(2f, 20f));
             for (int w = 0; w < 5; w++)
             {
                 float along = s - 140f + w * 62f + k * 7f;
-                var wp = new Vector3(X(along), 1.9f, Z(along)) + across * off;
+                var wp = new Vector3(X(along), 1.9f + Y(along), Z(along)) + across * off;
                 wagons.Box(wp, HeadingDeg(along), new Vector3(3.0f, 3.2f, 13f), new Vector2(1f, 2f));
             }
         }
@@ -1056,7 +1070,7 @@ public static class LineExtension
                 seed = seed * 1103515245 + 12345;
                 if (Mathf.Abs(seed >> 9) % 3 == 0) continue;
                 var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-                var p = new Vector3(X(s), 0f, Z(s)) + across * (11.5f * side);
+                var p = new Vector3(X(s), 0f + Y(s), Z(s)) + across * (11.5f * side);
                 for (int layer = 0; layer < 3; layer++)
                     m.Box(p + Vector3.up * (0.25f + layer * 0.3f), HeadingDeg(s) + 90f,
                         new Vector3(9f, 0.26f, 1.6f), new Vector2(1f, 4f));
@@ -1079,7 +1093,7 @@ public static class LineExtension
         var strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
         strip.name = "Waterway";
         strip.transform.SetParent(root.transform, false);
-        strip.transform.position = new Vector3(X(mid), -1.1f, Z(mid));
+        strip.transform.position = new Vector3(X(mid), -1.1f + Y(mid), Z(mid));
         strip.transform.rotation = rot;
         strip.transform.localScale = new Vector3(420f, 0.2f, 78f);
         strip.GetComponent<Renderer>().sharedMaterial = water;
@@ -1094,30 +1108,30 @@ public static class LineExtension
         }
         for (float s = 4630f; s < 4890f; s += 20f)
         {
-            var deck = SceneBuilder.Box("Bridge deck", new Vector3(X(s), 0.05f, Z(s)), new Vector3(14f, 0.9f, 20.4f),
+            var deck = SceneBuilder.Box("Bridge deck", new Vector3(X(s), 0.05f + Y(s), Z(s)), new Vector3(14f, 0.9f, 20.4f),
                 "Concrete", new Vector2(4f, 2f), root.transform);
             deck.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 0f);
             for (int side = -1; side <= 1; side += 2)
             {
-                var par = SceneBuilder.Box("Bridge parapet", new Vector3(X(s), 1.1f, Z(s)) + across * (6.6f * side),
+                var par = SceneBuilder.Box("Bridge parapet", new Vector3(X(s), 1.1f + Y(s), Z(s)) + across * (6.6f * side),
                     new Vector3(0.4f, 1.3f, 20.4f), "PanelConcrete", Vector2.one, root.transform);
                 par.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 0f);
             }
         }
         for (int side = -1; side <= 1; side += 2)
         {
-            var pier = SceneBuilder.Box("Bridge pier", new Vector3(X(mid), 0.4f, Z(mid)) + across * (18f * side),
+            var pier = SceneBuilder.Box("Bridge pier", new Vector3(X(mid), 0.4f + Y(mid), Z(mid)) + across * (18f * side),
                 new Vector3(4f, 3.0f, 6f), "Concrete", Vector2.one, root.transform);
             pier.transform.rotation = rot;
         }
 
         // The road bridge alongside, parallel to the rail bridge.
-        var road = SceneBuilder.Box("Road bridge deck", new Vector3(X(mid), 2.2f, Z(mid)) + across * -34f,
+        var road = SceneBuilder.Box("Road bridge deck", new Vector3(X(mid), 2.2f + Y(mid), Z(mid)) + across * -34f,
             new Vector3(15f, 0.8f, 96f), "Concrete", new Vector2(4f, 4f), root.transform);
         road.transform.rotation = rot;
         for (int side = -1; side <= 1; side += 2)
         {
-            var par = SceneBuilder.Box("Road bridge parapet", new Vector3(X(mid), 3.0f, Z(mid)) + across * (-34f + 7.6f * side),
+            var par = SceneBuilder.Box("Road bridge parapet", new Vector3(X(mid), 3.0f + Y(mid), Z(mid)) + across * (-34f + 7.6f * side),
                 new Vector3(0.4f, 1.2f, 96f), "PanelConcrete", Vector2.one, root.transform);
             par.transform.rotation = rot;
         }
@@ -1130,7 +1144,7 @@ public static class LineExtension
         root.transform.SetParent(parent, false);
         float s = 5850f;
         var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-        var p = new Vector3(X(s), 0f, Z(s)) + across * -24f;
+        var p = new Vector3(X(s), 0f + Y(s), Z(s)) + across * -24f;
         SceneBuilder.Box("Mosque hall", p + Vector3.up * 4f, new Vector3(14f, 8f, 18f), "CreamWall", new Vector2(4f, 2f), root.transform);
         var dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         dome.name = "Mosque dome";
@@ -1164,7 +1178,7 @@ public static class LineExtension
                 if (Mathf.Abs(seed >> 7) % 4 == 0) continue;
                 float along = s + (Mathf.Abs(seed >> 9) % 100) * 0.08f;
                 var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
-                var basePos = new Vector3(X(along), 0f, Z(along)) + across * (12.4f * side);
+                var basePos = new Vector3(X(along), 0f + Y(along), Z(along)) + across * (12.4f * side);
                 // Uneven, clustered planting: some singles, some clumps of two or three.
                 int clump = 1 + Mathf.Abs(seed >> 13) % 3;
                 for (int k = 0; k < clump; k++)
@@ -1198,7 +1212,7 @@ public static class LineExtension
             {
                 float mid = s + 5f;
                 var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
-                var p = new Vector3(X(mid), 0.02f, Z(mid)) + across * (18f * side);
+                var p = new Vector3(X(mid), 0.02f + Y(mid), Z(mid)) + across * (18f * side);
                 road.Box(p, HeadingDeg(mid), new Vector3(7.4f, 0.1f, 10.4f), new Vector2(2f, 2f));
                 kerb.Box(p + across * (3.9f), HeadingDeg(mid), new Vector3(0.4f, 0.22f, 10.4f), Vector2.one);
                 kerb.Box(p - across * (3.9f), HeadingDeg(mid), new Vector3(0.4f, 0.22f, 10.4f), Vector2.one);
@@ -1220,14 +1234,14 @@ public static class LineExtension
             if (Mathf.Abs(seed >> 9) % 3 == 0) continue;
             int side = Mathf.Abs(seed >> 4) % 2 == 0 ? -1 : 1;
             var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-            var p = new Vector3(X(s), 0.6f, Z(s)) + across * ((16.4f + (Mathf.Abs(seed >> 12) % 100) * 0.02f) * side);
+            var p = new Vector3(X(s), 0.6f + Y(s), Z(s)) + across * ((16.4f + (Mathf.Abs(seed >> 12) % 100) * 0.02f) * side);
             int tone = Mathf.Abs(seed >> 6) % 3;
             var car = tone == 0 ? silver : (tone == 1 ? red : cream);
             car.Box(p, HeadingDeg(s) + 90f, new Vector3(1.8f, 1.2f, 4.3f), Vector2.one);
             car.Box(p + Vector3.up * 0.75f, HeadingDeg(s) + 90f, new Vector3(1.65f, 0.7f, 2.4f), Vector2.one);
             if (Mathf.Abs(seed >> 8) % 2 == 0)
             {
-                var lp = new Vector3(X(s), 0f, Z(s)) + across * (22.5f * side);
+                var lp = new Vector3(X(s), 0f + Y(s), Z(s)) + across * (22.5f * side);
                 lights.Box(lp + Vector3.up * 3.4f, 0f, new Vector3(0.16f, 6.8f, 0.16f), Vector2.one);
                 heads.Box(lp + Vector3.up * 6.9f, 0f, new Vector3(0.7f, 0.18f, 0.34f), Vector2.one);
             }
@@ -1247,7 +1261,7 @@ public static class LineExtension
         root.transform.SetParent(parent, false);
         float s = 560f;
         var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
-        var centre = new Vector3(X(s), 0f, Z(s)) + across * -78f;
+        var centre = new Vector3(X(s), 0f + Y(s), Z(s)) + across * -78f;
         var rot = Quaternion.Euler(0f, HeadingDeg(s), 0f);
 
         var shed = SceneBuilder.Box("Maintenance shed", centre + Vector3.up * 5.5f, new Vector3(24f, 11f, 104f),
@@ -1300,7 +1314,7 @@ public static class LineExtension
             seed = seed * 1103515245 + 12345;
             float along = s - 120f + (Mathf.Abs(seed >> 9) % 100) * 2.4f;
             float off = -40f - (Mathf.Abs(seed >> 5) % 100) * 0.35f;
-            var p = new Vector3(X(along), 0.4f, Z(along)) + across * off;
+            var p = new Vector3(X(along), 0.4f + Y(along), Z(along)) + across * off;
             clutter.Box(p, HeadingDeg(along) + Mathf.Abs(seed) % 90,
                 new Vector3(1.2f + Mathf.Abs(seed >> 3) % 3, 0.8f + Mathf.Abs(seed >> 7) % 2, 1.6f), Vector2.one);
         }
