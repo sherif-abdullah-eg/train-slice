@@ -477,8 +477,9 @@ public static class SceneBuilder
         Debug.Log("[SCENE] " + text);
         try
         {
-            System.IO.Directory.CreateDirectory("renders");
-            System.IO.File.AppendAllText("renders/build-notes.txt", "[SCENE] " + text + "\n");
+            string dir = System.IO.Path.Combine(Application.dataPath, "../renders");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "build-notes.txt"), "[SCENE] " + text + "\n");
         }
         catch (System.Exception e)
         {

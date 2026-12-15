@@ -23,7 +23,18 @@ using UnityEngine;
         {
             string full = path;
             if (!File.Exists(full)) full = Path.Combine(Application.dataPath, "Models/loco_final.obj");
-            if (!File.Exists(full)) return null;
+            if (!File.Exists(full))
+            {
+                Debug.Log("[SCENE] loco OBJ not found at either " + path + " or " + full);
+                return null;
+            }
+            Debug.Log("[SCENE] loco OBJ reading " + full + " (" + new FileInfo(full).Length + " bytes)");
+            try { return Parse(full, scale); }
+            catch (System.Exception e) { Debug.Log("[SCENE] loco OBJ parse threw: " + e); return null; }
+        }
+
+        static GameObject Parse(string full, float scale)
+        {
 
             var positions = new List<Vector3>();
             var groupNames = new List<string>();

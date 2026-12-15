@@ -7,7 +7,7 @@ DEST="Assets/Textures"
 mkdir -p "$DEST"
 TMP=$(mktemp -d)
 
-ASSETS="Concrete034 Gravel043 PaintedMetal004 Metal027 Planks009 Plaster001 Ground037"
+ASSETS="Concrete034 Gravel043 PaintedMetal004 Metal027 Planks009 Plaster001 Ground037 Rust004 Gravel023"
 
 for id in $ASSETS; do
   if [ -d "$DEST/$id" ] && [ -n "$(ls -A "$DEST/$id" 2>/dev/null)" ]; then

@@ -97,7 +97,13 @@ xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PR
   -executeMethod RenderShots.RenderAll -force-glcore -logFile "$LOG_DIR/render.log" || {
   echo "render step failed; tail:"; tail -40 "$LOG_DIR/render.log"; }
 grep -E "^\[RENDER\]" "$LOG_DIR/render.log" || true
-if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/*.png renders/ 2>/dev/null; ls -l renders || true; fi
+if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/* renders/ 2>/dev/null; ls -l renders || true; fi
+# the scene log travels with the frames, so a build answers its own questions
+if [ -f "$LOG_DIR/scene.log" ]; then
+  mkdir -p renders
+  grep -E "^\[SCENE\]|Exception|error CS" "$LOG_DIR/scene.log" | tail -300 > renders/scene-log.txt || true
+  echo "scene-log lines: $(wc -l < renders/scene-log.txt)"
+fi
 
 if [ -n "${SKIP_APK:-}" ]; then
   echo "== build apk skipped (SKIP_APK set) =="
