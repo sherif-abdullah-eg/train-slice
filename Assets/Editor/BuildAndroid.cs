@@ -1,0 +1,137 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// Headless Android build for the Cairo-Alexandria vertical slice proof.
+// Unity -batchmode -nographics -quit -projectPath <p> -executeMethod BuildAndroid.Build
+public static class BuildAndroid
+{
+    const string ScenePath = "Assets/Scenes/Main.unity";
+    const string OutputDir = "build";
+    const string ApkPath = "build/TrainSlice.apk";
+    const string BundleId = "com.instinct.trainslice";
+
+    public static void Build()
+    {
+        int exitCode = 0;
+        try
+        {
+            Debug.Log("[BUILD] Unity " + Application.unityVersion + " on " + Application.platform);
+            Debug.Log("[BUILD] Android support present: " + BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android));
+
+            EnsureScene();
+            ConfigurePlayer();
+            ConfigureSigning();
+
+            Directory.CreateDirectory(OutputDir);
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = ApkPath,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildSummary summary = report.summary;
+            Debug.Log("[BUILD] result=" + summary.result
+                      + " bytes=" + summary.totalSize
+                      + " errors=" + summary.totalErrors
+                      + " warnings=" + summary.totalWarnings
+                      + " seconds=" + summary.totalTime.TotalSeconds);
+
+            if (summary.result != BuildResult.Succeeded) exitCode = 1;
+            else if (!File.Exists(ApkPath))
+            {
+                Debug.LogError("[BUILD] build reported success but " + ApkPath + " is missing");
+                exitCode = 1;
+            }
+            else
+            {
+                Debug.Log("[BUILD] APK at " + Path.GetFullPath(ApkPath) + " (" + new FileInfo(ApkPath).Length + " bytes)");
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[BUILD] threw: " + e);
+            exitCode = 1;
+        }
+
+        EditorApplication.Exit(exitCode);
+    }
+
+    static void EnsureScene()
+    {
+        Directory.CreateDirectory("Assets/Scenes");
+
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var cameraGo = new GameObject("Main Camera");
+        cameraGo.tag = "MainCamera";
+        var camera = cameraGo.AddComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.Skybox;
+        cameraGo.transform.position = new Vector3(0f, 2.5f, -6f);
+        cameraGo.transform.rotation = Quaternion.Euler(12f, 0f, 0f);
+
+        var lightGo = new GameObject("Directional Light");
+        var light = lightGo.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.1f;
+        lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Ground";
+        ground.transform.localScale = new Vector3(3f, 1f, 3f);
+
+        var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cube.name = "ProofCube";
+        cube.transform.position = new Vector3(0f, 0.5f, 0f);
+        cube.AddComponent<Spin>();
+
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        Debug.Log("[BUILD] scene written to " + ScenePath);
+    }
+
+    static void ConfigurePlayer()
+    {
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
+        PlayerSettings.productName = "TrainSlice";
+        PlayerSettings.companyName = "Instinct";
+        PlayerSettings.bundleVersion = "0.1.0";
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.Mono2x);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
+        Debug.Log("[BUILD] player configured: " + BundleId + " mono/ARM64");
+    }
+
+    static void ConfigureSigning()
+    {
+        string keystore = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_PATH");
+        string storePass = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_PASS");
+        string alias = Environment.GetEnvironmentVariable("ANDROID_KEYALIAS_NAME");
+        string aliasPass = Environment.GetEnvironmentVariable("ANDROID_KEYALIAS_PASS");
+
+        if (string.IsNullOrEmpty(keystore) || !File.Exists(keystore))
+        {
+            Debug.LogWarning("[BUILD] no keystore supplied, building with the debug signature");
+            PlayerSettings.Android.useCustomKeystore = false;
+            return;
+        }
+
+        PlayerSettings.Android.useCustomKeystore = true;
+        PlayerSettings.Android.keystoreName = keystore;
+        PlayerSettings.Android.keystorePass = storePass;
+        PlayerSettings.Android.keyaliasName = alias;
+        PlayerSettings.Android.keyaliasPass = aliasPass;
+        Debug.Log("[BUILD] signing with " + Path.GetFileName(keystore) + " alias " + alias);
+    }
+}
