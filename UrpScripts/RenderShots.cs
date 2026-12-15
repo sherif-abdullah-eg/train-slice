@@ -38,6 +38,7 @@ public static class RenderShots
             QualitySettings.renderPipeline = null;
             ConvertMaterialsToStandard();
             ApplyBuiltInLighting();
+            ForceGreyProbe();
 
             Directory.CreateDirectory(OutDir);
             Camera cam = Camera.main;
@@ -162,6 +163,34 @@ public static class RenderShots
         }
 
         Debug.Log("[RENDER] converted " + converted.Count + " materials for the built-in capture");
+    }
+
+    // Diagnostic: the deck, ballast and ground render white no matter what light is removed.
+    // Forcing them to a plain mid-grey Standard material separates the material path from
+    // the capture path: grey here means the textures or their import are at fault.
+    static void ForceGreyProbe()
+    {
+        var standard = Shader.Find("Standard");
+        if (standard == null) return;
+
+        var grey = new Material(standard);
+        grey.name = "GreyProbe";
+        grey.SetColor("_Color", new Color(0.45f, 0.45f, 0.45f));
+        grey.SetFloat("_Glossiness", 0.1f);
+        grey.SetFloat("_Metallic", 0f);
+
+        int forced = 0;
+        foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            string n = renderer.gameObject.name;
+            if (n.Contains("Deck") || n.Contains("Ballast") || n.Contains("Ground") || n.Contains("Fascia"))
+            {
+                renderer.sharedMaterial = grey;
+                forced++;
+            }
+        }
+
+        Debug.Log("[RENDER] grey probe applied to " + forced + " surfaces");
     }
 
     static void ApplyBuiltInLighting()
