@@ -435,6 +435,57 @@ public static class SceneBuilder
         }
     }
 
+    static GameObject locoPrototype;
+    static bool locoPrototypeTried;
+
+    // Builds the loco once and reuses it. The OBJ is parsed straight off disk, which does not
+    // depend on Unity's model importer having picked the asset up.
+    static GameObject LocoPrototype()
+    {
+        if (locoPrototypeTried) return locoPrototype;
+        locoPrototypeTried = true;
+
+        locoPrototype = LocoObjLoader.Build("Assets/Models/loco_final.obj", 1f);
+        if (locoPrototype == null)
+        {
+            var asset = LoadLocoAsset();
+            if (asset != null) locoPrototype = (GameObject)UnityEngine.Object.Instantiate(asset);
+        }
+
+        Note("loco prototype " + (locoPrototype != null ? "BUILT" : "MISSING") +
+             " | obj at cwd path = " + System.IO.File.Exists("Assets/Models/loco_final.obj") +
+             " | obj in project = " + System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "Models/loco_final.obj")) +
+             " | fbx in project = " + System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "Models/loco_final.fbx")) +
+             " | asset database entries matching loco = " + CountAssetPaths("loco"));
+        return locoPrototype;
+    }
+
+    static int CountAssetPaths(string fragment)
+    {
+        int n = 0;
+        var paths = AssetDatabase.GetAllAssetPaths();
+        for (int i = 0; i < paths.Length; i++)
+        {
+            if (paths[i].ToLowerInvariant().Contains(fragment)) n++;
+        }
+        return n;
+    }
+
+    // Anything written here is committed with the frames, so a build answers its own questions.
+    static void Note(string text)
+    {
+        Debug.Log("[SCENE] " + text);
+        try
+        {
+            System.IO.Directory.CreateDirectory("renders");
+            System.IO.File.AppendAllText("renders/build-notes.txt", "[SCENE] " + text + "\n");
+        }
+        catch (System.Exception e)
+        {
+            Debug.Log("[SCENE] note write failed: " + e.Message);
+        }
+    }
+
     static GameObject LoadLocoAsset()
     {
         string[] paths = { "Assets/Models/loco_final.obj", "Assets/Models/loco_final.fbx" };
@@ -479,17 +530,17 @@ public static class SceneBuilder
         var root = new GameObject("Train at " + centreX.ToString("0.0"));
 
         // The scanned ENR diesel, cleaned up and made double-ended, when it is in the project.
-        var locoAsset = LoadLocoAsset();
-        if (locoAsset != null)
+        var prototype = LocoPrototype();
+        if (prototype != null)
         {
-            var loco = (GameObject)UnityEngine.Object.Instantiate(locoAsset);
+            var loco = (GameObject)UnityEngine.Object.Instantiate(prototype);
             loco.name = "Loco " + centreX.ToString("0.0");
             loco.transform.SetParent(root.transform, false);
             loco.transform.localPosition = new Vector3(centreX, 0.02f, 6f + offsetZ);
             loco.transform.localRotation = Quaternion.identity;
         }
 
-        if (locoAsset == null)
+        if (prototype == null)
         {
         Box("Loco body", new Vector3(centreX, 2.55f, 6f + offsetZ), new Vector3(3.0f, 3.1f, 19f), "TrainRed", new Vector2(1f, 6f), root.transform);
         Box("Loco skirt", new Vector3(centreX, 0.95f, 6f + offsetZ), new Vector3(3.05f, 1.1f, 19f), "TrainSilver", new Vector2(1f, 6f), root.transform);
