@@ -101,16 +101,24 @@ public static class LookSetup
         volume.profile = profile;
     }
 
+    static void AddFill(string name, float intensity, Color colour, Vector3 euler)
+    {
+        var go = new GameObject(name);
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = intensity;
+        light.color = colour;
+        light.shadows = LightShadows.None;
+        go.transform.rotation = Quaternion.Euler(euler);
+    }
+
     static void AddInteriorLights()
     {
-        // Diffuse skylight through the glazing: a soft overhead fill with no shadows.
-        var fillGo = new GameObject("Skylight fill");
-        var fill = fillGo.AddComponent<Light>();
-        fill.type = LightType.Directional;
-        fill.intensity = 5.0f;
-        fill.color = new Color(0.86f, 0.91f, 1f);
-        fill.shadows = LightShadows.None;
-        fillGo.transform.rotation = Quaternion.Euler(88f, 12f, 0f);
+        // Fake bounce light: without baked GI the shed interior needs shadowless fills.
+        AddFill("Skylight fill (down)", 3.2f, new Color(0.86f, 0.91f, 1f), new Vector3(88f, 12f, 0f));
+        AddFill("Fill from open end", 2.1f, new Color(1f, 0.96f, 0.90f), new Vector3(28f, 180f, 0f));
+        AddFill("Fill from facade end", 1.5f, new Color(0.90f, 0.94f, 1f), new Vector3(26f, 0f, 0f));
+        AddFill("Fill across platforms", 1.8f, new Color(0.95f, 0.96f, 1f), new Vector3(20f, 270f, 0f));
 
         for (float z = -90f; z <= 60f; z += 20f)
         {

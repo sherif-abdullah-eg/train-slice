@@ -69,7 +69,7 @@ public static class SceneBuilder
         sun.color = new Color(1f, 0.95f, 0.86f);
         sun.shadows = LightShadows.Soft;
         sun.shadowStrength = 0.85f;
-        sunGo.transform.rotation = Quaternion.Euler(52f, -34f, 0f);
+        sunGo.transform.rotation = Quaternion.Euler(38f, 95f, 0f);
         RenderSettings.sun = sun;
     }
 
