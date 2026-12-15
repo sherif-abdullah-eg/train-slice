@@ -159,7 +159,7 @@ public static class LookSetup
         probe.refreshMode = ReflectionProbeRefreshMode.EveryFrame;
         probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
         probe.resolution = 128;
-        probe.size = new Vector3(Span, 22f, TrackLength + 40f);
+        probe.size = new Vector3(58f, 22f, 240f);
         probe.importance = 2;
         probe.clearFlags = ReflectionProbeClearFlags.Skybox;
     }
