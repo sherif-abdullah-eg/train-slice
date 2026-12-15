@@ -54,15 +54,15 @@ public static class RenderShots
 
             Vector3[] positions =
             {
-                new Vector3(-9.4f, 1.95f, -88f),
-                new Vector3(5.2f, 2.3f, -46f),
-                new Vector3(-2.3f, 3.4f, 62f)
+                new Vector3(-6.9f, 3.05f, -86f),
+                new Vector3(4.6f, 3.1f, -40f),
+                new Vector3(0f, 9.0f, 58f)
             };
             Vector3[] targets =
             {
-                new Vector3(-2.3f, 3.4f, 45f),
-                new Vector3(-6.9f, 3.0f, 25f),
-                new Vector3(-2.3f, 4.0f, -40f)
+                new Vector3(-3.5f, 4.2f, 40f),
+                new Vector3(-6.0f, 4.0f, 30f),
+                new Vector3(-2.0f, 5.0f, -30f)
             };
 
             for (int i = 0; i < positions.Length; i++)
@@ -166,7 +166,7 @@ public static class RenderShots
     static void ApplyBuiltInLighting()
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.62f, 0.66f, 0.72f);
+        RenderSettings.ambientLight = new Color(0.30f, 0.33f, 0.38f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
@@ -177,17 +177,17 @@ public static class RenderShots
         var sun = RenderSettings.sun;
         if (sun != null)
         {
-            sun.intensity = 1.6f;
+            sun.intensity = 0.85f;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
         }
 
-        AddBuiltInFill("Capture fill down", 0.55f, new Vector3(85f, 10f, 0f));
-        AddBuiltInFill("Capture fill front", 0.45f, new Vector3(30f, 180f, 0f));
-        AddBuiltInFill("Capture fill side", 0.35f, new Vector3(22f, 285f, 0f));
+        AddBuiltInFill("Capture fill down", 0.22f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.18f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.14f, new Vector3(22f, 285f, 0f));
 
         var sky = RenderSettings.skybox;
-        if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 1.0f);
+        if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);
     }
 
     static void AddBuiltInFill(string name, float intensity, Vector3 euler)
