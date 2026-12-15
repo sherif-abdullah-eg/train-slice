@@ -51,11 +51,12 @@ public static class MaterialLibrary
         { "RoofBlue",     new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.15f, 0.34f, 0.60f), Smoothness = 0.35f, Metallic = 0.10f, DefaultTiling = new Vector2(6f, 6f) } },
         { "BrickPale",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.72f, 0.54f, 0.44f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
         { "BrickDark",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.40f, 0.25f, 0.21f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
-        { "TreeLeaf",     new Surface { TextureId = "Planks009",       Tint = new Color(0.24f, 0.33f, 0.19f), Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 3f) } },
+        { "TreeLeaf",     new Surface { TextureId = "Planks009",       Tint = new Color(0.21f, 0.26f, 0.14f), Smoothness = 0.12f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 3f) } },
+        { "GableGlass",   new Surface { TextureId = null,              Tint = new Color(0.52f, 0.60f, 0.64f, 0.55f), Smoothness = 0.9f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
         { "Asphalt",      new Surface { TextureId = "Concrete034",     Tint = new Color(0.21f, 0.21f, 0.22f), Smoothness = 0.20f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 6f) } },
         { "PlatformPaver", new Surface { TextureId = "Concrete034",    Tint = new Color(0.68f, 0.67f, 0.64f), Smoothness = 0.28f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 40f) } },
         { "EdgeStone",    new Surface { TextureId = "Concrete034",     Tint = new Color(0.36f, 0.36f, 0.36f), Smoothness = 0.25f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 40f) } },
-        { "ShedSteel",    new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.82f, 0.80f, 0.72f), Smoothness = 0.35f, Metallic = 0.05f, DefaultTiling = new Vector2(1f, 6f) } },
+        { "ShedSteel",    new Surface { TextureId = "Metal027",        Tint = new Color(0.80f, 0.79f, 0.75f), Smoothness = 0.35f, Metallic = 0.15f, DefaultTiling = new Vector2(1f, 6f) } },
         { "PanelConcrete",new Surface { TextureId = "Concrete034",     Tint = new Color(0.66f, 0.63f, 0.57f), Smoothness = 0.22f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 1f) } }
     };
 

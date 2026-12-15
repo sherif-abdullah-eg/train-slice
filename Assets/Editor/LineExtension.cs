@@ -994,10 +994,20 @@ public static class LineExtension
                 float along = s + (Mathf.Abs(seed >> 9) % 100) * 0.08f;
                 var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
                 var basePos = new Vector3(X(along), 0f, Z(along)) + across * (12.4f * side);
-                float h = 4.5f + Mathf.Abs(seed >> 5) % 5;
-                trunks.Box(basePos + Vector3.up * h * 0.35f, 0f, new Vector3(0.38f, h * 0.7f, 0.38f), Vector2.one);
-                canopy.Sphere(basePos + Vector3.up * (h * 0.92f), 2.1f + Mathf.Abs(seed >> 11) % 90 * 0.008f);
-                canopy.Sphere(basePos + Vector3.up * (h * 1.16f) + across * 0.5f, 1.5f);
+                // Uneven, clustered planting: some singles, some clumps of two or three.
+                int clump = 1 + Mathf.Abs(seed >> 13) % 3;
+                for (int k = 0; k < clump; k++)
+                {
+                    seed = seed * 1103515245 + 12345;
+                    float jitterAlong = k == 0 ? 0f : (Mathf.Abs(seed >> 3) % 100) * 0.06f - 3f;
+                    float jitterAcross = k == 0 ? 0f : (Mathf.Abs(seed >> 7) % 100) * 0.05f - 2.5f;
+                    var spot = basePos + across * jitterAcross + Vector3.forward * jitterAlong;
+                    float h = 3.4f + Mathf.Abs(seed >> 5) % 60 * 0.11f;
+                    float spread = 1.3f + Mathf.Abs(seed >> 11) % 55 * 0.026f;
+                    trunks.Box(spot + Vector3.up * h * 0.35f, 0f, new Vector3(0.30f + spread * 0.05f, h * 0.7f, 0.30f + spread * 0.05f), Vector2.one);
+                    canopy.Sphere(spot + Vector3.up * (h * 0.90f), spread);
+                    canopy.Sphere(spot + Vector3.up * (h * 0.90f + spread * 0.55f) + across * (spread * 0.35f), spread * 0.72f);
+                }
             }
         }
         trunks.Commit("Tree trunks", "Timber", Vector2.one, parent);

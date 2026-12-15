@@ -271,22 +271,22 @@ public static class SceneBuilder
         {
             float x1 = (i / (float)panes * 2f - 1f) * half;
             float x2 = ((i + 1f) / panes * 2f - 1f) * half;
-            string material = (i % 4 == 0 || i % 4 == 1) ? "GableAmber" : "GableBlue";
+            string material = "GableGlass";
             FacadePane(facade.transform, "Tinted gable pane", new Vector3(x1, beamY, z), new Vector3(x2, beamY, z),
                 new Vector3(x2, RoofY(x2), z), new Vector3(x1, RoofY(x1), z), material);
             FacadeBeam(facade.transform, "Gable mullion", new Vector3(x1, beamY,z + 0.04f),
-                new Vector3(x1,RoofY(x1),z + 0.04f), 0.09f, "BlueEnamel");
+                new Vector3(x1,RoofY(x1),z + 0.04f), 0.09f, "ShedSteel");
         }
         var peak = new Vector3(0f, ridgeY, z + 0.1f);
-        FacadeBeam(facade.transform, "Left roof rake", new Vector3(-half,eavesY,z + 0.1f), peak, 0.25f, "BlueEnamel");
-        FacadeBeam(facade.transform, "Right roof rake", peak, new Vector3(half,eavesY,z + 0.1f), 0.25f, "BlueEnamel");
-        FacadeBeam(facade.transform, "Upper lattice sill", new Vector3(-half,beamY,z), new Vector3(half,beamY,z), 0.18f, "BlueEnamel");
-        FacadeBeam(facade.transform, "Lower lattice sill", new Vector3(-half,beamY - 0.8f,z), new Vector3(half,beamY - 0.8f,z), 0.18f, "BlueEnamel");
+        FacadeBeam(facade.transform, "Left roof rake", new Vector3(-half,eavesY,z + 0.1f), peak, 0.25f, "ShedSteel");
+        FacadeBeam(facade.transform, "Right roof rake", peak, new Vector3(half,eavesY,z + 0.1f), 0.25f, "ShedSteel");
+        FacadeBeam(facade.transform, "Upper lattice sill", new Vector3(-half,beamY,z), new Vector3(half,beamY,z), 0.18f, "ShedSteel");
+        FacadeBeam(facade.transform, "Lower lattice sill", new Vector3(-half,beamY - 0.8f,z), new Vector3(half,beamY - 0.8f,z), 0.18f, "ShedSteel");
         for (float x = -half; x < half; x += 1.55f)
         {
             float end = Mathf.Min(half, x + 1.55f);
-            FacadeBeam(facade.transform,"Lattice diagonal",new Vector3(x,beamY-0.8f,z), new Vector3(end,beamY,z), 0.075f,"BlueEnamel");
-            FacadeBeam(facade.transform,"Lattice diagonal",new Vector3(x,beamY,z), new Vector3(end,beamY-0.8f,z), 0.075f,"BlueEnamel");
+            FacadeBeam(facade.transform,"Lattice diagonal",new Vector3(x,beamY-0.8f,z), new Vector3(end,beamY,z), 0.075f,"ShedSteel");
+            FacadeBeam(facade.transform,"Lattice diagonal",new Vector3(x,beamY,z), new Vector3(end,beamY-0.8f,z), 0.075f,"ShedSteel");
         }
         GlazedFan(facade.transform, new Vector3(0f,beamY + 0.05f,z + 0.18f), 5.25f, 4.05f, false);
         GlazedFan(facade.transform, new Vector3(0f,beamY + 5.46f,z + 0.18f), 1.34f, 1.34f, true);
@@ -302,10 +302,10 @@ public static class SceneBuilder
         {
             float a = i * Mathf.PI * (full ? 2f : 1f) / segments;
             float b = (i+1) * Mathf.PI * (full ? 2f : 1f) / segments;
-            FacadePane(parent,"Blue fanlight glass", center, Point(a,1f), Point(b,1f), center, "GableDeepBlue");
-            FacadeBeam(parent,"Blue arch ring", Point(a,1f) + Vector3.forward * 0.025f, Point(b,1f) + Vector3.forward * 0.025f, 0.10f, "BlueEnamel");
-            FacadeBeam(parent,"Concentric grille", Point(a,0.60f) + Vector3.forward * 0.025f, Point(b,0.60f) + Vector3.forward * 0.025f, 0.052f, "BlueEnamel");
-            if (i%2==0) FacadeBeam(parent,"Radial grille",center + Vector3.forward * 0.025f,Point(a,1f) + Vector3.forward * 0.025f,0.045f,"BlueEnamel");
+            FacadePane(parent,"Fanlight glass", center, Point(a,1f), Point(b,1f), center, "GableGlass");
+            FacadeBeam(parent,"Blue arch ring", Point(a,1f) + Vector3.forward * 0.025f, Point(b,1f) + Vector3.forward * 0.025f, 0.10f, "ShedSteel");
+            FacadeBeam(parent,"Concentric grille", Point(a,0.60f) + Vector3.forward * 0.025f, Point(b,0.60f) + Vector3.forward * 0.025f, 0.052f, "ShedSteel");
+            if (i%2==0) FacadeBeam(parent,"Radial grille",center + Vector3.forward * 0.025f,Point(a,1f) + Vector3.forward * 0.025f,0.045f,"ShedSteel");
         }
     }
 
@@ -447,6 +447,19 @@ public static class SceneBuilder
     {
         var root = new GameObject("Train at " + centreX.ToString("0.0"));
 
+        // The scanned ENR diesel, cleaned up and made double-ended, when it is in the project.
+        var locoAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/loco_final.fbx");
+        if (locoAsset != null)
+        {
+            var loco = (GameObject)UnityEngine.Object.Instantiate(locoAsset);
+            loco.name = "Loco " + centreX.ToString("0.0");
+            loco.transform.SetParent(root.transform, false);
+            loco.transform.localPosition = new Vector3(centreX, 0.18f, 6f + offsetZ);
+            loco.transform.localRotation = Quaternion.identity;
+        }
+
+        if (locoAsset == null)
+        {
         Box("Loco body", new Vector3(centreX, 2.55f, 6f + offsetZ), new Vector3(3.0f, 3.1f, 19f), "TrainRed", new Vector2(1f, 6f), root.transform);
         Box("Loco skirt", new Vector3(centreX, 0.95f, 6f + offsetZ), new Vector3(3.05f, 1.1f, 19f), "TrainSilver", new Vector2(1f, 6f), root.transform);
         Box("Loco nose", new Vector3(centreX, 1.9f, 15.8f + offsetZ), new Vector3(2.7f, 2.2f, 1.6f), "TrainRed", new Vector2(1f, 1f), root.transform);
@@ -463,6 +476,7 @@ public static class SceneBuilder
         Box("Handrail R", new Vector3(centreX + 1.53f, 2.6f, 12f + offsetZ), new Vector3(0.05f, 0.05f, 8f), "YellowSteel", new Vector2(1f, 4f), root.transform);
         Box("Headlight L", new Vector3(centreX - 0.72f, 3.95f, 16.15f + offsetZ), new Vector3(0.3f, 0.3f, 0.12f), "LampGlow", new Vector2(1f, 1f), root.transform);
         Box("Headlight R", new Vector3(centreX + 0.72f, 3.95f, 16.15f + offsetZ), new Vector3(0.3f, 0.3f, 0.12f), "LampGlow", new Vector2(1f, 1f), root.transform);
+        }
 
         for (int i = 0; i < 3; i++)
         {
