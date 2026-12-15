@@ -68,7 +68,8 @@ public static class RenderShots
                 LineExtension.PointOnLine(2450f, 1, 3.6f),
                 new Vector3(-3.5f, 3.0f, -34f),
                 new Vector3(-3.5f, 3.2f, 75f),
-                LineExtension.PointOnLine(6660f, -1, 3.2f) + new Vector3(-5.2f, 0f, 0f)
+                LineExtension.PointOnLine(6660f, -1, 3.2f) + new Vector3(-5.2f, 0f, 0f),
+                new Vector3(LineExtension.X(640f) - 108f, 4.2f, LineExtension.Z(640f))
             };
             Vector3[] targets =
             {
@@ -79,7 +80,8 @@ public static class RenderShots
                 LineExtension.PointOnLine(2800f, 1, 2.4f),
                 new Vector3(LineExtension.YardStartX + 15f, 4.0f, 170f),
                 new Vector3(centre, 4.4f, 64f),
-                LineExtension.PointOnLine(6900f, -1, 2.6f)
+                LineExtension.PointOnLine(6900f, -1, 2.6f),
+                new Vector3(LineExtension.X(500f) - 78f, 3.4f, LineExtension.Z(500f))
             };
 
             for (int i = 0; i < positions.Length; i++)
