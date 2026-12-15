@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 // Renders PNG frames from the Main scene without a phone.
 // Runs under a virtual display: xvfb-run -a Unity -batchmode -executeMethod RenderShots.RenderAll -force-glcore
@@ -25,14 +26,6 @@ public static class RenderShots
                 return;
             }
 
-            // Camera.Render() is ignored while a scriptable render pipeline is active,
-            // so frames are captured on the built-in pipeline. Builds keep URP.
-            if (GraphicsSettings.defaultRenderPipeline != null)
-            {
-                Debug.Log("[RENDER] temporarily clearing the render pipeline asset for capture");
-                GraphicsSettings.defaultRenderPipeline = null;
-            }
-
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             Directory.CreateDirectory(OutDir);
 
@@ -50,22 +43,22 @@ public static class RenderShots
 
             Vector3[] positions =
             {
-                new Vector3(0f, 2.5f, -6f),
-                new Vector3(5.5f, 3.2f, -4.5f),
-                new Vector3(-5.5f, 2.2f, 5.5f)
+                new Vector3(-5.2f, 2.2f, -26f),
+                new Vector3(6.5f, 4.5f, -34f),
+                new Vector3(-14f, 9f, -40f)
             };
             Vector3[] targets =
             {
-                new Vector3(0f, 0.6f, 0f),
-                new Vector3(0f, 0.6f, 0f),
-                new Vector3(0f, 0.6f, 0f)
+                new Vector3(-2f, 1.8f, 4f),
+                new Vector3(-2f, 2.2f, -6f),
+                new Vector3(-2f, 1.5f, -4f)
             };
 
             for (int i = 0; i < positions.Length; i++)
             {
                 cam.transform.position = positions[i];
                 cam.transform.LookAt(targets[i]);
-                cam.Render();
+                RenderOnce(cam, rt);
 
                 RenderTexture.active = rt;
                 var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
@@ -89,5 +82,23 @@ public static class RenderShots
         }
 
         EditorApplication.Exit(exitCode);
+    }
+
+    static void RenderOnce(Camera cam, RenderTexture rt)
+    {
+        if (GraphicsSettings.defaultRenderPipeline != null)
+        {
+            var request = new UniversalRenderPipeline.SingleCameraRequest();
+            request.destination = rt;
+            if (RenderPipeline.SupportsRenderRequest(cam, request))
+            {
+                RenderPipeline.SubmitRenderRequest(cam, request);
+                return;
+            }
+            Debug.LogWarning("[RENDER] URP does not support SingleCameraRequest on this camera");
+        }
+
+        cam.targetTexture = rt;
+        cam.Render();
     }
 }

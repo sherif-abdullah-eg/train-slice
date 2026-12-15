@@ -69,6 +69,12 @@ public static class BuildAndroid
     static void EnsureScene()
     {
         Directory.CreateDirectory("Assets/Scenes");
+        if (File.Exists(ScenePath))
+        {
+            Debug.Log("[BUILD] keeping existing scene " + ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            return;
+        }
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
