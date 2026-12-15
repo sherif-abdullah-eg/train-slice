@@ -107,6 +107,12 @@ public static class BuildAndroid
 
     static void ConfigurePlayer()
     {
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+        {
+            Debug.Log("[BUILD] switching active build target to Android");
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+        }
+
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
         PlayerSettings.productName = "TrainSlice";
         PlayerSettings.companyName = "Instinct";

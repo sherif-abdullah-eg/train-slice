@@ -62,10 +62,20 @@ echo "== create URP pipeline asset =="
   echo "URP asset step failed; tail:"; tail -40 "$LOG_DIR/urp-asset.log"; }
 grep -E "URP pipeline asset created|URP asset creation failed" "$LOG_DIR/urp-asset.log" || true
 
+echo "== build materials =="
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod MaterialLibrary.BuildAll -logFile "$LOG_DIR/mats.log" || {
+  echo "material build failed; tail:"; tail -40 "$LOG_DIR/mats.log"; }
+grep -E "^\[MATS\]" "$LOG_DIR/mats.log" || true
+
 echo "== build scene =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod SceneBuilder.Build -logFile "$LOG_DIR/scene.log" || {
   echo "scene build failed; tail:"; tail -60 "$LOG_DIR/scene.log"; exit 7; }
 grep -E "^\[SCENE\]" "$LOG_DIR/scene.log" || true
+
+echo "== look: sky, post, lighting =="
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod LookSetup.Apply -logFile "$LOG_DIR/look.log" || {
+  echo "look setup failed; tail:"; tail -40 "$LOG_DIR/look.log"; }
+grep -E "^\[LOOK\]" "$LOG_DIR/look.log" || true
 
 echo "== render frames =="
 if ! command -v xvfb-run >/dev/null 2>&1; then
