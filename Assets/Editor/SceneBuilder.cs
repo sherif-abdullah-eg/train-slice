@@ -518,6 +518,9 @@ public static class SceneBuilder
         return null;
     }
 
+    // NOT CALLED. Nothing calls BuildTrains, so nothing in this method or in BuildTrain ever
+    // runs. Rolling stock is placed by RollingStockProps.Build from SceneBuilder.Build. See
+    // NOTES.md before changing anything here.
     static void BuildTrains()
     {
         BuildTrain(TrackX(0), 0f);
