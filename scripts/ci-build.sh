@@ -49,14 +49,18 @@ mkdir -p "$PROJECT/Assets"
 cp -r Assets/. "$PROJECT/Assets/"
 
 echo "== add URP =="
-"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod ProjectSetup.AddUrp -nographics -logFile "$LOG_DIR/urp-add.log" || {
+"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod AddUrp.Run -nographics -logFile "$LOG_DIR/urp-add.log" || {
   echo "URP add failed; tail:"; tail -60 "$LOG_DIR/urp-add.log"; exit 4; }
-grep -E "URP package resolved|URP package add failed" "$LOG_DIR/urp-add.log" || true
+grep -E "URP resolved|URP add failed" "$LOG_DIR/urp-add.log" || true
+
+echo "== add URP-dependent scripts =="
+mkdir -p "$PROJECT/Assets/Editor"
+cp UrpScripts/*.cs "$PROJECT/Assets/Editor/" && ls "$PROJECT/Assets/Editor/"
 
 echo "== create URP pipeline asset =="
-"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod ProjectSetup.CreateUrpAsset -nographics -logFile "$LOG_DIR/urp-asset.log" || {
+"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod UrpSetup.CreateUrpAsset -nographics -logFile "$LOG_DIR/urp-asset.log" || {
   echo "URP asset step failed; tail:"; tail -40 "$LOG_DIR/urp-asset.log"; }
-grep -E "URP pipeline asset|continuing on built-in" "$LOG_DIR/urp-asset.log" || true
+grep -E "URP pipeline asset created|URP asset creation failed" "$LOG_DIR/urp-asset.log" || true
 
 echo "== build scene =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod SceneBuilder.Build -logFile "$LOG_DIR/scene.log" || {

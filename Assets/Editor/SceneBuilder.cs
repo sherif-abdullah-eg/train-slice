@@ -4,7 +4,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 // Builds the Cairo-Alexandria vertical slice scene: double track, Ramses-style platform,
 // a loco and three coaches, in code, so it needs no hand-made assets.
