@@ -25,6 +25,10 @@ public static class UrpSetup
             pipelineAsset.supportsHDR = true;
             pipelineAsset.renderScale = 1f;
             pipelineAsset.shadowDistance = 220f;
+            pipelineAsset.maxAdditionalLightsCount = 8;
+            pipelineAsset.additionalLightsRenderingMode = LightRenderingMode.PerPixel;
+            pipelineAsset.supportsMainLightShadows = true;
+            pipelineAsset.supportsAdditionalLightShadows = false;
             AssetDatabase.CreateAsset(pipelineAsset, SettingsDir + "/URP-Pipeline.asset");
 
             GraphicsSettings.defaultRenderPipeline = pipelineAsset;

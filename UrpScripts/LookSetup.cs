@@ -66,7 +66,7 @@ public static class LookSetup
         RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.82f);
         RenderSettings.ambientEquatorColor = new Color(0.52f, 0.52f, 0.50f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.31f, 0.26f);
-        RenderSettings.ambientIntensity = 2.2f;
+        RenderSettings.ambientIntensity = 3.0f;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
     }
 
@@ -84,7 +84,7 @@ public static class LookSetup
         bloom.scatter.Override(0.62f);
 
         var grading = profile.Add<ColorAdjustments>(true);
-        grading.postExposure.Override(1.35f);
+        grading.postExposure.Override(1.6f);
         grading.contrast.Override(14f);
         grading.saturation.Override(8f);
 
@@ -120,7 +120,7 @@ public static class LookSetup
         AddFill("Fill from facade end", 1.5f, new Color(0.90f, 0.94f, 1f), new Vector3(26f, 0f, 0f));
         AddFill("Fill across platforms", 1.8f, new Color(0.95f, 0.96f, 1f), new Vector3(20f, 270f, 0f));
 
-        for (float z = -90f; z <= 60f; z += 20f)
+        for (float z = -90f; z <= 60f; z += 50f)
         {
             var go = new GameObject("Shed light " + z.ToString("0"));
             var light = go.AddComponent<Light>();
