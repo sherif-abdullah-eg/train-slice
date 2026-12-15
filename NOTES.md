@@ -33,3 +33,24 @@ start of the table.
 Only two railway stations exist on this stretch: Ramses and Shubra El Kheima. The stations
 between them (Massara, Al-Mezallat, Al-Khalafawy, Sainte Teresa, Koliet El-Zeraa) are Cairo
 Metro Line 2, about a kilometre west of the railway.
+
+## Art rules from the user, in his words
+
+Two rules govern every build from now on. They are his, not ours.
+
+1. Realistic 3D, never cartoon. Stylised low-poly packs are out, however convenient.
+2. Legibility. "قصدي الجرفيك و وضوح السكه": the graphics, and the track reading clearly.
+   The rail, the sleeper and the ballast must each be clearly separated and readable at cab
+   height, not three shades of the same grey blending into one mass.
+
+What rule 2 means in practice, as a checklist for the look pass:
+
+- Haze and fog stay light and far. Heavy haze is what made earlier frames read as a wash.
+  The horizon may fade; the track must stay crisp.
+- Tonal separation on the track: bright polished rail head, dark web, rusted foot, sleepers
+  clearly darker than the ballast, ballast stones readable as stones at eye level.
+- No noisy textures that turn to mush at distance. Detail at the scale the camera sees,
+  mip-mapped so it stays clean rather than sparkling.
+- Directional light with real shadows. Shadow is what gives the track its shape and stops
+  it reading flat.
+- The same rule everywhere: station, buildings, ground. Clean shapes, clear separation.

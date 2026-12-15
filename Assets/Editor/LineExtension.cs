@@ -10,8 +10,8 @@ using UnityEngine;
 // and every lineside feature is placed by its distance along that path. Changing Length, the
 // curve table, or the station position moves the whole line without rebuilding anything.
 //
-// Distance is approximate: Ramses to Shubra El Kheima is about 7 km of railway, to be
-// corrected against the reference video when it arrives.
+// The alignment is the real one, from OpenStreetMap: 7,663 m from Ramses to Shubra El
+// Kheima, sampled into OsmPath.cs. The grade comes from SRTM. Both are data, not guesses.
 public static class LineExtension
 {
     public const float Length = 7663f;        // Ramses to Shubra El Kheima, from the OSM alignment
@@ -197,6 +197,7 @@ public static class LineExtension
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = MaterialLibrary.Get(material, tiling);
+            Debug.Log("[SCENE] mesh " + name + ": " + verts.Count + " verts, y " + mesh.bounds.min.y.ToString("0.0") + ".." + mesh.bounds.max.y.ToString("0.0"));
             return go;
         }
     }
@@ -210,6 +211,7 @@ public static class LineExtension
         BuildGround(root.transform);
         BuildBallast(root.transform);
         for (int side = -1; side <= 1; side += 2) BuildTrack(root.transform, side);
+        BuildRealTrack(root.transform);
         BuildCableTrough(root.transform);
         BuildBoundaryWall(root.transform);
         BuildYardFan(root.transform);
@@ -285,8 +287,13 @@ public static class LineExtension
                 // corridor rises and falls with the line instead of sitting on one plane
                 if (side < 0)
                 {
-                    var form = PointOnLine(mid, 1, -0.22f);
-                    formation.Box(form, yaw, new Vector3(240f, 0.3f, Step + 0.6f), new Vector2(40f, 40f));
+                    var form = PointOnLine(mid, 1, -0.40f);
+                    formation.Box(form, yaw, new Vector3(120f, 0.24f, Step + 0.6f), new Vector2(30f, 30f));
+                    if (mid < 10f)
+                    {
+                        Debug.Log("[SCENE] ballast top y " + PointOnLine(mid, side, 0.31f).y.ToString("0.00") +
+                                  ", formation top y " + (form.y + 0.12f).ToString("0.00") + " at s=" + mid.ToString("0"));
+                    }
                 }
 
                 // weeds and rubbish caught at the toe of the ballast
@@ -310,6 +317,50 @@ public static class LineExtension
 
     // Sleepers at 0.6 m centres, square to the rail and bedded into the ballast, and rails
     // built as a real profile: rusty foot and web under a polished running surface.
+    // Chainages where the camera actually resolves rail detail: base plates, bolts, the rail
+    // section. Real modules go here and nowhere else, because they are 434 triangles a metre.
+    static readonly float[] DetailWindows = { 185f, 640f, 700f, 2450f, 6470f, 6660f };
+
+    static bool InDetailWindow(float s)
+    {
+        for (int i = 0; i < DetailWindows.Length; i++)
+        {
+            if (s >= DetailWindows[i] - 16f && s <= DetailWindows[i] + 152f) return true;
+        }
+        return false;
+    }
+
+    // Places the CC0 railway-track module (vinish.dev, CC BY 4.0) along the detail windows.
+    // Its rail head sits 0.40 m above its origin, ours at 0.548 m, so it is lifted by the
+    // difference; its own ballast then sits inside ours and never shows.
+    static void BuildRealTrack(Transform parent)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/rail_straight.fbx");
+        if (asset == null)
+        {
+            Debug.Log("[SCENE] real track module missing at Assets/Models/rail_straight.fbx");
+            return;
+        }
+        var root = new GameObject("Real track modules");
+        root.transform.SetParent(parent, false);
+        int placed = 0;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int w = 0; w < DetailWindows.Length; w++)
+            {
+                for (float s = DetailWindows[w] - 8f; s < DetailWindows[w] + 144f; s += 8f)
+                {
+                    var go = (GameObject)Object.Instantiate(asset);
+                    go.transform.SetParent(root.transform, false);
+                    go.transform.localPosition = PointOnLine(s + 4f, side, 0.148f);
+                    go.transform.localRotation = Quaternion.Euler(0f, HeadingDeg(s + 4f), 0f);
+                    placed++;
+                }
+            }
+        }
+        Debug.Log("[SCENE] real track modules placed: " + placed);
+    }
+
     static void BuildTrack(Transform parent, int side)
     {
         const float ballastTop = 0.34f;
@@ -324,7 +375,7 @@ public static class LineExtension
         int seed = 17;
         for (float s = 0f; s < Length + Overrun; s += 0.6f)
         {
-            if (OnWaterBridge(s)) continue;
+            if (OnWaterBridge(s) || InDetailWindow(s)) continue;
             seed = seed * 1103515245 + 12345;
             var p = PointOnLine(s, side, sleeperCentre);
             var size = new Vector3(2.6f, sleeperDepth, 0.26f);
@@ -343,7 +394,7 @@ public static class LineExtension
         const float railStep = 10f;
         for (float s = 0f; s < Length + Overrun; s += railStep)
         {
-            if (OnWaterBridge(s + railStep * 0.5f)) continue;
+            if (OnWaterBridge(s + railStep * 0.5f) || InDetailWindow(s + railStep * 0.5f)) continue;
             float mid = s + railStep * 0.5f;
             float h = Heading(mid);
             float yaw = h * Mathf.Rad2Deg;
