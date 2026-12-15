@@ -449,6 +449,7 @@ public static class SceneBuilder
 
         // The scanned ENR diesel, cleaned up and made double-ended, when it is in the project.
         var locoAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/loco_final.fbx");
+        Debug.Log("[SCENE] loco model at Assets/Models/loco_final.fbx: " + (locoAsset != null ? "loaded " + locoAsset.name : "NOT FOUND"));
         if (locoAsset != null)
         {
             var loco = (GameObject)UnityEngine.Object.Instantiate(locoAsset);
