@@ -69,7 +69,8 @@ public static class RenderShots
                 new Vector3(-3.5f, 3.0f, -34f),
                 new Vector3(-3.5f, 3.2f, 75f),
                 LineExtension.PointOnLine(6660f, -1, 3.2f) + new Vector3(-5.2f, 0f, 0f),
-                new Vector3(LineExtension.X(640f) - 108f, 4.2f, LineExtension.Z(640f))
+                LineExtension.PointOnLine(3200f, -1, 4.2f),
+                new Vector3(0f, 4.6f, -186f)
             };
             Vector3[] targets =
             {
@@ -81,7 +82,8 @@ public static class RenderShots
                 new Vector3(LineExtension.YardStartX + 15f, 4.0f, 170f),
                 new Vector3(centre, 4.4f, 64f),
                 LineExtension.PointOnLine(6900f, -1, 2.6f),
-                new Vector3(LineExtension.X(500f) - 78f, 3.4f, LineExtension.Z(500f))
+                LineExtension.PointOnLine(3520f, -1, 2.2f),
+                new Vector3(0f, 9.5f, -101f)
             };
 
             for (int i = 0; i < positions.Length; i++)
@@ -267,8 +269,10 @@ public static class RenderShots
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.87f, 0.81f, 0.71f);
-        RenderSettings.fogStartDistance = 70f;
-        RenderSettings.fogEndDistance = 1700f;
+        // Light haze, and only far away. The heavy fog is what made the corridor read as a
+        // wash; the user's rule is that the track stays crisp, so the fade starts late.
+        RenderSettings.fogStartDistance = 700f;
+        RenderSettings.fogEndDistance = 6500f;
 
         // The capture is not saved back to the scene. Isolate it from the existing URP light rig.
         var sun = RenderSettings.sun;
@@ -277,26 +281,28 @@ public static class RenderShots
         {
             if (light != sun && light.enabled) { light.enabled = false; disabled++; }
         }
+        // Reflection probes stay on: without them the shed steel and the glass go flat.
         foreach (var probe in UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
-            probe.enabled = false;
+            probe.enabled = true;
         QualitySettings.pixelLightCount = 6;
         Debug.Log($"[RENDER] disabled {disabled} scene lights before adding capture fills");
         if (sun != null)
         {
-            sun.intensity = 1.15f;
-            sun.color = new Color(1f, 0.92f, 0.78f);
+            sun.intensity = 1.55f;
+            sun.color = new Color(1f, 0.88f, 0.72f);
             sun.enabled = true;
             sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
+            sun.shadowStrength = 1f;
+            sun.transform.rotation = Quaternion.Euler(24f, 100f, 0f);
         }
 
-        AddBuiltInFill("Capture fill down", 0.59f, new Vector3(85f, 10f, 0f));
-        AddBuiltInFill("Capture fill front", 0.38f, new Vector3(30f, 180f, 0f));
-        AddBuiltInFill("Capture fill side", 0.28f, new Vector3(22f, 285f, 0f));
+        AddBuiltInFill("Capture fill down", 0.34f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.24f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.18f, new Vector3(22f, 285f, 0f));
 
         // Broad bounce from the platform and glazed ends, aimed at the faces that stayed dark.
-        AddBuiltInFill("Platform bounce east", 0.38f, new Vector3(-34f, 90f, 0f));
-        AddBuiltInFill("Platform bounce west", 0.48f, new Vector3(-32f, 270f, 0f));
+        AddBuiltInFill("Platform bounce east", 0.30f, new Vector3(-34f, 90f, 0f));
+        AddBuiltInFill("Platform bounce west", 0.36f, new Vector3(-32f, 270f, 0f));
 
         var sky = RenderSettings.skybox;
         if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.72f);

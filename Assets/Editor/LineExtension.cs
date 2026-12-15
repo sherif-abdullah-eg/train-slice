@@ -208,6 +208,7 @@ public static class LineExtension
     {
         BuildPath();
         var root = new GameObject("Line north to Shubra El Kheima");
+        LogTrackGeometry();
         BuildGround(root.transform);
         BuildBallast(root.transform);
         for (int side = -1; side <= 1; side += 2) BuildTrack(root.transform, side);
@@ -240,6 +241,38 @@ public static class LineExtension
         BuildOuterPlatforms(root.transform);
         BuildShubraStation(root.transform);
         Debug.Log("[SCENE] north extension: " + Length + " m, " + Crossings.Length + " level crossings, Shubra platforms at " + ShubraStart + "-" + ShubraEnd);
+    }
+
+    // Measures the two running lines instead of assuming they are parallel: separation and
+    // heading at intervals, plus the worst deviation from the nominal spacing.
+    static void LogTrackGeometry()
+    {
+        float minSep = 1e9f, maxSep = -1e9f, worstHeading = 0f;
+        for (float s = 0f; s <= Length; s += 50f)
+        {
+            var a = PointOnLine(s, -1, 0f);
+            var b = PointOnLine(s, 1, 0f);
+            float sep = Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+            if (s > ThroatLength)
+            {
+                minSep = Mathf.Min(minSep, sep);
+                maxSep = Mathf.Max(maxSep, sep);
+            }
+            if (s > 0f && s < ThroatLength)
+            {
+                var a2 = PointOnLine(s + 5f, -1, 0f);
+                var b2 = PointOnLine(s + 5f, 1, 0f);
+                float ha = Mathf.Atan2(a2.x - a.x, a2.z - a.z) * Mathf.Rad2Deg;
+                float hb = Mathf.Atan2(b2.x - b.x, b2.z - b.z) * Mathf.Rad2Deg;
+                worstHeading = Mathf.Max(worstHeading, Mathf.Abs(Mathf.DeltaAngle(ha, hb)));
+            }
+            if (Mathf.Abs(s % 500f) < 0.01f)
+                Debug.Log("[SCENE] geometry s=" + s.ToString("0") + ": separation " + sep.ToString("0.000") +
+                          " m, centreline heading " + HeadingDeg(s).ToString("0.0") + " deg");
+        }
+        Debug.Log("[SCENE] geometry beyond the throat: separation " + minSep.ToString("0.000") + ".." + maxSep.ToString("0.000") +
+                  " m (nominal " + RunSpacing.ToString("0.000") + "), worst heading difference in the throat " +
+                  worstHeading.ToString("0.00") + " deg");
     }
 
     static void BuildGround(Transform parent)
