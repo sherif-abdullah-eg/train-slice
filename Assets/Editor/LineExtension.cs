@@ -653,7 +653,7 @@ public static class LineExtension
     // Ramses: the uncovered platforms that sit outside the trainshed on the Delta side.
     // Four islands on their own roads, open to the sky, with light flat canopies, a footbridge
     // and stairs, so the group reads as a separate part of the station rather than more shed.
-    const float YardStartX = 37f;
+    public const float YardStartX = 37f;
     const float YardPairSpacing = 4.6f;
 
     static void BuildOuterPlatforms(Transform parent)
