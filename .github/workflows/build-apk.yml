@@ -9,6 +9,8 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -49,3 +51,16 @@ jobs:
             renders/
             build-logs/
           if-no-files-found: warn
+
+      - name: Publish rendered frames to the frames-ci branch
+        if: always()
+        run: |
+          if [ ! -d renders ] || [ -z "$(ls -A renders)" ]; then
+            echo "no frames to publish"; exit 0
+          fi
+          git config user.name "instinct-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout -B frames-ci
+          git add -A renders
+          git commit -m "rendered frames from run ${{ github.run_id }}"
+          git push --force origin frames-ci
