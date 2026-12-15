@@ -110,8 +110,11 @@ public static class LookSetup
         ReplaceAsset(sky, SettingsDir + "/SkyHDRI.mat");
         RenderSettings.skybox = sky;
 
-        RenderSettings.ambientMode = AmbientMode.Skybox;
-        RenderSettings.ambientIntensity = 1.4f;
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.78f, 0.85f, 0.95f);
+        RenderSettings.ambientEquatorColor = new Color(0.70f, 0.70f, 0.68f);
+        RenderSettings.ambientGroundColor = new Color(0.48f, 0.45f, 0.40f);
+        RenderSettings.ambientIntensity = 2.8f;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
         DynamicGI.UpdateEnvironment();
 
@@ -133,7 +136,7 @@ public static class LookSetup
         bloom.scatter.Override(0.62f);
 
         var grading = profile.Add<ColorAdjustments>(true);
-        grading.postExposure.Override(1.6f);
+        grading.postExposure.Override(1.5f);
         grading.contrast.Override(14f);
         grading.saturation.Override(8f);
 
@@ -178,12 +181,12 @@ public static class LookSetup
     static void AddInteriorLights()
     {
         // Fake bounce light: without baked GI the shed interior needs shadowless fills.
-        AddFill("Skylight fill (down)", 3.2f, new Color(0.94f, 0.95f, 0.97f), new Vector3(88f, 12f, 0f));
-        AddFill("Fill from open end", 2.1f, new Color(1f, 0.98f, 0.95f), new Vector3(28f, 180f, 0f));
-        AddFill("Fill from facade end", 1.5f, new Color(0.95f, 0.96f, 1f), new Vector3(26f, 0f, 0f));
-        AddFill("Fill across platforms", 1.8f, new Color(0.95f, 0.95f, 0.95f), new Vector3(20f, 270f, 0f));
+        AddFill("Skylight fill (down)", 4.2f, new Color(0.94f, 0.95f, 0.97f), new Vector3(88f, 12f, 0f));
+        AddFill("Fill from open end", 2.8f, new Color(1f, 0.98f, 0.95f), new Vector3(28f, 180f, 0f));
+        AddFill("Fill from facade end", 2.2f, new Color(0.95f, 0.96f, 1f), new Vector3(26f, 0f, 0f));
+        AddFill("Fill across platforms", 2.6f, new Color(0.95f, 0.95f, 0.95f), new Vector3(20f, 270f, 0f));
 
-        for (float z = -90f; z <= 60f; z += 50f)
+        for (float z = -80f; z <= 40f; z += 60f)
         {
             var go = new GameObject("Shed light " + z.ToString("0"));
             var light = go.AddComponent<Light>();
