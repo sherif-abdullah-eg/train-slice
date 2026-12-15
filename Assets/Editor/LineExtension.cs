@@ -187,6 +187,7 @@ public static class LineExtension
         for (int side = -1; side <= 1; side += 2) BuildTrack(root.transform, side);
         BuildCableTrough(root.transform);
         BuildBoundaryWall(root.transform);
+        BuildYardFan(root.transform);
         BuildBufferStops(root.transform);
         BuildSignals(root.transform);
         BuildKilometrePosts(root.transform);
@@ -307,7 +308,7 @@ public static class LineExtension
         root.transform.SetParent(parent, false);
         for (int t = 0; t < 11; t++)
         {
-            if (t == 3 || t == 4) continue;
+            if (t == 3 || t == 4 || t == 2 || t == 7) continue;
             float x = SceneBuilder.TrackX(t);
             SceneBuilder.Box("Buffer stop", new Vector3(x, 0.9f, StationEndZ - 6f), new Vector3(3.2f, 1.1f, 1.4f),
                 "Concrete", Vector2.one, root.transform);
@@ -503,6 +504,7 @@ public static class LineExtension
 
     static bool NearLandmark(float s)
     {
+        if (s < 340f) return true;                  // open forecourt in front of Ramses
         if (s > 240f && s < 840f) return true;
         if (s > 4520f && s < 4980f) return true;
         if (s > 6420f && s < 7000f) return true;
@@ -1112,6 +1114,45 @@ public static class LineExtension
             new Vector3(3.2f, 0.6f, 26f), "RailSteel", Vector2.one, root.transform);
         bridge.transform.rotation = rot;
         Debug.Log("[SCENE] diesel depot: shed with pits, dead traction, fuel points, turntable");
+    }
+
+    // The throat: the station roads fan out of Ramses and merge into the two running lines,
+    // which is what makes the corridor read as a railway rather than as parallel tracks.
+    static void BuildYardFan(Transform parent)
+    {
+        var root = new GameObject("Ramses throat fan");
+        root.transform.SetParent(parent, false);
+        SceneBuilder.Box("Fan ballast", new Vector3(0f, 0.14f, 210f), new Vector3(SceneBuilder.TrackX(0) * 2f + 6f, 0.28f, 232f),
+            "Ballast", new Vector2(8f, 8f), root.transform);
+
+        var rails = new Mesher();
+        var sleepers = new Mesher();
+        const float merge = 230f;
+        int[] roads = { 0, 1, 5, 6, 8, 9, 10 };
+        foreach (int road in roads)
+        {
+            int side = road < 3 ? -1 : 1;
+            float startX = SceneBuilder.TrackX(road);
+            float targetX = LineX(merge, side);
+            for (float z = 100f; z < 100f + merge; z += 1.3f)
+            {
+                float t = Mathf.Clamp01((z - 100f) / merge);
+                float tt = t * t * (3f - 2f * t);
+                float x = Mathf.Lerp(startX, targetX, tt);
+                float dx = (Mathf.Lerp(startX, targetX, ((t + 0.01f) * (t + 0.01f) * (3f - 2f * (t + 0.01f))) ) - x) / (merge * 0.01f);
+                float yaw = Mathf.Atan2(dx, 1f) * Mathf.Rad2Deg;
+                sleepers.Box(new Vector3(x, 0.33f, z), yaw, new Vector3(2.6f, 0.18f, 0.26f), Vector2.one);
+                if (Mathf.Abs(z % 4f) < 0.65f)
+                {
+                    var right = new Vector3(Mathf.Cos(yaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(yaw * Mathf.Deg2Rad));
+                    rails.Box(new Vector3(x, 0.51f, z) - right * 0.7175f, yaw, new Vector3(0.08f, 0.17f, 4.2f), new Vector2(1f, 4f));
+                    rails.Box(new Vector3(x, 0.51f, z) + right * 0.7175f, yaw, new Vector3(0.08f, 0.17f, 4.2f), new Vector2(1f, 4f));
+                }
+            }
+        }
+        rails.Commit("Fan rails", "RailSteel", new Vector2(1f, 60f), root.transform);
+        sleepers.Commit("Fan sleepers", "Concrete", Vector2.one, root.transform);
+        Debug.Log("[SCENE] yard fan: 7 roads merging into the two running lines over 230 m");
     }
 
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
