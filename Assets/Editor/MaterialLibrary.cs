@@ -34,6 +34,7 @@ public static class MaterialLibrary
         { "TrainSilver",  new Surface { TextureId = "Metal027",        Tint = new Color(0.90f, 0.91f, 0.92f), Smoothness = 0.4f,  Metallic = 0.85f, DefaultTiling = new Vector2(2f, 8f) } },
         { "DarkGlass",    new Surface { TextureId = null,              Tint = new Color(0.07f, 0.10f, 0.14f), Smoothness = 0.9f,  Metallic = 0.4f,  DefaultTiling = Vector2.one } },
         { "RoofGlass",    new Surface { TextureId = null,              Tint = new Color(0.78f, 0.86f, 0.94f, 0.32f), Smoothness = 0.92f, Metallic = 0.0f, DefaultTiling = new Vector2(4f, 30f) } },
+        { "LampGlow",     new Surface { TextureId = null,              Tint = new Color(1f, 0.95f, 0.85f),   Smoothness = 0.5f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
         { "BlueEnamel",   new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.16f, 0.36f, 0.72f), Smoothness = 0.4f,  Metallic = 0.3f,  DefaultTiling = new Vector2(1f, 4f) } }
     };
 
@@ -115,6 +116,12 @@ public static class MaterialLibrary
             material.SetTextureScale("_BumpMap", t);
             material.SetFloat("_BumpScale", 1f);
             material.EnableKeyword("_NORMALMAP");
+        }
+
+        if (name == "LampGlow")
+        {
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", new Color(2.4f, 2.2f, 1.8f));
         }
 
         if (name == "DarkGlass" || name == "RoofGlass")

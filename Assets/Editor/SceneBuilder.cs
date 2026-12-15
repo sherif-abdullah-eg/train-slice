@@ -36,6 +36,8 @@ public static class SceneBuilder
             BuildEndWalls();
             BuildFacadeArch();
             BuildBenches();
+            BuildCatenary();
+            BuildPlatformFurniture();
             BuildTrains();
             BuildCamera();
 
@@ -271,6 +273,61 @@ public static class SceneBuilder
                 Box("Bench back", new Vector3(x, 2.08f, z - 0.28f), new Vector3(2.2f, 0.5f, 0.1f), "Timber", new Vector2(1f, 1f), root.transform);
                 Box("Bench leg L", new Vector3(x - 0.9f, 1.49f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
                 Box("Bench leg R", new Vector3(x + 0.9f, 1.49f, z), new Vector3(0.1f, 0.5f, 0.5f), "Timber", new Vector2(1f, 1f), root.transform);
+            }
+        }
+    }
+
+    static void BuildCatenary()
+    {
+        var root = new GameObject("Catenary");
+        for (int i = 0; i < TrackCount; i++)
+        {
+            float x = TrackX(i);
+            Box("Contact wire", new Vector3(x, 6.2f, 0f), new Vector3(0.06f, 0.06f, TrackLength), "RailSteel",
+                new Vector2(1f, 60f), root.transform);
+            Box("Catenary wire", new Vector3(x, 6.9f, 0f), new Vector3(0.05f, 0.05f, TrackLength), "RailSteel",
+                new Vector2(1f, 60f), root.transform);
+
+            for (float z = -90f; z <= 90f; z += 45f)
+            {
+                Box("Mast", new Vector3(x + 2.85f, 3.6f, z), new Vector3(0.24f, 7.2f, 0.24f), "YellowSteel",
+                    new Vector2(1f, 8f), root.transform);
+                Box("Cantilever", new Vector3(x + 1.45f, 6.55f, z), new Vector3(2.9f, 0.14f, 0.14f), "YellowSteel",
+                    new Vector2(4f, 1f), root.transform);
+                Box("Registration arm", new Vector3(x + 0.55f, 6.05f, z), new Vector3(1.6f, 0.1f, 0.1f), "YellowSteel",
+                    new Vector2(2f, 1f), root.transform);
+            }
+        }
+    }
+
+    static void BuildPlatformFurniture()
+    {
+        var root = new GameObject("Platform detail");
+        for (int p = 0; p < PlatformCount; p++)
+        {
+            int leftTrack = p * 2 + 1;
+            float x = (TrackX(leftTrack) + TrackX(leftTrack + 1)) / 2f;
+
+            for (float z = -90f; z <= 90f; z += 30f)
+            {
+                Box("Lamp post", new Vector3(x + 1.1f, 2.4f, z), new Vector3(0.12f, 4.8f, 0.12f), "RailSteel",
+                    new Vector2(1f, 6f), root.transform);
+                Box("Lamp head", new Vector3(x + 1.1f, 4.85f, z), new Vector3(0.62f, 0.16f, 0.34f), "LampGlow",
+                    new Vector2(1f, 1f), root.transform);
+            }
+
+            for (float z = -75f; z <= 75f; z += 50f)
+            {
+                Box("Departure board", new Vector3(x - 0.9f, 3.1f, z), new Vector3(0.14f, 1.0f, 3.0f), "DarkGlass",
+                    new Vector2(1f, 1f), root.transform);
+                Box("Board bracket", new Vector3(x - 0.9f, 3.75f, z), new Vector3(0.1f, 0.4f, 0.1f), "RailSteel",
+                    new Vector2(1f, 1f), root.transform);
+            }
+
+            for (float z = -85f; z <= 85f; z += 34f)
+            {
+                Box("Litter bin", new Vector3(x + 1.35f, 1.55f, z), new Vector3(0.45f, 0.62f, 0.45f), "RailSteel",
+                    new Vector2(1f, 1f), root.transform);
             }
         }
     }
