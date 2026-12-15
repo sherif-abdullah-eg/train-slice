@@ -176,6 +176,7 @@ public static class LineExtension
         BuildCrossings(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
+        BuildOuterPlatforms(root.transform);
         BuildShubraStation(root.transform);
         Debug.Log("[SCENE] north extension: " + Length + " m, " + Crossings.Length + " level crossings, Shubra platforms at " + ShubraStart + "-" + ShubraEnd);
     }
@@ -474,6 +475,104 @@ public static class LineExtension
         SceneBuilder.Box("Station entrance canopy", building + Vector3.up * 3.2f + across * -5.5f, new Vector3(3.5f, 0.2f, 20f),
             "Concrete", Vector2.one, root.transform);
         Debug.Log("[SCENE] Shubra El Kheima: platforms " + ShubraStart + "-" + ShubraEnd + ", canopy, name boards, footbridge");
+    }
+
+    // Ramses: the uncovered platforms that sit outside the trainshed on the Delta side.
+    // Four islands on their own roads, open to the sky, with light flat canopies, a footbridge
+    // and stairs, so the group reads as a separate part of the station rather than more shed.
+    const float YardStartX = 37f;
+    const float YardPairSpacing = 4.6f;
+
+    static void BuildOuterPlatforms(Transform parent)
+    {
+        var root = new GameObject("Ramses uncovered platforms");
+        root.transform.SetParent(parent, false);
+        float yardWidth = 4f * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) - YardPairSpacing + 4f;
+        SceneBuilder.Box("Outer yard ballast", new Vector3(YardStartX + yardWidth * 0.5f - 1f, 0.15f, 0f),
+            new Vector3(yardWidth, 0.3f, 200f), "Ballast", new Vector2(6f, 40f), root.transform);
+
+        for (int p = 0; p < 4; p++)
+        {
+            float left = YardStartX + p * (SceneBuilder.IslandTrackSpacing + YardPairSpacing);
+            float right = left + SceneBuilder.IslandTrackSpacing;
+            float centre = (left + right) * 0.5f;
+            YardTrack(root.transform, left);
+            YardTrack(root.transform, right);
+
+            SceneBuilder.Box("Outer platform", new Vector3(centre, 0.5f, -10f), new Vector3(3.4f, 1.0f, 160f),
+                "Concrete", new Vector2(2f, 40f), root.transform);
+            for (int edge = -1; edge <= 1; edge += 2)
+                SceneBuilder.Box("Outer platform edge", new Vector3(centre + edge * 1.66f, 1.01f, -10f),
+                    new Vector3(0.12f, 0.03f, 160f), "YellowSteel", new Vector2(1f, 40f), root.transform);
+
+            // A light flat canopy over the middle of the platform, not the shed's arched roof.
+            SceneBuilder.Box("Outer canopy", new Vector3(centre, 4.2f, -10f), new Vector3(4.6f, 0.14f, 70f),
+                "CreamWall", new Vector2(4f, 20f), root.transform);
+            for (float z = -45f; z <= 25f; z += 10f)
+            {
+                SceneBuilder.Box("Outer canopy post", new Vector3(centre - 1.9f, 2.6f, z), new Vector3(0.18f, 4.2f, 0.18f),
+                    "RailSteel", Vector2.one, root.transform);
+                SceneBuilder.Box("Outer canopy post", new Vector3(centre + 1.9f, 2.6f, z), new Vector3(0.18f, 4.2f, 0.18f),
+                    "RailSteel", Vector2.one, root.transform);
+            }
+            for (float z = -80f; z <= 60f; z += 35f)
+            {
+                SceneBuilder.Box("Outer lamp post", new Vector3(centre + 1.2f, 2.2f, z), new Vector3(0.1f, 4.4f, 0.1f),
+                    "RailSteel", Vector2.one, root.transform);
+                SceneBuilder.Box("Outer lamp head", new Vector3(centre + 1.2f, 4.45f, z), new Vector3(0.5f, 0.14f, 0.28f),
+                    "LampGlow", Vector2.one, root.transform);
+            }
+            // Steps down to the concourse at the south end of each platform.
+            var steps = SceneBuilder.Box("Outer platform steps", new Vector3(centre, 0.5f, -96f),
+                new Vector3(2.4f, 0.2f, 8f), "Concrete", Vector2.one, root.transform);
+            steps.transform.rotation = Quaternion.Euler(-7f, 0f, 0f);
+        }
+
+        // Footbridge over the whole group, with a stair down to each platform and one
+        // back toward the trainshed.
+        float bridgeY = 6.1f;
+        float bridgeEnd = YardStartX + 4f * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) - YardPairSpacing;
+        SceneBuilder.Box("Outer footbridge deck", new Vector3((YardStartX + bridgeEnd) * 0.5f, bridgeY, -45f),
+            new Vector3(bridgeEnd - YardStartX + 6f, 0.3f, 2.4f), "Concrete", new Vector2(8f, 1f), root.transform);
+        for (int pier = 0; pier < 4; pier++)
+        {
+            float x = YardStartX + 3f + pier * (YardPairSpacing + SceneBuilder.IslandTrackSpacing);
+            SceneBuilder.Box("Outer footbridge pier", new Vector3(x, bridgeY * 0.5f, -45f),
+                new Vector3(0.55f, bridgeY, 0.55f), "Concrete", Vector2.one, root.transform);
+        }
+        for (int p = 0; p < 4; p++)
+        {
+            float centre = YardStartX + p * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) + SceneBuilder.IslandTrackSpacing * 0.5f;
+            var stair = SceneBuilder.Box("Footbridge stair", new Vector3(centre, 3.6f, -50f),
+                new Vector3(1.5f, 0.22f, 7.5f), "Concrete", Vector2.one, root.transform);
+            stair.transform.rotation = Quaternion.Euler(-33f, 0f, 0f);
+        }
+        var link = SceneBuilder.Box("Footbridge stair to shed", new Vector3(YardStartX - 1.5f, 3.6f, -45f),
+            new Vector3(1.6f, 0.22f, 6f), "Concrete", Vector2.one, root.transform);
+        link.transform.rotation = Quaternion.Euler(0f, 0f, 33f);
+
+        SceneBuilder.Box("Outer yard boundary wall", new Vector3(bridgeEnd + 4.5f, 1.4f, 0f),
+            new Vector3(0.4f, 2.8f, 200f), "CreamWall", new Vector2(1f, 20f), root.transform);
+        Debug.Log("[SCENE] Ramses uncovered platforms: 4 islands, 8 roads, footbridge at z=-45");
+    }
+
+    static void YardTrack(Transform parent, float x)
+    {
+        var sleepers = new Mesher();
+        for (float z = -100f; z <= 100f; z += 1.3f)
+            sleepers.Box(new Vector3(x, 0.33f, z), 0f, new Vector3(2.6f, 0.18f, 0.26f), Vector2.one);
+        sleepers.Commit("Outer sleepers", "Concrete", Vector2.one, parent);
+
+        float halfRail = (Gauge + 0.08f) / 2f;
+        var rails = new Mesher();
+        rails.Box(new Vector3(x - halfRail, 0.51f, 0f), 0f, new Vector3(0.08f, 0.17f, 200f), new Vector2(1f, 60f));
+        rails.Box(new Vector3(x + halfRail, 0.51f, 0f), 0f, new Vector3(0.08f, 0.17f, 200f), new Vector2(1f, 60f));
+        rails.Commit("Outer rails", "RailSteel", new Vector2(1f, 60f), parent);
+
+        SceneBuilder.Box("Outer buffer stop", new Vector3(x, 0.9f, 96f), new Vector3(3.2f, 1.1f, 1.4f), "Concrete",
+            Vector2.one, parent);
+        SceneBuilder.Box("Outer buffer beam", new Vector3(x, 1.5f, 96.6f), new Vector3(3.0f, 0.5f, 0.35f), "Hazard",
+            new Vector2(4f, 1f), parent);
     }
 
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
