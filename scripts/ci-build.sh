@@ -37,7 +37,7 @@ fi
 
 echo "== create project =="
 rm -rf "$PROJECT"
-"$UNITY_BIN" -batchmode -quit -createProject "$PROJECT" -logFile "$LOG_DIR/create.log" || {
+"$UNITY_BIN" -batchmode -quit -nographics -createProject "$PROJECT" -logFile "$LOG_DIR/create.log" || {
   echo "project creation failed; tail of log:"; tail -60 "$LOG_DIR/create.log"; exit 3; }
 echo "created $PROJECT"
 
@@ -46,14 +46,25 @@ mkdir -p "$PROJECT/Assets"
 cp -r Assets/. "$PROJECT/Assets/"
 
 echo "== add URP =="
-"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod ProjectSetup.AddUrp -logFile "$LOG_DIR/urp-add.log" || {
+"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod ProjectSetup.AddUrp -nographics -logFile "$LOG_DIR/urp-add.log" || {
   echo "URP add failed; tail:"; tail -60 "$LOG_DIR/urp-add.log"; exit 4; }
 grep -E "URP package resolved|URP package add failed" "$LOG_DIR/urp-add.log" || true
 
 echo "== create URP pipeline asset =="
-"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod ProjectSetup.CreateUrpAsset -logFile "$LOG_DIR/urp-asset.log" || {
+"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod ProjectSetup.CreateUrpAsset -nographics -logFile "$LOG_DIR/urp-asset.log" || {
   echo "URP asset step failed; tail:"; tail -40 "$LOG_DIR/urp-asset.log"; }
 grep -E "URP pipeline asset|continuing on built-in" "$LOG_DIR/urp-asset.log" || true
+
+echo "== render frames =="
+if ! command -v xvfb-run >/dev/null 2>&1; then
+  echo "installing xvfb and mesa software GL"
+  apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa >/dev/null 2>&1 || echo "xvfb install failed"
+fi
+xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
+  -executeMethod RenderShots.RenderAll -force-glcore -logFile "$LOG_DIR/render.log" || {
+  echo "render step failed; tail:"; tail -40 "$LOG_DIR/render.log"; }
+grep -E "^\[RENDER\]" "$LOG_DIR/render.log" || true
+if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/*.png renders/ 2>/dev/null; ls -l renders || true; fi
 
 echo "== build apk =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod BuildAndroid.Build -logFile "$LOG_DIR/build.log" || {
