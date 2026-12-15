@@ -182,6 +182,9 @@ public static class LineExtension
         BuildMaterialStacks(root.transform);
         BuildWaterCrossing(root.transform);
         BuildMosque(root.transform);
+        BuildTreeBelt(root.transform);
+        BuildSideRoads(root.transform);
+        BuildDieselDepot(root.transform);
         BuildThroatPointwork(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
@@ -271,10 +274,10 @@ public static class LineExtension
             for (float s = 0f; s < Length + Overrun; s += 10f)
             {
                 if (NearCrossing(s) || InSoundBarrier(s)) continue;
-                var p = PointOnLine(s, side, 0.95f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * (9.4f * side);
-                m.Box(p, HeadingDeg(s), new Vector3(0.32f, 1.9f, 10.2f), new Vector2(2f, 1f));
+                var p = PointOnLine(s, side, 1.3f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * (9.4f * side);
+                m.Box(p, HeadingDeg(s), new Vector3(0.32f, 2.6f, 10.2f), new Vector2(2f, 1f));
                 if (Mathf.Abs(s % 40f) < 0.1f)
-                    m.Box(p + Vector3.up * 0.12f, HeadingDeg(s), new Vector3(0.5f, 2.1f, 0.5f), Vector2.one);
+                    m.Box(p + Vector3.up * 0.16f, HeadingDeg(s), new Vector3(0.5f, 2.8f, 0.5f), Vector2.one);
             }
             m.Commit("Boundary wall " + (side < 0 ? "west" : "east"), "CreamWall", new Vector2(4f, 1f), parent);
         }
@@ -512,7 +515,7 @@ public static class LineExtension
                 {
                     seed = seed * 1103515245 + 12345;
                     float s = s0 + k * 15f + (Mathf.Abs(seed >> 16) % 100) * 0.1f;
-                    float off = (13f + (Mathf.Abs(seed >> 8) % 100) * 0.30f) * side;
+                    float off = (27f + (Mathf.Abs(seed >> 8) % 100) * 0.36f) * side;
                     float h = 7f + Mathf.Abs(seed >> 12) % 19;
                     float w = 9f + Mathf.Abs(seed >> 3) % 15;
                     float d = 8f + Mathf.Abs(seed >> 5) % 12;
@@ -908,6 +911,168 @@ public static class LineExtension
         cap.transform.localScale = new Vector3(2.8f, 3.4f, 2.8f);
         cap.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("CreamWall", new Vector2(4f, 2f));
         Object.DestroyImmediate(cap.GetComponent<Collider>());
+    }
+
+    // A tree belt along the boundary wall, as the satellite captures show.
+    static void BuildTreeBelt(Transform parent)
+    {
+        var trunks = new Mesher();
+        var canopy = new Mesher();
+        int seed = 31;
+        for (float s = 20f; s < Length; s += 22f)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                seed = seed * 1103515245 + 12345;
+                if (Mathf.Abs(seed >> 7) % 4 == 0) continue;
+                float along = s + (Mathf.Abs(seed >> 9) % 100) * 0.08f;
+                var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
+                var basePos = new Vector3(X(along), 0f, Z(along)) + across * (12.4f * side);
+                float h = 4.5f + Mathf.Abs(seed >> 5) % 5;
+                trunks.Box(basePos + Vector3.up * h * 0.35f, 0f, new Vector3(0.38f, h * 0.7f, 0.38f), Vector2.one);
+                canopy.Box(basePos + Vector3.up * (h * 0.85f), HeadingDeg(along) + Mathf.Abs(seed) % 60,
+                    new Vector3(3.6f, 2.8f, 3.4f), Vector2.one);
+                canopy.Box(basePos + Vector3.up * (h * 1.12f), HeadingDeg(along) + Mathf.Abs(seed >> 3) % 60,
+                    new Vector3(2.3f, 1.9f, 2.5f), Vector2.one);
+            }
+        }
+        trunks.Commit("Tree trunks", "Timber", Vector2.one, parent);
+        canopy.Commit("Tree canopies", "TreeLeaf", new Vector2(2f, 2f), parent);
+    }
+
+    // The street that runs alongside the corridor in the gap behind the boundary wall.
+    static void BuildSideRoads(Transform parent)
+    {
+        var root = new GameObject("Lineside streets");
+        root.transform.SetParent(parent, false);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var road = new Mesher();
+            var kerb = new Mesher();
+            for (float s = 0f; s < Length; s += 10f)
+            {
+                float mid = s + 5f;
+                var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
+                var p = new Vector3(X(mid), 0.02f, Z(mid)) + across * (18f * side);
+                road.Box(p, HeadingDeg(mid), new Vector3(7.4f, 0.1f, 10.4f), new Vector2(2f, 2f));
+                kerb.Box(p + across * (3.9f), HeadingDeg(mid), new Vector3(0.4f, 0.22f, 10.4f), Vector2.one);
+                kerb.Box(p - across * (3.9f), HeadingDeg(mid), new Vector3(0.4f, 0.22f, 10.4f), Vector2.one);
+            }
+            road.Commit("Side road " + (side < 0 ? "west" : "east"), "Asphalt", new Vector2(2f, 2f), root.transform);
+            kerb.Commit("Kerb " + (side < 0 ? "west" : "east"), "PanelConcrete", Vector2.one, root.transform);
+        }
+
+        // Parked cars and street lights.
+        var silver = new Mesher();
+        var red = new Mesher();
+        var cream = new Mesher();
+        var lights = new Mesher();
+        var heads = new Mesher();
+        int seed = 71;
+        for (float s = 30f; s < Length; s += 17f)
+        {
+            seed = seed * 1103515245 + 12345;
+            if (Mathf.Abs(seed >> 9) % 3 == 0) continue;
+            int side = Mathf.Abs(seed >> 4) % 2 == 0 ? -1 : 1;
+            var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+            var p = new Vector3(X(s), 0.6f, Z(s)) + across * ((16.4f + (Mathf.Abs(seed >> 12) % 100) * 0.02f) * side);
+            int tone = Mathf.Abs(seed >> 6) % 3;
+            var car = tone == 0 ? silver : (tone == 1 ? red : cream);
+            car.Box(p, HeadingDeg(s) + 90f, new Vector3(1.8f, 1.2f, 4.3f), Vector2.one);
+            car.Box(p + Vector3.up * 0.75f, HeadingDeg(s) + 90f, new Vector3(1.65f, 0.7f, 2.4f), Vector2.one);
+            if (Mathf.Abs(seed >> 8) % 2 == 0)
+            {
+                var lp = new Vector3(X(s), 0f, Z(s)) + across * (22.5f * side);
+                lights.Box(lp + Vector3.up * 3.4f, 0f, new Vector3(0.16f, 6.8f, 0.16f), Vector2.one);
+                heads.Box(lp + Vector3.up * 6.9f, 0f, new Vector3(0.7f, 0.18f, 0.34f), Vector2.one);
+            }
+        }
+        silver.Commit("Parked cars silver", "TrainSilver", Vector2.one, root.transform);
+        red.Commit("Parked cars red", "TrainRed", Vector2.one, root.transform);
+        cream.Commit("Parked cars cream", "CreamWall", Vector2.one, root.transform);
+        lights.Commit("Street light columns", "RailSteel", Vector2.one, root.transform);
+        heads.Commit("Street light heads", "LampGlow", Vector2.one, root.transform);
+    }
+
+    // The diesel depot that belongs with the big yard: maintenance shed, dead traction and
+    // coaching stock outside, fuel and sanding points, workshop clutter, a turntable.
+    static void BuildDieselDepot(Transform parent)
+    {
+        var root = new GameObject("Diesel depot");
+        root.transform.SetParent(parent, false);
+        float s = 560f;
+        var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+        var centre = new Vector3(X(s), 0f, Z(s)) + across * -78f;
+        var rot = Quaternion.Euler(0f, HeadingDeg(s), 0f);
+
+        var shed = SceneBuilder.Box("Maintenance shed", centre + Vector3.up * 5.5f, new Vector3(24f, 11f, 104f),
+            "CreamWall", new Vector2(10f, 3f), root.transform);
+        shed.transform.rotation = rot;
+        for (int wall = -1; wall <= 1; wall += 2)
+        {
+            var side = SceneBuilder.Box("Shed side wall", centre + Vector3.up * 5.5f + across * (12f * wall),
+                new Vector3(0.6f, 11f, 104f), "CreamWall", new Vector2(10f, 3f), root.transform);
+            side.transform.rotation = rot;
+        }
+        var roof = SceneBuilder.Box("Shed roof", centre + Vector3.up * 11.2f, new Vector3(26f, 0.5f, 106f),
+            "RoofBlue", new Vector2(8f, 8f), root.transform);
+        roof.transform.rotation = rot;
+
+        // Inspection pits inside the shed, read as dark strips in the floor.
+        var pits = new Mesher();
+        for (int k = 0; k < 3; k++)
+            pits.Box(centre + Vector3.up * 0.06f + across * (k * 6f - 6f), HeadingDeg(s), new Vector3(1.4f, 0.08f, 80f), Vector2.one);
+        pits.Commit("Inspection pits", "DarkGlass", Vector2.one, root.transform);
+
+        // Dead traction and coaching stock standing outside the shed.
+        var deadRed = new Mesher();
+        var deadSilver = new Mesher();
+        for (int k = 0; k < 3; k++)
+        {
+            var p = new Vector3(X(s + 70f + k * 26f), 2.1f, Z(s + 70f + k * 26f)) + across * -78f;
+            deadRed.Box(p, HeadingDeg(s), new Vector3(3.1f, 3.6f, 18f), new Vector2(2f, 4f));
+        }
+        for (int k = 0; k < 2; k++)
+        {
+            var p = new Vector3(X(s - 40f - k * 30f), 2.2f, Z(s - 40f - k * 30f)) + across * -78f;
+            deadSilver.Box(p, HeadingDeg(s), new Vector3(3.0f, 3.4f, 24f), new Vector2(2f, 5f));
+        }
+        deadRed.Commit("Dead locomotives", "TrainRed", new Vector2(2f, 4f), root.transform);
+        deadSilver.Commit("Dead coaches", "TrainSilver", new Vector2(2f, 4f), root.transform);
+
+        // Fuel and sanding points, and clutter.
+        for (int k = 0; k < 2; k++)
+        {
+            var p = centre + across * (22f) + Vector3.up * 2.6f + new Vector3(0f, 0f, k * 12f);
+            SceneBuilder.Box("Fuel tank", p, new Vector3(3.2f, 5.2f, 3.2f), "CreamWall", Vector2.one, root.transform);
+            SceneBuilder.Box("Fuel point canopy", p + Vector3.up * 3.4f, new Vector3(6f, 0.3f, 8f), "RoofBlue",
+                Vector2.one, root.transform);
+        }
+        var clutter = new Mesher();
+        int seed = 97;
+        for (int k = 0; k < 40; k++)
+        {
+            seed = seed * 1103515245 + 12345;
+            float along = s - 120f + (Mathf.Abs(seed >> 9) % 100) * 2.4f;
+            float off = -40f - (Mathf.Abs(seed >> 5) % 100) * 0.35f;
+            var p = new Vector3(X(along), 0.4f, Z(along)) + across * off;
+            clutter.Box(p, HeadingDeg(along) + Mathf.Abs(seed) % 90,
+                new Vector3(1.2f + Mathf.Abs(seed >> 3) % 3, 0.8f + Mathf.Abs(seed >> 7) % 2, 1.6f), Vector2.one);
+        }
+        clutter.Commit("Workshop clutter", "Timber", Vector2.one, root.transform);
+
+        // Turntable pit and bridge.
+        var pit = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pit.name = "Turntable pit";
+        pit.transform.SetParent(root.transform, false);
+        pit.transform.position = centre + across * 34f + Vector3.up * 0.05f;
+        pit.transform.localScale = new Vector3(30f, 0.12f, 30f);
+        pit.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("Concrete", Vector2.one);
+        Object.DestroyImmediate(pit.GetComponent<Collider>());
+        var bridge = SceneBuilder.Box("Turntable bridge", centre + across * 34f + Vector3.up * 0.5f,
+            new Vector3(3.2f, 0.6f, 26f), "RailSteel", Vector2.one, root.transform);
+        bridge.transform.rotation = rot;
+        Debug.Log("[SCENE] diesel depot: shed with pits, dead traction, fuel points, turntable");
     }
 
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
