@@ -273,7 +273,7 @@ public static class LineExtension
                     float y = crownY - (i < 2 ? 0.05f * i : 0.10f + 0.13f * (i - 2));
                     var p = PointOnLine(mid, side, y - 0.03f);
                     var mesh = i < 2 ? crown : shoulder;
-                    mesh.Box(p, yaw, new Vector3(width, 0.075f, Step + 0.5f), new Vector2(2f, 2f));
+                    mesh.Box(p, yaw, new Vector3(width, 0.075f, Step + 0.5f), Vector2.one);
                 }
                 // weeds and rubbish caught at the toe of the ballast
                 seed = seed * 1103515245 + 12345;
@@ -287,8 +287,8 @@ public static class LineExtension
                 }
             }
             string tag = side < 0 ? "west" : "east";
-            crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(2f, 9f), parent);
-            shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(2f, 9f), parent);
+            crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(1f, 1.6f), parent);
+            shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 1.6f), parent);
             weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
     }
