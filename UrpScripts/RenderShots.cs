@@ -64,8 +64,9 @@ public static class RenderShots
                 LineExtension.PointOnLine(185f, 1, 3.7f),
                 LineExtension.PointOnLine(700f, -1, 4.4f),
                 new Vector3(LineExtension.YardStartX + 8.5f, 2.9f, -70f),
-                LineExtension.PointOnLine(6280f, -1, 4.4f),
+                LineExtension.PointOnLine(6470f, -1, 4.4f),
                 LineExtension.PointOnLine(2450f, 1, 3.6f),
+                new Vector3(-3.5f, 3.0f, -34f),
                 new Vector3(-3.5f, 3.2f, 75f),
                 LineExtension.PointOnLine(6660f, -1, 3.2f) + new Vector3(-5.2f, 0f, 0f)
             };
@@ -74,9 +75,10 @@ public static class RenderShots
                 new Vector3(centre, 6.2f, LineExtension.Z(30f)),
                 LineExtension.PointOnLine(1000f, -1, 2.6f),
                 new Vector3(LineExtension.YardStartX + 10f, 4.0f, 40f),
-                LineExtension.PointOnLine(6800f, -1, 3.4f),
+                LineExtension.PointOnLine(6760f, -1, 3.2f),
                 LineExtension.PointOnLine(2800f, 1, 2.4f),
                 new Vector3(LineExtension.YardStartX + 15f, 4.0f, 170f),
+                new Vector3(centre, 4.4f, 64f),
                 LineExtension.PointOnLine(6900f, -1, 2.6f)
             };
 
@@ -263,8 +265,8 @@ public static class RenderShots
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.87f, 0.81f, 0.71f);
-        RenderSettings.fogStartDistance = 120f;
-        RenderSettings.fogEndDistance = 2600f;
+        RenderSettings.fogStartDistance = 70f;
+        RenderSettings.fogEndDistance = 1700f;
 
         // The capture is not saved back to the scene. Isolate it from the existing URP light rig.
         var sun = RenderSettings.sun;
