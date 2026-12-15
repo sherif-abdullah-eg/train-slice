@@ -66,7 +66,7 @@ public static class LookSetup
         RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.82f);
         RenderSettings.ambientEquatorColor = new Color(0.52f, 0.52f, 0.50f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.31f, 0.26f);
-        RenderSettings.ambientIntensity = 1.35f;
+        RenderSettings.ambientIntensity = 2.2f;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
     }
 
@@ -79,12 +79,12 @@ public static class LookSetup
         tonemapping.mode.Override(TonemappingMode.ACES);
 
         var bloom = profile.Add<Bloom>(true);
-        bloom.intensity.Override(0.5f);
+        bloom.intensity.Override(0.35f);
         bloom.threshold.Override(1.0f);
         bloom.scatter.Override(0.62f);
 
         var grading = profile.Add<ColorAdjustments>(true);
-        grading.postExposure.Override(0.95f);
+        grading.postExposure.Override(1.35f);
         grading.contrast.Override(14f);
         grading.saturation.Override(8f);
 
@@ -107,7 +107,7 @@ public static class LookSetup
         var fillGo = new GameObject("Skylight fill");
         var fill = fillGo.AddComponent<Light>();
         fill.type = LightType.Directional;
-        fill.intensity = 1.9f;
+        fill.intensity = 5.0f;
         fill.color = new Color(0.86f, 0.91f, 1f);
         fill.shadows = LightShadows.None;
         fillGo.transform.rotation = Quaternion.Euler(88f, 12f, 0f);
