@@ -114,6 +114,7 @@ public static class LookSetup
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.66f, 0.70f, 0.76f);
         RenderSettings.ambientIntensity = 1f;
+        DynamicGI.UpdateEnvironment();
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
         DynamicGI.UpdateEnvironment();
 
