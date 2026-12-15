@@ -44,6 +44,7 @@ public static class SceneBuilder
             RollingStockProps.Build(TrackX(3));
             LineExtension.Build();
             BuildCamera();
+            LineExtension.BakeRide(GameObject.Find("Main Camera"));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
