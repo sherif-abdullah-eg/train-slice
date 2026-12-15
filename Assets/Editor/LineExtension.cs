@@ -204,6 +204,7 @@ public static class LineExtension
         BuildSideRoads(root.transform);
         BuildDieselDepot(root.transform);
         BuildStationCity(root.transform);
+        BuildStationPlaza(root.transform);
         BuildThroatPointwork(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
@@ -1192,6 +1193,7 @@ public static class LineExtension
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * (50f + row * 27f);
+                if (side < 0 && row < 3) continue;
                 for (float z = -280f; z <= 60f; z += 32f)
                 {
                     seed = seed * 1103515245 + 12345;
@@ -1247,6 +1249,75 @@ public static class LineExtension
         tanks.Commit("City roof clutter", "Concrete", Vector2.one, parent);
         shutters.Commit("City shopfronts", "RailSteel", Vector2.one, parent);
         Debug.Log("[SCENE] city blocks around the station: five rows each side plus the mass behind");
+    }
+
+    // The open plaza on the west side of Ramses, with bus ranks and a car park along its edges,
+    // and Ramses Square with its roundabout to the south-west.
+    static void BuildStationPlaza(Transform parent)
+    {
+        var root = new GameObject("Ramses plaza and square");
+        root.transform.SetParent(parent, false);
+        var asphalt = MaterialLibrary.Get("Asphalt", new Vector2(6f, 6f));
+        var paving = MaterialLibrary.Get("PlatformPaver", new Vector2(8f, 8f));
+
+        var plaza = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        plaza.name = "Station plaza";
+        plaza.transform.SetParent(root.transform, false);
+        plaza.transform.position = new Vector3(-96f, 0.03f, 20f);
+        plaza.transform.localScale = new Vector3(96f, 0.08f, 190f);
+        plaza.GetComponent<Renderer>().sharedMaterial = paving;
+        Object.DestroyImmediate(plaza.GetComponent<Collider>());
+
+        // Bus ranks along the outer edge of the plaza, nose to tail.
+        var buses = new Mesher();
+        for (int k = 0; k < 14; k++)
+        {
+            float z = -60f + k * 9.5f;
+            buses.Box(new Vector3(-136f, 1.5f, z), 0f, new Vector3(2.6f, 3.0f, 11f), Vector2.one);
+        }
+        buses.Commit("Buses on the plaza", "CreamWall", Vector2.one, root.transform);
+
+        // Car park rows in the middle of the plaza.
+        var cars = new Mesher();
+        for (int row = 0; row < 3; row++)
+        {
+            for (int k = 0; k < 12; k++)
+            {
+                float z = -30f + k * 5.6f;
+                cars.Box(new Vector3(-108f + row * 9f, 0.6f, z), 90f, new Vector3(1.8f, 1.2f, 4.3f), Vector2.one);
+            }
+        }
+        cars.Commit("Cars in the plaza", "TrainSilver", Vector2.one, root.transform);
+
+        // The square and its roundabout, south-west of the station.
+        var square = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        square.name = "Ramses square";
+        square.transform.SetParent(root.transform, false);
+        square.transform.position = new Vector3(-120f, 0.03f, -190f);
+        square.transform.localScale = new Vector3(150f, 0.08f, 120f);
+        square.GetComponent<Renderer>().sharedMaterial = asphalt;
+        Object.DestroyImmediate(square.GetComponent<Collider>());
+
+        var island = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        island.name = "Roundabout island";
+        island.transform.SetParent(root.transform, false);
+        island.transform.position = new Vector3(-120f, 0.35f, -200f);
+        island.transform.localScale = new Vector3(26f, 0.35f, 26f);
+        island.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("TreeLeaf", new Vector2(2f, 2f));
+        Object.DestroyImmediate(island.GetComponent<Collider>());
+
+        var traffic = new Mesher();
+        int seed = 211;
+        for (int k = 0; k < 40; k++)
+        {
+            seed = seed * 1103515245 + 12345;
+            float angle = (Mathf.Abs(seed >> 9) % 1000) / 1000f * Mathf.PI * 2f;
+            float radius = 20f + Mathf.Abs(seed >> 5) % 30;
+            var p = new Vector3(-120f + Mathf.Cos(angle) * radius, 0.6f, -200f + Mathf.Sin(angle) * radius * 0.7f);
+            traffic.Box(p, angle * Mathf.Rad2Deg + 90f, new Vector3(1.8f, 1.2f, 4.3f), Vector2.one);
+        }
+        traffic.Commit("Traffic on the square", "BrickWall", Vector2.one, root.transform);
+        Debug.Log("[SCENE] plaza with bus ranks and car park, Ramses square with its roundabout");
     }
 
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
