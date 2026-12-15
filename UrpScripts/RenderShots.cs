@@ -132,7 +132,8 @@ public static class RenderShots
 
                 float smoothness = source.HasProperty("_Smoothness") ? source.GetFloat("_Smoothness") : 0.4f;
                 float metallic = source.HasProperty("_Metallic") ? source.GetFloat("_Metallic") : 0f;
-                copy.SetFloat("_Glossiness", Mathf.Clamp01(smoothness) * 0.4f);
+                copy.SetFloat("_Glossiness", Mathf.Clamp01(smoothness) * 0.12f);
+                copy.SetFloat("_Metallic", 0f);
                 copy.SetFloat("_Metallic", Mathf.Clamp01(metallic));
 
                 if (source.HasProperty("_EmissionColor") && source.IsKeywordEnabled("_EMISSION"))
@@ -167,6 +168,7 @@ public static class RenderShots
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.13f, 0.145f, 0.17f);
+        RenderSettings.reflectionIntensity = 0.12f;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
