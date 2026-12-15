@@ -110,11 +110,10 @@ public static class LookSetup
         ReplaceAsset(sky, SettingsDir + "/SkyHDRI.mat");
         RenderSettings.skybox = sky;
 
-        RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.78f, 0.85f, 0.95f);
-        RenderSettings.ambientEquatorColor = new Color(0.70f, 0.70f, 0.68f);
-        RenderSettings.ambientGroundColor = new Color(0.48f, 0.45f, 0.40f);
-        RenderSettings.ambientIntensity = 2.8f;
+        // Flat ambient is the only ambient mode that survives headless rendering reliably.
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.66f, 0.70f, 0.76f);
+        RenderSettings.ambientIntensity = 1f;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
         DynamicGI.UpdateEnvironment();
 
