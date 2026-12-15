@@ -91,6 +91,13 @@ xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PR
 grep -E "^\[RENDER\]" "$LOG_DIR/render.log" || true
 if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/*.png renders/ 2>/dev/null; ls -l renders || true; fi
 
+if [ -n "${SKIP_APK:-}" ]; then
+  echo "== build apk skipped (SKIP_APK set) =="
+  echo "== done: frames only =="
+  ls -l renders 2>/dev/null || true
+  exit 0
+fi
+
 echo "== build apk =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod BuildAndroid.Build -logFile "$LOG_DIR/build.log" || {
   echo "build failed; tail:"; tail -80 "$LOG_DIR/build.log"; exit 5; }

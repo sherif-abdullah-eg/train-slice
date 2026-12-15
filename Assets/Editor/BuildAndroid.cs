@@ -117,13 +117,13 @@ public static class BuildAndroid
         PlayerSettings.productName = "TrainSlice";
         PlayerSettings.companyName = "Instinct";
         PlayerSettings.bundleVersion = "0.1.0";
-        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.Mono2x);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
-        Debug.Log("[BUILD] player configured: " + BundleId + " il2cpp/ARM64, architectures=" + PlayerSettings.Android.targetArchitectures);
+        Debug.Log("[BUILD] player configured: " + BundleId + " mono/ARMv7+ARM64, architectures=" + PlayerSettings.Android.targetArchitectures);
     }
 
     static void ConfigureSigning()

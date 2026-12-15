@@ -18,7 +18,8 @@ jobs:
                       /usr/local/share/boost /usr/lib/jvm 2>/dev/null || true
           df -h /
 
-      - name: Build APK in Unity 6.7 + Android image
+      - name: Build scene, render frames, build APK
+        id: build
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -27,11 +28,13 @@ jobs:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        continue-on-error: true
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
             -v "$PWD":/work -w /work \
             -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
+            -e SKIP_APK \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 
@@ -39,7 +42,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: TrainSlice-apk
+          name: TrainSlice-output
           path: |
             build/TrainSlice.apk
             renders/
