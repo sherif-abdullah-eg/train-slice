@@ -60,9 +60,14 @@ public static class LookSetup
             Debug.LogWarning("[LOOK] procedural skybox shader not found");
         }
 
-        RenderSettings.ambientMode = AmbientMode.Skybox;
-        RenderSettings.ambientIntensity = 1.6f;
-        DynamicGI.UpdateEnvironment();
+        // Trilight ambient is deterministic in batchmode; skybox ambient depends on a GI
+        // update that does not reliably run headless, which left the interior black.
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.82f);
+        RenderSettings.ambientEquatorColor = new Color(0.52f, 0.52f, 0.50f);
+        RenderSettings.ambientGroundColor = new Color(0.34f, 0.31f, 0.26f);
+        RenderSettings.ambientIntensity = 1.35f;
+        RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
     }
 
     static void ApplyPostProcessing()
@@ -79,7 +84,7 @@ public static class LookSetup
         bloom.scatter.Override(0.62f);
 
         var grading = profile.Add<ColorAdjustments>(true);
-        grading.postExposure.Override(0.55f);
+        grading.postExposure.Override(0.95f);
         grading.contrast.Override(14f);
         grading.saturation.Override(8f);
 
@@ -102,7 +107,7 @@ public static class LookSetup
         var fillGo = new GameObject("Skylight fill");
         var fill = fillGo.AddComponent<Light>();
         fill.type = LightType.Directional;
-        fill.intensity = 0.85f;
+        fill.intensity = 1.9f;
         fill.color = new Color(0.86f, 0.91f, 1f);
         fill.shadows = LightShadows.None;
         fillGo.transform.rotation = Quaternion.Euler(88f, 12f, 0f);

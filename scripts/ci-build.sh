@@ -65,6 +65,11 @@ grep -E "URP pipeline asset created|URP asset creation failed" "$LOG_DIR/urp-ass
 echo "== fetch CC0 textures =="
 bash scripts/fetch-textures.sh || echo "texture fetch had problems; materials fall back to procedural"
 
+if [ -d Assets/Textures ]; then
+  mkdir -p "$PROJECT/Assets/Textures"
+  cp -r Assets/Textures/. "$PROJECT/Assets/Textures/" && echo "textures copied: $(ls "$PROJECT/Assets/Textures" | tr '\n' ' ')"
+fi
+
 echo "== build materials =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod MaterialLibrary.BuildAll -logFile "$LOG_DIR/mats.log" || {
   echo "material build failed; tail:"; tail -40 "$LOG_DIR/mats.log"; }

@@ -65,7 +65,7 @@ public static class SceneBuilder
         var sunGo = new GameObject("Sun");
         var sun = sunGo.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.intensity = 2.1f;
+        sun.intensity = 3.4f;
         sun.color = new Color(1f, 0.95f, 0.86f);
         sun.shadows = LightShadows.Soft;
         sun.shadowStrength = 0.85f;
