@@ -28,7 +28,7 @@ jobs:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
-          SKIP_APK: "1"
+          SKIP_APK: ""
         continue-on-error: true
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
