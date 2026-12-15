@@ -49,6 +49,8 @@ public static class MaterialLibrary
         { "BrickWall",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.58f, 0.36f, 0.30f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
         { "FenceGreen",   new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.13f, 0.45f, 0.28f), Smoothness = 0.25f, Metallic = 0.05f, DefaultTiling = new Vector2(3f, 1f) } },
         { "RoofBlue",     new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.15f, 0.34f, 0.60f), Smoothness = 0.35f, Metallic = 0.10f, DefaultTiling = new Vector2(6f, 6f) } },
+        { "BrickPale",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.72f, 0.54f, 0.44f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
+        { "BrickDark",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.40f, 0.25f, 0.21f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
         { "PanelConcrete",new Surface { TextureId = "Concrete034",     Tint = new Color(0.66f, 0.63f, 0.57f), Smoothness = 0.22f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 1f) } }
     };
 
