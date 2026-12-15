@@ -454,7 +454,7 @@ public static class SceneBuilder
             var loco = (GameObject)UnityEngine.Object.Instantiate(locoAsset);
             loco.name = "Loco " + centreX.ToString("0.0");
             loco.transform.SetParent(root.transform, false);
-            loco.transform.localPosition = new Vector3(centreX, 0.18f, 6f + offsetZ);
+            loco.transform.localPosition = new Vector3(centreX, 0.548f, 6f + offsetZ);
             loco.transform.localRotation = Quaternion.identity;
         }
 

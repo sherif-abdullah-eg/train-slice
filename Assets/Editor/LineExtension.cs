@@ -229,6 +229,7 @@ public static class LineExtension
         BuildThroatPointwork(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
+        BuildBackdropCity(root.transform);
         BuildOuterPlatforms(root.transform);
         BuildShubraStation(root.transform);
         Debug.Log("[SCENE] north extension: " + Length + " m, " + Crossings.Length + " level crossings, Shubra platforms at " + ShubraStart + "-" + ShubraEnd);
@@ -246,48 +247,103 @@ public static class LineExtension
         Object.DestroyImmediate(ground.GetComponent<Collider>());
     }
 
+    // The bed the track sits on: a raised crown with a stepped shoulder falling to the
+    // ground on both sides, darker at the toe where it meets the soil.
     static void BuildBallast(Transform parent)
     {
+        const float crownY = 0.34f;
         for (int side = -1; side <= 1; side += 2)
         {
-            var m = new Mesher();
+            var crown = new Mesher();
+            var shoulder = new Mesher();
+            var weeds = new Mesher();
+            int seed = 41;
             for (float s = 0f; s < Length + Overrun; s += Step)
             {
                 float mid = s + Step * 0.5f;
                 if (OnWaterBridge(mid)) continue;
-                var p = PointOnLine(mid, side, 0.16f);
-                m.Box(p, HeadingDeg(mid), new Vector3(5.6f, 0.32f, Step + 0.6f), new Vector2(2f, 2f));
-                var shoulder = PointOnLine(mid, side, 0.06f);
-                m.Box(shoulder, HeadingDeg(mid), new Vector3(8.2f, 0.12f, Step + 0.6f), new Vector2(2f, 2f));
+                float yaw = HeadingDeg(mid);
+                for (int i = 0; i < 6; i++)
+                {
+                    float t = i / 5f;
+                    float width = Mathf.Lerp(4.9f, 8.8f, t);
+                    float y = crownY - 0.06f * i;
+                    var p = PointOnLine(mid, side, y - 0.03f);
+                    var mesh = i < 2 ? crown : shoulder;
+                    mesh.Box(p, yaw, new Vector3(width, 0.062f, Step + 0.5f), new Vector2(2f, 2f));
+                }
+                // weeds and rubbish caught at the toe of the ballast
+                seed = seed * 1103515245 + 12345;
+                if (Mathf.Abs(seed >> 9) % 3 == 0)
+                {
+                    var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
+                    float off = 4.6f + (Mathf.Abs(seed >> 5) % 100) * 0.032f;
+                    var spot = PointOnLine(mid, side, 0.10f) + across * (off * side);
+                    float w = 0.35f + (Mathf.Abs(seed >> 12) % 100) * 0.012f;
+                    weeds.Box(spot, yaw + (Mathf.Abs(seed >> 3) % 40), new Vector3(w, 0.42f, w), Vector2.one);
+                }
             }
-            m.Commit("Ballast " + (side < 0 ? "west" : "east"), "Ballast", new Vector2(2f, 20f), parent);
+            string tag = side < 0 ? "west" : "east";
+            crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(2f, 20f), parent);
+            shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(2f, 20f), parent);
+            weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
     }
 
+    // Sleepers at 0.6 m centres, square to the rail and bedded into the ballast, and rails
+    // built as a real profile: rusty foot and web under a polished running surface.
     static void BuildTrack(Transform parent, int side)
     {
-        float halfRail = (Gauge + 0.08f) / 2f;
-        var sleepers = new Mesher();
-        for (float s = 0f; s < Length + Overrun; s += 1.3f)
-        {
-            var p = PointOnLine(s, side, 0.33f);
-            sleepers.Box(p, HeadingDeg(s), new Vector3(2.6f, 0.18f, 0.26f), new Vector2(1f, 1f));
-        }
-        sleepers.Commit("Sleepers " + (side < 0 ? "west" : "east"), "Concrete", new Vector2(1f, 1f), parent);
+        const float ballastTop = 0.34f;
+        const float sleeperDepth = 0.20f;
+        const float sleeperTop = ballastTop + 0.04f;
+        float sleeperCentre = sleeperTop - sleeperDepth * 0.5f;
+        float railFoot = sleeperTop;
 
-        var rails = new Mesher();
+        var concrete = new Mesher();
+        var timber = new Mesher();
+        var weathered = new Mesher();
+        int seed = 17;
+        for (float s = 0f; s < Length + Overrun; s += 0.6f)
+        {
+            if (OnWaterBridge(s)) continue;
+            seed = seed * 1103515245 + 12345;
+            var p = PointOnLine(s, side, sleeperCentre);
+            var size = new Vector3(2.6f, sleeperDepth, 0.26f);
+            int tone = Mathf.Abs(seed >> 9) % 11;
+            var mesh = tone == 0 ? timber : (tone < 3 ? weathered : concrete);
+            mesh.Box(p, HeadingDeg(s), size, new Vector2(1f, 1f));
+        }
+        string tag = side < 0 ? "west" : "east";
+        concrete.Commit("Sleepers concrete " + tag, "Concrete", new Vector2(1f, 1f), parent);
+        weathered.Commit("Sleepers weathered " + tag, "SleeperTimber", new Vector2(1f, 1f), parent);
+        timber.Commit("Sleepers timber " + tag, "Timber", new Vector2(1f, 1f), parent);
+
+        float halfRail = Gauge * 0.5f;
+        var rust = new Mesher();
+        var head = new Mesher();
         const float railStep = 10f;
         for (float s = 0f; s < Length + Overrun; s += railStep)
         {
+            if (OnWaterBridge(s + railStep * 0.5f)) continue;
             float mid = s + railStep * 0.5f;
             float h = Heading(mid);
             float yaw = h * Mathf.Rad2Deg;
             var right = new Vector3(Mathf.Cos(h), 0f, -Mathf.Sin(h));
-            var centre = new Vector3(X(mid), 0.51f, Z(mid)) + right * (Spacing(mid) * 0.5f * side);
-            rails.Box(centre - right * halfRail, yaw, new Vector3(0.08f, 0.17f, railStep + 0.3f), new Vector2(1f, 4f));
-            rails.Box(centre + right * halfRail, yaw, new Vector3(0.08f, 0.17f, railStep + 0.3f), new Vector2(1f, 4f));
+            var centre = new Vector3(X(mid), 0f, Z(mid)) + right * (Spacing(mid) * 0.5f * side);
+            for (int rail = -1; rail <= 1; rail += 2)
+            {
+                var line = centre + right * (halfRail * rail);
+                // foot
+                rust.Box(line + Vector3.up * (railFoot + 0.013f), yaw, new Vector3(0.16f, 0.026f, railStep + 0.3f), new Vector2(1f, 4f));
+                // web
+                rust.Box(line + Vector3.up * (railFoot + 0.026f + 0.048f), yaw, new Vector3(0.030f, 0.096f, railStep + 0.3f), new Vector2(1f, 4f));
+                // head, polished by the wheels
+                head.Box(line + Vector3.up * (railFoot + 0.026f + 0.096f + 0.023f), yaw, new Vector3(0.076f, 0.046f, railStep + 0.3f), new Vector2(1f, 4f));
+            }
         }
-        rails.Commit("Rails " + (side < 0 ? "west" : "east"), "RailSteel", new Vector2(1f, 60f), parent);
+        rust.Commit("Rails web " + tag, "RailRust", new Vector2(1f, 60f), parent);
+        head.Commit("Rails head " + tag, "RailHead", new Vector2(1f, 60f), parent);
     }
 
     static void BuildCableTrough(Transform parent)
@@ -536,6 +592,45 @@ public static class LineExtension
 
     // Continuous urban frontage: ragged rooflines, real windows and balconies on the face
     // that looks at the track, rooftop tanks, and clear ground held around the landmarks.
+    // A second and a third row of blocks behind the trackside frontage, so the corridor
+    // does not end at the boundary wall with bare ground behind it.
+    static void BuildBackdropCity(Transform parent)
+    {
+        var root = new GameObject("Backdrop city");
+        root.transform.SetParent(parent, false);
+        var walls = new Mesher();
+        var wallsPale = new Mesher();
+        var wallsDark = new Mesher();
+        int seed = 907;
+        for (float s0 = 0f; s0 < Length; s0 += 42f)
+        {
+            if (s0 > 4520f && s0 < 4980f) continue;   // keep the water crossing open
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int row = 0; row < 2; row++)
+                {
+                    seed = seed * 1103515245 + 12345;
+                    if (Mathf.Abs(seed >> 17) % 5 == 0) continue;
+                    float off = (58f + row * 46f + (Mathf.Abs(seed >> 8) % 100) * 0.5f) * side;
+                    float s = s0 + (Mathf.Abs(seed >> 12) % 100) * 0.2f;
+                    float h = 9f + Mathf.Abs(seed >> 4) % 16;
+                    float w = 14f + Mathf.Abs(seed >> 6) % 14;
+                    float d = 12f + Mathf.Abs(seed >> 10) % 10;
+                    float yaw = HeadingDeg(s) + 90f;
+                    var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+                    var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
+                    int tint = Mathf.Abs(seed >> 14) % 3;
+                    var mesh = tint == 0 ? walls : (tint == 1 ? wallsPale : wallsDark);
+                    mesh.Box(p, yaw, new Vector3(w, h, d), new Vector2(4f, 5f));
+                }
+            }
+        }
+        walls.Commit("Backdrop blocks", "BrickWall", new Vector2(2f, 2f), root.transform);
+        wallsPale.Commit("Backdrop blocks pale", "BrickPale", new Vector2(2f, 2f), root.transform);
+        wallsDark.Commit("Backdrop blocks dark", "Concrete", new Vector2(2f, 2f), root.transform);
+        Debug.Log("[SCENE] backdrop city behind both sides of the corridor");
+    }
+
     static void BuildTracksideBuildings(Transform parent)
     {
         var root = new GameObject("Trackside buildings");
@@ -636,33 +731,69 @@ public static class LineExtension
     }
 
     // Dense pointwork in the platform area, as in the footage shot leaving the platforms.
+    // Crossovers between adjacent platform roads: shallow divergence, point blades at the
+    // toe, a frog where the rails cross and check rails either side of it.
     static void BuildThroatPointwork(Transform parent)
     {
         var root = new GameObject("Ramses throat pointwork");
         root.transform.SetParent(parent, false);
-        var m = new Mesher();
+        var rust = new Mesher();
+        var head = new Mesher();
+        var blades = new Mesher();
+        var timbers = new Mesher();
+        const float railFoot = 0.38f;
         int[] pairs = { 0, 2, 4 };
         foreach (int i in pairs)
         {
             float x1 = SceneBuilder.TrackX(i), x2 = SceneBuilder.TrackX(i + 1);
             for (int dir = 0; dir < 2; dir++)
             {
-                float z1 = dir == 0 ? 38f : 62f;
-                float z2 = z1 + 26f;
-                var a = new Vector3(x1, 0.51f, z1);
-                var b = new Vector3(x2, 0.51f, z2);
+                float z1 = dir == 0 ? 34f : 128f;
+                const float run = 62f;
+                var a = new Vector3(x1, 0f, z1);
+                var b = new Vector3(x2, 0f, z1 + run);
                 var delta = b - a;
                 float yaw = Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg;
                 float len = delta.magnitude;
-                var mid = (a + b) * 0.5f;
                 var right = new Vector3(Mathf.Cos(yaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(yaw * Mathf.Deg2Rad));
-                m.Box(mid - right * 0.7175f, yaw, new Vector3(0.08f, 0.17f, len), new Vector2(1f, 4f));
-                m.Box(mid + right * 0.7175f, yaw, new Vector3(0.08f, 0.17f, len), new Vector2(1f, 4f));
-                for (float t = 0f; t <= 1f; t += 1.3f / len)
-                    m.Box(Vector3.Lerp(a, b, t) + Vector3.down * 0.18f, yaw, new Vector3(2.6f, 0.18f, 0.26f), Vector2.one);
+
+                for (int rail = -1; rail <= 1; rail += 2)
+                {
+                    var from = a + right * (Gauge * 0.5f * rail);
+                    var to = b + right * (Gauge * 0.5f * rail);
+                    var mid = (from + to) * 0.5f;
+                    rust.Box(mid + Vector3.up * (railFoot + 0.013f), yaw, new Vector3(0.16f, 0.026f, len), new Vector2(1f, 4f));
+                    rust.Box(mid + Vector3.up * (railFoot + 0.074f), yaw, new Vector3(0.030f, 0.096f, len), new Vector2(1f, 4f));
+                    head.Box(mid + Vector3.up * (railFoot + 0.145f), yaw, new Vector3(0.076f, 0.046f, len), new Vector2(1f, 4f));
+
+                    // point blade: a thin taper at the toe of the diverging road
+                    var bladeBase = from + (to - from).normalized * 4.5f;
+                    blades.Box(bladeBase + Vector3.up * (railFoot + 0.10f), yaw, new Vector3(0.045f, 0.13f, 9f), new Vector2(1f, 2f));
+                }
+
+                // frog: a block where the two roads cross, about two thirds along
+                var cross = Vector3.Lerp(a, b, 0.62f) + Vector3.up * (railFoot + 0.05f);
+                blades.Box(cross, yaw, new Vector3(0.42f, 0.10f, 2.6f), Vector2.one);
+                // check rails beside the frog
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var check = Vector3.Lerp(a, b, 0.62f) + right * (0.95f * side) + Vector3.up * (railFoot + 0.10f);
+                    rust.Box(check, yaw, new Vector3(0.07f, 0.10f, 5.5f), new Vector2(1f, 2f));
+                }
+
+                // sleepers along the turnout, on the bisector
+                for (float t = 0f; t <= 1f; t += 0.6f / len)
+                {
+                    var c = Vector3.Lerp(a, b, t);
+                    timbers.Box(c + Vector3.up * 0.28f, yaw, new Vector3(2.9f, 0.20f, 0.26f), new Vector2(1f, 1f));
+                }
             }
         }
-        m.Commit("Throat crossovers", "RailSteel", new Vector2(1f, 60f), parent);
+        rust.Commit("Turnout web", "RailRust", new Vector2(1f, 60f), root.transform);
+        head.Commit("Turnout head", "RailHead", new Vector2(1f, 60f), root.transform);
+        blades.Commit("Turnout blades and frogs", "RailRust", new Vector2(1f, 4f), root.transform);
+        timbers.Commit("Turnout sleepers", "Concrete", new Vector2(1f, 1f), root.transform);
+        Debug.Log("[SCENE] throat pointwork: shallow crossovers with blades, frogs and check rails");
     }
 
     static void BuildShubraStation(Transform parent)
