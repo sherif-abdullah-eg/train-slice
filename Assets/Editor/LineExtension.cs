@@ -321,7 +321,7 @@ public static class LineExtension
                 if (side < 0)
                 {
                     var form = PointOnLine(mid, 1, -0.40f);
-                    formation.Box(form, yaw, new Vector3(120f, 0.24f, Step + 0.6f), new Vector2(30f, 30f));
+                    formation.Box(form, yaw, new Vector3(44f, 0.24f, Step + 0.6f), new Vector2(11f, 11f));
                     if (mid < 10f)
                     {
                         Debug.Log("[SCENE] ballast top y " + PointOnLine(mid, side, 0.31f).y.ToString("0.00") +
@@ -345,7 +345,7 @@ public static class LineExtension
             shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 1.6f), parent);
             weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
-        formation.Commit("Formation ground", "Ground", new Vector2(40f, 40f), parent);
+        formation.Commit("Formation ground", "BareGround", new Vector2(11f, 11f), parent);
     }
 
     // Sleepers at 0.6 m centres, square to the rail and bedded into the ballast, and rails

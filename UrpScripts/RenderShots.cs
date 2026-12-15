@@ -62,7 +62,7 @@ public static class RenderShots
             Vector3[] positions =
             {
                 LineExtension.PointOnLine(185f, 1, 3.7f),
-                LineExtension.PointOnLine(700f, -1, 4.4f),
+                LineExtension.PointOnLine(700f, -1, 4.4f) + new Vector3(Mathf.Cos(LineExtension.Heading(700f)), 0f, -Mathf.Sin(LineExtension.Heading(700f))) * -13f,
                 new Vector3(LineExtension.YardStartX + 8.5f, 2.9f, -70f),
                 LineExtension.PointOnLine(6470f, -1, 4.4f),
                 LineExtension.PointOnLine(2450f, 1, 3.6f),
