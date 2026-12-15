@@ -38,6 +38,7 @@ public static class SceneBuilder
             BuildBenches();
             BuildCatenary();
             BuildPlatformFurniture();
+            BuildPeople();
             BuildTrains();
             BuildCamera();
 
@@ -328,6 +329,36 @@ public static class SceneBuilder
             {
                 Box("Litter bin", new Vector3(x + 1.35f, 1.55f, z), new Vector3(0.45f, 0.62f, 0.45f), "RailSteel",
                     new Vector2(1f, 1f), root.transform);
+            }
+        }
+    }
+
+    static void BuildPeople()
+    {
+        var root = new GameObject("People");
+        string[] coats = { "CoatNavy", "CoatGrey", "CoatWhite", "CoatOlive" };
+        int seed = 7;
+        for (int p = 0; p < PlatformCount; p++)
+        {
+            int leftTrack = p * 2 + 1;
+            float x = (TrackX(leftTrack) + TrackX(leftTrack + 1)) / 2f;
+            for (int i = 0; i < 7; i++)
+            {
+                seed = seed * 1103515245 + 12345;
+                float jitter = ((seed >> 16) % 100) / 100f;
+                float z = -80f + i * 24f + jitter * 6f;
+                float dx = (((seed >> 8) % 100) / 100f - 0.5f) * 1.6f;
+                string coat = coats[Mathf.Abs(seed / 7) % coats.Length];
+                var person = new GameObject("Traveller");
+                person.transform.SetParent(root.transform, true);
+                Box("Legs", new Vector3(x + dx, 1.55f, z), new Vector3(0.34f, 0.9f, 0.26f), "Trousers", new Vector2(1f, 1f), person.transform);
+                Box("Torso", new Vector3(x + dx, 2.2f, z), new Vector3(0.44f, 0.72f, 0.28f), coat, new Vector2(1f, 1f), person.transform);
+                var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                head.name = "Head";
+                head.transform.SetParent(person.transform, true);
+                head.transform.position = new Vector3(x + dx, 2.68f, z);
+                head.transform.localScale = new Vector3(0.21f, 0.24f, 0.21f);
+                Apply(head, "Skin", Vector2.one);
             }
         }
     }

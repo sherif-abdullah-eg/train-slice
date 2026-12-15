@@ -35,6 +35,13 @@ public static class MaterialLibrary
         { "DarkGlass",    new Surface { TextureId = null,              Tint = new Color(0.07f, 0.10f, 0.14f), Smoothness = 0.9f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
         { "RoofGlass",    new Surface { TextureId = null,              Tint = new Color(0.82f, 0.90f, 0.98f, 0.18f), Smoothness = 0.92f, Metallic = 0.0f, DefaultTiling = new Vector2(4f, 30f) } },
         { "LampGlow",     new Surface { TextureId = null,              Tint = new Color(1f, 0.95f, 0.85f),   Smoothness = 0.5f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
+        { "Skin",      new Surface { TextureId = null, Tint = new Color(0.72f, 0.55f, 0.44f), Smoothness = 0.3f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
+        { "Trousers",  new Surface { TextureId = "Planks009", Tint = new Color(0.22f, 0.23f, 0.27f), Smoothness = 0.2f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
+        { "CoatNavy",  new Surface { TextureId = "Planks009", Tint = new Color(0.14f, 0.18f, 0.30f), Smoothness = 0.2f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
+        { "CoatGrey",  new Surface { TextureId = "Planks009", Tint = new Color(0.45f, 0.46f, 0.48f), Smoothness = 0.2f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
+        { "CoatWhite", new Surface { TextureId = "Planks009", Tint = new Color(0.82f, 0.82f, 0.80f), Smoothness = 0.2f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
+        { "CoatOlive", new Surface { TextureId = "Planks009", Tint = new Color(0.28f, 0.30f, 0.22f), Smoothness = 0.2f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
+        { "Hazard",    new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.95f, 0.80f, 0.10f), Smoothness = 0.4f, Metallic = 0.05f, DefaultTiling = new Vector2(4f, 1f) } },
         { "BlueEnamel",   new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.16f, 0.36f, 0.72f), Smoothness = 0.4f,  Metallic = 0.05f,  DefaultTiling = new Vector2(1f, 4f) } }
     };
 
