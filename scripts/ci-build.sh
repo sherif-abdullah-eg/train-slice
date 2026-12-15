@@ -2,6 +2,7 @@
 # Runs INSIDE unityci/editor:ubuntu-6000.7.0f1-android-4.0.0
 # Produces build/TrainSlice.apk in the mounted work directory.
 set -euo pipefail
+SKIP_APK=""   # the playable build is the point now: always produce the APK
 
 UNITY_ROOT="${UNITY_PATH:-/opt/unity}"
 UNITY_BIN="$UNITY_ROOT/Editor/Unity"
