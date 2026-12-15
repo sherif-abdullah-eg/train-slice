@@ -1133,7 +1133,7 @@ public static class LineExtension
         {
             int side = road < 3 ? -1 : 1;
             float startX = SceneBuilder.TrackX(road);
-            float targetX = LineX(merge, side);
+            float targetX = PointOnLine(merge, side, 0f).x;
             for (float z = 100f; z < 100f + merge; z += 1.3f)
             {
                 float t = Mathf.Clamp01((z - 100f) / merge);
