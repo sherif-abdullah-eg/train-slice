@@ -230,6 +230,7 @@ public static class LineExtension
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
         BuildBackdropCity(root.transform);
+        BuildTracksideYards(root.transform);
         BuildOuterPlatforms(root.transform);
         BuildShubraStation(root.transform);
         Debug.Log("[SCENE] north extension: " + Length + " m, " + Crossings.Length + " level crossings, Shubra platforms at " + ShubraStart + "-" + ShubraEnd);
@@ -629,6 +630,42 @@ public static class LineExtension
         wallsPale.Commit("Backdrop blocks pale", "BrickPale", new Vector2(2f, 2f), root.transform);
         wallsDark.Commit("Backdrop blocks dark", "Concrete", new Vector2(2f, 2f), root.transform);
         Debug.Log("[SCENE] backdrop city behind both sides of the corridor");
+    }
+
+    // Low yards, workshops and yard walls just behind the boundary wall, so the strip
+    // between the wall and the first row of blocks is not bare ground.
+    static void BuildTracksideYards(Transform parent)
+    {
+        var root = new GameObject("Trackside yards");
+        root.transform.SetParent(parent, false);
+        var sheds = new Mesher();
+        var roofs = new Mesher();
+        var wallsLow = new Mesher();
+        int seed = 613;
+        for (float s0 = 60f; s0 < Length - 60f; s0 += 58f)
+        {
+            if (NearCrossing(s0) || NearLandmark(s0)) continue;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                seed = seed * 1103515245 + 12345;
+                if (Mathf.Abs(seed >> 11) % 3 == 0) continue;
+                float s = s0 + (Mathf.Abs(seed >> 7) % 100) * 0.12f;
+                float off = (19.5f + (Mathf.Abs(seed >> 9) % 100) * 0.045f) * side;
+                float h = 2.6f + Mathf.Abs(seed >> 5) % 3;
+                float w = 7f + Mathf.Abs(seed >> 13) % 9;
+                float d = 5f + Mathf.Abs(seed >> 3) % 6;
+                float yaw = HeadingDeg(s) + 90f;
+                var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+                var p = new Vector3(X(s), h * 0.5f, Z(s)) + across * off;
+                sheds.Box(p, yaw, new Vector3(w, h, d), new Vector2(2f, 2f));
+                roofs.Box(p + Vector3.up * (h * 0.5f + 0.12f), yaw, new Vector3(w + 0.5f, 0.22f, d + 0.5f), new Vector2(2f, 2f));
+                wallsLow.Box(p + across * (3.5f * side), yaw, new Vector3(0.3f, 1.6f, d + 6f), Vector2.one);
+            }
+        }
+        sheds.Commit("Yard sheds", "Concrete", new Vector2(2f, 2f), root.transform);
+        roofs.Commit("Yard shed roofs", "RoofBlue", new Vector2(2f, 2f), root.transform);
+        wallsLow.Commit("Yard walls", "BrickPale", new Vector2(1f, 1f), root.transform);
+        Debug.Log("[SCENE] trackside yards behind the wall on both sides");
     }
 
     static void BuildTracksideBuildings(Transform parent)
