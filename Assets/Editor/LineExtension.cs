@@ -1,0 +1,500 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+// The line north out of Ramses toward Shubra El Kheima.
+//
+// Everything is generated along one distance parameter, s, measured in metres from the
+// north end of the Ramses platforms. The alignment is a real railway alignment: a table of
+// curvature segments integrated into a path, so the line curves instead of running straight,
+// and every lineside feature is placed by its distance along that path. Changing Length, the
+// curve table, or the station position moves the whole line without rebuilding anything.
+//
+// Distance is approximate: Ramses to Shubra El Kheima is about 7 km of railway, to be
+// corrected against the reference video when it arrives.
+public static class LineExtension
+{
+    public const float Length = 7000f;        // approximate Ramses to Shubra El Kheima
+    public const float Overrun = 220f;        // built past Shubra so the cut is not visible
+    public const float StationEndZ = 100f;    // where the Ramses tracks stop today
+    public const float RunSpacing = 4.2f;     // double-track spacing once out of the throat
+    public const float ThroatLength = 260f;   // distance over which the pair converges
+    public const float ShubraStart = 6600f;   // start of the Shubra El Kheima platforms
+    public const float ShubraEnd = 6900f;     // end of the Shubra El Kheima platforms
+    public const float BallastHalf = 6.6f;
+    public const float Gauge = 1.435f;
+    const float Step = 5f;
+
+    // Gentle curves, as a real suburban alignment has. Positive radius curves right.
+    static readonly float[,] Curves =
+    {
+        { 320f,  520f,  1800f },
+        { 1150f, 320f, -1200f },
+        { 2350f, 620f,  2500f },
+        { 3700f, 300f, -1500f },
+        { 4900f, 600f,  2200f },
+        { 6100f, 500f, -1600f },
+    };
+
+    static float[] px, pz, ph;
+    static int Count => px.Length;
+
+    public static float PairCentreX => (SceneBuilder.TrackX(3) + SceneBuilder.TrackX(4)) * 0.5f;
+
+    static void BuildPath()
+    {
+        int n = Mathf.CeilToInt((Length + Overrun) / Step) + 2;
+        px = new float[n]; pz = new float[n]; ph = new float[n];
+        float x = PairCentreX, z = StationEndZ, heading = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float s = i * Step;
+            px[i] = x; pz[i] = z; ph[i] = heading;
+            float k = Curvature(s);
+            heading += k * Step;
+            x += Mathf.Sin(heading) * Step;
+            z += Mathf.Cos(heading) * Step;
+        }
+    }
+
+    static float Curvature(float s)
+    {
+        for (int i = 0; i < Curves.GetLength(0); i++)
+        {
+            float start = Curves[i, 0], len = Curves[i, 1], radius = Curves[i, 2];
+            if (s >= start && s < start + len) return 1f / radius;
+        }
+        return 0f;
+    }
+
+    static int Index(float s)
+    {
+        int i = Mathf.Clamp(Mathf.FloorToInt(s / Step), 0, Count - 1);
+        return i;
+    }
+
+    public static float X(float s) { int i = Index(s); return px[i]; }
+    public static float Z(float s) { int i = Index(s); return pz[i]; }
+    public static float Heading(float s) { int i = Index(s); return ph[i]; }
+    public static float HeadingDeg(float s) => Heading(s) * Mathf.Rad2Deg;
+
+    static float Spacing(float s)
+    {
+        float t = Mathf.Clamp01(s / ThroatLength);
+        t = t * t * (3f - 2f * t);
+        return Mathf.Lerp(SceneBuilder.IslandTrackSpacing, RunSpacing, t);
+    }
+
+    // side -1 is the western road (southbound, Egyptian trains run on the left),
+    // side +1 is the eastern road (northbound toward Shubra).
+    public static Vector3 PointOnLine(float s, int side, float height)
+    {
+        float half = Spacing(s) * 0.5f * side;
+        float h = Heading(s);
+        return new Vector3(X(s) + Mathf.Cos(h) * half, height, Z(s) - Mathf.Sin(h) * half);
+    }
+
+    // Accumulates boxes into one mesh so seven kilometres of sleepers is a handful of
+    // draw calls instead of tens of thousands of GameObjects.
+    class Mesher
+    {
+        readonly List<Vector3> verts = new List<Vector3>();
+        readonly List<Vector2> uvs = new List<Vector2>();
+        readonly List<int> tris = new List<int>();
+
+        public void Box(Vector3 centre, float yawDegrees, Vector3 size, Vector2 uvScale)
+        {
+            var rot = Quaternion.Euler(0f, yawDegrees, 0f);
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int b = (axis + 1) % 3, c = (axis + 2) % 3;
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int start = verts.Count;
+                    Vector2[] quad = { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+                    foreach (var q in quad)
+                    {
+                        var p = Vector3.zero;
+                        p[axis] = sign * size[axis] * 0.5f;
+                        p[b] = (q.x - 0.5f) * size[b];
+                        p[c] = (q.y - 0.5f) * size[c];
+                        verts.Add(centre + rot * p);
+                        uvs.Add(new Vector2(q.x * uvScale.x, q.y * uvScale.y));
+                    }
+                    if (sign > 0)
+                    {
+                        tris.Add(start); tris.Add(start + 1); tris.Add(start + 2);
+                        tris.Add(start); tris.Add(start + 2); tris.Add(start + 3);
+                    }
+                    else
+                    {
+                        tris.Add(start); tris.Add(start + 2); tris.Add(start + 1);
+                        tris.Add(start); tris.Add(start + 3); tris.Add(start + 2);
+                    }
+                }
+            }
+        }
+
+        public GameObject Commit(string name, string material, Vector2 tiling, Transform parent)
+        {
+            var mesh = new Mesh();
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            string path = AssetDatabase.GenerateUniqueAssetPath("Assets/Scenes/" + name + ".asset");
+            AssetDatabase.CreateAsset(mesh, path);
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = MaterialLibrary.Get(material, tiling);
+            return go;
+        }
+    }
+
+    static readonly float[] Crossings = { 780f, 1980f, 3180f, 4560f, 5720f };
+
+    public static void Build()
+    {
+        BuildPath();
+        var root = new GameObject("Line north to Shubra El Kheima");
+        BuildGround(root.transform);
+        BuildBallast(root.transform);
+        for (int side = -1; side <= 1; side += 2) BuildTrack(root.transform, side);
+        BuildCableTrough(root.transform);
+        BuildBoundaryWall(root.transform);
+        BuildBufferStops(root.transform);
+        BuildSignals(root.transform);
+        BuildKilometrePosts(root.transform);
+        BuildCrossings(root.transform);
+        BuildCanal(root.transform);
+        BuildTracksideBuildings(root.transform);
+        BuildShubraStation(root.transform);
+        Debug.Log("[SCENE] north extension: " + Length + " m, " + Crossings.Length + " level crossings, Shubra platforms at " + ShubraStart + "-" + ShubraEnd);
+    }
+
+    static void BuildGround(Transform parent)
+    {
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Extension ground";
+        ground.transform.SetParent(parent, false);
+        ground.transform.position = new Vector3(0f, -0.03f, (StationEndZ + Length) * 0.5f);
+        ground.transform.localScale = new Vector3(1500f, 1f, 1500f);
+        var renderer = ground.GetComponent<Renderer>();
+        renderer.sharedMaterial = MaterialLibrary.Get("Ground", new Vector2(240f, 240f));
+        Object.DestroyImmediate(ground.GetComponent<Collider>());
+    }
+
+    static void BuildBallast(Transform parent)
+    {
+        var m = new Mesher();
+        for (float s = 0f; s < Length + Overrun; s += Step)
+        {
+            var p = new Vector3(X(s + Step * 0.5f), 0.15f, Z(s + Step * 0.5f));
+            m.Box(p, HeadingDeg(s + Step * 0.5f), new Vector3(BallastHalf * 2f, 0.3f, Step + 0.6f),
+                new Vector2(3f, 3f));
+        }
+        m.Commit("Extension ballast", "Ballast", new Vector2(3f, 40f), parent);
+    }
+
+    static void BuildTrack(Transform parent, int side)
+    {
+        float halfRail = (Gauge + 0.08f) / 2f;
+        var sleepers = new Mesher();
+        for (float s = 0f; s < Length + Overrun; s += 1.3f)
+        {
+            var p = PointOnLine(s, side, 0.33f);
+            sleepers.Box(p, HeadingDeg(s), new Vector3(2.6f, 0.18f, 0.26f), new Vector2(1f, 1f));
+        }
+        sleepers.Commit("Sleepers " + (side < 0 ? "west" : "east"), "Concrete", new Vector2(1f, 1f), parent);
+
+        var rails = new Mesher();
+        const float railStep = 10f;
+        for (float s = 0f; s < Length + Overrun; s += railStep)
+        {
+            float mid = s + railStep * 0.5f;
+            float h = Heading(mid);
+            float yaw = h * Mathf.Rad2Deg;
+            var right = new Vector3(Mathf.Cos(h), 0f, -Mathf.Sin(h));
+            var centre = new Vector3(X(mid), 0.51f, Z(mid)) + right * (Spacing(mid) * 0.5f * side);
+            rails.Box(centre - right * halfRail, yaw, new Vector3(0.08f, 0.17f, railStep + 0.3f), new Vector2(1f, 4f));
+            rails.Box(centre + right * halfRail, yaw, new Vector3(0.08f, 0.17f, railStep + 0.3f), new Vector2(1f, 4f));
+        }
+        rails.Commit("Rails " + (side < 0 ? "west" : "east"), "RailSteel", new Vector2(1f, 60f), parent);
+    }
+
+    static void BuildCableTrough(Transform parent)
+    {
+        var m = new Mesher();
+        for (float s = 0f; s < Length + Overrun; s += Step)
+        {
+            var p = PointOnLine(s, 1, 0.18f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * 5.4f;
+            m.Box(p, HeadingDeg(s), new Vector3(0.5f, 0.36f, Step + 0.4f), new Vector2(1f, 2f));
+        }
+        m.Commit("Cable trough", "Concrete", new Vector2(1f, 4f), parent);
+    }
+
+    static bool NearCrossing(float s)
+    {
+        foreach (float c in Crossings) if (Mathf.Abs(s - c) < 12f) return true;
+        return false;
+    }
+
+    static void BuildBoundaryWall(Transform parent)
+    {
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var m = new Mesher();
+            for (float s = 0f; s < Length + Overrun; s += 10f)
+            {
+                if (NearCrossing(s)) continue;
+                var p = PointOnLine(s, side, 0.95f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * (9.4f * side);
+                m.Box(p, HeadingDeg(s), new Vector3(0.32f, 1.9f, 10.2f), new Vector2(2f, 1f));
+                if (Mathf.Abs(s % 40f) < 0.1f)
+                    m.Box(p + Vector3.up * 0.12f, HeadingDeg(s), new Vector3(0.5f, 2.1f, 0.5f), Vector2.one);
+            }
+            m.Commit("Boundary wall " + (side < 0 ? "west" : "east"), "CreamWall", new Vector2(4f, 1f), parent);
+        }
+    }
+
+    static void BuildBufferStops(Transform parent)
+    {
+        var root = new GameObject("Buffer stops");
+        root.transform.SetParent(parent, false);
+        for (int t = 0; t < 11; t++)
+        {
+            if (t == 3 || t == 4) continue;
+            float x = SceneBuilder.TrackX(t);
+            SceneBuilder.Box("Buffer stop", new Vector3(x, 0.9f, StationEndZ - 6f), new Vector3(3.2f, 1.1f, 1.4f),
+                "Concrete", Vector2.one, root.transform);
+            SceneBuilder.Box("Buffer beam", new Vector3(x, 1.5f, StationEndZ - 5.4f), new Vector3(3.0f, 0.5f, 0.35f),
+                "Hazard", new Vector2(4f, 1f), root.transform);
+        }
+    }
+
+    static void BuildSignals(Transform parent)
+    {
+        var root = new GameObject("Signals");
+        root.transform.SetParent(parent, false);
+        var red = Lens("Red", new Color(0.95f, 0.12f, 0.10f));
+        var amber = Lens("Amber", new Color(1f, 0.62f, 0.08f));
+        var green = Lens("Green", new Color(0.18f, 0.92f, 0.38f));
+        float[] at = { 70f, 760f, 1560f, 2460f, 3360f, 4360f, 5360f, 6280f };
+        for (int i = 0; i < at.Length; i++)
+        {
+            float s = at[i];
+            int side = i % 2 == 0 ? 1 : -1;
+            var basePos = PointOnLine(s, side, 0f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * (6.4f * side);
+            SceneBuilder.Box("Signal post", basePos + Vector3.up * 2.4f, new Vector3(0.2f, 4.8f, 0.2f), "RailSteel",
+                Vector2.one, root.transform);
+            var head = basePos + Vector3.up * 4.3f;
+            SceneBuilder.Box("Signal head", head, new Vector3(0.5f, 1.5f, 0.3f), "RailSteel", Vector2.one, root.transform);
+            float facing = HeadingDeg(s) + 180f;
+            var rot = Quaternion.Euler(0f, facing, 0f);
+            for (int l = 0; l < 3; l++)
+            {
+                var lens = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                lens.name = "Signal lens";
+                lens.transform.SetParent(root.transform, false);
+                lens.transform.position = head + new Vector3(0f, 0.48f - l * 0.48f, 0f) + rot * Vector3.forward * 0.17f;
+                lens.transform.rotation = rot;
+                lens.transform.localScale = new Vector3(0.26f, 0.26f, 0.06f);
+                lens.GetComponent<Renderer>().sharedMaterial = l == 2 ? green : (l == 1 ? amber : red);
+                Object.DestroyImmediate(lens.GetComponent<Collider>());
+            }
+            SceneBuilder.Box("Relay cabinet", basePos + Vector3.up * 0.8f + new Vector3(0f, 0f, -1.6f),
+                new Vector3(0.9f, 1.6f, 0.6f), "Concrete", Vector2.one, root.transform);
+        }
+    }
+
+    static void BuildKilometrePosts(Transform parent)
+    {
+        var m = new Mesher();
+        for (float s = 500f; s < Length; s += 500f)
+        {
+            var p = PointOnLine(s, -1, 0.5f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -6.9f;
+            m.Box(p, HeadingDeg(s), new Vector3(0.24f, 1.0f, 0.08f), Vector2.one);
+        }
+        m.Commit("Kilometre posts", "CreamWall", Vector2.one, parent);
+    }
+
+    static void BuildCrossings(Transform parent)
+    {
+        var root = new GameObject("Level crossings");
+        root.transform.SetParent(parent, false);
+        var asphalt = Surface("Asphalt", new Color(0.19f, 0.19f, 0.20f), 0.18f);
+        foreach (float s in Crossings)
+        {
+            float yaw = HeadingDeg(s);
+            var rot = Quaternion.Euler(0f, yaw, 0f);
+            var centre = new Vector3(X(s), 0.34f, Z(s));
+            var road = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            road.name = "Crossing road";
+            road.transform.SetParent(root.transform, false);
+            road.transform.position = centre;
+            road.transform.rotation = rot;
+            road.transform.localScale = new Vector3(52f, 0.12f, 9f);
+            road.GetComponent<Renderer>().sharedMaterial = asphalt;
+            Object.DestroyImmediate(road.GetComponent<Collider>());
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int dir = -1; dir <= 1; dir += 2)
+                {
+                    var post = centre + rot * new Vector3(4.6f * side, 0f, 5.4f * dir);
+                    SceneBuilder.Box("Crossing post", post + Vector3.up * 1.1f, new Vector3(0.18f, 2.2f, 0.18f),
+                        "RailSteel", Vector2.one, root.transform);
+                    SceneBuilder.Box("Crossing boom", post + Vector3.up * 2.0f, new Vector3(4.2f, 0.16f, 0.16f),
+                        "Hazard", new Vector2(4f, 1f), root.transform);
+                }
+                SceneBuilder.Box("Crossing lamp", centre + rot * new Vector3(6.0f * side, 0f, 0f) + Vector3.up * 2.6f,
+                    new Vector3(0.4f, 0.4f, 0.4f), "LampGlow", Vector2.one, root.transform);
+            }
+            var hut = centre + rot * new Vector3(9.5f, 0f, 6.5f);
+            SceneBuilder.Box("Crossing hut", hut + Vector3.up * 1.4f, new Vector3(2.6f, 2.8f, 2.4f), "CreamWall",
+                new Vector2(2f, 1f), root.transform);
+            SceneBuilder.Box("Crossing hut roof", hut + Vector3.up * 2.9f, new Vector3(3.0f, 0.2f, 2.8f), "Concrete",
+                Vector2.one, root.transform);
+        }
+    }
+
+    static void BuildCanal(Transform parent)
+    {
+        var root = new GameObject("Canal");
+        root.transform.SetParent(parent, false);
+        var water = Surface("CanalWater", new Color(0.16f, 0.29f, 0.28f), 0.82f);
+        for (float s = 2150f; s < 3650f; s += Step)
+        {
+            var p = new Vector3(X(s), -0.55f, Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -34f;
+            var strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            strip.name = "Canal water";
+            strip.transform.SetParent(root.transform, false);
+            strip.transform.position = p;
+            strip.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 0f);
+            strip.transform.localScale = new Vector3(42f, 0.1f, Step + 0.5f);
+            strip.GetComponent<Renderer>().sharedMaterial = water;
+            Object.DestroyImmediate(strip.GetComponent<Collider>());
+
+            var bank = new Vector3(X(s), 0.35f, Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * -11.5f;
+            SceneBuilder.Box("Canal bank", bank, new Vector3(2.4f, 0.8f, Step + 0.4f), "Concrete", Vector2.one, root.transform);
+        }
+    }
+
+    static void BuildTracksideBuildings(Transform parent)
+    {
+        var root = new GameObject("Trackside buildings");
+        root.transform.SetParent(parent, false);
+        var m = new Mesher();
+        float[] blocks = { 420f, 1080f, 1740f, 2760f, 3980f, 4680f, 5860f, 6320f };
+        int seed = 11;
+        foreach (float s0 in blocks)
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                seed = seed * 1103515245 + 12345;
+                float s = s0 + (Mathf.Abs(seed >> 16) % 100) * 0.9f;
+                float off = 16f + (Mathf.Abs(seed >> 8) % 100) * 0.42f;
+                if (Mathf.Abs(seed >> 4) % 2 == 0) off = -off;
+                float h = 4f + Mathf.Abs(seed >> 12) % 9;
+                float w = 7f + Mathf.Abs(seed >> 3) % 12;
+                var p = new Vector3(X(s), h * 0.5f, Z(s)) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * off;
+                m.Box(p, HeadingDeg(s) + 90f, new Vector3(w, h, w * 0.8f), new Vector2(3f, 2f));
+            }
+        }
+        m.Commit("Trackside blocks", "CreamWall", new Vector2(4f, 3f), parent);
+    }
+
+    static void BuildShubraStation(Transform parent)
+    {
+        var root = new GameObject("Shubra El Kheima");
+        root.transform.SetParent(parent, false);
+        float mid = (ShubraStart + ShubraEnd) * 0.5f;
+        float yaw = HeadingDeg(mid);
+        var rot = Quaternion.Euler(0f, yaw, 0f);
+        float length = ShubraEnd - ShubraStart;
+        var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var centre = PointOnLine(mid, side, 0f) + across * (3.9f * side);
+            SceneBuilder.Box("Shubra platform", centre + Vector3.up * 0.55f, new Vector3(3.2f, 1.1f, length), "Concrete",
+                new Vector2(2f, 20f), root.transform);
+            SceneBuilder.Box("Platform edge line", centre + Vector3.up * 1.11f + across * (-1.45f * side),
+                new Vector3(0.16f, 0.03f, length), "YellowSteel", new Vector2(1f, 20f), root.transform);
+            SceneBuilder.Box("Platform fascia", centre + Vector3.up * 0.5f + across * (1.62f * side),
+                new Vector3(0.14f, 1.0f, length), "Concrete", new Vector2(1f, 20f), root.transform);
+
+            float canopyStart = mid - 100f, canopyEnd = mid + 100f;
+            var canopyCentre = PointOnLine(mid, side, 0f) + across * (3.4f * side);
+            SceneBuilder.Box("Canopy roof", canopyCentre + Vector3.up * 4.6f, new Vector3(4.8f, 0.18f, canopyEnd - canopyStart),
+                "YellowSteel", new Vector2(2f, 20f), root.transform);
+            for (float s = canopyStart; s <= canopyEnd; s += 12f)
+            {
+                var post = PointOnLine(s, side, 0f) + across * (4.9f * side);
+                SceneBuilder.Box("Canopy post", post + Vector3.up * 2.3f, new Vector3(0.22f, 4.6f, 0.22f), "RailSteel",
+                    Vector2.one, root.transform);
+                SceneBuilder.Box("Canopy beam", post + Vector3.up * 4.4f, new Vector3(1.4f, 0.16f, 0.16f), "RailSteel",
+                    Vector2.one, root.transform);
+            }
+
+            for (int end = 0; end < 2; end++)
+            {
+                float s = end == 0 ? canopyStart + 8f : canopyEnd - 8f;
+                var post = PointOnLine(s, side, 0f) + across * (4.2f * side);
+                SceneBuilder.Box("Name board", post + Vector3.up * 2.6f, new Vector3(0.12f, 1.0f, 3.6f), "CreamWall",
+                    Vector2.one, root.transform);
+                SceneBuilder.Box("Name board band", post + Vector3.up * 2.95f, new Vector3(0.15f, 0.3f, 3.6f), "BlueEnamel",
+                    Vector2.one, root.transform);
+                SceneBuilder.Box("Board post", post + Vector3.up * 1.1f, new Vector3(0.16f, 2.2f, 0.16f), "RailSteel",
+                    Vector2.one, root.transform);
+            }
+        }
+
+        var bridgeCentre = new Vector3(X(mid), 6.2f, Z(mid));
+        var deck = SceneBuilder.Box("Footbridge deck", bridgeCentre, new Vector3(17f, 0.3f, 1.2f), "Concrete", Vector2.one, root.transform);
+        deck.transform.rotation = rot;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            SceneBuilder.Box("Footbridge stairs", bridgeCentre + across * (8.2f * side) + Vector3.up * -2.0f,
+                new Vector3(3.2f, 4.4f, 1.6f), "Concrete", Vector2.one, root.transform);
+            SceneBuilder.Box("Footbridge column", bridgeCentre + across * (4.2f * side) + Vector3.up * -2.9f,
+                new Vector3(0.5f, 2.2f, 0.5f), "Concrete", Vector2.one, root.transform);
+        }
+
+        var building = PointOnLine(mid + 40f, 1, 0f) + across * 15f;
+        SceneBuilder.Box("Shubra station building", building + Vector3.up * 4f, new Vector3(9f, 8f, 34f), "CreamWall",
+            new Vector2(6f, 3f), root.transform);
+        SceneBuilder.Box("Station entrance canopy", building + Vector3.up * 3.2f + across * -5.5f, new Vector3(3.5f, 0.2f, 20f),
+            "Concrete", Vector2.one, root.transform);
+        Debug.Log("[SCENE] Shubra El Kheima: platforms " + ShubraStart + "-" + ShubraEnd + ", canopy, name boards, footbridge");
+    }
+
+    static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
+
+    static Material Surface(string name, Color colour, float smoothness, bool emissive = false)
+    {
+        string path = "Assets/Materials/Line" + name + ".mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            mat = new Material(shader);
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", colour);
+        mat.color = colour;
+        mat.SetFloat("_Smoothness", smoothness);
+        if (emissive)
+        {
+            mat.EnableKeyword("_EMISSION");
+            mat.SetColor("_EmissionColor", colour * 3f);
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        }
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+}
