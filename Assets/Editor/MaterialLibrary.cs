@@ -23,13 +23,13 @@ public static class MaterialLibrary
 
     static readonly Dictionary<string, Surface> surfaces = new Dictionary<string, Surface>
     {
-        { "Concrete",     new Surface { TextureId = "Concrete034",     Tint = Color.white,                    Smoothness = 0.35f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 30f) } },
-        { "Ballast",      new Surface { TextureId = "Gravel043",       Tint = Color.white,                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 40f) } },
+        { "Concrete",     new Surface { TextureId = "Concrete034",     Tint = new Color(0.62f, 0.61f, 0.59f),                    Smoothness = 0.35f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 30f) } },
+        { "Ballast",      new Surface { TextureId = "Gravel043",       Tint = new Color(0.55f, 0.53f, 0.50f),                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 40f) } },
         { "YellowSteel",  new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.95f, 0.80f, 0.16f), Smoothness = 0.42f, Metallic = 0.05f, DefaultTiling = new Vector2(1f, 6f) } },
         { "RailSteel",    new Surface { TextureId = "Metal027",        Tint = new Color(0.62f, 0.62f, 0.64f), Smoothness = 0.55f, Metallic = 0.35f,  DefaultTiling = new Vector2(1f, 40f) } },
         { "Timber",       new Surface { TextureId = "Planks009",       Tint = new Color(0.75f, 0.55f, 0.38f), Smoothness = 0.3f,  Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "CreamWall",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.95f, 0.91f, 0.82f), Smoothness = 0.25f, Metallic = 0.0f,  DefaultTiling = new Vector2(6f, 3f) } },
-        { "Ground",       new Surface { TextureId = "Ground037",       Tint = new Color(0.88f, 0.86f, 0.82f), Smoothness = 0.12f, Metallic = 0.0f,  DefaultTiling = new Vector2(120f, 120f) } },
+        { "Ground",       new Surface { TextureId = "Ground037",       Tint = new Color(0.62f, 0.60f, 0.56f), Smoothness = 0.12f, Metallic = 0.0f,  DefaultTiling = new Vector2(120f, 120f) } },
         { "TrainRed",     new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.86f, 0.16f, 0.12f), Smoothness = 0.45f, Metallic = 0.05f,  DefaultTiling = new Vector2(2f, 8f) } },
         { "TrainSilver",  new Surface { TextureId = "Metal027",        Tint = new Color(0.90f, 0.91f, 0.92f), Smoothness = 0.4f,  Metallic = 0.25f, DefaultTiling = new Vector2(2f, 8f) } },
         { "DarkGlass",    new Surface { TextureId = null,              Tint = new Color(0.07f, 0.10f, 0.14f), Smoothness = 0.9f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },

@@ -166,7 +166,7 @@ public static class RenderShots
     static void ApplyBuiltInLighting()
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.20f, 0.22f, 0.26f);
+        RenderSettings.ambientLight = new Color(0.13f, 0.145f, 0.17f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
@@ -177,14 +177,14 @@ public static class RenderShots
         var sun = RenderSettings.sun;
         if (sun != null)
         {
-            sun.intensity = 0.5f;
+            sun.intensity = 0.34f;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
         }
 
-        AddBuiltInFill("Capture fill down", 0.11f, new Vector3(85f, 10f, 0f));
-        AddBuiltInFill("Capture fill front", 0.09f, new Vector3(30f, 180f, 0f));
-        AddBuiltInFill("Capture fill side", 0.07f, new Vector3(22f, 285f, 0f));
+        AddBuiltInFill("Capture fill down", 0.07f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.06f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.05f, new Vector3(22f, 285f, 0f));
 
         var sky = RenderSettings.skybox;
         if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);
