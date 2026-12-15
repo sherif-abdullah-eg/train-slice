@@ -1251,8 +1251,17 @@ public static class LineExtension
     // A tree belt along the boundary wall, as the satellite captures show.
     static void BuildTreeBelt(Transform parent)
     {
-        var trunks = new Mesher();
-        var canopy = new Mesher();
+        // Real photographed canopy: one CC0 tree model, instanced at varied heights and in
+        // clusters, instead of the cube blobs.
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/tree_a.fbx");
+        if (asset == null)
+        {
+            Debug.Log("[SCENE] tree model missing at Assets/Models/tree_a.fbx");
+            return;
+        }
+        var root = new GameObject("Tree belt");
+        root.transform.SetParent(parent, false);
+        int placed = 0;
         int seed = 31;
         for (float s = 20f; s < Length; s += 22f)
         {
@@ -1263,7 +1272,6 @@ public static class LineExtension
                 float along = s + (Mathf.Abs(seed >> 9) % 100) * 0.08f;
                 var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
                 var basePos = new Vector3(X(along), 0f + Y(along), Z(along)) + across * (12.4f * side);
-                // Uneven, clustered planting: some singles, some clumps of two or three.
                 int clump = 1 + Mathf.Abs(seed >> 13) % 3;
                 for (int k = 0; k < clump; k++)
                 {
@@ -1271,16 +1279,17 @@ public static class LineExtension
                     float jitterAlong = k == 0 ? 0f : (Mathf.Abs(seed >> 3) % 100) * 0.06f - 3f;
                     float jitterAcross = k == 0 ? 0f : (Mathf.Abs(seed >> 7) % 100) * 0.05f - 2.5f;
                     var spot = basePos + across * jitterAcross + Vector3.forward * jitterAlong;
-                    float h = 3.4f + Mathf.Abs(seed >> 5) % 60 * 0.11f;
-                    float spread = 1.3f + Mathf.Abs(seed >> 11) % 55 * 0.026f;
-                    trunks.Box(spot + Vector3.up * h * 0.35f, 0f, new Vector3(0.30f + spread * 0.05f, h * 0.7f, 0.30f + spread * 0.05f), Vector2.one);
-                    canopy.Sphere(spot + Vector3.up * (h * 0.90f), spread);
-                    canopy.Sphere(spot + Vector3.up * (h * 0.90f + spread * 0.55f) + across * (spread * 0.35f), spread * 0.72f);
+                    var go = (GameObject)Object.Instantiate(asset);
+                    go.transform.SetParent(root.transform, false);
+                    go.transform.position = spot;
+                    float scale = 0.55f + (Mathf.Abs(seed >> 5) % 70) * 0.012f;
+                    go.transform.localScale = new Vector3(scale, scale * (0.85f + (Mathf.Abs(seed >> 11) % 40) * 0.008f), scale);
+                    go.transform.rotation = Quaternion.Euler(0f, (Mathf.Abs(seed >> 15) % 360), 0f);
+                    placed++;
                 }
             }
         }
-        trunks.Commit("Tree trunks", "Timber", Vector2.one, parent);
-        canopy.Commit("Tree canopies", "TreeLeaf", new Vector2(2f, 2f), parent);
+        Debug.Log("[SCENE] real trees placed: " + placed);
     }
 
     // The street that runs alongside the corridor in the gap behind the boundary wall.
