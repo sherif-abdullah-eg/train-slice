@@ -57,17 +57,19 @@ public static class RenderShots
             rt.Create();
             cam.targetTexture = rt;
 
+            float heroX = SceneBuilder.TrackX(3);
+            float island = (heroX + SceneBuilder.TrackX(4)) * 0.5f;
             Vector3[] positions =
             {
-                new Vector3(-5.75f, 2.95f, -24f),
-                new Vector3(6.9f, 2.9f, -30f),
-                new Vector3(0f, 9.0f, 58f)
+                new Vector3(island + 0.45f, 2.95f, -24f),
+                new Vector3(island - 0.55f, 3.05f, -56f),
+                new Vector3(island + 5.0f, 3.20f, 109f)
             };
             Vector3[] targets =
             {
-                new Vector3(-9.5f, 3.1f, -51f),
-                new Vector3(-6.9f, 3.6f, 30f),
-                new Vector3(-2.0f, 5.0f, -30f)
+                new Vector3(heroX, 3.1f, -51f),
+                new Vector3(heroX + 3f, 4.8f, 25f),
+                new Vector3(0f, 9.45f, 54f)
             };
 
             for (int i = 0; i < positions.Length; i++)

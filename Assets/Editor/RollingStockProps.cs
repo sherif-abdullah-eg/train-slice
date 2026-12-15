@@ -65,7 +65,10 @@ public static class RollingStockProps
         if (bounds.size.z < bounds.size.x) throw new InvalidOperationException($"Stock length axis unexpected for {file}: {bounds.size}");
         var scale = length / bounds.size.z;
         obj.transform.localScale *= scale;
-        obj.transform.localPosition += target - scale * new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        var pivot = scale * new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        var heading = file == "ENRStyleDiesel" ? Quaternion.Euler(0f,180f,0f) : Quaternion.identity;
+        obj.transform.localRotation = heading * obj.transform.localRotation;
+        obj.transform.localPosition += target - heading * pivot;
         Debug.Log($"[SCENE] {file}: {items.Length} meshes, {names.Count} livery slots, {length:F1} m long, {bounds.size.x * scale:F2} m wide");
     }
 }

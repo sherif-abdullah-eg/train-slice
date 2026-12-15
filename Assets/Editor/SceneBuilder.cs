@@ -14,11 +14,13 @@ public static class SceneBuilder
     const float TrackLength = 200f;
     const float Gauge = 1.435f;
     const float TrackSpacing = 4.6f;
+    const float IslandTrackSpacing = 7.65f;
     const int TrackCount = 11;
     const int PlatformCount = 5;
     const float SleeperSpacing = 1.3f;
     const float ShedHeight = 14f;
-    const float Span = (TrackCount - 1) * TrackSpacing + 7f;
+    const float TotalTrackSpan = PlatformCount * IslandTrackSpacing + (TrackCount - 1 - PlatformCount) * TrackSpacing;
+    const float Span = TotalTrackSpan + 7f;
 
     public static void Build()
     {
@@ -36,7 +38,7 @@ public static class SceneBuilder
             BuildEndWalls();
             BuildFacadeArch();
             BuildBenches();
-            BuildCatenary();
+            BuildShedSideWalls();
             BuildPlatformFurniture();
             BuildPeople();
             RollingStockProps.Build(TrackX(3));
@@ -74,10 +76,10 @@ public static class SceneBuilder
         RenderSettings.sun = sun;
     }
 
-    static float TrackX(int index)
+    public static float TrackX(int index)
     {
-        float total = (TrackCount - 1) * TrackSpacing;
-        return -total / 2f + index * TrackSpacing;
+        int islandGaps = index / 2;
+        return -TotalTrackSpan / 2f + islandGaps * IslandTrackSpacing + (index - islandGaps) * TrackSpacing;
     }
 
     static void BuildGroundAndBallast()
@@ -98,7 +100,7 @@ public static class SceneBuilder
     static void BuildTrack(float centreX, string name)
     {
         var root = new GameObject(name);
-        float halfRailOffset = Gauge / 2f;
+        float halfRailOffset = (Gauge + 0.08f) / 2f;
 
         for (float z = -TrackLength / 2f; z <= TrackLength / 2f; z += SleeperSpacing)
             Box("Sleeper", new Vector3(centreX, 0.33f, z), new Vector3(2.6f, 0.18f, 0.26f), "Concrete",
@@ -245,51 +247,102 @@ public static class SceneBuilder
         }
     }
 
+    // Reference approach elevation: a pitched glazed gable with a central blue
+    // semicircular fanlight and a blue circular light above it, not a blocked wall.
     static void BuildFacadeArch()
     {
-        var root = new GameObject("Facade arch");
-        float z = -TrackLength / 2f - 3.2f;
-        float halfSpan = Span / 2f;
-        float springHeight = ShedHeight * 0.44f;
-        float rise = ShedHeight * 0.52f;
+        var facade = new GameObject("Approach gable and fanlight");
+        const float z = 54f;
+        const float beamY = 7.6f;
+        const float eavesY = 10.1f;
+        const float ridgeY = 15.9f;
+        float half = Span * 0.5f;
+        float rise = ridgeY - eavesY;
+        float RoofY(float x) => eavesY + rise * (1f - Mathf.Abs(x) / half);
 
-        for (int i = -12; i <= 12; i++)
+        const int panes = 52;
+        for (int i = 0; i < panes; i++)
         {
-            float x = i * (Span / 26f);
-            float t = Mathf.Clamp01(Mathf.Abs(x) / halfSpan);
-            float height = springHeight + Mathf.Sqrt(Mathf.Max(0f, 1f - t * t)) * rise;
-            Box("Facade mullion", new Vector3(x, height / 2f, z), new Vector3(0.18f, height, 0.3f),
-                "YellowSteel", new Vector2(1f, 8f), root.transform);
-            Box("Facade glass", new Vector3(x + Span / 52f, height / 2f, z + 0.06f),
-                new Vector3(Span / 26f, height, 0.1f), "RoofGlass", new Vector2(2f, 8f), root.transform);
+            float x1 = (i / (float)panes * 2f - 1f) * half;
+            float x2 = ((i + 1f) / panes * 2f - 1f) * half;
+            string material = (i % 4 == 0 || i % 4 == 1) ? "GableAmber" : "GableBlue";
+            FacadePane(facade.transform, "Tinted gable pane", new Vector3(x1, beamY, z), new Vector3(x2, beamY, z),
+                new Vector3(x2, RoofY(x2), z), new Vector3(x1, RoofY(x1), z), material);
+            FacadeBeam(facade.transform, "Gable mullion", new Vector3(x1, beamY,z + 0.04f),
+                new Vector3(x1,RoofY(x1),z + 0.04f), 0.09f, "BlueEnamel");
         }
-
-        int segments = 22;
-        Vector3 previous = Vector3.zero;
-        for (int s = 0; s <= segments; s++)
+        var peak = new Vector3(0f, ridgeY, z + 0.1f);
+        FacadeBeam(facade.transform, "Left roof rake", new Vector3(-half,eavesY,z + 0.1f), peak, 0.25f, "BlueEnamel");
+        FacadeBeam(facade.transform, "Right roof rake", peak, new Vector3(half,eavesY,z + 0.1f), 0.25f, "BlueEnamel");
+        FacadeBeam(facade.transform, "Upper lattice sill", new Vector3(-half,beamY,z), new Vector3(half,beamY,z), 0.18f, "BlueEnamel");
+        FacadeBeam(facade.transform, "Lower lattice sill", new Vector3(-half,beamY - 0.8f,z), new Vector3(half,beamY - 0.8f,z), 0.18f, "BlueEnamel");
+        for (float x = -half; x < half; x += 1.55f)
         {
-            float t = Mathf.PI * s / segments;
-            var point = new Vector3(-Mathf.Cos(t) * halfSpan, springHeight + Mathf.Sin(t) * rise, z);
-            if (s > 0)
+            float end = Mathf.Min(half, x + 1.55f);
+            FacadeBeam(facade.transform,"Lattice diagonal",new Vector3(x,beamY-0.8f,z), new Vector3(end,beamY,z), 0.075f,"BlueEnamel");
+            FacadeBeam(facade.transform,"Lattice diagonal",new Vector3(x,beamY,z), new Vector3(end,beamY-0.8f,z), 0.075f,"BlueEnamel");
+        }
+        GlazedFan(facade.transform, new Vector3(0f,beamY + 0.05f,z + 0.18f), 5.25f, 4.05f, false);
+        GlazedFan(facade.transform, new Vector3(0f,beamY + 5.46f,z + 0.18f), 1.34f, 1.34f, true);
+        for (int s = -1; s <= 1; s += 2)
+            Box("Cream approach pier", new Vector3(s * half, beamY / 2f, z), new Vector3(0.8f,beamY,0.85f), "CreamWall", Vector2.one, facade.transform);
+    }
+
+    static void GlazedFan(Transform parent, Vector3 center, float rx, float ry, bool full)
+    {
+        int segments = full ? 24 : 16;
+        Vector3 Point(float t, float r) => center + new Vector3(Mathf.Cos(t)*rx*r, Mathf.Sin(t)*ry*r, 0f);
+        for(int i = 0; i < segments; i++)
+        {
+            float a = i * Mathf.PI * (full ? 2f : 1f) / segments;
+            float b = (i+1) * Mathf.PI * (full ? 2f : 1f) / segments;
+            FacadePane(parent,"Blue fanlight glass", center, Point(a,1f), Point(b,1f), center, "GableDeepBlue");
+            FacadeBeam(parent,"Blue arch ring", Point(a,1f) + Vector3.forward * 0.025f, Point(b,1f) + Vector3.forward * 0.025f, 0.10f, "BlueEnamel");
+            FacadeBeam(parent,"Concentric grille", Point(a,0.60f) + Vector3.forward * 0.025f, Point(b,0.60f) + Vector3.forward * 0.025f, 0.052f, "BlueEnamel");
+            if (i%2==0) FacadeBeam(parent,"Radial grille",center + Vector3.forward * 0.025f,Point(a,1f) + Vector3.forward * 0.025f,0.045f,"BlueEnamel");
+        }
+    }
+
+    static void FacadePane(Transform parent, string label, Vector3 a, Vector3 b, Vector3 c, Vector3 d, string material)
+    {
+        // Double sided for exterior and interior views; use project assets so scene serialization retains meshes.
+        var mesh = new Mesh();
+        mesh.vertices = new[]{ a,b,c,d };
+        mesh.uv = new[]{ Vector2.zero,Vector2.right,Vector2.one,Vector2.up };
+        mesh.triangles = new[]{0,1,2,0,2,3, 2,1,0,3,2,0};
+        mesh.normals = new[]{Vector3.forward,Vector3.forward,Vector3.forward,Vector3.forward};
+        var go = new GameObject(label); go.transform.SetParent(parent, false);
+        var path = AssetDatabase.GenerateUniqueAssetPath("Assets/Scenes/FacadePane.asset");
+        AssetDatabase.CreateAsset(mesh, path);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>();
+        Apply(go,material,Vector2.one); NoShadow(go);
+    }
+
+    static void FacadeBeam(Transform root,string name, Vector3 a, Vector3 b, float thickness, string mat)
+    {
+        if ((b-a).sqrMagnitude < 0.00001f) return;
+        var part = Box(name,(a+b)*0.5f,new Vector3(thickness,thickness,Vector3.Distance(a,b)),mat,Vector2.one,root);
+        part.transform.rotation=Quaternion.LookRotation(b-a,Vector3.forward);
+    }
+
+    static void BuildShedSideWalls()
+    {
+        const float z0=-100f;
+        const float bay=11f;
+        for (int side=-1; side<=1; side+=2)
+        {
+            var walls=new GameObject(side<0?"West shed wall":"East shed wall");
+            float x=side*(Span*0.5f+0.40f);
+            for (int n=0;n<14;n++)
             {
-                Vector3 direction = point - previous;
-                var ring = Box("Arch ring", (point + previous) / 2f, new Vector3(0.34f, 0.34f, direction.magnitude),
-                    "YellowSteel", new Vector2(1f, 1f), root.transform);
-                ring.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.forward);
+                float z=z0+(n+0.5f)*bay;
+                Box("Cream wall base",new Vector3(x,1.65f,z),new Vector3(0.3f,3.3f,bay),"CreamWall",new Vector2(2f,3f),walls.transform);
+                Box("Upper cream wall",new Vector3(x,6.17f,z),new Vector3(0.3f,1.0f,bay),"CreamWall",new Vector2(2f,3f),walls.transform);
+                for (int flank=-1;flank<=1;flank+=2)
+                    Box("Window bay pier",new Vector3(x,4.48f,z+flank*3.57f),new Vector3(0.3f,2.42f,3.86f),"CreamWall",Vector2.one,walls.transform);
+                Box("Upper wall glazing",new Vector3(x,4.48f,z),new Vector3(0.055f,2.42f,3.3f),"RoofGlass",Vector2.one,walls.transform);
             }
-            previous = point;
         }
-
-        for (float y = 4f; y <= springHeight; y += 4f)
-            Box("Transom", new Vector3(0f, y, z), new Vector3(Span, 0.16f, 0.26f), "YellowSteel",
-                new Vector2(10f, 1f), root.transform);
-
-        Box("Facade pier L", new Vector3(-halfSpan - 1.6f, springHeight * 0.5f, z), new Vector3(3.2f, springHeight, 1.4f),
-            "CreamWall", new Vector2(2f, 6f), root.transform);
-        Box("Facade pier R", new Vector3(halfSpan + 1.6f, springHeight * 0.5f, z), new Vector3(3.2f, springHeight, 1.4f),
-            "CreamWall", new Vector2(2f, 6f), root.transform);
-        Box("Facade lintel", new Vector3(0f, springHeight + rise + 1.1f, z), new Vector3(Span + 6f, 2.2f, 1.4f),
-            "CreamWall", new Vector2(8f, 1f), root.transform);
     }
 
     static void BuildBenches()

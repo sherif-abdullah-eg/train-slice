@@ -33,6 +33,9 @@ public static class MaterialLibrary
         { "TrainRed",     new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.86f, 0.16f, 0.12f), Smoothness = 0.45f, Metallic = 0.05f,  DefaultTiling = new Vector2(2f, 8f) } },
         { "TrainSilver",  new Surface { TextureId = "Metal027",        Tint = new Color(0.90f, 0.91f, 0.92f), Smoothness = 0.4f,  Metallic = 0.25f, DefaultTiling = new Vector2(2f, 8f) } },
         { "DarkGlass",    new Surface { TextureId = null,              Tint = new Color(0.07f, 0.10f, 0.14f), Smoothness = 0.9f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
+        { "GableAmber", new Surface { Tint = new Color(0.94f,0.71f,0.14f,0.70f), Smoothness=0.75f, DefaultTiling=Vector2.one } },
+        { "GableBlue", new Surface { Tint = new Color(0.16f,0.44f,0.72f,0.65f), Smoothness=0.75f, DefaultTiling=Vector2.one } },
+        { "GableDeepBlue", new Surface { Tint = new Color(0.075f,0.31f,0.67f,0.85f), Smoothness=0.75f, DefaultTiling=Vector2.one } },
         { "RoofGlass",    new Surface { TextureId = null,              Tint = new Color(0.66f, 0.82f, 0.92f, 0.20f), Smoothness = 0.92f, Metallic = 0.0f, DefaultTiling = new Vector2(4f, 30f) } },
         { "LampGlow",     new Surface { TextureId = null,              Tint = new Color(1f, 0.95f, 0.85f),   Smoothness = 0.5f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
         { "Skin",      new Surface { TextureId = null, Tint = new Color(0.72f, 0.55f, 0.44f), Smoothness = 0.3f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
@@ -132,7 +135,7 @@ public static class MaterialLibrary
             material.SetColor("_EmissionColor", new Color(2.4f, 2.2f, 1.8f));
         }
 
-        if (name == "DarkGlass" || name == "RoofGlass")
+        if (name == "DarkGlass" || name == "RoofGlass" || name.StartsWith("Gable", System.StringComparison.Ordinal))
         {
             material.SetFloat("_Surface", 1f);
             material.SetOverrideTag("RenderType", "Transparent");
