@@ -92,7 +92,8 @@ public static class RenderShots
                     if (max > 1f) aboveWhite++;
                     // Display transform: a simple luminance-preserving shoulder and explicit sRGB encoding.
                     float luminance = Mathf.Max(0f, 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
-                    float scale = 1f / (1f + luminance);
+                    const float exposure = 1.6f;
+                    float scale = exposure / (1f + exposure * luminance);
                     output[n] = new Color(Mathf.LinearToGammaSpace(Mathf.Max(0f, c.r * scale)),
                         Mathf.LinearToGammaSpace(Mathf.Max(0f, c.g * scale)),
                         Mathf.LinearToGammaSpace(Mathf.Max(0f, c.b * scale)), 1f);
@@ -146,7 +147,11 @@ public static class RenderShots
 
                 var baseMap = source.HasProperty("_BaseMap") ? source.GetTexture("_BaseMap") : null;
                 if (baseMap == null && source.HasProperty("_MainTex")) baseMap = source.GetTexture("_MainTex");
-                if (baseMap != null) copy.SetTexture("_MainTex", baseMap);
+                if (baseMap != null)
+                {
+                    copy.SetTexture("_MainTex", baseMap);
+                    copy.SetTextureScale("_MainTex", source.GetTextureScale("_BaseMap"));
+                }
 
                 var color = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : source.color;
                 copy.SetColor("_Color", color);
@@ -251,9 +256,9 @@ public static class RenderShots
             sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
         }
 
-        AddBuiltInFill("Capture fill down", 0.27f, new Vector3(85f, 10f, 0f));
-        AddBuiltInFill("Capture fill front", 0.17f, new Vector3(30f, 180f, 0f));
-        AddBuiltInFill("Capture fill side", 0.12f, new Vector3(22f, 285f, 0f));
+        AddBuiltInFill("Capture fill down", 0.59f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.38f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.28f, new Vector3(22f, 285f, 0f));
 
         var sky = RenderSettings.skybox;
         if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);

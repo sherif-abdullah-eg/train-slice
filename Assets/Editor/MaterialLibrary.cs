@@ -25,7 +25,7 @@ public static class MaterialLibrary
     {
         { "Concrete",     new Surface { TextureId = "Concrete034",     Tint = new Color(0.62f, 0.61f, 0.59f),                    Smoothness = 0.35f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 30f) } },
         { "Ballast",      new Surface { TextureId = "Gravel043",       Tint = new Color(0.55f, 0.53f, 0.50f),                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 40f) } },
-        { "YellowSteel",  new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.95f, 0.80f, 0.16f), Smoothness = 0.42f, Metallic = 0.05f, DefaultTiling = new Vector2(1f, 6f) } },
+        { "YellowSteel",  new Surface { TextureId = "PaintedMetal004", Tint = new Color(1f, 0.79f, 0.075f), Smoothness = 0.42f, Metallic = 0.05f, DefaultTiling = new Vector2(1f, 6f) } },
         { "RailSteel",    new Surface { TextureId = "Metal027",        Tint = new Color(0.62f, 0.62f, 0.64f), Smoothness = 0.55f, Metallic = 0.35f,  DefaultTiling = new Vector2(1f, 40f) } },
         { "Timber",       new Surface { TextureId = "Planks009",       Tint = new Color(0.75f, 0.55f, 0.38f), Smoothness = 0.3f,  Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "CreamWall",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.95f, 0.91f, 0.82f), Smoothness = 0.25f, Metallic = 0.0f,  DefaultTiling = new Vector2(6f, 3f) } },
@@ -33,7 +33,7 @@ public static class MaterialLibrary
         { "TrainRed",     new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.86f, 0.16f, 0.12f), Smoothness = 0.45f, Metallic = 0.05f,  DefaultTiling = new Vector2(2f, 8f) } },
         { "TrainSilver",  new Surface { TextureId = "Metal027",        Tint = new Color(0.90f, 0.91f, 0.92f), Smoothness = 0.4f,  Metallic = 0.25f, DefaultTiling = new Vector2(2f, 8f) } },
         { "DarkGlass",    new Surface { TextureId = null,              Tint = new Color(0.07f, 0.10f, 0.14f), Smoothness = 0.9f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
-        { "RoofGlass",    new Surface { TextureId = null,              Tint = new Color(0.94f, 0.97f, 1f, 0.10f), Smoothness = 0.92f, Metallic = 0.0f, DefaultTiling = new Vector2(4f, 30f) } },
+        { "RoofGlass",    new Surface { TextureId = null,              Tint = new Color(0.66f, 0.82f, 0.92f, 0.20f), Smoothness = 0.92f, Metallic = 0.0f, DefaultTiling = new Vector2(4f, 30f) } },
         { "LampGlow",     new Surface { TextureId = null,              Tint = new Color(1f, 0.95f, 0.85f),   Smoothness = 0.5f,  Metallic = 0.0f,  DefaultTiling = Vector2.one } },
         { "Skin",      new Surface { TextureId = null, Tint = new Color(0.72f, 0.55f, 0.44f), Smoothness = 0.3f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
         { "Trousers",  new Surface { TextureId = "Planks009", Tint = new Color(0.22f, 0.23f, 0.27f), Smoothness = 0.2f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
@@ -108,7 +108,8 @@ public static class MaterialLibrary
         material.SetFloat("_Glossiness", surface.Smoothness);
         material.SetFloat("_Metallic", surface.Metallic);
 
-        var albedo = LoadMap(surface.TextureId, "Color");
+        // Use neutral paint color for the yellow structure; retain the metal surface normal.
+        var albedo = name == "YellowSteel" ? null : LoadMap(surface.TextureId, "Color");
         var normal = LoadMap(surface.TextureId, "NormalGL");
 
         if (albedo != null)

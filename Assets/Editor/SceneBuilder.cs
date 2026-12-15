@@ -149,18 +149,49 @@ public static class SceneBuilder
                 "YellowSteel", new Vector2(1f, 4f), shed.transform);
         }
 
-        // Glazed roof: two slopes, no shadow casting so daylight reaches the platforms.
-        float roofLength = TrackLength - 45f;
-        float roofCentre = -45f / 2f;
-        var left = Box("Roof glass L", new Vector3(-halfSpan / 2f, ShedHeight * 0.94f, roofCentre),
-            new Vector3(halfSpan, 0.08f, roofLength), "RoofGlass", new Vector2(6f, 60f), shed.transform);
-        var right = Box("Roof glass R", new Vector3(halfSpan / 2f, ShedHeight * 0.94f, roofCentre),
-            new Vector3(halfSpan, 0.08f, roofLength), "RoofGlass", new Vector2(6f, 60f), shed.transform);
-        NoShadow(left);
-        NoShadow(right);
+        // Glazed panels follow the same arch profile as the yellow trusses.
+        const float start = -TrackLength / 2f;
+        const int bays = 14;
+        const float bayLength = 11f;
+        AddRoofGlazing(shed.transform, halfSpan, start, bays, bayLength);
+    }
 
-        Box("Ridge beam", new Vector3(0f, ShedHeight * 0.99f, roofCentre), new Vector3(0.9f, 0.35f, roofLength),
-            "YellowSteel", new Vector2(1f, 40f), shed.transform);
+    static Vector3 RoofPoint(int index, int segments, float halfSpan, float z)
+    {
+        float t = Mathf.PI * index / segments;
+        return new Vector3(-Mathf.Cos(t) * halfSpan, ShedHeight * (0.44f + Mathf.Sin(t) * 0.54f) + 0.26f, z);
+    }
+
+    static void AddRoofGlazing(Transform parent, float halfSpan, float start, int bays, float bayLength)
+    {
+        const int segments = 16;
+        float length = bays * bayLength;
+        float centerZ = start + length / 2f;
+        for (int i = 0; i <= segments; i++)
+        {
+            var point = RoofPoint(i, segments, halfSpan, centerZ);
+            Box("Glazing purlin", point, new Vector3(0.11f, 0.12f, length), "RailSteel", Vector2.one, parent);
+            if (i == segments) break;
+            var next = RoofPoint(i + 1, segments, halfSpan, centerZ);
+            var delta = next - point;
+            var angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+            for (int b = 0; b < bays * 2; b++)
+            {
+                var center = (point + next) / 2f;
+                center.z = start + (b + 0.5f) * bayLength / 2f;
+                var glass = Box("Roof glazing pane", center, new Vector3(delta.magnitude - 0.07f, 0.035f, bayLength / 2f - 0.08f),
+                    "RoofGlass", Vector2.one, parent);
+                glass.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                NoShadow(glass);
+                if (b % 2 == 1)
+                {
+                    center.z -= bayLength / 4f;
+                    var crossbar = Box("Glazing crossbar", center, new Vector3(delta.magnitude, 0.10f, 0.10f),
+                        "RailSteel", Vector2.one, parent);
+                    crossbar.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                }
+            }
+        }
     }
 
     static void BuildArch(float z, float halfSpan, Transform parent)
