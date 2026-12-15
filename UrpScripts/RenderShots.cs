@@ -59,13 +59,13 @@ public static class RenderShots
 
             Vector3[] positions =
             {
-                new Vector3(-6.8f, 2.9f, -84f),
+                new Vector3(-5.75f, 2.95f, -24f),
                 new Vector3(6.9f, 2.9f, -30f),
                 new Vector3(0f, 9.0f, 58f)
             };
             Vector3[] targets =
             {
-                new Vector3(-4.3f, 4.0f, 34f),
+                new Vector3(-9.5f, 3.1f, -51f),
                 new Vector3(-6.9f, 3.6f, 30f),
                 new Vector3(-2.0f, 5.0f, -30f)
             };
@@ -137,7 +137,10 @@ public static class RenderShots
 
         foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
         {
-            var source = renderer.sharedMaterial;
+            var slots = renderer.sharedMaterials;
+            for (int slot = 0; slot < slots.Length; slot++)
+            {
+            var source = slots[slot];
             if (source == null) continue;
             if (renderer.gameObject.name == "Roof glazing pane")
             {
@@ -150,7 +153,7 @@ public static class RenderShots
                     glazing.SetColor("_Color", new Color(0.48f, 0.65f, 0.77f, 0.32f));
                     converted[source] = glazing;
                 }
-                renderer.sharedMaterial = glazing;
+                slots[slot] = glazing;
                 continue;
             }
 
@@ -206,7 +209,9 @@ public static class RenderShots
                 converted[source] = copy;
             }
 
-            renderer.sharedMaterial = copy;
+            slots[slot] = copy;
+            }
+            renderer.sharedMaterials = slots;
         }
 
         Debug.Log("[RENDER] converted " + converted.Count + " materials for the built-in capture");

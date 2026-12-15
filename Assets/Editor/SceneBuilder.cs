@@ -39,7 +39,7 @@ public static class SceneBuilder
             BuildCatenary();
             BuildPlatformFurniture();
             BuildPeople();
-            BuildTrains();
+            RollingStockProps.Build(TrackX(3));
             BuildCamera();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
