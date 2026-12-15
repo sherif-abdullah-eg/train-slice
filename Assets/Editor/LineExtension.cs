@@ -139,6 +139,23 @@ public static class LineExtension
             }
         }
 
+        static Mesh sphereTemplate;
+
+        public void Sphere(Vector3 centre, float radius)
+        {
+            if (sphereTemplate == null)
+                sphereTemplate = AssetDatabase.GetBuiltinExtraResource<Mesh>("New-Sphere.fbx");
+            var v = sphereTemplate.vertices;
+            var t = sphereTemplate.triangles;
+            int start = verts.Count;
+            for (int i = 0; i < v.Length; i++)
+            {
+                verts.Add(centre + v[i] * radius);
+                uvs.Add(new Vector2(v[i].x + 0.5f, v[i].y + 0.5f));
+            }
+            for (int i = 0; i < t.Length; i++) tris.Add(start + t[i]);
+        }
+
         public GameObject Commit(string name, string material, Vector2 tiling, Transform parent)
         {
             var mesh = new Mesh();
@@ -274,6 +291,7 @@ public static class LineExtension
             for (float s = 0f; s < Length + Overrun; s += 10f)
             {
                 if (NearCrossing(s) || InSoundBarrier(s)) continue;
+                if (s % 210f < 26f) continue;
                 var p = PointOnLine(s, side, 1.3f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * (9.4f * side);
                 m.Box(p, HeadingDeg(s), new Vector3(0.32f, 2.6f, 10.2f), new Vector2(2f, 1f));
                 if (Mathf.Abs(s % 40f) < 0.1f)
@@ -953,10 +971,8 @@ public static class LineExtension
                 var basePos = new Vector3(X(along), 0f, Z(along)) + across * (12.4f * side);
                 float h = 4.5f + Mathf.Abs(seed >> 5) % 5;
                 trunks.Box(basePos + Vector3.up * h * 0.35f, 0f, new Vector3(0.38f, h * 0.7f, 0.38f), Vector2.one);
-                canopy.Box(basePos + Vector3.up * (h * 0.85f), HeadingDeg(along) + Mathf.Abs(seed) % 60,
-                    new Vector3(3.6f, 2.8f, 3.4f), Vector2.one);
-                canopy.Box(basePos + Vector3.up * (h * 1.12f), HeadingDeg(along) + Mathf.Abs(seed >> 3) % 60,
-                    new Vector3(2.3f, 1.9f, 2.5f), Vector2.one);
+                canopy.Sphere(basePos + Vector3.up * (h * 0.92f), 2.1f + Mathf.Abs(seed >> 11) % 90 * 0.008f);
+                canopy.Sphere(basePos + Vector3.up * (h * 1.16f) + across * 0.5f, 1.5f);
             }
         }
         trunks.Commit("Tree trunks", "Timber", Vector2.one, parent);
