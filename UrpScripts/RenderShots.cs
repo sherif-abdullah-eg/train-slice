@@ -139,6 +139,21 @@ public static class RenderShots
         {
             var source = renderer.sharedMaterial;
             if (source == null) continue;
+            if (renderer.gameObject.name == "Roof glazing pane")
+            {
+                if (!converted.TryGetValue(source, out Material glazing))
+                {
+                    var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/PreviewGlazing.shader");
+                    if (shader == null || !shader.isSupported)
+                        throw new InvalidOperationException("Preview glazing shader unavailable");
+                    glazing = new Material(shader);
+                    glazing.SetColor("_Color", new Color(0.48f, 0.65f, 0.77f, 0.32f));
+                    converted[source] = glazing;
+                }
+                renderer.sharedMaterial = glazing;
+                continue;
+            }
+
 
             if (!converted.TryGetValue(source, out Material copy))
             {
@@ -245,7 +260,7 @@ public static class RenderShots
         }
         foreach (var probe in UnityEngine.Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
             probe.enabled = false;
-        QualitySettings.pixelLightCount = 4;
+        QualitySettings.pixelLightCount = 6;
         Debug.Log($"[RENDER] disabled {disabled} scene lights before adding capture fills");
         if (sun != null)
         {
@@ -259,6 +274,10 @@ public static class RenderShots
         AddBuiltInFill("Capture fill down", 0.59f, new Vector3(85f, 10f, 0f));
         AddBuiltInFill("Capture fill front", 0.38f, new Vector3(30f, 180f, 0f));
         AddBuiltInFill("Capture fill side", 0.28f, new Vector3(22f, 285f, 0f));
+
+        // Broad bounce from the platform and glazed ends, aimed at the faces that stayed dark.
+        AddBuiltInFill("Platform bounce east", 0.38f, new Vector3(-34f, 90f, 0f));
+        AddBuiltInFill("Platform bounce west", 0.48f, new Vector3(-32f, 270f, 0f));
 
         var sky = RenderSettings.skybox;
         if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);
