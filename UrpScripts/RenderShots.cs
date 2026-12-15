@@ -54,14 +54,14 @@ public static class RenderShots
 
             Vector3[] positions =
             {
-                new Vector3(-6.9f, 3.05f, -86f),
-                new Vector3(4.6f, 3.1f, -40f),
+                new Vector3(-2.3f, 2.85f, -88f),
+                new Vector3(6.9f, 2.9f, -30f),
                 new Vector3(0f, 9.0f, 58f)
             };
             Vector3[] targets =
             {
-                new Vector3(-3.5f, 4.2f, 40f),
-                new Vector3(-6.0f, 4.0f, 30f),
+                new Vector3(-2.3f, 3.6f, 40f),
+                new Vector3(-6.9f, 3.6f, 30f),
                 new Vector3(-2.0f, 5.0f, -30f)
             };
 
@@ -132,7 +132,7 @@ public static class RenderShots
 
                 float smoothness = source.HasProperty("_Smoothness") ? source.GetFloat("_Smoothness") : 0.4f;
                 float metallic = source.HasProperty("_Metallic") ? source.GetFloat("_Metallic") : 0f;
-                copy.SetFloat("_Glossiness", Mathf.Clamp01(smoothness));
+                copy.SetFloat("_Glossiness", Mathf.Clamp01(smoothness) * 0.4f);
                 copy.SetFloat("_Metallic", Mathf.Clamp01(metallic));
 
                 if (source.HasProperty("_EmissionColor") && source.IsKeywordEnabled("_EMISSION"))
@@ -166,7 +166,7 @@ public static class RenderShots
     static void ApplyBuiltInLighting()
     {
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.30f, 0.33f, 0.38f);
+        RenderSettings.ambientLight = new Color(0.20f, 0.22f, 0.26f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
@@ -177,14 +177,14 @@ public static class RenderShots
         var sun = RenderSettings.sun;
         if (sun != null)
         {
-            sun.intensity = 0.85f;
+            sun.intensity = 0.5f;
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
         }
 
-        AddBuiltInFill("Capture fill down", 0.22f, new Vector3(85f, 10f, 0f));
-        AddBuiltInFill("Capture fill front", 0.18f, new Vector3(30f, 180f, 0f));
-        AddBuiltInFill("Capture fill side", 0.14f, new Vector3(22f, 285f, 0f));
+        AddBuiltInFill("Capture fill down", 0.11f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.09f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.07f, new Vector3(22f, 285f, 0f));
 
         var sky = RenderSettings.skybox;
         if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 0.85f);
