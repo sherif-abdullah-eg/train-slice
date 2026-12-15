@@ -28,12 +28,12 @@ public static class LineExtension
     // Gentle curves, as a real suburban alignment has. Positive radius curves right.
     static readonly float[,] Curves =
     {
-        { 320f,  520f,  1800f },
-        { 1150f, 320f, -1200f },
-        { 2350f, 620f,  2500f },
-        { 3700f, 300f, -1500f },
-        { 4900f, 600f,  2200f },
-        { 6100f, 500f, -1600f },
+        { 340f,  560f,  1600f },
+        { 980f,  520f, -2200f },
+        { 3200f, 500f,  2500f },
+        { 4300f, 400f, -1400f },
+        { 5250f, 600f,  2000f },
+        { 5900f, 460f, -1800f },
     };
 
     static float[] px, pz, ph;
@@ -178,6 +178,10 @@ public static class LineExtension
         BuildSoundBarriers(root.transform);
         BuildTracksideIndustry(root.transform);
         BuildLitter(root.transform);
+        BuildRamsesYard(root.transform);
+        BuildMaterialStacks(root.transform);
+        BuildWaterCrossing(root.transform);
+        BuildMosque(root.transform);
         BuildThroatPointwork(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
@@ -206,6 +210,7 @@ public static class LineExtension
             for (float s = 0f; s < Length + Overrun; s += Step)
             {
                 float mid = s + Step * 0.5f;
+                if (OnWaterBridge(mid)) continue;
                 var p = PointOnLine(mid, side, 0.16f);
                 m.Box(p, HeadingDeg(mid), new Vector3(5.6f, 0.32f, Step + 0.6f), new Vector2(2f, 2f));
                 var shoulder = PointOnLine(mid, side, 0.06f);
@@ -746,6 +751,157 @@ public static class LineExtension
             Vector2.one, parent);
         SceneBuilder.Box("Outer buffer beam", new Vector3(x, 1.5f, 96.6f), new Vector3(3.0f, 0.5f, 0.35f), "Hazard",
             new Vector2(4f, 1f), parent);
+    }
+
+    // --- landmarks taken from the satellite captures, south to north -------------------
+
+    static bool OnWaterBridge(float s) => s > 4610f && s < 4900f;
+
+    // The big yard immediately north of Ramses: parallel storage roads, a long curved-roof
+    // workshop and wagons standing beside it.
+    static void BuildRamsesYard(Transform parent)
+    {
+        var root = new GameObject("Ramses yard and workshop");
+        root.transform.SetParent(parent, false);
+        float s = 430f;
+        var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+        var basePos = new Vector3(X(s), 0f, Z(s)) + across * -46f;
+
+        var hall = SceneBuilder.Box("Yard workshop", basePos + Vector3.up * 4.5f, new Vector3(20f, 9f, 92f),
+            "CreamWall", new Vector2(8f, 3f), root.transform);
+        hall.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 0f);
+        var vault = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        vault.name = "Yard workshop curved roof";
+        vault.transform.SetParent(root.transform, false);
+        vault.transform.position = basePos + Vector3.up * 9f;
+        vault.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 90f);
+        vault.transform.localScale = new Vector3(10.2f, 46f, 10.2f);
+        vault.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("RoofBlue", new Vector2(6f, 6f));
+        Object.DestroyImmediate(vault.GetComponent<Collider>());
+
+        var m = new Mesher();
+        var wagons = new Mesher();
+        for (int k = 0; k < 5; k++)
+        {
+            float off = -14f - k * 5.2f;
+            var p = new Vector3(X(s), 0.16f, Z(s)) + across * off;
+            m.Box(p, HeadingDeg(s), new Vector3(4.2f, 0.32f, 320f), new Vector2(2f, 20f));
+            for (int w = 0; w < 5; w++)
+            {
+                float along = s - 140f + w * 62f + k * 7f;
+                var wp = new Vector3(X(along), 1.9f, Z(along)) + across * off;
+                wagons.Box(wp, HeadingDeg(along), new Vector3(3.0f, 3.2f, 13f), new Vector2(1f, 2f));
+            }
+        }
+        m.Commit("Yard storage roads", "Ballast", new Vector2(2f, 20f), parent);
+        wagons.Commit("Stored wagons", "BrickWall", new Vector2(2f, 2f), parent);
+        Debug.Log("[SCENE] Ramses yard: workshop, 5 storage roads, stored wagons");
+    }
+
+    // Stacked track panels and materials beside the running lines.
+    static void BuildMaterialStacks(Transform parent)
+    {
+        var m = new Mesher();
+        int seed = 23;
+        for (float s = 3450f; s < 4350f; s += 22f)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                seed = seed * 1103515245 + 12345;
+                if (Mathf.Abs(seed >> 9) % 3 == 0) continue;
+                var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+                var p = new Vector3(X(s), 0f, Z(s)) + across * (11.5f * side);
+                for (int layer = 0; layer < 3; layer++)
+                    m.Box(p + Vector3.up * (0.25f + layer * 0.3f), HeadingDeg(s) + 90f,
+                        new Vector3(9f, 0.26f, 1.6f), new Vector2(1f, 4f));
+            }
+        }
+        m.Commit("Track panel stacks", "RailSteel", new Vector2(1f, 8f), parent);
+    }
+
+    // The water crossing at Rod El Farag: the line goes over a waterway on a bridge, with a
+    // road bridge alongside and the embankments falling away on both sides.
+    static void BuildWaterCrossing(Transform parent)
+    {
+        var root = new GameObject("Rod El Farag water crossing");
+        root.transform.SetParent(parent, false);
+        float mid = 4755f;
+        var rot = Quaternion.Euler(0f, HeadingDeg(mid) + 18f, 0f);
+        var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
+
+        var water = Surface("CanalWater", new Color(0.16f, 0.29f, 0.28f), 0.82f);
+        var strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        strip.name = "Waterway";
+        strip.transform.SetParent(root.transform, false);
+        strip.transform.position = new Vector3(X(mid), -1.1f, Z(mid));
+        strip.transform.rotation = rot;
+        strip.transform.localScale = new Vector3(420f, 0.2f, 78f);
+        strip.GetComponent<Renderer>().sharedMaterial = water;
+        Object.DestroyImmediate(strip.GetComponent<Collider>());
+
+        // Deck under the tracks, abutments at each end, parapets, and a pier either side.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var abut = SceneBuilder.Box("Bridge abutment", new Vector3(X(mid + side * 145f), 1.6f, Z(mid + side * 145f)),
+                new Vector3(15f, 3.2f, 6f), "Concrete", Vector2.one, root.transform);
+            abut.transform.rotation = Quaternion.Euler(0f, HeadingDeg(mid), 0f);
+        }
+        for (float s = 4630f; s < 4890f; s += 20f)
+        {
+            var deck = SceneBuilder.Box("Bridge deck", new Vector3(X(s), 0.05f, Z(s)), new Vector3(14f, 0.9f, 20.4f),
+                "Concrete", new Vector2(4f, 2f), root.transform);
+            deck.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var par = SceneBuilder.Box("Bridge parapet", new Vector3(X(s), 1.1f, Z(s)) + across * (6.6f * side),
+                    new Vector3(0.4f, 1.3f, 20.4f), "PanelConcrete", Vector2.one, root.transform);
+                par.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s), 0f);
+            }
+        }
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var pier = SceneBuilder.Box("Bridge pier", new Vector3(X(mid), 0.4f, Z(mid)) + across * (18f * side),
+                new Vector3(4f, 3.0f, 6f), "Concrete", Vector2.one, root.transform);
+            pier.transform.rotation = rot;
+        }
+
+        // The road bridge alongside, parallel to the rail bridge.
+        var road = SceneBuilder.Box("Road bridge deck", new Vector3(X(mid), 2.2f, Z(mid)) + across * -34f,
+            new Vector3(15f, 0.8f, 96f), "Concrete", new Vector2(4f, 4f), root.transform);
+        road.transform.rotation = rot;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var par = SceneBuilder.Box("Road bridge parapet", new Vector3(X(mid), 3.0f, Z(mid)) + across * (-34f + 7.6f * side),
+                new Vector3(0.4f, 1.2f, 96f), "PanelConcrete", Vector2.one, root.transform);
+            par.transform.rotation = rot;
+        }
+        Debug.Log("[SCENE] Rod El Farag water crossing: rail bridge, road bridge, waterway");
+    }
+
+    static void BuildMosque(Transform parent)
+    {
+        var root = new GameObject("Mosque");
+        root.transform.SetParent(parent, false);
+        float s = 5850f;
+        var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+        var p = new Vector3(X(s), 0f, Z(s)) + across * -24f;
+        SceneBuilder.Box("Mosque hall", p + Vector3.up * 4f, new Vector3(14f, 8f, 18f), "CreamWall", new Vector2(4f, 2f), root.transform);
+        var dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        dome.name = "Mosque dome";
+        dome.transform.SetParent(root.transform, false);
+        dome.transform.position = p + Vector3.up * 9.4f;
+        dome.transform.localScale = new Vector3(11f, 7f, 11f);
+        dome.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("CreamWall", new Vector2(4f, 2f));
+        Object.DestroyImmediate(dome.GetComponent<Collider>());
+        SceneBuilder.Box("Minaret", p + Vector3.up * 11f + across * 9f, new Vector3(2.4f, 22f, 2.4f), "CreamWall",
+            Vector2.one, root.transform);
+        var cap = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        cap.name = "Minaret cap";
+        cap.transform.SetParent(root.transform, false);
+        cap.transform.position = p + Vector3.up * 22.6f + across * 9f;
+        cap.transform.localScale = new Vector3(2.8f, 3.4f, 2.8f);
+        cap.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("CreamWall", new Vector2(4f, 2f));
+        Object.DestroyImmediate(cap.GetComponent<Collider>());
     }
 
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
