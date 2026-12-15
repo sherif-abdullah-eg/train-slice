@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -7,11 +8,15 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 // Renders PNG frames from the Main scene without a phone.
-// Runs under a virtual display: xvfb-run -a Unity -batchmode -executeMethod RenderShots.RenderAll -force-glcore
+//   xvfb-run -a Unity -batchmode -executeMethod RenderShots.RenderAll -force-glcore
+// The capture runs on the built-in pipeline with Standard-shader copies of the URP
+// materials, because scriptable-pipeline lighting does not resolve headless here
+// (ambient probe and light budget both came out black). Geometry, textures and the
+// HDRI sky are identical to the build; only the shading path differs for the capture.
 public static class RenderShots
 {
-    const int Width = 1280;
-    const int Height = 720;
+    const int Width = 1600;
+    const int Height = 900;
     const string OutDir = "renders";
 
     public static void RenderAll()
@@ -27,8 +32,14 @@ public static class RenderShots
             }
 
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
-            Directory.CreateDirectory(OutDir);
 
+            // Built-in pipeline for the capture.
+            GraphicsSettings.defaultRenderPipeline = null;
+            QualitySettings.renderPipeline = null;
+            ConvertMaterialsToStandard();
+            ApplyBuiltInLighting();
+
+            Directory.CreateDirectory(OutDir);
             Camera cam = Camera.main;
             if (cam == null)
             {
@@ -45,20 +56,20 @@ public static class RenderShots
             {
                 new Vector3(-9.4f, 1.95f, -88f),
                 new Vector3(5.2f, 2.3f, -46f),
-                new Vector3(0f, 9.5f, -148f)
+                new Vector3(-2.3f, 3.4f, 62f)
             };
             Vector3[] targets =
             {
                 new Vector3(-2.3f, 3.4f, 45f),
                 new Vector3(-6.9f, 3.0f, 25f),
-                new Vector3(0f, 11.0f, -98f)
+                new Vector3(-2.3f, 4.0f, -40f)
             };
 
             for (int i = 0; i < positions.Length; i++)
             {
                 cam.transform.position = positions[i];
                 cam.transform.LookAt(targets[i]);
-                RenderOnce(cam, rt);
+                cam.Render();
 
                 RenderTexture.active = rt;
                 var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
@@ -84,21 +95,109 @@ public static class RenderShots
         EditorApplication.Exit(exitCode);
     }
 
-    static void RenderOnce(Camera cam, RenderTexture rt)
+    static readonly Dictionary<Material, Material> converted = new Dictionary<Material, Material>();
+
+    static void ConvertMaterialsToStandard()
     {
-        if (GraphicsSettings.defaultRenderPipeline != null)
+        var standard = Shader.Find("Standard");
+        if (standard == null)
         {
-            var request = new UniversalRenderPipeline.SingleCameraRequest();
-            request.destination = rt;
-            if (RenderPipeline.SupportsRenderRequest(cam, request))
-            {
-                RenderPipeline.SubmitRenderRequest(cam, request);
-                return;
-            }
-            Debug.LogWarning("[RENDER] URP does not support SingleCameraRequest on this camera");
+            Debug.LogWarning("[RENDER] Standard shader missing");
+            return;
         }
 
-        cam.targetTexture = rt;
-        cam.Render();
+        foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            var source = renderer.sharedMaterial;
+            if (source == null) continue;
+
+            if (!converted.TryGetValue(source, out Material copy))
+            {
+                copy = new Material(standard);
+                copy.name = source.name + " (capture)";
+
+                var baseMap = source.HasProperty("_BaseMap") ? source.GetTexture("_BaseMap") : null;
+                if (baseMap == null && source.HasProperty("_MainTex")) baseMap = source.GetTexture("_MainTex");
+                if (baseMap != null) copy.SetTexture("_MainTex", baseMap);
+
+                var color = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : source.color;
+                copy.SetColor("_Color", color);
+
+                var bump = source.HasProperty("_BumpMap") ? source.GetTexture("_BumpMap") : null;
+                if (bump != null)
+                {
+                    copy.SetTexture("_BumpMap", bump);
+                    copy.EnableKeyword("_NORMALMAP");
+                }
+
+                float smoothness = source.HasProperty("_Smoothness") ? source.GetFloat("_Smoothness") : 0.4f;
+                float metallic = source.HasProperty("_Metallic") ? source.GetFloat("_Metallic") : 0f;
+                copy.SetFloat("_Glossiness", Mathf.Clamp01(smoothness));
+                copy.SetFloat("_Metallic", Mathf.Clamp01(metallic));
+
+                if (source.HasProperty("_EmissionColor") && source.IsKeywordEnabled("_EMISSION"))
+                {
+                    copy.EnableKeyword("_EMISSION");
+                    copy.SetColor("_EmissionColor", source.GetColor("_EmissionColor"));
+                    copy.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+                }
+
+                bool transparent = color.a < 0.95f;
+                if (transparent)
+                {
+                    copy.SetFloat("_Mode", 3f);                       // Transparent
+                    copy.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                    copy.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                    copy.SetInt("_ZWrite", 0);
+                    copy.DisableKeyword("_ALPHATEST_ON");
+                    copy.EnableKeyword("_ALPHABLEND_ON");
+                    copy.renderQueue = (int)RenderQueue.Transparent;
+                }
+
+                converted[source] = copy;
+            }
+
+            renderer.sharedMaterial = copy;
+        }
+
+        Debug.Log("[RENDER] converted " + converted.Count + " materials for the built-in capture");
+    }
+
+    static void ApplyBuiltInLighting()
+    {
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.62f, 0.66f, 0.72f);
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogColor = new Color(0.74f, 0.80f, 0.86f);
+        RenderSettings.fogStartDistance = 200f;
+        RenderSettings.fogEndDistance = 800f;
+
+        // One strong key plus two shadowless fills read as daylight without GI.
+        var sun = RenderSettings.sun;
+        if (sun != null)
+        {
+            sun.intensity = 1.6f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(34f, 105f, 0f);
+        }
+
+        AddBuiltInFill("Capture fill down", 0.55f, new Vector3(85f, 10f, 0f));
+        AddBuiltInFill("Capture fill front", 0.45f, new Vector3(30f, 180f, 0f));
+        AddBuiltInFill("Capture fill side", 0.35f, new Vector3(22f, 285f, 0f));
+
+        var sky = RenderSettings.skybox;
+        if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 1.0f);
+    }
+
+    static void AddBuiltInFill(string name, float intensity, Vector3 euler)
+    {
+        var go = new GameObject(name);
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = intensity;
+        light.color = new Color(0.96f, 0.97f, 1f);
+        light.shadows = LightShadows.None;
+        go.transform.rotation = Quaternion.Euler(euler);
     }
 }
