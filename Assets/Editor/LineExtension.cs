@@ -284,8 +284,8 @@ public static class LineExtension
                 }
             }
             string tag = side < 0 ? "west" : "east";
-            crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(2f, 20f), parent);
-            shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(2f, 20f), parent);
+            crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(1f, 7f), parent);
+            shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 7f), parent);
             weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
     }
@@ -315,7 +315,7 @@ public static class LineExtension
             mesh.Box(p, HeadingDeg(s), size, new Vector2(1f, 1f));
         }
         string tag = side < 0 ? "west" : "east";
-        concrete.Commit("Sleepers concrete " + tag, "Concrete", new Vector2(1f, 1f), parent);
+        concrete.Commit("Sleepers concrete " + tag, "SleeperConcrete", new Vector2(1f, 1f), parent);
         weathered.Commit("Sleepers weathered " + tag, "SleeperTimber", new Vector2(1f, 1f), parent);
         timber.Commit("Sleepers timber " + tag, "Timber", new Vector2(1f, 1f), parent);
 
@@ -792,7 +792,7 @@ public static class LineExtension
         rust.Commit("Turnout web", "RailRust", new Vector2(1f, 60f), root.transform);
         head.Commit("Turnout head", "RailHead", new Vector2(1f, 60f), root.transform);
         blades.Commit("Turnout blades and frogs", "RailRust", new Vector2(1f, 4f), root.transform);
-        timbers.Commit("Turnout sleepers", "Concrete", new Vector2(1f, 1f), root.transform);
+        timbers.Commit("Turnout sleepers", "SleeperConcrete", new Vector2(1f, 1f), root.transform);
         Debug.Log("[SCENE] throat pointwork: shallow crossovers with blades, frogs and check rails");
     }
 
