@@ -139,21 +139,42 @@ public static class LineExtension
             }
         }
 
-        static Mesh sphereTemplate;
-
         public void Sphere(Vector3 centre, float radius)
         {
-            if (sphereTemplate == null)
-                sphereTemplate = AssetDatabase.GetBuiltinExtraResource<Mesh>("New-Sphere.fbx");
-            var v = sphereTemplate.vertices;
-            var t = sphereTemplate.triangles;
-            int start = verts.Count;
-            for (int i = 0; i < v.Length; i++)
+            const int rings = 6, segments = 10;
+            for (int r = 0; r < rings; r++)
             {
-                verts.Add(centre + v[i] * radius);
-                uvs.Add(new Vector2(v[i].x + 0.5f, v[i].y + 0.5f));
+                float p0 = Mathf.PI * r / rings, p1 = Mathf.PI * (r + 1) / rings;
+                for (int c = 0; c < segments; c++)
+                {
+                    float t0 = 2f * Mathf.PI * c / segments, t1 = 2f * Mathf.PI * (c + 1) / segments;
+                    Vector3 a = SpherePoint(centre, radius, p0, t0), b = SpherePoint(centre, radius, p0, t1);
+                    Vector3 cc = SpherePoint(centre, radius, p1, t1), d = SpherePoint(centre, radius, p1, t0);
+                    int s0 = verts.Count;
+                    verts.Add(a); verts.Add(b); verts.Add(cc); verts.Add(d);
+                    uvs.Add(new Vector2(c / (float)segments, 1f - r / (float)rings));
+                    uvs.Add(new Vector2((c + 1) / (float)segments, 1f - r / (float)rings));
+                    uvs.Add(new Vector2((c + 1) / (float)segments, 1f - (r + 1) / (float)rings));
+                    uvs.Add(new Vector2(c / (float)segments, 1f - (r + 1) / (float)rings));
+                    var n = Vector3.Cross(b - a, cc - a);
+                    bool outward = Vector3.Dot(n, (a + cc) * 0.5f - centre) > 0f;
+                    if (outward)
+                    {
+                        tris.Add(s0); tris.Add(s0 + 1); tris.Add(s0 + 2);
+                        tris.Add(s0); tris.Add(s0 + 2); tris.Add(s0 + 3);
+                    }
+                    else
+                    {
+                        tris.Add(s0); tris.Add(s0 + 2); tris.Add(s0 + 1);
+                        tris.Add(s0); tris.Add(s0 + 3); tris.Add(s0 + 2);
+                    }
+                }
             }
-            for (int i = 0; i < t.Length; i++) tris.Add(start + t[i]);
+        }
+
+        static Vector3 SpherePoint(Vector3 centre, float radius, float phi, float theta)
+        {
+            return centre + new Vector3(Mathf.Sin(phi) * Mathf.Cos(theta), Mathf.Cos(phi), Mathf.Sin(phi) * Mathf.Sin(theta)) * radius;
         }
 
         public GameObject Commit(string name, string material, Vector2 tiling, Transform parent)
