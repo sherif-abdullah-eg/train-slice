@@ -62,6 +62,9 @@ echo "== create URP pipeline asset =="
   echo "URP asset step failed; tail:"; tail -40 "$LOG_DIR/urp-asset.log"; }
 grep -E "URP pipeline asset created|URP asset creation failed" "$LOG_DIR/urp-asset.log" || true
 
+echo "== fetch CC0 sky HDRI =="
+bash scripts/fetch-hdri.sh || echo "HDRI fetch failed; sky falls back to procedural"
+
 echo "== fetch CC0 textures =="
 bash scripts/fetch-textures.sh || echo "texture fetch had problems; materials fall back to procedural"
 

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,6 +24,7 @@ public static class LookSetup
             ApplySky();
             ApplyPostProcessing();
             AddInteriorLights();
+            AddReflectionProbe();
             ConfigureCamera();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -41,6 +43,8 @@ public static class LookSetup
 
     static void ApplySky()
     {
+        if (TryApplyHdriSky()) return;
+
         var shader = Shader.Find("Skybox/Procedural");
         if (shader != null)
         {
@@ -68,6 +72,51 @@ public static class LookSetup
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.31f, 0.26f);
         RenderSettings.ambientIntensity = 3.0f;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+    }
+
+    static bool TryApplyHdriSky()
+    {
+        string dir = "Assets/Textures/Sky";
+        if (!Directory.Exists(dir)) return false;
+
+        string[] files = Directory.GetFiles(dir, "*.hdr");
+        if (files.Length == 0) return false;
+
+        string path = files[0].Replace('\\', '/');
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer != null)
+        {
+            importer.textureShape = TextureImporterShape.Texture2D;
+            importer.maxTextureSize = 2048;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.SaveAndReimport();
+        }
+
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        var shader = Shader.Find("Skybox/Panoramic");
+        if (tex == null || shader == null)
+        {
+            Debug.LogWarning("[LOOK] HDRI present but skybox shader missing");
+            return false;
+        }
+
+        var sky = new Material(shader);
+        sky.name = "SkyHDRI";
+        sky.SetTexture("_MainTex", tex);
+        sky.SetFloat("_Mapping", 1f);          // latitude-longitude panorama
+        sky.SetFloat("_ImageType", 0f);        // 360 degrees
+        sky.SetFloat("_Exposure", 1.1f);
+        sky.SetFloat("_Rotation", 0f);
+        ReplaceAsset(sky, SettingsDir + "/SkyHDRI.mat");
+        RenderSettings.skybox = sky;
+
+        RenderSettings.ambientMode = AmbientMode.Skybox;
+        RenderSettings.ambientIntensity = 1.4f;
+        RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+        DynamicGI.UpdateEnvironment();
+
+        Debug.Log("[LOOK] HDRI sky applied from " + path);
+        return true;
     }
 
     static void ApplyPostProcessing()
@@ -101,6 +150,20 @@ public static class LookSetup
         volume.profile = profile;
     }
 
+    static void AddReflectionProbe()
+    {
+        var go = new GameObject("Shed reflection probe");
+        go.transform.position = new Vector3(0f, 7f, -20f);
+        var probe = go.AddComponent<ReflectionProbe>();
+        probe.mode = ReflectionProbeMode.Realtime;
+        probe.refreshMode = ReflectionProbeRefreshMode.EveryFrame;
+        probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+        probe.resolution = 128;
+        probe.size = new Vector3(Span, 22f, TrackLength + 40f);
+        probe.importance = 2;
+        probe.clearFlags = ReflectionProbeClearFlags.Skybox;
+    }
+
     static void AddFill(string name, float intensity, Color colour, Vector3 euler)
     {
         var go = new GameObject(name);
@@ -115,10 +178,10 @@ public static class LookSetup
     static void AddInteriorLights()
     {
         // Fake bounce light: without baked GI the shed interior needs shadowless fills.
-        AddFill("Skylight fill (down)", 3.2f, new Color(0.86f, 0.91f, 1f), new Vector3(88f, 12f, 0f));
-        AddFill("Fill from open end", 2.1f, new Color(1f, 0.96f, 0.90f), new Vector3(28f, 180f, 0f));
-        AddFill("Fill from facade end", 1.5f, new Color(0.90f, 0.94f, 1f), new Vector3(26f, 0f, 0f));
-        AddFill("Fill across platforms", 1.8f, new Color(0.95f, 0.96f, 1f), new Vector3(20f, 270f, 0f));
+        AddFill("Skylight fill (down)", 3.2f, new Color(0.94f, 0.95f, 0.97f), new Vector3(88f, 12f, 0f));
+        AddFill("Fill from open end", 2.1f, new Color(1f, 0.98f, 0.95f), new Vector3(28f, 180f, 0f));
+        AddFill("Fill from facade end", 1.5f, new Color(0.95f, 0.96f, 1f), new Vector3(26f, 0f, 0f));
+        AddFill("Fill across platforms", 1.8f, new Color(0.95f, 0.95f, 0.95f), new Vector3(20f, 270f, 0f));
 
         for (float z = -90f; z <= 60f; z += 50f)
         {
