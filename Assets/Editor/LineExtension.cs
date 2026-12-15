@@ -203,6 +203,7 @@ public static class LineExtension
         BuildTreeBelt(root.transform);
         BuildSideRoads(root.transform);
         BuildDieselDepot(root.transform);
+        BuildStationCity(root.transform);
         BuildThroatPointwork(root.transform);
         BuildCanal(root.transform);
         BuildTracksideBuildings(root.transform);
@@ -306,9 +307,9 @@ public static class LineExtension
     {
         var root = new GameObject("Buffer stops");
         root.transform.SetParent(parent, false);
-        for (int t = 0; t < 11; t++)
+        for (int t = 0; t < SceneBuilder.TrackCount; t++)
         {
-            if (t == 3 || t == 4 || t == 2 || t == 7) continue;
+            if (t == 3 || t == 4 || t == 0 || t == 1 || t == 5 || t == 6) continue;
             float x = SceneBuilder.TrackX(t);
             SceneBuilder.Box("Buffer stop", new Vector3(x, 0.9f, StationEndZ - 6f), new Vector3(3.2f, 1.1f, 1.4f),
                 "Concrete", Vector2.one, root.transform);
@@ -618,7 +619,7 @@ public static class LineExtension
         var root = new GameObject("Ramses throat pointwork");
         root.transform.SetParent(parent, false);
         var m = new Mesher();
-        int[] pairs = { 0, 2, 4, 6, 8 };
+        int[] pairs = { 0, 2, 4 };
         foreach (int i in pairs)
         {
             float x1 = SceneBuilder.TrackX(i), x2 = SceneBuilder.TrackX(i + 1);
@@ -717,11 +718,11 @@ public static class LineExtension
     {
         var root = new GameObject("Ramses uncovered platforms");
         root.transform.SetParent(parent, false);
-        float yardWidth = 4f * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) - YardPairSpacing + 4f;
+        float yardWidth = 2f * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) - YardPairSpacing + 4f;
         SceneBuilder.Box("Outer yard ballast", new Vector3(YardStartX + yardWidth * 0.5f - 1f, 0.15f, 0f),
             new Vector3(yardWidth, 0.3f, 200f), "Ballast", new Vector2(6f, 40f), root.transform);
 
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < 2; p++)
         {
             float left = YardStartX + p * (SceneBuilder.IslandTrackSpacing + YardPairSpacing);
             float right = left + SceneBuilder.IslandTrackSpacing;
@@ -761,16 +762,16 @@ public static class LineExtension
         // Footbridge over the whole group, with a stair down to each platform and one
         // back toward the trainshed.
         float bridgeY = 6.1f;
-        float bridgeEnd = YardStartX + 4f * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) - YardPairSpacing;
+        float bridgeEnd = YardStartX + 2f * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) - YardPairSpacing;
         SceneBuilder.Box("Outer footbridge deck", new Vector3((YardStartX + bridgeEnd) * 0.5f, bridgeY, -45f),
             new Vector3(bridgeEnd - YardStartX + 6f, 0.3f, 2.4f), "Concrete", new Vector2(8f, 1f), root.transform);
-        for (int pier = 0; pier < 4; pier++)
+        for (int pier = 0; pier < 2; pier++)
         {
             float x = YardStartX + 3f + pier * (YardPairSpacing + SceneBuilder.IslandTrackSpacing);
             SceneBuilder.Box("Outer footbridge pier", new Vector3(x, bridgeY * 0.5f, -45f),
                 new Vector3(0.55f, bridgeY, 0.55f), "Concrete", Vector2.one, root.transform);
         }
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < 2; p++)
         {
             float centre = YardStartX + p * (SceneBuilder.IslandTrackSpacing + YardPairSpacing) + SceneBuilder.IslandTrackSpacing * 0.5f;
             var stair = SceneBuilder.Box("Footbridge stair", new Vector3(centre, 3.6f, -50f),
@@ -783,7 +784,7 @@ public static class LineExtension
 
         SceneBuilder.Box("Outer yard boundary wall", new Vector3(bridgeEnd + 4.5f, 1.4f, 0f),
             new Vector3(0.4f, 2.8f, 200f), "CreamWall", new Vector2(1f, 20f), root.transform);
-        Debug.Log("[SCENE] Ramses uncovered platforms: 4 islands, 8 roads, footbridge at z=-45");
+        Debug.Log("[SCENE] Ramses uncovered platforms: 2 islands, 4 roads, footbridge at z=-45");
     }
 
     static void YardTrack(Transform parent, float x)
@@ -1128,7 +1129,7 @@ public static class LineExtension
         var rails = new Mesher();
         var sleepers = new Mesher();
         const float merge = 230f;
-        int[] roads = { 0, 1, 5, 6, 8, 9, 10 };
+        int[] roads = { 0, 1, 5, 6 };
         foreach (int road in roads)
         {
             int side = road < 3 ? -1 : 1;
@@ -1170,6 +1171,82 @@ public static class LineExtension
         ride.metresPerSecond = 16f;
         ride.height = 3.4f;
         Debug.Log("[SCENE] cab ride baked with " + points.Count + " waypoints along the line");
+    }
+
+    // Central Cairo around the station: mid-rise blocks tight to the forecourt and along the
+    // approach, shops at street level, tanks and aerials on the roofs. The forecourt and the
+    // throat themselves stay open.
+    static void BuildStationCity(Transform parent)
+    {
+        var root = new GameObject("Ramses city blocks");
+        root.transform.SetParent(parent, false);
+        var walls = new Mesher();
+        var pale = new Mesher();
+        var dark = new Mesher();
+        var glass = new Mesher();
+        var tanks = new Mesher();
+        var shutters = new Mesher();
+        int seed = 131;
+        for (int row = 0; row < 5; row++)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * (50f + row * 27f);
+                for (float z = -280f; z <= 60f; z += 32f)
+                {
+                    seed = seed * 1103515245 + 12345;
+                    if (Mathf.Abs(seed >> 9) % 5 == 0) continue;
+                    float w = 18f + Mathf.Abs(seed >> 3) % 12;
+                    float d = 16f + Mathf.Abs(seed >> 5) % 12;
+                    float h = 11f + Mathf.Abs(seed >> 12) % 15;
+                    float zz = z + (Mathf.Abs(seed >> 16) % 100) * 0.06f;
+                    var p = new Vector3(x, h * 0.5f, zz);
+                    int tone = Mathf.Abs(seed >> 11) % 3;
+                    var mesh = tone == 0 ? walls : (tone == 1 ? pale : dark);
+                    mesh.Box(p, 0f, new Vector3(w, h, d), new Vector2(4f, 5f));
+                    for (int floor = 0; floor < 6; floor++)
+                    {
+                        float y = 2.6f + floor * 2.9f;
+                        if (y > h - 1.8f) break;
+                        int bays = 3 + Mathf.Abs(seed >> (floor + 2)) % 3;
+                        for (int bay = 0; bay < bays; bay++)
+                        {
+                            float fx = (bay + 0.5f) / bays - 0.5f;
+                            glass.Box(p + new Vector3(fx * w * 0.86f, y - h * 0.5f, -(d * 0.5f + 0.06f)), 0f,
+                                new Vector3(0.95f, 1.35f, 0.09f), Vector2.one);
+                            glass.Box(p + new Vector3(fx * w * 0.86f, y - h * 0.5f, d * 0.5f + 0.06f), 0f,
+                                new Vector3(0.95f, 1.35f, 0.09f), Vector2.one);
+                        }
+                    }
+                    shutters.Box(p + new Vector3(0f, -(h * 0.5f - 1.7f), -(d * 0.5f + 0.08f)), 0f,
+                        new Vector3(w * 0.8f, 3.4f, 0.1f), Vector2.one);
+                    tanks.Box(p + Vector3.up * (h * 0.5f + 0.7f) + new Vector3(w * 0.2f, 0f, d * 0.18f), 0f,
+                        new Vector3(1.6f, 1.3f, 1.6f), Vector2.one);
+                    tanks.Box(p + Vector3.up * (h * 0.5f + 2.4f) + new Vector3(-w * 0.22f, 0f, -d * 0.1f), 0f,
+                        new Vector3(0.16f, 3.4f, 0.16f), Vector2.one);
+                }
+            }
+        }
+        for (float x = -150f; x <= 150f; x += 30f)
+        {
+            for (int row = 0; row < 3; row++)
+            {
+                seed = seed * 1103515245 + 12345;
+                float z = -140f - row * 34f;
+                float w = 20f + Mathf.Abs(seed >> 3) % 12;
+                float d = 18f + Mathf.Abs(seed >> 5) % 10;
+                float h = 12f + Mathf.Abs(seed >> 12) % 14;
+                walls.Box(new Vector3(x, h * 0.5f, z), 0f, new Vector3(w, h, d), new Vector2(4f, 5f));
+                tanks.Box(new Vector3(x, h + 0.7f, z), 0f, new Vector3(1.5f, 1.2f, 1.5f), Vector2.one);
+            }
+        }
+        walls.Commit("City blocks", "BrickWall", new Vector2(4f, 5f), parent);
+        pale.Commit("City blocks pale", "BrickPale", new Vector2(4f, 5f), parent);
+        dark.Commit("City blocks dark", "BrickDark", new Vector2(4f, 5f), parent);
+        glass.Commit("City windows", "DarkGlass", Vector2.one, parent);
+        tanks.Commit("City roof clutter", "Concrete", Vector2.one, parent);
+        shutters.Commit("City shopfronts", "RailSteel", Vector2.one, parent);
+        Debug.Log("[SCENE] city blocks around the station: five rows each side plus the mass behind");
     }
 
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
