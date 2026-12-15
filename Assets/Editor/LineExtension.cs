@@ -73,9 +73,13 @@ public static class LineExtension
         return i;
     }
 
-    public static float X(float s) { int i = Index(s); return px[i]; }
-    public static float Z(float s) { int i = Index(s); return pz[i]; }
-    public static float Heading(float s) { int i = Index(s); return ph[i]; }
+    // The path table is built on first use, so the render pass can ask for a position
+    // in a fresh editor process without re-running the scene build.
+    static void EnsurePath() { if (px == null) BuildPath(); }
+
+    public static float X(float s) { EnsurePath(); int i = Index(s); return px[i]; }
+    public static float Z(float s) { EnsurePath(); int i = Index(s); return pz[i]; }
+    public static float Heading(float s) { EnsurePath(); int i = Index(s); return ph[i]; }
     public static float HeadingDeg(float s) => Heading(s) * Mathf.Rad2Deg;
 
     static float Spacing(float s)
