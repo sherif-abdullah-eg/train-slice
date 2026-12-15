@@ -1155,6 +1155,23 @@ public static class LineExtension
         Debug.Log("[SCENE] yard fan: 7 roads merging into the two running lines over 230 m");
     }
 
+    // Bakes a ride path along the line onto the camera so the build can be watched while it moves.
+    public static void BakeRide(GameObject cameraGo)
+    {
+        if (cameraGo == null)
+        {
+            Debug.LogWarning("[SCENE] no camera to bake the ride onto");
+            return;
+        }
+        var ride = cameraGo.AddComponent<CabRide>();
+        var points = new List<Vector3>();
+        for (float s = -80f; s < Length; s += 8f) points.Add(PointOnLine(s, 1, 0f));
+        ride.waypoints = points.ToArray();
+        ride.metresPerSecond = 16f;
+        ride.height = 3.4f;
+        Debug.Log("[SCENE] cab ride baked with " + points.Count + " waypoints along the line");
+    }
+
     static Material Lens(string name, Color colour) => Surface("Signal" + name, colour, 0.6f, true);
 
     static Material Surface(string name, Color colour, float smoothness, bool emissive = false)
