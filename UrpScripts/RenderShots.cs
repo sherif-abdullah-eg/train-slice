@@ -59,30 +59,31 @@ public static class RenderShots
 
             // Every frame is at eye or cab height: what a person standing or driving there sees.
             float centre = LineExtension.PairCentreX;
+            // Corridor cameras sit on the line looking along it, so nothing can block them.
             Vector3[] positions =
             {
-                LineExtension.PointOnLine(185f, 1, 3.7f),
-                LineExtension.PointOnLine(700f, -1, 4.4f) + new Vector3(Mathf.Cos(LineExtension.Heading(700f)), 0f, -Mathf.Sin(LineExtension.Heading(700f))) * -13f,
+                LineExtension.PointOnLine(185f, 1, 3.6f),
+                LineExtension.PointOnLine(700f, -1, 3.6f),
                 new Vector3(LineExtension.YardStartX + 8.5f, 2.9f, -70f),
-                LineExtension.PointOnLine(6470f, -1, 4.4f),
+                LineExtension.PointOnLine(6470f, -1, 3.6f),
                 LineExtension.PointOnLine(2450f, 1, 3.6f),
                 new Vector3(-3.5f, 3.0f, -34f),
                 new Vector3(-3.5f, 3.2f, 75f),
-                LineExtension.PointOnLine(6660f, -1, 3.2f) + new Vector3(-5.2f, 0f, 0f),
-                LineExtension.PointOnLine(3200f, -1, 4.2f),
+                LineExtension.PointOnLine(6660f, -1, 3.4f),
+                LineExtension.PointOnLine(3200f, -1, 3.6f),
                 new Vector3(0f, 4.6f, -186f)
             };
             Vector3[] targets =
             {
-                new Vector3(centre, 6.2f, LineExtension.Z(30f)),
-                LineExtension.PointOnLine(1000f, -1, 2.6f),
+                LineExtension.PointOnLine(400f, 1, 2.0f),
+                LineExtension.PointOnLine(950f, -1, 2.0f),
                 new Vector3(LineExtension.YardStartX + 10f, 4.0f, 40f),
-                LineExtension.PointOnLine(6760f, -1, 3.2f),
-                LineExtension.PointOnLine(2800f, 1, 2.4f),
+                LineExtension.PointOnLine(6720f, -1, 2.0f),
+                LineExtension.PointOnLine(2700f, 1, 2.0f),
                 new Vector3(LineExtension.YardStartX + 15f, 4.0f, 170f),
                 new Vector3(centre, 4.4f, 64f),
-                LineExtension.PointOnLine(6900f, -1, 2.6f),
-                LineExtension.PointOnLine(3520f, -1, 2.2f),
+                LineExtension.PointOnLine(6900f, -1, 2.2f),
+                LineExtension.PointOnLine(3480f, -1, 2.0f),
                 new Vector3(0f, 9.5f, -101f)
             };
 
