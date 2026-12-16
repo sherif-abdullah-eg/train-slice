@@ -18,3 +18,10 @@ CC BY 4.0 requires attribution: the credit above must stay with any published re
 - The alignment is OpenStreetMap data, © OpenStreetMap contributors, available under the
   Open Database Licence.
 - Ground elevation is SRTM, public domain, distributed through the AWS Terrain Tiles bucket.
+
+## Railway Track Module Kit (concrete straight, PCC parts)
+- Source: https://3d.freegameui.net/en/models/railway-track-module-kit (Free Game 3D Assets)
+- Licence: CC0 1.0 Universal (public domain), commercial use allowed, no attribution required
+- Files used: Assets/Models/trackkit/track_kit.obj (11,240 tris, 10 m straight module) and
+  kit_basecolor.png / kit_normal.png / kit_orm.png, extracted from the published GLB and
+  downscaled to 1024 px. Used for a side-by-side comparison beside the corridor.
