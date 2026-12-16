@@ -115,14 +115,18 @@ if ! command -v xvfb-run >/dev/null 2>&1; then
   echo "installing xvfb and mesa software GL"
   apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa >/dev/null 2>&1 || echo "xvfb install failed"
 fi
+# Unity writes to stdout as well as the log file, and when the workflow's log pipe closes
+# that write throws EPIPE and kills the capture partway through the frame list. The capture
+# keeps its own log file, so its stdout goes nowhere.
 xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
-  -executeMethod RenderShots.RenderAll -force-glcore -logFile "$LOG_DIR/render.log" || {
+  -executeMethod RenderShots.RenderAll -force-glcore -logFile "$LOG_DIR/render.log" \
+  >/dev/null 2>&1 || {
   echo "render step failed; tail:"; tail -40 "$LOG_DIR/render.log"; }
 grep -E "^\[RENDER\]" "$LOG_DIR/render.log" || true
 mkdir -p renders
 # the render log always travels with the frames, so a failed capture answers its own questions
 if [ -f "$LOG_DIR/render.log" ]; then
-  { grep -E "^\[RENDER\]|Exception|Error|error|crash|Aborted|Killed|memory" "$LOG_DIR/render.log" | tail -60; } > renders/render-log.txt || true
+  { grep -E "^\[RENDER\]|Exception|uncaught|Aborted|Killed|EPIPE|OutOfMemory" "$LOG_DIR/render.log" | tail -60; } > renders/render-log.txt || true
   tail -25 "$LOG_DIR/render.log" >> renders/render-log.txt || true
 fi
 if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/* renders/ 2>/dev/null; ls -l renders || true; fi
