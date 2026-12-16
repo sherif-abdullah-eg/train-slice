@@ -85,6 +85,29 @@ public static class RenderShots
                 Debug.Log("[RENDER] " + meshName + " bounds " + mr.bounds.min.ToString("F1") + " .. " + mr.bounds.max.ToString("F1") +
                           " enabled=" + mr.enabled + " material=" + (mr.sharedMaterial ? mr.sharedMaterial.name : "none"));
             }
+            // Distance from the frame 0 camera to the nearest vertex of the ballast mesh: if it is
+            // metres the camera is on the track, if it is tens of metres the two disagree.
+            {
+                var ballastGo = GameObject.Find("Ballast crown east");
+                var mf = ballastGo ? ballastGo.GetComponent<MeshFilter>() : null;
+                if (mf != null && mf.sharedMesh != null)
+                {
+                    var vs = mf.sharedMesh.vertices;
+                    var toWorld = mf.transform.localToWorldMatrix;
+                    float best = float.MaxValue; Vector3 bestV = Vector3.zero;
+                    var camXZ = new Vector2(positions[0].x, positions[0].z);
+                    for (int v = 0; v < vs.Length; v++)
+                    {
+                        var wp = toWorld.MultiplyPoint3x4(vs[v]);
+                        float d = Vector2.Distance(camXZ, new Vector2(wp.x, wp.z));
+                        if (d < best) { best = d; bestV = wp; }
+                    }
+                    Debug.Log("[RENDER] nearest ballast vertex to frame 0 camera: " + best.ToString("F2") +
+                              " m at " + bestV.ToString("F1") + " (mesh has " + vs.Length + " verts)");
+                }
+                else Debug.Log("[RENDER] ballast mesh filter missing");
+            }
+
             Debug.Log("[RENDER] frame 0 camera " + positions[0].ToString("F1") + " target " + targets[0].ToString("F1"));
             Debug.Log("[RENDER] PointOnLine(3050,1,0) = " + LineExtension.PointOnLine(3050f, 1, 0f).ToString("F1"));
 
