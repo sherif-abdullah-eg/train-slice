@@ -1280,54 +1280,130 @@ public static class LineExtension
     }
 
     // A tree belt along the boundary wall, as the satellite captures show.
+    // Trees are built here as meshes rather than imported: a trunk and branches carrying the
+    // photographed bark, and a canopy of a few thousand small opaque leaf quads spread through
+    // a shell. Many small quads read as a mass. A few large ones read as cards hanging in air,
+    // which is what the imported model did.
+    static Mesh BuildTreeMesh(int seed, float height, float crownRadius, int quads)
+    {
+        var verts = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var bark = new List<int>();
+        var leaf = new List<int>();
+        var rnd = new System.Random(seed);
+
+        const int seg = 8;
+        float trunkTop = height * 0.50f;
+        for (int i = 0; i < seg; i++)
+        {
+            float a0 = Mathf.PI * 2f * i / seg, a1 = Mathf.PI * 2f * (i + 1) / seg;
+            const float r0 = 0.20f, r1 = 0.12f;
+            int s0 = verts.Count;
+            verts.Add(new Vector3(Mathf.Cos(a0) * r0, 0f, Mathf.Sin(a0) * r0));
+            verts.Add(new Vector3(Mathf.Cos(a1) * r0, 0f, Mathf.Sin(a1) * r0));
+            verts.Add(new Vector3(Mathf.Cos(a1) * r1, trunkTop, Mathf.Sin(a1) * r1));
+            verts.Add(new Vector3(Mathf.Cos(a0) * r1, trunkTop, Mathf.Sin(a0) * r1));
+            uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(1f, 0f));
+            uvs.Add(new Vector2(1f, 1f)); uvs.Add(new Vector2(0f, 1f));
+            bark.Add(s0); bark.Add(s0 + 1); bark.Add(s0 + 2);
+            bark.Add(s0); bark.Add(s0 + 2); bark.Add(s0 + 3);
+        }
+
+        for (int b = 0; b < 4; b++)
+        {
+            float a = Mathf.PI * 2f * b / 4f + (float)rnd.NextDouble() * 0.5f;
+            var dir = new Vector3(Mathf.Cos(a), 0.55f, Mathf.Sin(a)).normalized;
+            var start = new Vector3(0f, trunkTop - 0.3f, 0f);
+            var side = Vector3.Cross(dir, Vector3.up).normalized * 0.09f;
+            var end = start + dir * (crownRadius * 0.85f);
+            int s0 = verts.Count;
+            verts.Add(start - side); verts.Add(start + side);
+            verts.Add(end + side * 0.5f); verts.Add(end - side * 0.5f);
+            uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(1f, 0f));
+            uvs.Add(new Vector2(1f, 1f)); uvs.Add(new Vector2(0f, 1f));
+            bark.Add(s0); bark.Add(s0 + 1); bark.Add(s0 + 2);
+            bark.Add(s0); bark.Add(s0 + 2); bark.Add(s0 + 3);
+        }
+
+        var centre = new Vector3(0f, height * 0.70f, 0f);
+        for (int q = 0; q < quads; q++)
+        {
+            float u = (float)rnd.NextDouble() * Mathf.PI * 2f;
+            float v = Mathf.Acos((float)rnd.NextDouble() * 2f - 1f);
+            float rr = 0.55f + 0.45f * Mathf.Sqrt((float)rnd.NextDouble());
+            var p = centre + new Vector3(
+                crownRadius * rr * Mathf.Sin(v) * Mathf.Cos(u),
+                crownRadius * 0.80f * rr * Mathf.Cos(v),
+                crownRadius * rr * Mathf.Sin(v) * Mathf.Sin(u));
+
+            float size = 0.055f + 0.055f * (float)rnd.NextDouble();
+            var n = new Vector3((float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f,
+                (float)rnd.NextDouble() - 0.5f).normalized;
+            var t1 = Vector3.Cross(n, Vector3.up);
+            if (t1.sqrMagnitude < 0.01f) t1 = Vector3.right;
+            t1.Normalize();
+            var t2 = Vector3.Cross(n, t1);
+
+            float ux = Mathf.Floor((float)rnd.NextDouble() * 4f) * 0.25f;
+            float uy = Mathf.Floor((float)rnd.NextDouble() * 4f) * 0.25f;
+            int s0 = verts.Count;
+            verts.Add(p - t1 * size - t2 * size);
+            verts.Add(p + t1 * size - t2 * size);
+            verts.Add(p + t1 * size + t2 * size);
+            verts.Add(p - t1 * size + t2 * size);
+            uvs.Add(new Vector2(ux, uy)); uvs.Add(new Vector2(ux + 0.25f, uy));
+            uvs.Add(new Vector2(ux + 0.25f, uy + 0.25f)); uvs.Add(new Vector2(ux, uy + 0.25f));
+            leaf.Add(s0); leaf.Add(s0 + 1); leaf.Add(s0 + 2);
+            leaf.Add(s0); leaf.Add(s0 + 2); leaf.Add(s0 + 3);
+            leaf.Add(s0); leaf.Add(s0 + 2); leaf.Add(s0 + 1);
+            leaf.Add(s0); leaf.Add(s0 + 3); leaf.Add(s0 + 2);
+        }
+
+        var mesh = new Mesh();
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        mesh.SetVertices(verts);
+        mesh.SetUVs(0, uvs);
+        mesh.subMeshCount = 2;
+        mesh.SetTriangles(bark, 0);
+        mesh.SetTriangles(leaf, 1);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
     static void BuildTreeBelt(Transform parent)
     {
-        // Real photographed canopy: one CC0 tree model, instanced at varied heights and in
-        // clusters, instead of the cube blobs.
-        var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/tree_a.fbx");
-        if (asset == null)
+        var leafTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/tex/leaves.png");
+        var barkTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/tex/bark.png");
+        if (leafTex == null || barkTex == null)
         {
-            Debug.Log("[SCENE] tree model missing at Assets/Models/tree_a.fbx");
+            Debug.Log("[SCENE] tree textures missing at Assets/Models/tex");
             return;
         }
-        // Build the leaf and bark materials from scratch as cutout materials. Copying the
-        // imported material and setting the alpha keyword leaves it opaque in URP, which is
-        // what produced the photo tiles; the surface type has to be cutout as well.
-        var leafShader = Shader.Find("Universal Render Pipeline/Lit");
-        var leafMat = new Material(leafShader);
-        var leafTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/tex/leaves.png");
-        leafMat.SetTexture("_BaseMap", leafTex);
-        leafMat.SetTexture("_MainTex", leafTex);
-        leafMat.SetFloat("_Surface", 1f);
-        leafMat.SetFloat("_AlphaClip", 1f);
-        leafMat.SetFloat("_Cutoff", 0.4f);
-        leafMat.SetFloat("_Smoothness", 0.15f);
-        leafMat.SetOverrideTag("RenderType", "TransparentCutout");
-        leafMat.EnableKeyword("_ALPHATEST_ON");
-        leafMat.DisableKeyword("_ALPHABLEND_ON");
-        leafMat.renderQueue = 2450;
-        leafMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
-        leafMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
-        leafMat.SetInt("_ZWrite", 1);
-        leafMat.enableInstancing = true;
-
-        var barkMat = new Material(leafShader);
-        var barkTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/tex/bark.png");
+        var lit = Shader.Find("Universal Render Pipeline/Lit");
+        var barkMat = new Material(lit);
         barkMat.SetTexture("_BaseMap", barkTex);
         barkMat.SetTexture("_MainTex", barkTex);
-        barkMat.SetFloat("_Smoothness", 0.1f);
+        barkMat.SetFloat("_Smoothness", 0.12f);
+        barkMat.enableInstancing = true;
 
-        foreach (var r in asset.GetComponentsInChildren<Renderer>(true))
+        var leafMats = new Material[3];
+        var tints = new[] { new Color(0.52f, 0.58f, 0.34f), new Color(0.40f, 0.47f, 0.28f), new Color(0.62f, 0.64f, 0.36f) };
+        for (int i = 0; i < 3; i++)
         {
-            var mats = r.sharedMaterials;
-            for (int i = 0; i < mats.Length; i++)
-            {
-                string n = mats[i] == null ? "" : mats[i].name.ToLowerInvariant();
-                mats[i] = n.Contains("leaf") ? leafMat : barkMat;
-            }
-            r.sharedMaterials = mats;
+            var m = new Material(lit);
+            m.SetTexture("_BaseMap", leafTex);
+            m.SetTexture("_MainTex", leafTex);
+            m.color = tints[i];
+            m.SetFloat("_Smoothness", 0.10f);
+            m.enableInstancing = true;
+            leafMats[i] = m;
         }
-        Debug.Log("[SCENE] tree materials: leaf cutout built from scratch");
+
+        var variants = new Mesh[3];
+        for (int i = 0; i < 3; i++)
+            variants[i] = BuildTreeMesh(91 + i * 17, 8.5f + i * 0.9f, 2.5f + i * 0.25f, 2400);
+        Debug.Log("[SCENE] tree meshes: " + variants[0].vertexCount + " verts each, 2400 leaf quads");
 
         var root = new GameObject("Tree belt");
         root.transform.SetParent(parent, false);
@@ -1342,7 +1418,7 @@ public static class LineExtension
                 float along = s + (Mathf.Abs(seed >> 9) % 100) * 0.08f;
                 var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
                 float treeOff = 11.5f + (Mathf.Abs(seed >> 11) % 100) * 0.055f;
-                var basePos = new Vector3(X(along), 0f + Y(along), Z(along)) + across * (treeOff * side);
+                var basePos = new Vector3(X(along), Y(along), Z(along)) + across * (treeOff * side);
                 int clump = 2 + Mathf.Abs(seed >> 13) % 3;
                 for (int k = 0; k < clump; k++)
                 {
@@ -1350,12 +1426,17 @@ public static class LineExtension
                     float jitterAlong = k == 0 ? 0f : (Mathf.Abs(seed >> 3) % 100) * 0.06f - 3f;
                     float jitterAcross = k == 0 ? 0f : (Mathf.Abs(seed >> 7) % 100) * 0.05f - 2.5f;
                     var spot = basePos + across * jitterAcross + Vector3.forward * jitterAlong;
-                    var go = (GameObject)Object.Instantiate(asset);
+
+                    int v = Mathf.Abs(seed >> 15) % 3;
+                    var go = new GameObject("Tree");
                     go.transform.SetParent(root.transform, false);
                     go.transform.position = spot;
-                    float scale = 0.55f + (Mathf.Abs(seed >> 5) % 70) * 0.012f;
-                    go.transform.localScale = new Vector3(scale, scale * (0.85f + (Mathf.Abs(seed >> 11) % 40) * 0.008f), scale);
-                    go.transform.rotation = Quaternion.Euler(0f, (Mathf.Abs(seed >> 15) % 360), 0f);
+                    float scale = 0.62f + (Mathf.Abs(seed >> 5) % 70) * 0.010f;
+                    go.transform.localScale = new Vector3(scale, scale * (0.88f + (Mathf.Abs(seed >> 11) % 40) * 0.007f), scale);
+                    go.transform.rotation = Quaternion.Euler(0f, Mathf.Abs(seed >> 17) % 360, 0f);
+                    go.AddComponent<MeshFilter>().sharedMesh = variants[v];
+                    var mr = go.AddComponent<MeshRenderer>();
+                    mr.sharedMaterials = new Material[] { barkMat, leafMats[v] };
                     placed++;
                 }
             }

@@ -63,17 +63,16 @@ public static class RenderShots
             // Corridor cameras sit on the line looking along it. The open middle of the run
             // comes first, so the frames a person most needs are the ones rendered earliest.
             // Two frames on the line looking along it, inside the built stretch only.
-            // Ramses: the hero view he asked for, from the platform end looking up the line,
-            // and a second from the western road.
+            // The same two cameras he has already seen, so the trees are a direct comparison.
             Vector3[] positions =
             {
-                LineExtension.PointOnLine(120f, 1, 3.4f),
-                LineExtension.PointOnLine(60f, -1, 3.4f)
+                LineExtension.PointOnLine(3050f, 1, 4.0f),
+                LineExtension.PointOnLine(3050f, 1, 2.6f)
             };
             Vector3[] targets =
             {
-                LineExtension.PointOnLine(420f, 1, 2.8f),
-                LineExtension.PointOnLine(340f, -1, 2.8f)
+                LineExtension.PointOnLine(3300f, 1, 2.4f),
+                LineExtension.PointOnLine(3130f, 1, 1.6f)
             };
 
             // Where the track actually is, in numbers, so a frame with no track in it can be
