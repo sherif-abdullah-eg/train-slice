@@ -1326,6 +1326,7 @@ public static class LineExtension
         }
 
         var centre = new Vector3(0f, height * 0.70f, 0f);
+        int leafStart = verts.Count;
         for (int q = 0; q < quads; q++)
         {
             float u = (float)rnd.NextDouble() * Mathf.PI * 2f;
@@ -1367,6 +1368,16 @@ public static class LineExtension
         mesh.SetTriangles(bark, 0);
         mesh.SetTriangles(leaf, 1);
         mesh.RecalculateNormals();
+        // Canopy cards are lit as one rounded mass: each leaf vertex takes the direction from
+        // the crown centre, so the crown shades like a sphere instead of each card being
+        // half-lit and half-black depending on which way it happened to be turned.
+        var normals = mesh.normals;
+        for (int i = leafStart; i < verts.Count; i++)
+        {
+            var dir = verts[i] - centre;
+            normals[i] = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.up;
+        }
+        mesh.normals = normals;
         mesh.RecalculateBounds();
         return mesh;
     }
@@ -1388,7 +1399,7 @@ public static class LineExtension
         barkMat.enableInstancing = true;
 
         var leafMats = new Material[3];
-        var tints = new[] { new Color(0.52f, 0.58f, 0.34f), new Color(0.40f, 0.47f, 0.28f), new Color(0.62f, 0.64f, 0.36f) };
+        var tints = new[] { new Color(0.80f, 0.88f, 0.48f), new Color(0.62f, 0.74f, 0.40f), new Color(0.92f, 0.94f, 0.55f) };
         for (int i = 0; i < 3; i++)
         {
             var m = new Material(lit);
