@@ -275,17 +275,31 @@ public static class LineExtension
                   worstHeading.ToString("0.00") + " deg");
     }
 
+    // The ground follows the line's own grade instead of sitting on one flat plane.
+    // A single plane at the lowest elevation buried the track where the corridor is high
+    // and left it floating where the corridor is low, so it is built as a graded ribbon.
     static void BuildGround(Transform parent)
     {
-        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        ground.name = "Extension ground";
-        ground.transform.SetParent(parent, false);
         EnsurePath();
-        ground.transform.position = new Vector3(X(Length * 0.5f), MinY - 0.6f, Z(Length * 0.5f));
-        ground.transform.localScale = new Vector3(1500f, 1f, 1500f);
-        var renderer = ground.GetComponent<Renderer>();
-        renderer.sharedMaterial = MaterialLibrary.Get("Ground", new Vector2(240f, 240f));
-        Object.DestroyImmediate(ground.GetComponent<Collider>());
+        var ground = new Mesher();
+        for (float s = -120f; s < Length + Overrun + 120f; s += 20f)
+        {
+            float mid = s + 10f;
+            var p = PointOnLine(mid, 1, -0.62f);
+            // boxes overlap slightly along the run so curves never open a seam
+            ground.Box(p, HeadingDeg(mid), new Vector3(700f, 0.30f, 21.5f), new Vector2(112f, 3.4f));
+        }
+        ground.Commit("Extension ground", "Ground", new Vector2(1f, 1f), parent);
+
+        // a distant plain well below the corridor, so the horizon never shows a hard edge
+        var far = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        far.name = "Far ground";
+        far.transform.SetParent(parent, false);
+        far.transform.position = new Vector3(X(Length * 0.5f), MinY - 22f, Z(Length * 0.5f));
+        far.transform.localScale = new Vector3(6000f, 1f, 6000f);
+        far.GetComponent<Renderer>().sharedMaterial = MaterialLibrary.Get("Ground", new Vector2(960f, 960f));
+        Object.DestroyImmediate(far.GetComponent<Collider>());
+        Debug.Log("[SCENE] ground ribbon follows the grade from y " + Y(0f).ToString("0.0") + " to y " + Y(Length).ToString("0.0"));
     }
 
     // The bed the track sits on: a raised crown with a stepped shoulder falling to the
