@@ -340,8 +340,8 @@ public static class LineExtension
                 // ground. The old rings ran to 7.4 m each side and read as a sand road.
                 // One bed per road: 3.5 m across the top, half a metre of shoulder past the
                 // sleeper ends, then 1:1.5 slopes down to the ground.
-                float[] ringWidth = { 3.5f, 4.5f, 5.2f, 6.2f, 7.2f, 8.2f };
-                float[] ringDrop = { 0.00f, 0.04f, 0.30f, 0.70f, 1.15f, 1.60f };
+                float[] ringWidth = { 3.5f, 4.5f, 5.4f, 6.4f, 7.4f };
+                float[] ringDrop = { 0.00f, 0.04f, 0.55f, 1.05f, 1.55f };
                 for (int i = 0; i < ringWidth.Length; i++)
                 {
                     var p = PointOnLine(mid, side, crownY - ringDrop[i] - 0.04f);
@@ -366,7 +366,7 @@ public static class LineExtension
             string tag = side < 0 ? "west" : "east";
             crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(1f, 1.6f), parent);
             shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 1.6f), parent);
-            slope.Commit("Ballast slope " + tag, "BareGround", new Vector2(2f, 2f), parent);
+            slope.Commit("Ballast slope " + tag, "Ground", new Vector2(1f, 1f), parent);
         }
         formation.Commit("Formation ground", "BareGround", new Vector2(11f, 11f), parent);
     }
