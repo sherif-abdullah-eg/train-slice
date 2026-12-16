@@ -74,6 +74,20 @@ public static class RenderShots
                 LineExtension.PointOnLine(3400f, -1, 2.4f)
             };
 
+            // Where the track actually is, in numbers, so a frame with no track in it can be
+            // answered without guessing from pixels.
+            foreach (var meshName in new[] { "Ballast crown east", "Ballast crown west", "Formation ground", "Extension ground", "Sleepers concrete east" })
+            {
+                var go = GameObject.Find(meshName);
+                if (go == null) { Debug.Log("[RENDER] no object named " + meshName); continue; }
+                var mr = go.GetComponent<Renderer>();
+                if (mr == null) { Debug.Log("[RENDER] " + meshName + " has no renderer"); continue; }
+                Debug.Log("[RENDER] " + meshName + " bounds " + mr.bounds.min.ToString("F1") + " .. " + mr.bounds.max.ToString("F1") +
+                          " enabled=" + mr.enabled + " material=" + (mr.sharedMaterial ? mr.sharedMaterial.name : "none"));
+            }
+            Debug.Log("[RENDER] frame 0 camera " + positions[0].ToString("F1") + " target " + targets[0].ToString("F1"));
+            Debug.Log("[RENDER] PointOnLine(3050,1,0) = " + LineExtension.PointOnLine(3050f, 1, 0f).ToString("F1"));
+
             for (int i = 0; i < positions.Length; i++)
             {
                 cam.transform.position = positions[i];
@@ -117,7 +131,7 @@ public static class RenderShots
 
             // Internal check frame, never sent to anyone: straight down on the corridor, so a
             // frame with no track in it can be told apart from a camera standing in the wrong place.
-            cam.transform.position = LineExtension.PointOnLine(3200f, 1, 190f);
+            cam.transform.position = LineExtension.PointOnLine(3200f, 1, 70f);
             cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             cam.Render();
             RenderTexture.active = rt;
