@@ -327,6 +327,7 @@ public static class LineExtension
         {
             var crown = new Mesher();
             var shoulder = new Mesher();
+            var slope = new Mesher();
             var weeds = new Mesher();
             int seed = 41;
             for (float s = LoopStart; s < LoopEnd; s += Step)
@@ -334,16 +335,16 @@ public static class LineExtension
                 float mid = s + Step * 0.5f;
                 if (OnWaterBridge(mid)) continue;
                 float yaw = HeadingDeg(mid);
-                for (int i = 0; i < 6; i++)
+                // A narrow bed on a shoulder, the way the reference looks: ballast reaches
+                // about 4.3 m each side of the two roads, then the shoulder falls away to the
+                // ground. The old rings ran to 7.4 m each side and read as a sand road.
+                float[] ringWidth = { 3.0f, 4.3f, 4.6f, 4.9f, 5.3f, 6.0f, 7.0f, 8.0f };
+                float[] ringDrop = { 0.00f, 0.02f, 0.10f, 0.22f, 0.39f, 0.79f, 1.29f, 1.79f };
+                for (int i = 0; i < ringWidth.Length; i++)
                 {
-                    float t = i / 5f;
-                    float width = Mathf.Lerp(4.2f, 7.4f, t);
-                    // the crown stays nearly flat under the sleepers, then the shoulder falls
-                    // away properly, so two tracks share a bed with a dip between them
-                    float y = crownY - (i < 2 ? 0.05f * i : 0.10f + 0.13f * (i - 2));
-                    var p = PointOnLine(mid, side, y - 0.03f);
-                    var mesh = i < 2 ? crown : shoulder;
-                    mesh.Box(p, yaw, new Vector3(width, 0.075f, Step + 0.5f), Vector2.one);
+                    var p = PointOnLine(mid, side, crownY - ringDrop[i] - 0.04f);
+                    var mesh = i < 2 ? crown : (i < 5 ? shoulder : slope);
+                    mesh.Box(p, yaw, new Vector3(ringWidth[i], 0.08f, Step + 0.5f), Vector2.one);
                 }
                 // a wide formation strip that follows the grade, so the ground under the
                 // corridor rises and falls with the line instead of sitting on one plane
@@ -363,7 +364,7 @@ public static class LineExtension
                 if (Mathf.Abs(seed >> 9) % 3 == 0)
                 {
                     var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
-                    float off = 4.6f + (Mathf.Abs(seed >> 5) % 100) * 0.032f;
+                    float off = 5.4f + (Mathf.Abs(seed >> 5) % 100) * 0.032f;
                     var spot = PointOnLine(mid, side, 0.10f) + across * (off * side);
                     float w = 0.35f + (Mathf.Abs(seed >> 12) % 100) * 0.012f;
                     weeds.Box(spot, yaw + (Mathf.Abs(seed >> 3) % 40), new Vector3(w, 0.42f, w), Vector2.one);
@@ -372,6 +373,7 @@ public static class LineExtension
             string tag = side < 0 ? "west" : "east";
             crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(1f, 1.6f), parent);
             shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 1.6f), parent);
+            slope.Commit("Ballast slope " + tag, "BareGround", new Vector2(2f, 2f), parent);
             weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
         formation.Commit("Formation ground", "BareGround", new Vector2(11f, 11f), parent);
@@ -426,7 +428,7 @@ public static class LineExtension
     static void BuildTrack(Transform parent, int side)
     {
         const float ballastTop = 0.34f;
-        const float sleeperDepth = 0.20f;
+        const float sleeperDepth = 0.24f;
         const float sleeperTop = ballastTop + 0.04f;
         float sleeperCentre = sleeperTop - sleeperDepth * 0.5f;
         float railFoot = sleeperTop;
@@ -440,7 +442,7 @@ public static class LineExtension
             if (OnWaterBridge(s) || InDetailWindow(s)) continue;
             seed = seed * 1103515245 + 12345;
             var p = PointOnLine(s, side, sleeperCentre);
-            var size = new Vector3(2.6f, sleeperDepth, 0.26f);
+            var size = new Vector3(2.6f, sleeperDepth, 0.28f);
             int tone = Mathf.Abs(seed >> 9) % 11;
             var mesh = tone == 0 ? timber : (tone < 3 ? weathered : concrete);
             mesh.Box(p, HeadingDeg(s), size, new Vector2(1f, 1f));
@@ -1331,16 +1333,17 @@ public static class LineExtension
         root.transform.SetParent(parent, false);
         int placed = 0;
         int seed = 31;
-        for (float s = 20f; s < Length; s += 22f)
+        for (float s = LoopStart + 6f; s < LoopEnd; s += 13f)
         {
             for (int side = -1; side <= 1; side += 2)
             {
                 seed = seed * 1103515245 + 12345;
-                if (Mathf.Abs(seed >> 7) % 4 == 0) continue;
+                if (Mathf.Abs(seed >> 7) % 5 == 0) continue;
                 float along = s + (Mathf.Abs(seed >> 9) % 100) * 0.08f;
                 var across = new Vector3(Mathf.Cos(Heading(along)), 0f, -Mathf.Sin(Heading(along)));
-                var basePos = new Vector3(X(along), 0f + Y(along), Z(along)) + across * (12.4f * side);
-                int clump = 1 + Mathf.Abs(seed >> 13) % 3;
+                float treeOff = 11.5f + (Mathf.Abs(seed >> 11) % 100) * 0.055f;
+                var basePos = new Vector3(X(along), 0f + Y(along), Z(along)) + across * (treeOff * side);
+                int clump = 2 + Mathf.Abs(seed >> 13) % 3;
                 for (int k = 0; k < clump; k++)
                 {
                     seed = seed * 1103515245 + 12345;
