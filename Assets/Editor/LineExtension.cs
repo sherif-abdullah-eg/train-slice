@@ -302,7 +302,7 @@ public static class LineExtension
             float mid = s + 10f;
             var p = PointOnLine(mid, 1, -1.55f);
             // boxes overlap slightly along the run so curves never open a seam
-            ground.Box(p, HeadingDeg(mid), new Vector3(700f, 0.30f, 21.5f), new Vector2(112f, 3.4f));
+            ground.Box(p, HeadingDeg(mid), new Vector3(700f, 0.30f, 21.5f), new Vector2(350f, 11f));
         }
         ground.Commit("Extension ground", "Ground", new Vector2(1f, 1f), parent);
 
