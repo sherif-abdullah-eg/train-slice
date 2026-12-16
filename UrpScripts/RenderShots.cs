@@ -143,6 +143,20 @@ public static class RenderShots
             RenderTexture.active = null;
             Debug.Log("[RENDER] wrote debug_top.png over s=3200");
 
+            // Internal only: straight down from just above the rail, so the bed under the
+            // camera is either there or it is not.
+            cam.transform.position = LineExtension.PointOnLine(3050f, 1, 6f);
+            cam.transform.rotation = Quaternion.Euler(90f, LineExtension.HeadingDeg(3050f), 0f);
+            cam.Render();
+            RenderTexture.active = rt;
+            var down = new Texture2D(Width, Height, TextureFormat.RGB24, false, false);
+            down.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            down.Apply();
+            File.WriteAllBytes(OutDir + "/debug_down.png", down.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(down);
+            RenderTexture.active = null;
+            Debug.Log("[RENDER] wrote debug_down.png from 6 m above the rail at s=3050");
+
             cam.targetTexture = null;
             rt.Release();
             Debug.Log("[RENDER] graphics device: " + SystemInfo.graphicsDeviceType + " / " + SystemInfo.graphicsDeviceName);

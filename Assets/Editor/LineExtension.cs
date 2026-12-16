@@ -350,7 +350,7 @@ public static class LineExtension
                 if (side < 0)
                 {
                     var form = PointOnLine(mid, 1, -0.40f);
-                    formation.Box(form, yaw, new Vector3(44f, 0.24f, Step + 0.6f), new Vector2(11f, 11f));
+                    formation.Box(form, yaw, new Vector3(13.5f, 0.24f, Step + 0.6f), new Vector2(4f, 4f));
                     if (mid < 10f)
                     {
                         Debug.Log("[SCENE] ballast top y " + PointOnLine(mid, side, 0.31f).y.ToString("0.00") +
