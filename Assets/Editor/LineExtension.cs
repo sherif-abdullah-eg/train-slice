@@ -344,7 +344,7 @@ public static class LineExtension
                 {
                     var p = PointOnLine(mid, side, crownY - ringDrop[i] - 0.04f);
                     var mesh = i < 2 ? crown : (i < 5 ? shoulder : slope);
-                    mesh.Box(p, yaw, new Vector3(ringWidth[i], 0.08f, Step + 0.5f), Vector2.one);
+                    mesh.Box(p, yaw, new Vector3(ringWidth[i], 0.08f, Step + 0.5f), new Vector2(ringWidth[i] * 0.7f, (Step + 0.5f) * 0.7f));
                 }
                 // a wide formation strip that follows the grade, so the ground under the
                 // corridor rises and falls with the line instead of sitting on one plane
@@ -1332,6 +1332,8 @@ public static class LineExtension
             float u = (float)rnd.NextDouble() * Mathf.PI * 2f;
             float v = Mathf.Acos((float)rnd.NextDouble() * 2f - 1f);
             float rr = 0.62f + 0.38f * Mathf.Sqrt((float)rnd.NextDouble());
+            // a few low-frequency lobes, so a crown is a lumpy mass rather than a ball
+            rr *= 1f + 0.16f * Mathf.Sin(3f * u + seed * 0.7f) * Mathf.Sin(2f * v);
             var p = centre + new Vector3(
                 crownRadius * rr * Mathf.Sin(v) * Mathf.Cos(u),
                 crownRadius * 0.80f * rr * Mathf.Cos(v),
