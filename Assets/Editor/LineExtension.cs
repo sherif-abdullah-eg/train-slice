@@ -1330,13 +1330,13 @@ public static class LineExtension
         {
             float u = (float)rnd.NextDouble() * Mathf.PI * 2f;
             float v = Mathf.Acos((float)rnd.NextDouble() * 2f - 1f);
-            float rr = 0.55f + 0.45f * Mathf.Sqrt((float)rnd.NextDouble());
+            float rr = 0.62f + 0.38f * Mathf.Sqrt((float)rnd.NextDouble());
             var p = centre + new Vector3(
                 crownRadius * rr * Mathf.Sin(v) * Mathf.Cos(u),
                 crownRadius * 0.80f * rr * Mathf.Cos(v),
                 crownRadius * rr * Mathf.Sin(v) * Mathf.Sin(u));
 
-            float size = 0.055f + 0.055f * (float)rnd.NextDouble();
+            float size = 0.035f + 0.030f * (float)rnd.NextDouble();
             var n = new Vector3((float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f,
                 (float)rnd.NextDouble() - 0.5f).normalized;
             var t1 = Vector3.Cross(n, Vector3.up);
@@ -1402,8 +1402,8 @@ public static class LineExtension
 
         var variants = new Mesh[3];
         for (int i = 0; i < 3; i++)
-            variants[i] = BuildTreeMesh(91 + i * 17, 8.5f + i * 0.9f, 2.5f + i * 0.25f, 2400);
-        Debug.Log("[SCENE] tree meshes: " + variants[0].vertexCount + " verts each, 2400 leaf quads");
+            variants[i] = BuildTreeMesh(91 + i * 17, 8.5f + i * 0.9f, 2.5f + i * 0.25f, 9000);
+        Debug.Log("[SCENE] tree meshes: " + variants[0].vertexCount + " verts each, 9000 leaf quads");
 
         var root = new GameObject("Tree belt");
         root.transform.SetParent(parent, false);

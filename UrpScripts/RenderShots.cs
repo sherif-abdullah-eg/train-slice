@@ -130,6 +130,18 @@ public static class RenderShots
                     Debug.Log("[RENDER] ballast bounds in frame 0 frustum: " + GeometryUtility.TestPlanesAABB(planes, mr.bounds));
             }
 
+            // What is standing on the track near 3,300 m, named, so a blocking object can be found.
+            {
+                var near = LineExtension.PointOnLine(3300f, 1, 0f);
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    var b = r.bounds;
+                    if (Vector2.Distance(new Vector2(b.center.x, b.center.z), new Vector2(near.x, near.z)) < 45f)
+                        Debug.Log("[RENDER] near 3300: " + r.gameObject.name + " centre " + b.center.ToString("F1") +
+                                  " size " + b.size.ToString("F1"));
+                }
+            }
+
             for (int i = 0; i < positions.Length; i++)
             {
                 cam.transform.position = positions[i];
