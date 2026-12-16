@@ -376,6 +376,7 @@ public static class LineExtension
                 // staircase of flat slabs, which is what read as a paved apron
                 {
                     float sB = mid + Step * 0.5f;
+                    var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
                     var acrossB = new Vector3(Mathf.Cos(Heading(sB)), 0f, -Mathf.Sin(Heading(sB)));
                     var topA = PointOnLine(mid, side, crownY - 0.10f) + across * (2.25f * side);
                     var topB = PointOnLine(sB, side, crownY - 0.10f) + acrossB * (2.25f * side);
