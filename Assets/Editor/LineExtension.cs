@@ -1259,37 +1259,45 @@ public static class LineExtension
             Debug.Log("[SCENE] tree model missing at Assets/Models/tree_a.fbx");
             return;
         }
-        // The imported model comes in with an unbound white material, so bind the photographed
-        // leaf and bark textures here and clip the leaf alpha, otherwise the canopy is white.
+        // Build the leaf and bark materials from scratch as cutout materials. Copying the
+        // imported material and setting the alpha keyword leaves it opaque in URP, which is
+        // what produced the photo tiles; the surface type has to be cutout as well.
+        var leafShader = Shader.Find("Universal Render Pipeline/Lit");
+        var leafMat = new Material(leafShader);
+        var leafTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/tex/leaves.png");
+        leafMat.SetTexture("_BaseMap", leafTex);
+        leafMat.SetTexture("_MainTex", leafTex);
+        leafMat.SetFloat("_Surface", 1f);
+        leafMat.SetFloat("_AlphaClip", 1f);
+        leafMat.SetFloat("_Cutoff", 0.4f);
+        leafMat.SetFloat("_Smoothness", 0.15f);
+        leafMat.SetOverrideTag("RenderType", "TransparentCutout");
+        leafMat.EnableKeyword("_ALPHATEST_ON");
+        leafMat.DisableKeyword("_ALPHABLEND_ON");
+        leafMat.renderQueue = 2450;
+        leafMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+        leafMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+        leafMat.SetInt("_ZWrite", 1);
+        leafMat.enableInstancing = true;
+
+        var barkMat = new Material(leafShader);
+        var barkTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/tex/bark.png");
+        barkMat.SetTexture("_BaseMap", barkTex);
+        barkMat.SetTexture("_MainTex", barkTex);
+        barkMat.SetFloat("_Smoothness", 0.1f);
+
         foreach (var r in asset.GetComponentsInChildren<Renderer>(true))
         {
             var mats = r.sharedMaterials;
             for (int i = 0; i < mats.Length; i++)
             {
-                if (mats[i] == null) continue;
-                bool leaf = mats[i].name.ToLowerInvariant().Contains("leaf") || mats[i].name.ToLowerInvariant().Contains("treeleaf");
-                var m = new Material(mats[i]);
-                string texPath = leaf ? "Assets/Models/tex/leaves.png" : "Assets/Models/tex/bark.png";
-                var importer = AssetImporter.GetAtPath(texPath) as TextureImporter;
-                if (importer != null && importer.alphaSource != TextureImporterAlphaSource.FromInput)
-                {
-                    importer.alphaSource = TextureImporterAlphaSource.FromInput;
-                    importer.alphaIsTransparency = true;
-                    importer.SaveAndReimport();
-                }
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-                if (tex != null) m.SetTexture("_BaseMap", tex);
-                if (leaf)
-                {
-                    m.SetFloat("_AlphaClip", 1f);
-                    m.SetFloat("_Cutoff", 0.45f);
-                    m.EnableKeyword("_ALPHATEST_ON");
-                    m.renderQueue = 2450;
-                }
-                mats[i] = m;
+                string n = mats[i] == null ? "" : mats[i].name.ToLowerInvariant();
+                mats[i] = n.Contains("leaf") ? leafMat : barkMat;
             }
             r.sharedMaterials = mats;
         }
+        Debug.Log("[SCENE] tree materials: leaf cutout built from scratch");
+
         var root = new GameObject("Tree belt");
         root.transform.SetParent(parent, false);
         int placed = 0;
