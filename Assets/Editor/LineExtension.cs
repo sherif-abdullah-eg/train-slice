@@ -164,6 +164,22 @@ public static class LineExtension
             }
         }
 
+        // A single quad, both windings, for surfaces a box cannot make: the sloped shoulder
+        // of the ballast bed, for example.
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 uvScale)
+        {
+            int start = verts.Count;
+            verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+            uvs.Add(new Vector2(0f, 0f));
+            uvs.Add(new Vector2(uvScale.x, 0f));
+            uvs.Add(new Vector2(uvScale.x, uvScale.y));
+            uvs.Add(new Vector2(0f, uvScale.y));
+            tris.Add(start); tris.Add(start + 1); tris.Add(start + 2);
+            tris.Add(start); tris.Add(start + 2); tris.Add(start + 3);
+            tris.Add(start); tris.Add(start + 2); tris.Add(start + 1);
+            tris.Add(start); tris.Add(start + 3); tris.Add(start + 2);
+        }
+
         public void Sphere(Vector3 centre, float radius)
         {
             const int rings = 6, segments = 10;
@@ -348,13 +364,26 @@ public static class LineExtension
                 // ground. The old rings ran to 7.4 m each side and read as a sand road.
                 // One bed per road: 3.5 m across the top, half a metre of shoulder past the
                 // sleeper ends, then 1:1.5 slopes down to the ground.
-                float[] ringWidth = { 3.5f, 4.5f, 5.4f, 6.4f, 7.4f };
-                float[] ringDrop = { 0.00f, 0.04f, 0.55f, 1.05f, 1.55f };
+                float[] ringWidth = { 3.5f, 4.5f };
+                float[] ringDrop = { 0.00f, 0.04f };
                 for (int i = 0; i < ringWidth.Length; i++)
                 {
                     var p = PointOnLine(mid, side, crownY - ringDrop[i] - 0.04f);
-                    var mesh = i < 2 ? crown : (i < 3 ? shoulder : slope);
+                    var mesh = i < 2 ? crown : shoulder;
                     mesh.Box(p, yaw, new Vector3(ringWidth[i], 0.08f, Step + 0.5f), new Vector2(ringWidth[i] * 0.7f, (Step + 0.5f) * 0.7f));
+                }
+                // the shoulder falls away as a real sloped face to the ground, not as a
+                // staircase of flat slabs, which is what read as a paved apron
+                {
+                    float sB = mid + Step * 0.5f;
+                    var acrossB = new Vector3(Mathf.Cos(Heading(sB)), 0f, -Mathf.Sin(Heading(sB)));
+                    var topA = PointOnLine(mid, side, crownY - 0.10f) + across * (2.25f * side);
+                    var topB = PointOnLine(sB, side, crownY - 0.10f) + acrossB * (2.25f * side);
+                    var botA = PointOnLine(mid, side, -1.45f) + across * (4.10f * side);
+                    var botB = PointOnLine(sB, side, -1.45f) + acrossB * (4.10f * side);
+                    slope.Quad(topA, topB, botB, botA, new Vector2(1.5f, 1.5f));
+                    shoulder.Box(PointOnLine(mid, side, crownY - 0.10f) + across * (2.30f * side), yaw,
+                        new Vector3(0.12f, 0.10f, Step + 0.5f), Vector2.one);
                 }
                 // a wide formation strip that follows the grade, so the ground under the
                 // corridor rises and falls with the line instead of sitting on one plane
