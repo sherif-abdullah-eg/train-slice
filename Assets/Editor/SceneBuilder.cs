@@ -86,11 +86,9 @@ public static class SceneBuilder
 
     static void BuildGroundAndBallast()
     {
-        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        ground.name = "Ground";
-        ground.transform.localScale = new Vector3(600f, 1f, 600f);
-        Apply(ground, "Ground", new Vector2(200f, 200f));
-
+        // No ground plane here. This used to be a 6 km plane at y = 0, and because the real
+        // alignment dips about 2.6 m below that, the plane sat above the railway and hid the
+        // whole corridor from every camera. The line builds its own graded ground instead.
         Box("Ballast", new Vector3(0f, 0.15f, 0f), new Vector3(Span - 2f, 0.3f, TrackLength), "Ballast", new Vector2(6f, 40f));
     }
 
