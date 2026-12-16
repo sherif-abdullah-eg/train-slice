@@ -63,16 +63,16 @@ public static class RenderShots
             // Corridor cameras sit on the line looking along it. The open middle of the run
             // comes first, so the frames a person most needs are the ones rendered earliest.
             // Two frames on the line looking along it, inside the built stretch only.
-            // The corridor cameras again: the track has to be legible before anything else.
+            // Between the two roads, so both parallel tracks are in the picture.
             Vector3[] positions =
             {
-                LineExtension.PointOnLine(3050f, 1, 4.0f),
-                LineExtension.PointOnLine(3050f, 1, 2.6f)
+                LineExtension.OnCentreline(3040f, 3.6f),
+                LineExtension.OnCentreline(3040f, 2.4f)
             };
             Vector3[] targets =
             {
-                LineExtension.PointOnLine(3300f, 1, 2.4f),
-                LineExtension.PointOnLine(3130f, 1, 1.6f)
+                LineExtension.OnCentreline(3290f, 2.2f),
+                LineExtension.OnCentreline(3140f, 1.4f)
             };
 
             // Where the track actually is, in numbers, so a frame with no track in it can be

@@ -24,12 +24,12 @@ public static class MaterialLibrary
     static readonly Dictionary<string, Surface> surfaces = new Dictionary<string, Surface>
     {
         { "Concrete",     new Surface { TextureId = "Concrete034",     Tint = new Color(0.62f, 0.61f, 0.59f),                    Smoothness = 0.35f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 30f) } },
-        { "Ballast",      new Surface { TextureId = "Gravel023",       Tint = new Color(0.25f, 0.23f, 0.20f),                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1.6f) } },
+        { "Ballast",      new Surface { TextureId = "Gravel023",       Tint = new Color(0.20f, 0.18f, 0.16f),                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1.6f) } },
         { "YellowSteel",  new Surface { TextureId = "PaintedMetal004", Tint = new Color(1f, 0.79f, 0.075f), Smoothness = 0.42f, Metallic = 0.05f, DefaultTiling = new Vector2(1f, 6f) } },
         { "RailSteel",    new Surface { TextureId = "Metal027",        Tint = new Color(0.62f, 0.62f, 0.64f), Smoothness = 0.55f, Metallic = 0.35f,  DefaultTiling = new Vector2(1f, 40f) } },
         { "Timber",       new Surface { TextureId = "Planks009",       Tint = new Color(0.75f, 0.55f, 0.38f), Smoothness = 0.3f,  Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "CreamWall",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.95f, 0.91f, 0.82f), Smoothness = 0.25f, Metallic = 0.0f,  DefaultTiling = new Vector2(6f, 3f) } },
-        { "Ground",       new Surface { TextureId = "Ground037",       Tint = new Color(0.40f, 0.38f, 0.26f), Smoothness = 0.06f, Metallic = 0.0f,  DefaultTiling = new Vector2(90f, 90f) } },
+        { "Ground",       new Surface { TextureId = "Ground037",       Tint = new Color(0.27f, 0.25f, 0.22f), Smoothness = 0.06f, Metallic = 0.0f,  DefaultTiling = new Vector2(90f, 90f) } },
         { "BareGround",   new Surface { TextureId = "Ground037",       Tint = new Color(0.54f, 0.47f, 0.37f), Smoothness = 0.05f, Metallic = 0.0f,  DefaultTiling = new Vector2(26f, 26f) } },
         { "TrainRed",     new Surface { TextureId = "PaintedMetal004", Tint = new Color(0.86f, 0.16f, 0.12f), Smoothness = 0.45f, Metallic = 0.05f,  DefaultTiling = new Vector2(2f, 8f) } },
         { "TrainSilver",  new Surface { TextureId = "Metal027",        Tint = new Color(0.90f, 0.91f, 0.92f), Smoothness = 0.4f,  Metallic = 0.25f, DefaultTiling = new Vector2(2f, 8f) } },
@@ -53,7 +53,7 @@ public static class MaterialLibrary
         { "BrickPale",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.72f, 0.54f, 0.44f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
         { "BrickDark",    new Surface { TextureId = "Plaster001",      Tint = new Color(0.40f, 0.25f, 0.21f), Smoothness = 0.18f, Metallic = 0.0f,  DefaultTiling = new Vector2(4f, 3f) } },
         { "TreeLeaf",     new Surface { TextureId = "Planks009",       Tint = new Color(0.21f, 0.26f, 0.14f), Smoothness = 0.12f, Metallic = 0.0f,  DefaultTiling = new Vector2(3f, 3f) } },
-        { "BallastEdge",  new Surface { TextureId = "Gravel023",       Tint = new Color(0.23f, 0.21f, 0.18f), Smoothness = 0.10f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1.6f) } },
+        { "BallastEdge",  new Surface { TextureId = "Gravel023",       Tint = new Color(0.15f, 0.14f, 0.12f), Smoothness = 0.10f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1.6f) } },
         { "SleeperConcrete", new Surface { TextureId = "Concrete034",   Tint = new Color(0.19f, 0.18f, 0.16f), Smoothness = 0.16f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "RailRust",     new Surface { TextureId = "Rust004",        Tint = new Color(0.62f, 0.45f, 0.34f), Smoothness = 0.30f, Metallic = 0.25f, DefaultTiling = new Vector2(1f, 12f) } },
         { "PostGrey",     new Surface { TextureId = "Concrete034",     Tint = new Color(0.34f, 0.34f, 0.35f), Smoothness = 0.25f, Metallic = 0.15f, DefaultTiling = new Vector2(1f, 4f) } },

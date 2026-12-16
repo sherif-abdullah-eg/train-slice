@@ -110,6 +110,12 @@ public static class LineExtension
 
     // side -1 is the western road (southbound, Egyptian trains run on the left),
     // side +1 is the eastern road (northbound toward Shubra).
+    // The centreline between the two roads, for a camera that has to show both tracks.
+    public static Vector3 OnCentreline(float s, float height)
+    {
+        return new Vector3(X(s), height + Y(s), Z(s));
+    }
+
     public static Vector3 PointOnLine(float s, int side, float height)
     {
         float half = Spacing(s) * 0.5f * side;
