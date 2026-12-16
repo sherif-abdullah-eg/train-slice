@@ -353,7 +353,7 @@ public static class LineExtension
                 if (side < 0)
                 {
                     var form = PointOnLine(mid, 1, -0.40f);
-                    formation.Box(form, yaw, new Vector3(13.5f, 0.24f, Step + 0.6f), new Vector2(4f, 4f));
+                    formation.Box(form, yaw, new Vector3(5.0f, 0.24f, Step + 0.6f), new Vector2(2f, 2f));
                     if (mid < 10f)
                     {
                         Debug.Log("[SCENE] ballast top y " + PointOnLine(mid, side, 0.31f).y.ToString("0.00") +
@@ -361,22 +361,12 @@ public static class LineExtension
                     }
                 }
 
-                // weeds and rubbish caught at the toe of the ballast
-                seed = seed * 1103515245 + 12345;
-                if (Mathf.Abs(seed >> 9) % 3 == 0)
-                {
-                    var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
-                    float off = 5.4f + (Mathf.Abs(seed >> 5) % 100) * 0.032f;
-                    var spot = PointOnLine(mid, side, 0.10f) + across * (off * side);
-                    float w = 0.35f + (Mathf.Abs(seed >> 12) % 100) * 0.012f;
-                    weeds.Box(spot, yaw + (Mathf.Abs(seed >> 3) % 40), new Vector3(w, 0.42f, w), Vector2.one);
-                }
+                // no weed boxes: at this size they read as stray sleepers lying on the shoulder
             }
             string tag = side < 0 ? "west" : "east";
             crown.Commit("Ballast crown " + tag, "Ballast", new Vector2(1f, 1.6f), parent);
             shoulder.Commit("Ballast shoulder " + tag, "BallastEdge", new Vector2(1f, 1.6f), parent);
             slope.Commit("Ballast slope " + tag, "BareGround", new Vector2(2f, 2f), parent);
-            weeds.Commit("Ballast weeds " + tag, "Weed", Vector2.one, parent);
         }
         formation.Commit("Formation ground", "BareGround", new Vector2(11f, 11f), parent);
     }

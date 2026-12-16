@@ -57,7 +57,7 @@ public static class MaterialLibrary
         { "SleeperConcrete", new Surface { TextureId = "Concrete034",   Tint = new Color(0.19f, 0.18f, 0.16f), Smoothness = 0.16f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "RailRust",     new Surface { TextureId = "Rust004",        Tint = new Color(0.62f, 0.45f, 0.34f), Smoothness = 0.30f, Metallic = 0.25f, DefaultTiling = new Vector2(1f, 12f) } },
         { "PostGrey",     new Surface { TextureId = "Concrete034",     Tint = new Color(0.34f, 0.34f, 0.35f), Smoothness = 0.25f, Metallic = 0.15f, DefaultTiling = new Vector2(1f, 4f) } },
-        { "RailHead",     new Surface { TextureId = "Metal027",        Tint = new Color(0.93f, 0.94f, 0.95f), Smoothness = 0.86f, Metallic = 0.30f, DefaultTiling = new Vector2(1f, 60f) } },
+        { "RailHead",     new Surface { TextureId = "Metal027",        Tint = new Color(0.97f, 0.97f, 0.98f), Smoothness = 0.92f, Metallic = 0.15f, DefaultTiling = new Vector2(1f, 60f) } },
         { "SleeperTimber", new Surface { TextureId = "Concrete034",    Tint = new Color(0.30f, 0.27f, 0.23f), Smoothness = 0.12f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "Weed",         new Surface { TextureId = "Planks009",       Tint = new Color(0.29f, 0.32f, 0.17f), Smoothness = 0.10f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
         { "GableGlass",   new Surface { TextureId = null,              Tint = new Color(0.52f, 0.60f, 0.64f, 0.55f), Smoothness = 0.9f, Metallic = 0.0f, DefaultTiling = Vector2.one } },
