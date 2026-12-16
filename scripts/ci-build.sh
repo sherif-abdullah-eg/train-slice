@@ -113,6 +113,12 @@ xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PR
   -executeMethod RenderShots.RenderAll -force-glcore -logFile "$LOG_DIR/render.log" || {
   echo "render step failed; tail:"; tail -40 "$LOG_DIR/render.log"; }
 grep -E "^\[RENDER\]" "$LOG_DIR/render.log" || true
+mkdir -p renders
+# the render log always travels with the frames, so a failed capture answers its own questions
+if [ -f "$LOG_DIR/render.log" ]; then
+  { grep -E "^\[RENDER\]|Exception|Error|error|crash|Aborted|Killed|memory" "$LOG_DIR/render.log" | tail -60; } > renders/render-log.txt || true
+  tail -25 "$LOG_DIR/render.log" >> renders/render-log.txt || true
+fi
 if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/* renders/ 2>/dev/null; ls -l renders || true; fi
 # the scene log travels with the frames, so a build answers its own questions
 if [ -f "$LOG_DIR/scene.log" ]; then

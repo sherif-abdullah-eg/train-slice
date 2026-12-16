@@ -130,6 +130,20 @@ public static class RenderShots
                 Debug.Log("[RENDER] wrote " + file + " from " + positions[i]);
             }
 
+            // Internal check frame, never sent to anyone: straight down on the corridor, so a
+            // frame with no track in it can be told apart from a camera standing in the wrong place.
+            cam.transform.position = LineExtension.PointOnLine(3200f, 1, 190f);
+            cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            cam.Render();
+            RenderTexture.active = rt;
+            var top = new Texture2D(Width, Height, TextureFormat.RGB24, false, false);
+            top.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            top.Apply();
+            File.WriteAllBytes(OutDir + "/debug_top.png", top.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(top);
+            RenderTexture.active = null;
+            Debug.Log("[RENDER] wrote debug_top.png over s=3200");
+
             cam.targetTexture = null;
             rt.Release();
             Debug.Log("[RENDER] graphics device: " + SystemInfo.graphicsDeviceType + " / " + SystemInfo.graphicsDeviceName);
