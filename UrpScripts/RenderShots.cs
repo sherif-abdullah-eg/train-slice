@@ -62,31 +62,16 @@ public static class RenderShots
             // Corridor cameras sit on the line looking along it, so nothing can block them.
             // Corridor cameras sit on the line looking along it. The open middle of the run
             // comes first, so the frames a person most needs are the ones rendered earliest.
+            // Two frames on the line looking along it, inside the built stretch only.
             Vector3[] positions =
             {
-                LineExtension.PointOnLine(2450f, 1, 4.0f),
-                LineExtension.PointOnLine(3200f, -1, 4.0f),
-                LineExtension.PointOnLine(4000f, 1, 4.0f),
-                LineExtension.PointOnLine(185f, 1, 4.0f),
-                LineExtension.PointOnLine(700f, -1, 4.0f),
-                LineExtension.PointOnLine(5200f, 1, 4.0f),
-                new Vector3(LineExtension.YardStartX + 8.5f, 2.9f, -70f),
-                new Vector3(-3.5f, 3.0f, -34f),
-                LineExtension.PointOnLine(6470f, -1, 4.0f),
-                new Vector3(0f, 4.6f, -186f)
+                LineExtension.PointOnLine(3050f, 1, 4.0f),
+                LineExtension.PointOnLine(3150f, -1, 4.0f)
             };
             Vector3[] targets =
             {
-                LineExtension.PointOnLine(2700f, 1, 2.4f),
-                LineExtension.PointOnLine(3450f, -1, 2.4f),
-                LineExtension.PointOnLine(4250f, 1, 2.4f),
-                LineExtension.PointOnLine(400f, 1, 2.4f),
-                LineExtension.PointOnLine(950f, -1, 2.4f),
-                LineExtension.PointOnLine(5450f, 1, 2.4f),
-                new Vector3(LineExtension.YardStartX + 10f, 4.0f, 40f),
-                new Vector3(LineExtension.YardStartX + 15f, 4.0f, 170f),
-                LineExtension.PointOnLine(6720f, -1, 2.4f),
-                new Vector3(0f, 9.5f, -101f)
+                LineExtension.PointOnLine(3300f, 1, 2.4f),
+                LineExtension.PointOnLine(3400f, -1, 2.4f)
             };
 
             for (int i = 0; i < positions.Length; i++)

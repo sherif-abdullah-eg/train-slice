@@ -3,6 +3,12 @@
 # Produces build/TrainSlice.apk in the mounted work directory.
 set -euo pipefail
 
+# One short stretch of corridor is built and captured at a time, so the camera and the
+# track are always in the same picture. Unset these to build the whole 7.6 km line.
+export SCOPE_START="${SCOPE_START:-2900}"
+export SCOPE_END="${SCOPE_END:-3500}"
+echo "== scope: corridor from $SCOPE_START m to $SCOPE_END m =="
+
 UNITY_ROOT="${UNITY_PATH:-/opt/unity}"
 UNITY_BIN="$UNITY_ROOT/Editor/Unity"
 PROJECT="/tmp/TrainSlice"

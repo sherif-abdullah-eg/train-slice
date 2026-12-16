@@ -15,6 +15,21 @@ using UnityEngine;
 public static class LineExtension
 {
     public const float Length = 7663f;        // Ramses to Shubra El Kheima, from the OSM alignment
+
+    // Build scope: a short stretch can be built and captured on its own, so the camera and the
+    // track are always in the same picture. SCOPE_START/SCOPE_END come from the build script;
+    // with them unset the whole corridor is built as before.
+    static float EnvFloat(string name, float fallback)
+    {
+        var raw = System.Environment.GetEnvironmentVariable(name);
+        float v;
+        return !string.IsNullOrEmpty(raw) && float.TryParse(raw, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out v) ? v : fallback;
+    }
+    public static readonly float ScopeStart = EnvFloat("SCOPE_START", 0f);
+    public static readonly float ScopeEnd = EnvFloat("SCOPE_END", 0f);
+    public static float LoopStart { get { return ScopeEnd > ScopeStart ? ScopeStart : 0f; } }
+    public static float LoopEnd { get { return ScopeEnd > ScopeStart ? ScopeEnd : Length + Overrun; } }
     public const float Overrun = 220f;        // built past Shubra so the cut is not visible
     public const float StationEndZ = 100f;    // where the Ramses tracks stop today
     public const float RunSpacing = 4.2f;     // double-track spacing once out of the throat
@@ -282,7 +297,7 @@ public static class LineExtension
     {
         EnsurePath();
         var ground = new Mesher();
-        for (float s = -120f; s < Length + Overrun + 120f; s += 20f)
+        for (float s = LoopStart - 120f; s < LoopEnd + 120f; s += 20f)
         {
             float mid = s + 10f;
             var p = PointOnLine(mid, 1, -0.62f);
@@ -314,7 +329,7 @@ public static class LineExtension
             var shoulder = new Mesher();
             var weeds = new Mesher();
             int seed = 41;
-            for (float s = 0f; s < Length + Overrun; s += Step)
+            for (float s = LoopStart; s < LoopEnd; s += Step)
             {
                 float mid = s + Step * 0.5f;
                 if (OnWaterBridge(mid)) continue;
@@ -420,7 +435,7 @@ public static class LineExtension
         var timber = new Mesher();
         var weathered = new Mesher();
         int seed = 17;
-        for (float s = 0f; s < Length + Overrun; s += 0.6f)
+        for (float s = LoopStart; s < LoopEnd; s += 0.6f)
         {
             if (OnWaterBridge(s) || InDetailWindow(s)) continue;
             seed = seed * 1103515245 + 12345;
@@ -439,7 +454,7 @@ public static class LineExtension
         var rust = new Mesher();
         var head = new Mesher();
         const float railStep = 10f;
-        for (float s = 0f; s < Length + Overrun; s += railStep)
+        for (float s = LoopStart; s < LoopEnd; s += railStep)
         {
             if (OnWaterBridge(s + railStep * 0.5f) || InDetailWindow(s + railStep * 0.5f)) continue;
             float mid = s + railStep * 0.5f;
@@ -465,7 +480,7 @@ public static class LineExtension
     static void BuildCableTrough(Transform parent)
     {
         var m = new Mesher();
-        for (float s = 0f; s < Length + Overrun; s += Step)
+        for (float s = LoopStart; s < LoopEnd; s += Step)
         {
             var p = PointOnLine(s, 1, 0.18f) + new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s))) * 5.4f;
             m.Box(p, HeadingDeg(s), new Vector3(0.5f, 0.36f, Step + 0.4f), new Vector2(1f, 2f));
@@ -484,7 +499,7 @@ public static class LineExtension
         for (int side = -1; side <= 1; side += 2)
         {
             var m = new Mesher();
-            for (float s = 0f; s < Length + Overrun; s += 10f)
+            for (float s = LoopStart; s < LoopEnd; s += 10f)
             {
                 if (NearCrossing(s) || InSoundBarrier(s)) continue;
                 if (s % 210f < 26f) continue;
@@ -637,7 +652,7 @@ public static class LineExtension
         var m = new Mesher();
         for (int side = -1; side <= 1; side += 2)
         {
-            for (float s = 0f; s < Length; s += 4f)
+            for (float s = LoopStart; s < LoopEnd; s += 4f)
             {
                 if (!InSoundBarrier(s) || NearCrossing(s)) continue;
                 var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
@@ -718,7 +733,7 @@ public static class LineExtension
         var wallsPale = new Mesher();
         var wallsDark = new Mesher();
         int seed = 907;
-        for (float s0 = 0f; s0 < Length; s0 += 42f)
+        for (float s0 = LoopStart; s0 < LoopEnd; s0 += 42f)
         {
             if (s0 > 4520f && s0 < 4980f) continue;   // keep the water crossing open
             for (int side = -1; side <= 1; side += 2)
@@ -757,7 +772,7 @@ public static class LineExtension
         var roofs = new Mesher();
         var wallsLow = new Mesher();
         int seed = 613;
-        for (float s0 = 60f; s0 < Length - 60f; s0 += 58f)
+        for (float s0 = LoopStart; s0 < LoopEnd; s0 += 58f)
         {
             if (NearCrossing(s0) || NearLandmark(s0)) continue;
             for (int side = -1; side <= 1; side += 2)
@@ -794,7 +809,7 @@ public static class LineExtension
         var tanks = new Mesher();
         var shutters = new Mesher();
         int seed = 11;
-        for (float s0 = 40f; s0 < Length - 40f; s0 += 34f)
+        for (float s0 = LoopStart; s0 < LoopEnd; s0 += 34f)
         {
             if (NearCrossing(s0) || NearLandmark(s0)) continue;
             for (int side = -1; side <= 1; side += 2)
@@ -1354,7 +1369,7 @@ public static class LineExtension
         {
             var road = new Mesher();
             var kerb = new Mesher();
-            for (float s = 0f; s < Length; s += 10f)
+            for (float s = LoopStart; s < LoopEnd; s += 10f)
             {
                 float mid = s + 5f;
                 var across = new Vector3(Mathf.Cos(Heading(mid)), 0f, -Mathf.Sin(Heading(mid)));
