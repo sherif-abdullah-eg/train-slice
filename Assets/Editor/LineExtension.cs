@@ -1259,6 +1259,30 @@ public static class LineExtension
             Debug.Log("[SCENE] tree model missing at Assets/Models/tree_a.fbx");
             return;
         }
+        // The imported model comes in with an unbound white material, so bind the photographed
+        // leaf and bark textures here and clip the leaf alpha, otherwise the canopy is white.
+        foreach (var r in asset.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                bool leaf = mats[i].name.ToLowerInvariant().Contains("leaf") || mats[i].name.ToLowerInvariant().Contains("treeleaf");
+                var m = new Material(mats[i]);
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(
+                    leaf ? "Assets/Models/tex/leaves.png" : "Assets/Models/tex/bark.png");
+                if (tex != null) m.SetTexture("_BaseMap", tex);
+                if (leaf)
+                {
+                    m.SetFloat("_AlphaClip", 1f);
+                    m.SetFloat("_Cutoff", 0.45f);
+                    m.EnableKeyword("_ALPHATEST_ON");
+                    m.renderQueue = 2450;
+                }
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
         var root = new GameObject("Tree belt");
         root.transform.SetParent(parent, false);
         int placed = 0;
