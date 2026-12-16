@@ -111,6 +111,24 @@ public static class RenderShots
             Debug.Log("[RENDER] frame 0 camera " + positions[0].ToString("F1") + " target " + targets[0].ToString("F1"));
             Debug.Log("[RENDER] PointOnLine(3050,1,0) = " + LineExtension.PointOnLine(3050f, 1, 0f).ToString("F1"));
 
+            // Why a mesh under the camera can still be missing from the picture: shader state,
+            // frustum test, and one frame with only the ballast visible.
+            {
+                var go = GameObject.Find("Ballast crown east");
+                var mr = go ? go.GetComponent<Renderer>() : null;
+                if (mr != null && mr.sharedMaterial != null)
+                {
+                    var sh = mr.sharedMaterial.shader;
+                    Debug.Log("[RENDER] ballast shader=" + (sh ? sh.name : "null") + " supported=" + (sh ? sh.isSupported.ToString() : "n/a") +
+                              " passes=" + (sh ? sh.passCount.ToString() : "n/a") + " color=" + mr.sharedMaterial.color);
+                }
+                cam.transform.position = positions[0];
+                cam.transform.LookAt(targets[0]);
+                var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+                if (mr != null)
+                    Debug.Log("[RENDER] ballast bounds in frame 0 frustum: " + GeometryUtility.TestPlanesAABB(planes, mr.bounds));
+            }
+
             for (int i = 0; i < positions.Length; i++)
             {
                 cam.transform.position = positions[i];
@@ -179,6 +197,30 @@ public static class RenderShots
             UnityEngine.Object.DestroyImmediate(down);
             RenderTexture.active = null;
             Debug.Log("[RENDER] wrote debug_down.png from 6 m above the rail at s=3050");
+
+            // Internal only: the same frame with everything except the ballast switched off.
+            {
+                var all = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+                var wasOn = new System.Collections.Generic.List<Renderer>();
+                foreach (var r in all)
+                {
+                    if (!r.enabled) continue;
+                    if (r.gameObject.name.StartsWith("Ballast crown", System.StringComparison.Ordinal)) continue;
+                    r.enabled = false; wasOn.Add(r);
+                }
+                cam.transform.position = positions[0];
+                cam.transform.LookAt(targets[0]);
+                cam.Render();
+                RenderTexture.active = rt;
+                var iso = new Texture2D(Width, Height, TextureFormat.RGB24, false, false);
+                iso.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                iso.Apply();
+                File.WriteAllBytes(OutDir + "/debug_ballast.png", iso.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(iso);
+                RenderTexture.active = null;
+                foreach (var r in wasOn) r.enabled = true;
+                Debug.Log("[RENDER] wrote debug_ballast.png with only the ballast crown visible");
+            }
 
             cam.targetTexture = null;
             rt.Release();
