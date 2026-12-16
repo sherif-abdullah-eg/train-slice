@@ -338,12 +338,14 @@ public static class LineExtension
                 // A narrow bed on a shoulder, the way the reference looks: ballast reaches
                 // about 4.3 m each side of the two roads, then the shoulder falls away to the
                 // ground. The old rings ran to 7.4 m each side and read as a sand road.
-                float[] ringWidth = { 3.0f, 4.3f, 4.6f, 4.9f, 5.3f, 6.0f, 7.0f, 8.0f };
-                float[] ringDrop = { 0.00f, 0.02f, 0.10f, 0.22f, 0.39f, 0.79f, 1.29f, 1.79f };
+                // One bed per road: 3.5 m across the top, half a metre of shoulder past the
+                // sleeper ends, then 1:1.5 slopes down to the ground.
+                float[] ringWidth = { 3.5f, 4.5f, 5.2f, 6.2f, 7.2f, 8.2f };
+                float[] ringDrop = { 0.00f, 0.04f, 0.30f, 0.70f, 1.15f, 1.60f };
                 for (int i = 0; i < ringWidth.Length; i++)
                 {
                     var p = PointOnLine(mid, side, crownY - ringDrop[i] - 0.04f);
-                    var mesh = i < 2 ? crown : (i < 5 ? shoulder : slope);
+                    var mesh = i < 2 ? crown : (i < 3 ? shoulder : slope);
                     mesh.Box(p, yaw, new Vector3(ringWidth[i], 0.08f, Step + 0.5f), new Vector2(ringWidth[i] * 0.7f, (Step + 0.5f) * 0.7f));
                 }
                 // a wide formation strip that follows the grade, so the ground under the
@@ -429,7 +431,7 @@ public static class LineExtension
     {
         const float ballastTop = 0.34f;
         const float sleeperDepth = 0.24f;
-        const float sleeperTop = ballastTop + 0.04f;
+        const float sleeperTop = ballastTop + 0.07f;
         float sleeperCentre = sleeperTop - sleeperDepth * 0.5f;
         float railFoot = sleeperTop;
 
@@ -437,7 +439,7 @@ public static class LineExtension
         var timber = new Mesher();
         var weathered = new Mesher();
         int seed = 17;
-        for (float s = LoopStart; s < LoopEnd; s += 0.6f)
+        for (float s = LoopStart; s < LoopEnd; s += 0.62f)
         {
             if (OnWaterBridge(s) || InDetailWindow(s)) continue;
             seed = seed * 1103515245 + 12345;
@@ -1444,8 +1446,8 @@ public static class LineExtension
                     var go = new GameObject("Tree");
                     go.transform.SetParent(root.transform, false);
                     go.transform.position = spot;
-                    float scale = 0.62f + (Mathf.Abs(seed >> 5) % 70) * 0.010f;
-                    go.transform.localScale = new Vector3(scale, scale * (0.88f + (Mathf.Abs(seed >> 11) % 40) * 0.007f), scale);
+                    float scale = 0.50f + (Mathf.Abs(seed >> 5) % 90) * 0.011f;
+                    go.transform.localScale = new Vector3(scale, scale * (0.70f + (Mathf.Abs(seed >> 11) % 50) * 0.010f), scale * (0.85f + (Mathf.Abs(seed >> 19) % 30) * 0.010f));
                     go.transform.rotation = Quaternion.Euler(0f, Mathf.Abs(seed >> 17) % 360, 0f);
                     go.AddComponent<MeshFilter>().sharedMesh = variants[v];
                     var mr = go.AddComponent<MeshRenderer>();
@@ -1507,7 +1509,7 @@ public static class LineExtension
         silver.Commit("Parked cars silver", "TrainSilver", Vector2.one, root.transform);
         red.Commit("Parked cars red", "TrainRed", Vector2.one, root.transform);
         cream.Commit("Parked cars cream", "CreamWall", Vector2.one, root.transform);
-        lights.Commit("Street light columns", "RailSteel", Vector2.one, root.transform);
+        lights.Commit("Street light columns", "PostGrey", Vector2.one, root.transform);
         heads.Commit("Street light heads", "LampGlow", Vector2.one, root.transform);
     }
 

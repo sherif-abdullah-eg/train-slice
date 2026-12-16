@@ -63,17 +63,16 @@ public static class RenderShots
             // Corridor cameras sit on the line looking along it. The open middle of the run
             // comes first, so the frames a person most needs are the ones rendered earliest.
             // Two frames on the line looking along it, inside the built stretch only.
-            // Ramses, the view he asked for: standing at the platform end looking up the line,
-            // and a second from the western road.
+            // The corridor cameras again: the track has to be legible before anything else.
             Vector3[] positions =
             {
-                LineExtension.PointOnLine(140f, 1, 3.4f),
-                LineExtension.PointOnLine(70f, -1, 3.4f)
+                LineExtension.PointOnLine(3050f, 1, 4.0f),
+                LineExtension.PointOnLine(3050f, 1, 2.6f)
             };
             Vector3[] targets =
             {
-                LineExtension.PointOnLine(430f, 1, 2.8f),
-                LineExtension.PointOnLine(360f, -1, 2.8f)
+                LineExtension.PointOnLine(3300f, 1, 2.4f),
+                LineExtension.PointOnLine(3130f, 1, 1.6f)
             };
 
             // Where the track actually is, in numbers, so a frame with no track in it can be
@@ -137,7 +136,7 @@ public static class RenderShots
                 foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                 {
                     var b = r.bounds;
-                    if (Vector2.Distance(new Vector2(b.center.x, b.center.z), new Vector2(near.x, near.z)) < 45f)
+                    if (Vector2.Distance(new Vector2(b.center.x, b.center.z), new Vector2(near.x, near.z)) < 90f)
                         Debug.Log("[RENDER] near 3300: " + r.gameObject.name + " centre " + b.center.ToString("F1") +
                                   " size " + b.size.ToString("F1"));
                 }
