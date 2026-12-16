@@ -1269,8 +1269,15 @@ public static class LineExtension
                 if (mats[i] == null) continue;
                 bool leaf = mats[i].name.ToLowerInvariant().Contains("leaf") || mats[i].name.ToLowerInvariant().Contains("treeleaf");
                 var m = new Material(mats[i]);
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(
-                    leaf ? "Assets/Models/tex/leaves.png" : "Assets/Models/tex/bark.png");
+                string texPath = leaf ? "Assets/Models/tex/leaves.png" : "Assets/Models/tex/bark.png";
+                var importer = AssetImporter.GetAtPath(texPath) as TextureImporter;
+                if (importer != null && importer.alphaSource != TextureImporterAlphaSource.FromInput)
+                {
+                    importer.alphaSource = TextureImporterAlphaSource.FromInput;
+                    importer.alphaIsTransparency = true;
+                    importer.SaveAndReimport();
+                }
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
                 if (tex != null) m.SetTexture("_BaseMap", tex);
                 if (leaf)
                 {
