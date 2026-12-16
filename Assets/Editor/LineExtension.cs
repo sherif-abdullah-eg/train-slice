@@ -251,6 +251,7 @@ public static class LineExtension
         BuildMosque(root.transform);
         BuildTreeBelt(root.transform);
         BuildTrackKit(root.transform);
+        BuildCorridorTurnout(root.transform);
         BuildSideRoads(root.transform);
         BuildDieselDepot(root.transform);
         BuildStationCity(root.transform);
@@ -485,6 +486,96 @@ public static class LineExtension
             placed++;
         }
         Debug.Log("[SCENE] track kit modules placed: " + placed);
+    }
+
+    // A turnout on the running line: a diverging road that leaves the eastern road on a smooth
+    // S-curve, with point blades at the toe, a frog and check rails where the rails cross, and
+    // sleepers following the curve. The reference picture is a junction, so this has to read as
+    // one: shallow divergence, continuous rails, and a visible crossing.
+    static void BuildCorridorTurnout(Transform parent)
+    {
+        var root = new GameObject("Corridor turnout");
+        root.transform.SetParent(parent, false);
+        var rust = new Mesher();
+        var head = new Mesher();
+        var blades = new Mesher();
+        var timbers = new Mesher();
+        const float railFoot = 0.38f;
+        const float s0 = 3068f;
+        const float run = 33f;
+        const float throwWidth = RunSpacing;
+        const float gauge = 1.435f;
+
+        System.Func<float, Vector3> road = t =>
+        {
+            float s = s0 + t * run;
+            float off = throwWidth * (3f * t * t - 2f * t * t * t);
+            var across = new Vector3(Mathf.Cos(Heading(s)), 0f, -Mathf.Sin(Heading(s)));
+            return PointOnLine(s, 1, 0f) + across * off;
+        };
+
+        const int steps = 132;
+        for (int i = 0; i < steps; i++)
+        {
+            float t0 = i / (float)steps, t1 = (i + 1) / (float)steps;
+            var a = road(t0);
+            var b = road(t1);
+            var delta = b - a;
+            float len = delta.magnitude;
+            float yaw = Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg;
+            var right = new Vector3(Mathf.Cos(yaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(yaw * Mathf.Deg2Rad));
+            var mid = (a + b) * 0.5f;
+            for (int rail = -1; rail <= 1; rail += 2)
+            {
+                var c = mid + right * (gauge * 0.5f * rail);
+                rust.Box(c + Vector3.up * (railFoot + 0.013f), yaw, new Vector3(0.16f, 0.026f, len + 0.02f), new Vector2(1f, 4f));
+                rust.Box(c + Vector3.up * (railFoot + 0.074f), yaw, new Vector3(0.030f, 0.096f, len + 0.02f), new Vector2(1f, 4f));
+                head.Box(c + Vector3.up * (railFoot + 0.145f), yaw, new Vector3(0.076f, 0.046f, len + 0.02f), new Vector2(1f, 4f));
+            }
+        }
+
+        float sleepers = run / 0.62f;
+        for (int i = 0; i <= (int)sleepers; i++)
+        {
+            float t = i / sleepers;
+            var a = road(Mathf.Max(0f, t - 0.002f));
+            var b = road(Mathf.Min(1f, t + 0.002f));
+            float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+            var c = road(t);
+            float w = t > 0.28f && t < 0.5f ? 4.6f : 2.6f;
+            timbers.Box(c + Vector3.up * 0.40f, yaw, new Vector3(w, 0.20f, 0.26f), Vector2.one);
+        }
+
+        for (int rail = -1; rail <= 1; rail += 2)
+        {
+            for (int i = 0; i < 18; i++)
+            {
+                float t0 = i / 18f * 0.24f, t1 = (i + 1) / 18f * 0.24f;
+                var a = road(t0);
+                var b = road(t1);
+                float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+                var right = new Vector3(Mathf.Cos(yaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(yaw * Mathf.Deg2Rad));
+                var c = (a + b) * 0.5f + right * (gauge * 0.5f * rail);
+                float taper = 1f - i / 18f;
+                blades.Box(c + Vector3.up * (railFoot + 0.11f), yaw, new Vector3(0.05f * taper + 0.012f, 0.14f, (b - a).magnitude + 0.02f), Vector2.one);
+            }
+        }
+
+        var frogAt = road(0.34f);
+        var frogYaw = HeadingDeg(s0 + 0.34f * run);
+        blades.Box(frogAt + Vector3.up * (railFoot + 0.055f), frogYaw, new Vector3(0.36f, 0.11f, 2.2f), Vector2.one);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var across = new Vector3(Mathf.Cos(frogYaw * Mathf.Deg2Rad), 0f, -Mathf.Sin(frogYaw * Mathf.Deg2Rad));
+            rust.Box(frogAt + across * (0.86f * side) + Vector3.up * (railFoot + 0.10f), frogYaw,
+                new Vector3(0.07f, 0.10f, 5.0f), new Vector2(1f, 2f));
+        }
+
+        rust.Commit("Corridor turnout web", "RailRust", new Vector2(1f, 60f), root.transform);
+        head.Commit("Corridor turnout head", "RailHead", new Vector2(1f, 60f), root.transform);
+        blades.Commit("Corridor turnout blades and frog", "RailRust", new Vector2(1f, 4f), root.transform);
+        timbers.Commit("Corridor turnout sleepers", "SleeperConcrete", new Vector2(1f, 1f), root.transform);
+        Debug.Log("[SCENE] corridor turnout at " + s0 + " m: " + run + " m S-curve to " + throwWidth + " m offset, blades, frog and check rails");
     }
 
     static void BuildTrack(Transform parent, int side)
