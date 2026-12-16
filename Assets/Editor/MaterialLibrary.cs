@@ -24,7 +24,7 @@ public static class MaterialLibrary
     static readonly Dictionary<string, Surface> surfaces = new Dictionary<string, Surface>
     {
         { "Concrete",     new Surface { TextureId = "Concrete034",     Tint = new Color(0.62f, 0.61f, 0.59f),                    Smoothness = 0.35f, Metallic = 0.0f,  DefaultTiling = new Vector2(2f, 30f) } },
-        { "Ballast",      new Surface { TextureId = "Gravel023",       Tint = new Color(0.31f, 0.28f, 0.25f),                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1.6f) } },
+        { "Ballast",      new Surface { TextureId = "Gravel023",       Tint = new Color(0.25f, 0.23f, 0.20f),                    Smoothness = 0.15f, Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1.6f) } },
         { "YellowSteel",  new Surface { TextureId = "PaintedMetal004", Tint = new Color(1f, 0.79f, 0.075f), Smoothness = 0.42f, Metallic = 0.05f, DefaultTiling = new Vector2(1f, 6f) } },
         { "RailSteel",    new Surface { TextureId = "Metal027",        Tint = new Color(0.62f, 0.62f, 0.64f), Smoothness = 0.55f, Metallic = 0.35f,  DefaultTiling = new Vector2(1f, 40f) } },
         { "Timber",       new Surface { TextureId = "Planks009",       Tint = new Color(0.75f, 0.55f, 0.38f), Smoothness = 0.3f,  Metallic = 0.0f,  DefaultTiling = new Vector2(1f, 1f) } },
