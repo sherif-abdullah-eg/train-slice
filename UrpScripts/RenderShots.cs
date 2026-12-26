@@ -74,17 +74,20 @@ public static class RenderShots
             Vector3 coachCamera = LineExtension.PointOnLine(3045f, 1, 18f) + coachSide * 20f;
             Vector3 coachTarget = LineExtension.PointOnLine(3085f, -1, 2.0f);
 
+            // Alexandria: the station the user modelled, the train at the second island platform
+            // on road 5 (x = +6.25). Frame 0 is on the platform itself, looking along the train
+            // under the shed, so the platform, the canopy and the name boards read.
             Vector3[] stationPositions =
             {
-                new Vector3(-46f, 9.5f, 8f),
-                new Vector3(34f, 5.5f, 18f),
-                new Vector3(-18f, 4.0f, 26f)
+                new Vector3(-1.5f, 2.9f, 26f),
+                new Vector3(-45f, 14f, -55f),
+                new Vector3(0f, 3.0f, 120f)
             };
             Vector3[] stationTargets =
             {
-                new Vector3(0f, 2.5f, 62f),
-                new Vector3(0f, 2.2f, 66f),
-                new Vector3(0f, 2.6f, 66f)
+                new Vector3(6.25f, 2.3f, 95f),
+                new Vector3(0f, 9f, 10f),
+                new Vector3(6.25f, 2.5f, 55f)
             };
 
             Vector3[] positions = station ? stationPositions : new[]
