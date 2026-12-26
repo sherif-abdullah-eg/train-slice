@@ -64,15 +64,25 @@ public static class RenderShots
             // comes first, so the frames a person most needs are the ones rendered earliest.
             // Two frames on the line looking along it, inside the built stretch only.
             // Between the two roads, so both parallel tracks are in the picture.
+            // The third frame is the vehicle still: standing off the west road, looking along the
+            // flank of whatever is parked at 3062, so the window line, the doors and the bogies
+            // are what the picture is about instead of the end of the car.
+            float coachHeading = LineExtension.HeadingDeg(3075f) * Mathf.Deg2Rad;
+            Vector3 coachSide = new Vector3(Mathf.Cos(coachHeading), 0f, -Mathf.Sin(coachHeading));
+            Vector3 coachCamera = LineExtension.PointOnLine(3078f, -1, 5.5f) - coachSide * 14f;
+            Vector3 coachTarget = LineExtension.PointOnLine(3075f, -1, 2.3f);
+
             Vector3[] positions =
             {
                 LineExtension.OnCentreline(3040f, 3.6f),
-                LineExtension.OnCentreline(3040f, 2.4f)
+                LineExtension.OnCentreline(3040f, 2.4f),
+                coachCamera
             };
             Vector3[] targets =
             {
                 LineExtension.OnCentreline(3290f, 2.2f),
-                LineExtension.OnCentreline(3140f, 1.4f)
+                LineExtension.OnCentreline(3140f, 1.4f),
+                coachTarget
             };
 
             // Where the track actually is, in numbers, so a frame with no track in it can be
