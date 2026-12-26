@@ -96,6 +96,49 @@ public static class UserLoco
         return root;
     }
 
+    // The converted coach, standing on the running line at a given chainage, so a corridor
+    // still can show a real vehicle in the real scene rather than a backdrop render.
+    public static GameObject BuildOnLine(Transform parent, float s, int side)
+    {
+        const string path = "Assets/Models/user_coach.fbx";
+        if (!File.Exists(path))
+        {
+            Debug.LogWarning("[LOCO] no coach at " + path);
+            return null;
+        }
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null)
+        {
+            Debug.LogError("[LOCO] the coach did not import: " + path);
+            return null;
+        }
+
+        var spec = new RollingStock.Spec
+        {
+            Name = "Egyptian coach",
+            LengthMetres = 25.88f,
+            WheelRadius = 0.50f,
+            BuildWheelsWhenMissing = false,   // the converted asset carries its own bogeys
+            Driven = false,
+        };
+
+        var root = new GameObject(spec.Name);
+        root.transform.SetParent(parent, false);
+        var model = (GameObject)UnityEngine.Object.Instantiate(asset);
+        model.name = "coach body";
+        model.transform.SetParent(root.transform, false);
+
+        RollingStock.Fit(model, spec.LengthMetres);
+        RollingStock.Attach(root, spec);
+
+        Vector3 behind = LineExtension.PointOnLine(s - 4f, side, 0f);
+        Vector3 ahead = LineExtension.PointOnLine(s + 4f, side, 0f);
+        root.transform.position = LineExtension.PointOnLine(s, side, 0f) + Vector3.up * RollingStock.RailTop;
+        root.transform.rotation = Quaternion.LookRotation((ahead - behind).normalized, Vector3.up);
+        Debug.Log("[LOCO] coach standing at " + s.ToString("F0") + " m on side " + side);
+        return root;
+    }
+
     static GameObject Load(string path)
     {
         if (path.EndsWith(".obj"))
