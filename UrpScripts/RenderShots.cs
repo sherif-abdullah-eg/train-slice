@@ -40,6 +40,7 @@ public static class RenderShots
             QualitySettings.renderPipeline = null;
             ConvertMaterialsToStandard();
             ApplyBuiltInLighting();
+            if (station) LightTheShed();
             if (Environment.GetEnvironmentVariable("RAMSES_GREY_PROBE") == "1") ForceGreyProbe();
 
             Directory.CreateDirectory(OutDir);
@@ -333,6 +334,14 @@ public static class RenderShots
                     copy.EnableKeyword("_NORMALMAP");
                 }
 
+                // The station's roof panels are single-sided quads with outward normals. The
+                // capture must keep the source's cull mode, or the roof disappears from below
+                // and the shed reads as open sky from the platform.
+                float cull = 2f;
+                if (source.HasProperty("_Cull")) cull = source.GetFloat("_Cull");
+                else if (source.HasProperty("_CullMode")) cull = source.GetFloat("_CullMode");
+                copy.SetFloat("_Cull", cull);
+
                 float smoothness = source.HasProperty("_Smoothness") ? source.GetFloat("_Smoothness") : 0.4f;
                 float metallic = source.HasProperty("_Metallic") ? source.GetFloat("_Metallic") : 0f;
                 copy.SetFloat("_Glossiness", Mathf.Clamp01(smoothness) * 0.12f);
@@ -395,6 +404,18 @@ public static class RenderShots
         }
 
         Debug.Log("[RENDER] grey probe applied to " + forced + " surfaces");
+    }
+
+    // Under the shed the only light on the roof underside and the platform soffits is ambient,
+    // so the capture adds a broad bounce off the paving and lifts the ambient a little. This is
+    // the capture's light, not the game's.
+    static void LightTheShed()
+    {
+        RenderSettings.ambientLight = new Color(0.40f, 0.42f, 0.45f);
+        RenderSettings.reflectionIntensity = 0.20f;
+        AddBuiltInFill("Shed bounce up", 0.55f, new Vector3(-78f, 20f, 0f));
+        AddBuiltInFill("Shed bounce west", 0.22f, new Vector3(10f, 250f, 0f));
+        Debug.Log("[RENDER] shed lighting: ambient 0.40 flat, two bounces");
     }
 
     static void ApplyBuiltInLighting()
