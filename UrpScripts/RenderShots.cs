@@ -299,11 +299,14 @@ public static class RenderShots
         var consist = GameObject.Find("Consist");
         if (consist == null) { Debug.LogError("[CLIP] no Consist object in the scene"); return; }
 
+        // Ten coaches are 265 m behind the locomotive, so the clip watches the train draw away
+        // rather than pass in one piece: 18 fps for eight seconds, which a slow train carries
+        // without strobing, and which the software renderer can do with 1.4 million triangles.
         const int shotFrames = 72;
         const int frames = shotFrames * 2;
-        const float fps = 24f;
+        const float fps = 18f;
         const float speed = 8f;         // m/s, 29 km/h: a calm departure, not a sprint
-        const float z0 = 60f;
+        const float z0 = 270f;          // the locomotive starts out beyond the shed end
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         for (int i = 0; i < frames; i++)
@@ -314,16 +317,17 @@ public static class RenderShots
 
             if (i < shotFrames)
             {
-                // Fixed on the platform, looking down the line: the train comes in and passes.
-                cam.transform.position = new Vector3(-1.5f, 2.7f, 34f);
-                cam.transform.LookAt(new Vector3(6.25f, 2.4f, 78f));
+                // Fixed on the platform looking out through the throat: the train draws away and
+                // the coaches come past one after another.
+                cam.transform.position = new Vector3(-1.5f, 2.9f, 95f);
+                cam.transform.LookAt(new Vector3(6.25f, 2.6f, 230f));
             }
             else
             {
-                // Travelling with it, off the left side: the train stays in frame and the station
-                // slides past behind.
-                cam.transform.position = new Vector3(6.25f - 13f, 3.0f, z + 10f);
-                cam.transform.LookAt(new Vector3(6.25f, 2.2f, z - 6f));
+                // Travelling with it, ahead and to the left, looking back down the train so the
+                // coaches stream away behind the locomotive.
+                cam.transform.position = new Vector3(6.25f - 12f, 3.4f, z + 18f);
+                cam.transform.LookAt(new Vector3(6.25f, 2.2f, z - 25f));
             }
             cam.Render();
 

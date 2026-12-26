@@ -25,7 +25,9 @@ public static class AlexandriaScene
     // third (x 12.60 .. 21.60), so a train there stands at the second platform.
     const float RoadX = 6.25f;
     const float LocoZ = 0f;                     // the consist origin is the locomotive centre
-    const float CoachZ = 24.985f;               // 11.445 + 12.94 + 0.6 m of coupler
+    const float CoachZ = -24.985f;              // first coach behind it: 11.445 + 12.94 + 0.6 m of coupler
+    const float CoachPitch = -26.48f;           // 25.88 m coach plus 0.6 m of coupler
+    const int CoachCount = 10;
     const float GaugeHalf = 0.7175f;
 
     // The station's ground is one flat surface at y = 0 and the model has no trackbed, so the
@@ -198,24 +200,30 @@ public static class AlexandriaScene
 
     static void PlaceTrain(Transform parent)
     {
-        // The locomotive and the coach hang off one Consist root, at fixed offsets, so the run
-        // mode can move the train as one thing and the coupling cannot stretch: the coach is
-        // 24.99 m behind the locomotive centre, which is half the loco, half the coach and 0.6 m
-        // of coupler between them.
+        // The train he will drive: one locomotive and ten coaches, hanging off one Consist root at
+        // fixed offsets, so nothing can stretch the couplings and the run mode moves the whole
+        // train as one thing. The locomotive faces +z, out through the throat, because that is the
+        // way the train leaves the station; the coaches trail behind it at 26.48 m pitch.
         var consist = new GameObject("Consist");
         consist.transform.SetParent(parent, false);
-        consist.transform.position = new Vector3(RoadX, RailTop, 70f);   // wheel treads on the rail head
-
-        var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
-            "Egyptian coach", 25.88f, new Vector3(RoadX, RailTop, CoachZ), 0f);
-        if (coach != null) coach.transform.localPosition = new Vector3(0f, 0f, CoachZ);
+        consist.transform.position = new Vector3(RoadX, RailTop, 270f);
 
         var loco = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/ge/user_ge.fbx", "ge_materials.json", "loco",
-            "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, LocoZ), 0f);
+            "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, 0f), 180f);
         if (loco != null) loco.transform.localPosition = new Vector3(0f, 0f, LocoZ);
 
-        Debug.Log("[ALEX] consist: loco at z=" + LocoZ.ToString("F1") + ", coach at z=" + CoachZ.ToString("F1")
-                  + ", coupling gap " + (CoachZ - LocoZ - 22.89f / 2f - 25.88f / 2f).ToString("F2") + " m");
+        for (int i = 0; i < CoachCount; i++)
+        {
+            float z = CoachZ + i * CoachPitch;
+            var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
+                "Egyptian coach " + (i + 1), 25.88f, new Vector3(RoadX, RailTop, z), 0f);
+            if (coach != null) coach.transform.localPosition = new Vector3(0f, 0f, z);
+        }
+
+        float tail = CoachZ + (CoachCount - 1) * CoachPitch - 25.88f / 2f;
+        Debug.Log("[ALEX] consist: loco at z=0 facing +z, " + CoachCount + " coaches from z="
+                  + CoachZ.ToString("F1") + " to " + (CoachZ + (CoachCount - 1) * CoachPitch).ToString("F1")
+                  + ", tail " + tail.ToString("F1") + ", total length " + (11.445f - tail).ToString("F1") + " m");
     }
 
     static void BuildCamera()
