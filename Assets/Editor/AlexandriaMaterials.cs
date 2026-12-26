@@ -146,6 +146,12 @@ public static class AlexandriaMaterials
         var material = new Material(shader);
         material.name = name;
         material.color = entry.Colour;
+        // The model's quads are single-sided with outward normals, so standing under the shed the
+        // roof panels are backfaces and disappear: the shed reads as open sky from the platform.
+        // Both faces are drawn instead.
+        material.SetFloat("_Cull", 0f);
+        material.SetFloat("_CullMode", 0f);
+        material.doubleSidedGI = true;
 
         if (!string.IsNullOrEmpty(entry.Texture))
         {
