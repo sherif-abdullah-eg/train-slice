@@ -75,7 +75,7 @@ public static class AlexandriaScene
         ground.name = "Station site ground";
         ground.transform.SetParent(parent, false);
         ground.transform.localScale = new Vector3(90f, 1f, 90f);   // a 900 x 900 m plane, 10 m per unit
-        ground.transform.position = new Vector3(0f, -0.02f, 250f);
+        ground.transform.position = new Vector3(0f, -0.6f, 250f);
         var material = MaterialLibrary.Get("Ground");
         var renderer = ground.GetComponent<Renderer>();
         if (material != null && renderer != null) renderer.sharedMaterial = material;
@@ -90,12 +90,14 @@ public static class AlexandriaScene
             Debug.LogError("[ALEX] station OBJ missing at " + StationObj);
             return;
         }
+        AssetDatabase.Refresh();
         var asset = AssetDatabase.LoadAssetAtPath<GameObject>(StationObj);
         if (asset == null)
         {
             Debug.LogError("[ALEX] the station did not import: " + StationObj);
             return;
         }
+        Debug.Log("[ALEX] station asset loaded: " + asset.name);
         var station = (GameObject)UnityEngine.Object.Instantiate(asset);
         station.name = "Alexandria Masr station";
         station.transform.SetParent(parent, false);
@@ -104,21 +106,31 @@ public static class AlexandriaScene
 
         AlexandriaMaterials.Apply(station);
 
-        // The station model carries its own 600 x 600 m forecourt paving, which would sit on top
-        // of the site ground and fight it for depth. Anything that wide is that paving, so it is
-        // switched off and the site ground under it does the job.
+        // The station model carries its own 600 x 600 m forecourt paving as a separate object.
+        // It is switched off by name, never by size: a size test also matches the whole model
+        // when the importer merges the objects into one mesh, and that silently removes the
+        // station from the frame.
+        int disabled = 0;
         foreach (var child in station.GetComponentsInChildren<Renderer>())
         {
-            var size = child.bounds.size;
-            if (child.gameObject.name.StartsWith("forecourt") || size.x > 400f || size.z > 400f)
+            if (child.gameObject.name.ToLowerInvariant().Contains("forecourt"))
             {
-                Debug.Log("[ALEX] cutting back the forecourt plane: " + child.name
-                          + " (" + size.x.ToString("F0") + " x " + size.z.ToString("F0") + " m)");
+                Debug.Log("[ALEX] cutting back the forecourt paving: " + child.name
+                          + " (" + child.bounds.size.x.ToString("F0") + " x " + child.bounds.size.z.ToString("F0") + " m)");
                 child.gameObject.SetActive(false);
+                disabled++;
             }
         }
+        Debug.Log("[ALEX] forecourt objects switched off: " + disabled);
 
-        int renderers = station.GetComponentsInChildren<Renderer>().Length;
+        var all = station.GetComponentsInChildren<Renderer>(true);
+        int renderers = all.Length;
+        foreach (var r in all)
+        {
+            Debug.Log("[ALEX]   " + r.gameObject.name + (r.gameObject.activeSelf ? "" : " (off)")
+                      + ": " + r.bounds.size.x.ToString("F0") + " x " + r.bounds.size.y.ToString("F0")
+                      + " x " + r.bounds.size.z.ToString("F0") + " m, " + r.sharedMaterials.Length + " slots");
+        }
         var bounds = new Bounds();
         bool first = true;
         foreach (var r in station.GetComponentsInChildren<Renderer>())

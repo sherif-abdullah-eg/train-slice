@@ -103,7 +103,7 @@ if [ "${STATION_SCENE:-}" = "1" ]; then SCENE_METHOD="AlexandriaScene.Build"; fi
 echo "== scene method: $SCENE_METHOD =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod "$SCENE_METHOD" -logFile "$LOG_DIR/scene.log" || {
   echo "scene build failed; tail:"; tail -60 "$LOG_DIR/scene.log"; publish_failure "$LOG_DIR/scene.log" "build scene"; exit 7; }
-grep -E "^\[SCENE\]" "$LOG_DIR/scene.log" || true
+grep -E "^\[SCENE\]|^\[ALEX\]|^\[LOCO\]" "$LOG_DIR/scene.log" || true
 # publish the scene log straight away, so it survives whatever happens to the render step
 mkdir -p renders
 grep -E "^\[SCENE\]|Exception|error CS|NullReference" "$LOG_DIR/scene.log" | tail -400 > renders/scene-log.txt || true
@@ -136,7 +136,7 @@ if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/* r
 # the scene log travels with the frames, so a build answers its own questions
 if [ -f "$LOG_DIR/scene.log" ]; then
   mkdir -p renders
-  grep -E "^\[SCENE\]|Exception|error CS" "$LOG_DIR/scene.log" | tail -300 > renders/scene-log.txt || true
+  grep -E "^\[SCENE\]|^\[ALEX\]|^\[LOCO\]|Exception|error CS" "$LOG_DIR/scene.log" | tail -300 > renders/scene-log.txt || true
   echo "scene-log lines: $(wc -l < renders/scene-log.txt)"
 fi
 

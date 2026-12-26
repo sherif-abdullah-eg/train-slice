@@ -75,7 +75,7 @@ jobs:
           git config user.name "instinct-ci"
           git config user.email "ci@users.noreply.github.com"
           mkdir -p renders
-          { grep -hE "\[SCENE\]|\[RENDER\]|\[BUILD\]|Exception|error CS|Import" build-logs/*.log 2>/dev/null | tail -300; } > renders/build-log.txt || true
+          { grep -hE "\[SCENE\]|\[ALEX\]|\[LOCO\]|\[RENDER\]|\[BUILD\]|Exception|error CS|Import" build-logs/*.log 2>/dev/null | tail -300; } > renders/build-log.txt || true
           git config user.name "instinct-ci"
           git config user.email "ci@users.noreply.github.com"
           git checkout -B frames-ci
