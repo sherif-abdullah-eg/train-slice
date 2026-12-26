@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -69,6 +70,7 @@ public static class UserLoco
         model.transform.SetParent(root.transform, false);
 
         RollingStock.Fit(model, spec.LengthMetres);
+        ApplyCoachMaterials(model);
         RollingStock.Attach(root, spec);
 
         root.transform.position = position;
@@ -100,7 +102,7 @@ public static class UserLoco
     // still can show a real vehicle in the real scene rather than a backdrop render.
     public static GameObject BuildOnLine(Transform parent, float s, int side)
     {
-        const string path = "Assets/Models/user_coach.fbx";
+        const string path = "Assets/Models/coach/user_coach.fbx";
         if (!File.Exists(path))
         {
             Debug.LogWarning("[LOCO] no coach at " + path);
@@ -137,6 +139,58 @@ public static class UserLoco
         root.transform.rotation = Quaternion.LookRotation((ahead - behind).normalized, Vector3.up);
         Debug.Log("[LOCO] coach standing at " + s.ToString("F0") + " m on side " + side);
         return root;
+    }
+
+    // The importer is not trusted with materials: it took the shape last time and left the car
+    // white. Textures ship as separate files with a manifest, and every slot is wired here, so a
+    // vehicle that arrives without them fails loudly instead of rendering white.
+    static void ApplyCoachMaterials(GameObject model)
+    {
+        const string dir = "Assets/Models/coach";
+        string manifestPath = dir + "/coach_materials.json";
+        if (!File.Exists(manifestPath))
+        {
+            Debug.LogError("[LOCO] coach material manifest missing at " + manifestPath);
+            return;
+        }
+
+        var map = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(File.ReadAllText(manifestPath), "\"([^\"]+)\"\\s*:\\s*\"([^\"]+)\""))
+            map[match.Groups[1].Value] = match.Groups[2].Value;
+
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) { Debug.LogError("[LOCO] no URP Lit shader for the coach"); return; }
+
+        var built = new Dictionary<string, Material>();
+        int slots = 0, textured = 0;
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+        {
+            var materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                var source = materials[i];
+                if (source == null) continue;
+                slots++;
+                if (!map.TryGetValue(source.name, out string file)) continue;
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/textures/" + file);
+                if (texture == null) continue;
+                if (!built.TryGetValue(source.name, out Material material))
+                {
+                    material = new Material(shader);
+                    material.name = "Coach " + source.name;
+                    material.SetTexture("_BaseMap", texture);
+                    material.SetColor("_BaseColor", Color.white);
+                    material.SetFloat("_Smoothness", 0.32f);
+                    built[source.name] = material;
+                }
+                materials[i] = material;
+                textured++;
+            }
+            renderer.sharedMaterials = materials;
+        }
+
+        Debug.Log("[LOCO] coach materials: " + textured + " of " + slots + " slots textured, " + built.Count + " materials built");
+        if (textured == 0) Debug.LogError("[LOCO] coach has no textures assigned; the frame would show a white box");
     }
 
     static GameObject Load(string path)
