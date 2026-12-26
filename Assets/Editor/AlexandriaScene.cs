@@ -34,11 +34,13 @@ public static class AlexandriaScene
     // not on the ground.
     const float BallastTop = 0.28f;
     const float SleeperTop = 0.43f;
-    const float RailTop = 0.602f;          // rail is 0.172 m deep, seated on the sleeper
-    const float RailHeight = 0.172f;
-    const float SleeperSpacing = 0.65f;
-    const float SleeperLength = 2.6f;
-    const float SleepersTo = 220f;         // sleepers this far; ballast and rails run on to 620
+    // The track is his own asset, not ours: AB Track 1435 mm 3, kuid:268733:14201, a 4 m repeating
+    // chunk with a sleeper slab and two rails, measured at 1.432 m between the rail inner faces.
+    // Its rail head sits 0.257 m above its base, so the chunk is dropped on the paving and the
+    // wheels run on the rail head at that height.
+    const string TrackChunk = "Assets/Models/track/track_chunk.fbx";
+    const float TrackChunkLength = 4f;
+    const float RailTop = 0.257f;
     const float PlatformTop = 0.95f;
     const float ThroatEnd = 190f;
     const float TrackStubEnd = 620f;
@@ -148,47 +150,50 @@ public static class AlexandriaScene
         Debug.Log("[ALEX] station: " + renderers + " renderers, bounds " + bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"));
     }
 
-    // Ballast, sleepers and rails on road 5, built on top of the station's paving and running
-    // out of the throat into the distance.
+    // His track, repeated along road 5 from the facade out past the throat into the distance.
     static void BuildTrackStub(Transform parent)
     {
-        var track = new GameObject("Road 5 and the line away");
+        var track = new GameObject("Road 5, his 1435 mm track");
         track.transform.SetParent(parent, false);
 
-        var ballastMat = MaterialLibrary.Get("Ballast");
-        var sleeperMat = MaterialLibrary.Get("SleeperConcrete");
-        var railMat = MaterialLibrary.Get("RailSteel");
-
-        const float start = 0f;
-        var length = TrackStubEnd - start;
-        var mid = start + length * 0.5f;
-
-        // A stepped shoulder rather than a vertical wall: a wide base course and a narrower
-        // crown, which is what a ballast shoulder looks like from the platform.
-        Box(track.transform, "Ballast base", new Vector3(RoadX, 0.07f, mid), new Vector3(4.6f, 0.14f, length), ballastMat);
-        Box(track.transform, "Ballast crown", new Vector3(RoadX, 0.21f, mid), new Vector3(3.3f, 0.14f, length), ballastMat);
-
-        int sleepers = Mathf.FloorToInt((SleepersTo - start) / SleeperSpacing);
-        for (int i = 0; i < sleepers; i++)
+        if (!File.Exists(TrackChunk))
         {
-            float z = start + i * SleeperSpacing;
-            Box(track.transform, "Sleeper", new Vector3(RoadX, (BallastTop + SleeperTop) * 0.5f, z),
-                new Vector3(SleeperLength, SleeperTop - BallastTop, 0.26f), sleeperMat);
+            Debug.LogError("[ALEX] no track asset at " + TrackChunk);
+            return;
+        }
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(TrackChunk);
+        if (asset == null)
+        {
+            Debug.LogError("[ALEX] the track asset did not import: " + TrackChunk);
+            return;
         }
 
-        for (int side = -1; side <= 1; side += 2)
+        // One template carries the materials; the rest of the chunks share them.
+        var template = (GameObject)UnityEngine.Object.Instantiate(asset);
+        UserLoco.ApplyMaterials(template, "Assets/Models/track", "track_materials.json", "track");
+        var templateRenderer = template.GetComponentInChildren<Renderer>();
+        var materials = templateRenderer != null ? templateRenderer.sharedMaterials : null;
+        UnityEngine.Object.DestroyImmediate(template);
+
+        int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
+        for (int i = 0; i < count; i++)
         {
-            float x = RoadX + side * GaugeHalf;
-            Box(track.transform, "Rail", new Vector3(x, RailTop - RailHeight * 0.5f, mid),
-                new Vector3(0.07f, RailHeight, length), railMat);
+            var chunk = (GameObject)UnityEngine.Object.Instantiate(asset);
+            chunk.name = "track " + i;
+            chunk.transform.SetParent(track.transform, false);
+            chunk.transform.localPosition = new Vector3(RoadX, RailTop, i * TrackChunkLength + TrackChunkLength * 0.5f);
+            chunk.transform.localRotation = Quaternion.identity;
+            if (materials != null)
+            {
+                foreach (var renderer in chunk.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterials = materials;
+            }
         }
 
-        Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": ballast top " + BallastTop.ToString("F2")
-                  + " m, sleepers " + sleepers + " at " + SleeperSpacing.ToString("F2") + " m centres to z="
-                  + SleepersTo.ToString("F0") + ", rail head " + RailTop.ToString("F2")
-                  + " m above the paving, running to z=" + TrackStubEnd.ToString("F0"));
-        Debug.Log("[ALEX] platform surface is " + PlatformTop.ToString("F2") + " m above the paving, so "
-                  + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
+        Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": his AB Track 1435 mm 3 chunk, "
+                  + count + " of them at " + TrackChunkLength.ToString("F0") + " m, from z=0 to z="
+                  + (count * TrackChunkLength).ToString("F0") + ", rail head " + RailTop.ToString("F3")
+                  + " m above the paving, so the platform is " + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
     }
 
     static void PlaceTrain(Transform parent)

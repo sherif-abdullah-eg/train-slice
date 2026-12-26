@@ -144,7 +144,7 @@ public static class UserLoco
     // The importer is not trusted with materials: it took the shape last time and left the car
     // white. Textures ship as separate files with a manifest, and every slot is wired here, so a
     // vehicle that arrives without them fails loudly instead of rendering white.
-    static void ApplyMaterials(GameObject model, string dir, string manifestFile, string label)
+    public static void ApplyMaterials(GameObject model, string dir, string manifestFile, string label)
     {
         string manifestPath = dir + "/" + manifestFile;
         if (!File.Exists(manifestPath))

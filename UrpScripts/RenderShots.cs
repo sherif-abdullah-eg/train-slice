@@ -302,8 +302,8 @@ public static class RenderShots
         const int shotFrames = 72;
         const int frames = shotFrames * 2;
         const float fps = 24f;
-        const float speed = 15f;        // m/s, 54 km/h
-        const float z0 = 70f;
+        const float speed = 8f;         // m/s, 29 km/h: a calm departure, not a sprint
+        const float z0 = 60f;
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         for (int i = 0; i < frames; i++)
