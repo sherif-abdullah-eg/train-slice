@@ -110,7 +110,7 @@ public static class AlexandriaScene
         foreach (var child in station.GetComponentsInChildren<Renderer>())
         {
             var size = child.bounds.size;
-            if (size.x > 400f || size.z > 400f)
+            if (child.gameObject.name.StartsWith("forecourt") || size.x > 400f || size.z > 400f)
             {
                 Debug.Log("[ALEX] cutting back the forecourt plane: " + child.name
                           + " (" + size.x.ToString("F0") + " x " + size.z.ToString("F0") + " m)");

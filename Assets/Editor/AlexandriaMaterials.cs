@@ -20,10 +20,40 @@ public static class AlexandriaMaterials
         public float Alpha = 1f;
     }
 
+    const string ObjPath = Dir + "/alexandria_misr_station.obj";
+
+    // The importer's material names are not something to rely on, so the material order is taken
+    // from the OBJ itself: each object lists its usemtl groups in the same order the importer
+    // builds submeshes, so the slots can be filled positionally.
+    static Dictionary<string, List<string>> ParseGroups()
+    {
+        var result = new Dictionary<string, List<string>>();
+        if (!File.Exists(ObjPath)) return result;
+        List<string> current = null;
+        string last = null;
+        foreach (var raw in File.ReadAllLines(ObjPath))
+        {
+            if (raw.StartsWith("o "))
+            {
+                string name = raw.Substring(2).Trim();
+                current = new List<string>();
+                result[name] = current;
+                last = null;
+            }
+            else if (raw.StartsWith("usemtl ") && current != null)
+            {
+                string name = raw.Substring(7).Trim();
+                if (name != last) { current.Add(name); last = name; }
+            }
+        }
+        return result;
+    }
+
     public static void Apply(GameObject model)
     {
         if (model == null) return;
         var entries = ParseMtl();
+        var groups = ParseGroups();
         var built = new Dictionary<string, Material>();
         foreach (var pair in entries)
         {
@@ -34,10 +64,17 @@ public static class AlexandriaMaterials
         foreach (var renderer in model.GetComponentsInChildren<Renderer>())
         {
             var materials = renderer.sharedMaterials;
+            List<string> order = null;
+            foreach (var pair in groups)
+            {
+                if (renderer.gameObject.name.StartsWith(pair.Key)) { order = pair.Value; break; }
+            }
             for (int i = 0; i < materials.Length; i++)
             {
                 slots++;
-                string slot = materials[i] != null ? materials[i].name : string.Empty;
+                string slot = order != null && i < order.Count
+                    ? order[i]
+                    : (materials[i] != null ? materials[i].name : string.Empty);
                 Material replacement;
                 if (built.TryGetValue(slot, out replacement))
                 {
@@ -50,6 +87,8 @@ public static class AlexandriaMaterials
                 }
             }
             renderer.sharedMaterials = materials;
+            Debug.Log("[ALEX] " + renderer.gameObject.name + ": " + materials.Length + " slots ("
+                      + (order != null ? string.Join(", ", order.ToArray()) : "no obj group") + ")");
         }
         Debug.Log("[ALEX] station materials: " + textured + " of " + slots + " slots textured, "
                   + built.Count + " materials built from " + MtlPath);
