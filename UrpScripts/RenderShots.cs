@@ -60,6 +60,17 @@ public static class RenderShots
             rt.Create();
             cam.targetTexture = rt;
 
+            // Run mode: the train moves along road 5 and the capture writes a numbered sequence,
+            // which ffmpeg turns into the clip. No stills in this mode, so the frames land first.
+            if (station && Environment.GetEnvironmentVariable("STATION_CLIP") == "1")
+            {
+                RenderClip(cam, rt);
+                cam.targetTexture = null;
+                rt.Release();
+                EditorApplication.Exit(exitCode);
+                return;
+            }
+
             // Every frame is at eye or cab height: what a person standing or driving there sees.
             float centre = LineExtension.PairCentreX;
             // Corridor cameras sit on the line looking along it, so nothing can block them.
@@ -275,6 +286,61 @@ public static class RenderShots
         }
 
         EditorApplication.Exit(exitCode);
+    }
+
+    // Writes renders/clip_000.jpg ... as JPEG: 144 frames as PNG would be a 150 MB push to the
+    // frames branch, and these are video frames, not pictures to look at one by one.
+    static void RenderClip(Camera cam, RenderTexture rt)
+    {
+        var consist = GameObject.Find("Consist");
+        if (consist == null) { Debug.LogError("[CLIP] no Consist object in the scene"); return; }
+
+        const int frames = 144;
+        const float fps = 24f;
+        const float speed = 22f;        // m/s, about 79 km/h
+        const float z0 = 140f;
+
+        cam.transform.position = new Vector3(-1.5f, 2.9f, 26f);
+        cam.transform.LookAt(new Vector3(6.25f, 2.3f, 95f));
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < frames; i++)
+        {
+            float t = i / fps;
+            float z = z0 - speed * t;
+            consist.transform.position = new Vector3(consist.transform.position.x, consist.transform.position.y, z);
+            cam.Render();
+
+            RenderTexture.active = rt;
+            var linear = new Texture2D(Width, Height, TextureFormat.RGBAHalf, false, true);
+            linear.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            linear.Apply();
+            var px = linear.GetPixels();
+            var output = new Color32[px.Length];
+            for (int n = 0; n < px.Length; n++)
+            {
+                var c = px[n];
+                float luminance = Mathf.Max(0f, 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
+                const float exposure = 1.6f;
+                float scale = exposure / (1f + exposure * luminance);
+                output[n] = new Color(Mathf.LinearToGammaSpace(Mathf.Max(0f, c.r * scale)),
+                    Mathf.LinearToGammaSpace(Mathf.Max(0f, c.g * scale)),
+                    Mathf.LinearToGammaSpace(Mathf.Max(0f, c.b * scale)), 1f);
+            }
+            var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false, true);
+            tex.SetPixels32(output);
+            tex.Apply();
+            File.WriteAllBytes(string.Format("{0}/clip_{1:000}.jpg", OutDir, i), tex.EncodeToJPG(88));
+            UnityEngine.Object.DestroyImmediate(tex);
+            UnityEngine.Object.DestroyImmediate(linear);
+            RenderTexture.active = null;
+
+            if (i % 12 == 0)
+                Debug.Log("[CLIP] frame " + i + "/" + frames + " t=" + t.ToString("F2") + "s consist z=" + z.ToString("F1")
+                          + " elapsed " + watch.Elapsed.TotalSeconds.ToString("F0") + "s");
+        }
+        Debug.Log("[CLIP] wrote " + frames + " frames at " + fps + " fps, " + speed + " m/s, z " + z0.ToString("F0")
+                  + " to " + (z0 - speed * frames / fps).ToString("F0") + ", total " + watch.Elapsed.TotalSeconds.ToString("F0") + "s");
     }
 
     static readonly Dictionary<Material, Material> converted = new Dictionary<Material, Material>();

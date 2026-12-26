@@ -24,6 +24,8 @@ public static class AlexandriaScene
     // Road 5 runs between the second island platform (x -4.50 .. 4.50) and the
     // third (x 12.60 .. 21.60), so a train there stands at the second platform.
     const float RoadX = 6.25f;
+    const float LocoZ = 49.9f;
+    const float CoachZ = 74.0f;
     const float GaugeHalf = 0.7175f;
 
     const float RailTop = 0.0f;
@@ -161,12 +163,24 @@ public static class AlexandriaScene
 
     static void PlaceTrain(Transform parent)
     {
-        // The coach first, then the locomotive coupled in front of it, both on the platform road
-        // at X = 0 and standing at the concourse end of the shed.
-        UserLoco.PlaceVehicle(parent, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
-            "Egyptian coach", 25.88f, new Vector3(RoadX, RailTop, 74f), 0f);
-        UserLoco.PlaceVehicle(parent, "Assets/Models/ge/user_ge.fbx", "ge_materials.json", "loco",
-            "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, 49.9f), 0f);
+        // The locomotive and the coach hang off one Consist root, at fixed offsets, so the run
+        // mode can move the train as one thing and the coupling cannot stretch: the coach is
+        // 24.99 m behind the locomotive centre, which is half the loco, half the coach and 0.6 m
+        // of coupler between them.
+        var consist = new GameObject("Consist");
+        consist.transform.SetParent(parent, false);
+        consist.transform.position = new Vector3(RoadX, RailTop, 0f);
+
+        var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
+            "Egyptian coach", 25.88f, new Vector3(RoadX, RailTop, CoachZ), 0f);
+        if (coach != null) coach.transform.localPosition = new Vector3(0f, 0f, CoachZ);
+
+        var loco = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/ge/user_ge.fbx", "ge_materials.json", "loco",
+            "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, LocoZ), 0f);
+        if (loco != null) loco.transform.localPosition = new Vector3(0f, 0f, LocoZ);
+
+        Debug.Log("[ALEX] consist: loco at z=" + LocoZ.ToString("F1") + ", coach at z=" + CoachZ.ToString("F1")
+                  + ", coupling gap " + (CoachZ - LocoZ - 22.89f / 2f - 25.88f / 2f).ToString("F2") + " m");
     }
 
     static void BuildCamera()

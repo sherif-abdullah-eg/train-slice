@@ -39,6 +39,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           STATION_SCENE: "1"
+          STATION_CLIP: "1"
           ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
@@ -49,6 +50,7 @@ jobs:
             -v "$PWD":/work -w /work \
             -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
             -e STATION_SCENE \
+            -e STATION_CLIP \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
             -e SKIP_APK \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
