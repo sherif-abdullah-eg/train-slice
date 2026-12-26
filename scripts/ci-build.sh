@@ -98,7 +98,10 @@ echo "== build materials =="
 grep -E "^\[MATS\]" "$LOG_DIR/mats.log" || true
 
 echo "== build scene =="
-"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod SceneBuilder.Build -logFile "$LOG_DIR/scene.log" || {
+SCENE_METHOD="SceneBuilder.Build"
+if [ "${STATION_SCENE:-}" = "1" ]; then SCENE_METHOD="AlexandriaScene.Build"; fi
+echo "== scene method: $SCENE_METHOD =="
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod "$SCENE_METHOD" -logFile "$LOG_DIR/scene.log" || {
   echo "scene build failed; tail:"; tail -60 "$LOG_DIR/scene.log"; publish_failure "$LOG_DIR/scene.log" "build scene"; exit 7; }
 grep -E "^\[SCENE\]" "$LOG_DIR/scene.log" || true
 # publish the scene log straight away, so it survives whatever happens to the render step

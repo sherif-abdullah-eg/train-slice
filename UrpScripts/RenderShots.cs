@@ -24,14 +24,16 @@ public static class RenderShots
         int exitCode = 0;
         try
         {
-            if (!File.Exists("Assets/Scenes/Main.unity"))
+            bool station = Environment.GetEnvironmentVariable("STATION_SCENE") == "1";
+            string scenePath = station ? "Assets/Scenes/Alexandria.unity" : "Assets/Scenes/Main.unity";
+            if (!File.Exists(scenePath))
             {
-                Debug.LogError("[RENDER] no scene at Assets/Scenes/Main.unity");
+                Debug.LogError("[RENDER] no scene at " + scenePath);
                 EditorApplication.Exit(1);
                 return;
             }
 
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            var scene = EditorSceneManager.OpenScene(scenePath);
 
             // Built-in pipeline for the capture.
             GraphicsSettings.defaultRenderPipeline = null;
@@ -72,13 +74,26 @@ public static class RenderShots
             Vector3 coachCamera = LineExtension.PointOnLine(3045f, 1, 18f) + coachSide * 20f;
             Vector3 coachTarget = LineExtension.PointOnLine(3085f, -1, 2.0f);
 
-            Vector3[] positions =
+            Vector3[] stationPositions =
+            {
+                new Vector3(-46f, 9.5f, 8f),
+                new Vector3(34f, 5.5f, 18f),
+                new Vector3(-18f, 4.0f, 26f)
+            };
+            Vector3[] stationTargets =
+            {
+                new Vector3(0f, 2.5f, 62f),
+                new Vector3(0f, 2.2f, 66f),
+                new Vector3(0f, 2.6f, 66f)
+            };
+
+            Vector3[] positions = station ? stationPositions : new[]
             {
                 LineExtension.OnCentreline(3040f, 3.6f),
                 LineExtension.OnCentreline(3040f, 2.4f),
                 coachCamera
             };
-            Vector3[] targets =
+            Vector3[] targets = station ? stationTargets : new[]
             {
                 LineExtension.OnCentreline(3290f, 2.2f),
                 LineExtension.OnCentreline(3140f, 1.4f),

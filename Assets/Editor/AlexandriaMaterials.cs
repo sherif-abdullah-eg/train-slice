@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+// The station OBJ ships a plain .mtl next to it. Unity's OBJ importer reads the Kd colours but
+// does not bring the map_Kd textures across, which leaves the station flat and grey. So the
+// materials are rebuilt here from the same rule the vehicles use: the textures ship as files,
+// the material is built explicitly, and the slot count is logged so a silent white model shows
+// up in the build log instead of in the frame.
+public static class AlexandriaMaterials
+{
+    const string Dir = "Assets/Models/alexandria";
+    const string MtlPath = Dir + "/alexandria_misr_station.mtl";
+
+    class Entry
+    {
+        public Color Colour = Color.white;
+        public string Texture;
+        public float Alpha = 1f;
+    }
+
+    public static void Apply(GameObject model)
+    {
+        if (model == null) return;
+        var entries = ParseMtl();
+        var built = new Dictionary<string, Material>();
+        foreach (var pair in entries)
+        {
+            built[pair.Key] = Build(pair.Key, pair.Value);
+        }
+
+        int slots = 0, textured = 0;
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+        {
+            var materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                slots++;
+                string slot = materials[i] != null ? materials[i].name : string.Empty;
+                Material replacement;
+                if (built.TryGetValue(slot, out replacement))
+                {
+                    materials[i] = replacement;
+                    textured++;
+                }
+                else
+                {
+                    materials[i] = Fallback(slot);
+                }
+            }
+            renderer.sharedMaterials = materials;
+        }
+        Debug.Log("[ALEX] station materials: " + textured + " of " + slots + " slots textured, "
+                  + built.Count + " materials built from " + MtlPath);
+    }
+
+    static Dictionary<string, Entry> ParseMtl()
+    {
+        var result = new Dictionary<string, Entry>();
+        if (!File.Exists(MtlPath))
+        {
+            Debug.LogError("[ALEX] no material list at " + MtlPath);
+            return result;
+        }
+
+        Entry current = null;
+        foreach (var raw in File.ReadAllLines(MtlPath))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line[0] == '#') continue;
+            var parts = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) continue;
+            switch (parts[0])
+            {
+                case "newmtl":
+                    current = new Entry();
+                    result[parts.Length > 1 ? parts[1] : "default"] = current;
+                    break;
+                case "Kd":
+                    if (current != null && parts.Length >= 4)
+                    {
+                        current.Colour = new Color(
+                            float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture),
+                            float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture),
+                            float.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture));
+                    }
+                    break;
+                case "d":
+                    if (current != null && parts.Length >= 2)
+                        current.Alpha = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+                    break;
+                case "map_Kd":
+                case "map_Ka":
+                    if (current != null && current.Texture == null && parts.Length >= 2)
+                        current.Texture = parts[parts.Length - 1];
+                    break;
+            }
+        }
+        return result;
+    }
+
+    static Material Build(string name, Entry entry)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        material.name = name;
+        material.color = entry.Colour;
+
+        if (!string.IsNullOrEmpty(entry.Texture))
+        {
+            string path = (Dir + "/" + entry.Texture).Replace("//", "/");
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (texture != null)
+            {
+                material.mainTexture = texture;
+                material.SetTexture("_BaseMap", texture);
+            }
+            else
+            {
+                Debug.LogWarning("[ALEX] texture missing for " + name + ": " + path);
+            }
+        }
+
+        bool glass = name.Contains("glass");
+        if (glass || entry.Alpha < 0.99f)
+        {
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_AlphaClip", 0f);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            var colour = material.color;
+            colour.a = glass ? 0.55f : entry.Alpha;
+            material.color = colour;
+        }
+        else
+        {
+            material.SetFloat("_Smoothness", 0.15f);
+        }
+        return material;
+    }
+
+    static Material Fallback(string slot)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        material.name = "missing " + slot;
+        material.color = new Color(0.6f, 0.6f, 0.62f);
+        return material;
+    }
+}

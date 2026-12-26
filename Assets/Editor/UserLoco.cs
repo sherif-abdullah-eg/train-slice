@@ -233,6 +233,36 @@ public static class UserLoco
         return root;
     }
 
+    // Places a vehicle at a world position, for a scene that is not on the corridor alignment.
+    public static GameObject PlaceVehicle(Transform parent, string path, string manifest, string label,
+        string name, float lengthMetres, Vector3 position, float yawDegrees)
+    {
+        if (!File.Exists(path)) { Debug.LogWarning("[LOCO] no model at " + path); return null; }
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null) { Debug.LogError("[LOCO] did not import: " + path); return null; }
+
+        var spec = new RollingStock.Spec
+        {
+            Name = name,
+            LengthMetres = lengthMetres,
+            WheelRadius = 0.482f,
+            BuildWheelsWhenMissing = false,
+            Driven = true,
+        };
+        var root = new GameObject(name);
+        root.transform.SetParent(parent, false);
+        var model = (GameObject)UnityEngine.Object.Instantiate(asset);
+        model.name = name + " body";
+        model.transform.SetParent(root.transform, false);
+        RollingStock.Fit(model, spec.LengthMetres);
+        ApplyMaterials(model, Path.GetDirectoryName(path), manifest, label);
+        RollingStock.Attach(root, spec);
+        root.transform.position = position;
+        root.transform.rotation = Quaternion.Euler(0f, yawDegrees, 0f);
+        Debug.Log("[LOCO] " + name + " placed at " + position.ToString("F1"));
+        return root;
+    }
+
     static GameObject Load(string path)
     {
         if (path.EndsWith(".obj"))
