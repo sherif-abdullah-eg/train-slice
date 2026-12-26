@@ -69,8 +69,8 @@ public static class RenderShots
             // are what the picture is about instead of the end of the car.
             float coachHeading = LineExtension.HeadingDeg(3075f) * Mathf.Deg2Rad;
             Vector3 coachSide = new Vector3(Mathf.Cos(coachHeading), 0f, -Mathf.Sin(coachHeading));
-            Vector3 coachCamera = LineExtension.PointOnLine(3092f, 1, 10f) + coachSide * 6f;
-            Vector3 coachTarget = LineExtension.PointOnLine(3075f, -1, 1.8f);
+            Vector3 coachCamera = LineExtension.PointOnLine(3045f, 1, 18f) + coachSide * 20f;
+            Vector3 coachTarget = LineExtension.PointOnLine(3085f, -1, 2.0f);
 
             Vector3[] positions =
             {

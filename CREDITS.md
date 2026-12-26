@@ -36,6 +36,10 @@ here because the terms are the original authors', not ours, and this list is the
 | RZD Kupe (017-10506) passenger coach, Egyptian repaint | kuid2:686850:8506:1 | Dimokus93; model and textures by Anton Ivanyuta and Dimitriy Goloshevskiy | yes - "Producted by Dimokus93. Copyright 2016. All rights reserved." | Assets/Models/user_coach.fbx |
 | 68-4095 passenger bogie | kuid:482329:100252 and kuid:482329:100250 | Vyacheslav Sukharev (model) | none | part of user_coach.fbx |
 | genral_Mostafa diesel locomotive | kuid:-2:211348963 | description "Mostafa Essam"; no author field | none | converted, not yet in the scene |
+| AGe__-0 diesel locomotive with its bogie | kuid2:252:21090:1, bogey kuid2:292:21041:1 | description "by hossam hassan"; bogie author "GM 22 W", organisation "FAROUK ELMALAH" | none | Assets/Models/ge - the primary locomotive |
 
 The locomotive's own bogey, kuid:473973:100646, is declared in its config but is not in the
 archive the user sent, so the locomotive has no running gear yet.
+
+The user says hossam hassan is a friend of his, so permission to use the locomotive rests on the
+user's assertion, not on any document held here. Same basis as the coach.

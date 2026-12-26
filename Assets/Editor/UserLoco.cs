@@ -70,7 +70,7 @@ public static class UserLoco
         model.transform.SetParent(root.transform, false);
 
         RollingStock.Fit(model, spec.LengthMetres);
-        ApplyCoachMaterials(model);
+        ApplyMaterials(model, "Assets/Models/coach", "coach_materials.json", "coach");
         RollingStock.Attach(root, spec);
 
         root.transform.position = position;
@@ -144,13 +144,12 @@ public static class UserLoco
     // The importer is not trusted with materials: it took the shape last time and left the car
     // white. Textures ship as separate files with a manifest, and every slot is wired here, so a
     // vehicle that arrives without them fails loudly instead of rendering white.
-    static void ApplyCoachMaterials(GameObject model)
+    static void ApplyMaterials(GameObject model, string dir, string manifestFile, string label)
     {
-        const string dir = "Assets/Models/coach";
-        string manifestPath = dir + "/coach_materials.json";
+        string manifestPath = dir + "/" + manifestFile;
         if (!File.Exists(manifestPath))
         {
-            Debug.LogError("[LOCO] coach material manifest missing at " + manifestPath);
+            Debug.LogError("[LOCO] " + label + " material manifest missing at " + manifestPath);
             return;
         }
 
@@ -159,7 +158,7 @@ public static class UserLoco
             map[match.Groups[1].Value] = match.Groups[2].Value;
 
         var shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) { Debug.LogError("[LOCO] no URP Lit shader for the coach"); return; }
+        if (shader == null) { Debug.LogError("[LOCO] no URP Lit shader for " + label); return; }
 
         var built = new Dictionary<string, Material>();
         var missing = new List<string>();
@@ -178,7 +177,7 @@ public static class UserLoco
                 if (!built.TryGetValue(source.name, out Material material))
                 {
                     material = new Material(shader);
-                    material.name = "Coach " + source.name;
+                    material.name = label + " " + source.name;
                     material.SetTexture("_BaseMap", texture);
                     material.SetColor("_BaseColor", Color.white);
                     material.SetFloat("_Smoothness", 0.32f);
@@ -190,10 +189,48 @@ public static class UserLoco
             renderer.sharedMaterials = materials;
         }
 
-        Debug.Log("[LOCO] coach materials: " + textured + " of " + slots + " slots textured, " + built.Count + " materials built");
+        Debug.Log("[LOCO] " + label + " materials: " + textured + " of " + slots + " slots textured, " + built.Count + " materials built");
         if (missing.Count > 0)
             Debug.Log("[LOCO] slots with no texture in the manifest (" + missing.Count + "): " + string.Join(", ", missing.ToArray()));
-        if (textured == 0) Debug.LogError("[LOCO] coach has no textures assigned; the frame would show a white box");
+        if (textured == 0) Debug.LogError("[LOCO] " + label + " has no textures assigned; the frame would show a white box");
+    }
+
+    // The complete locomotive: body and its own bogies in one asset. Its config declares the
+    // bogey kuid but the mesh carries no a.bog attachment points, so the bogies sit 7.0 m either
+    // side of centre, where a 22.9 m Co-Co carries them.
+    public static GameObject BuildLocoOnLine(Transform parent, float s, int side)
+    {
+        const string dir = "Assets/Models/ge";
+        const string path = dir + "/user_ge.fbx";
+        if (!File.Exists(path)) { Debug.LogWarning("[LOCO] no locomotive at " + path); return null; }
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null) { Debug.LogError("[LOCO] the locomotive did not import: " + path); return null; }
+
+        var spec = new RollingStock.Spec
+        {
+            Name = "Egyptian diesel",
+            LengthMetres = 22.89f,
+            WheelRadius = 0.482f,
+            BuildWheelsWhenMissing = false,
+            Driven = true,
+        };
+
+        var root = new GameObject(spec.Name);
+        root.transform.SetParent(parent, false);
+        var model = (GameObject)UnityEngine.Object.Instantiate(asset);
+        model.name = "loco body";
+        model.transform.SetParent(root.transform, false);
+
+        RollingStock.Fit(model, spec.LengthMetres);
+        ApplyMaterials(model, dir, "ge_materials.json", "loco");
+        RollingStock.Attach(root, spec);
+
+        Vector3 behind = LineExtension.PointOnLine(s - 4f, side, 0f);
+        Vector3 ahead = LineExtension.PointOnLine(s + 4f, side, 0f);
+        root.transform.position = LineExtension.PointOnLine(s, side, 0f) + Vector3.up * RollingStock.RailTop;
+        root.transform.rotation = Quaternion.LookRotation((ahead - behind).normalized, Vector3.up);
+        Debug.Log("[LOCO] locomotive standing at " + s.ToString("F0") + " m on side " + side);
+        return root;
     }
 
     static GameObject Load(string path)
