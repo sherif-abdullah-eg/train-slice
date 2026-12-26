@@ -8,6 +8,12 @@ on:
   push:
     branches: [main, stock-contract]
 
+# One frames build at a time: a newer push cancels the older run rather than queueing a
+# second twenty-minute Unity build behind it.
+concurrency:
+  group: frames
+  cancel-in-progress: true
+
 jobs:
   frames:
     runs-on: ubuntu-latest
