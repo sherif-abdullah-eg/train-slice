@@ -162,6 +162,7 @@ public static class UserLoco
         if (shader == null) { Debug.LogError("[LOCO] no URP Lit shader for the coach"); return; }
 
         var built = new Dictionary<string, Material>();
+        var missing = new List<string>();
         int slots = 0, textured = 0;
         foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
         {
@@ -171,7 +172,7 @@ public static class UserLoco
                 var source = materials[i];
                 if (source == null) continue;
                 slots++;
-                if (!map.TryGetValue(source.name, out string file)) continue;
+                if (!map.TryGetValue(source.name, out string file)) { missing.Add(source.name); continue; }
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/textures/" + file);
                 if (texture == null) continue;
                 if (!built.TryGetValue(source.name, out Material material))
@@ -190,6 +191,8 @@ public static class UserLoco
         }
 
         Debug.Log("[LOCO] coach materials: " + textured + " of " + slots + " slots textured, " + built.Count + " materials built");
+        if (missing.Count > 0)
+            Debug.Log("[LOCO] slots with no texture in the manifest (" + missing.Count + "): " + string.Join(", ", missing.ToArray()));
         if (textured == 0) Debug.LogError("[LOCO] coach has no textures assigned; the frame would show a white box");
     }
 
