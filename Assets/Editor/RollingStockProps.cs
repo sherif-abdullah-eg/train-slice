@@ -70,5 +70,17 @@ public static class RollingStockProps
         obj.transform.localRotation = heading * obj.transform.localRotation;
         obj.transform.localPosition += target - heading * pivot;
         Debug.Log($"[SCENE] {file}: {items.Length} meshes, {names.Count} livery slots, {length:F1} m long, {bounds.size.x * scale:F2} m wide");
+
+        // Same contract as every other vehicle: the game drives RollingStockView, not the model.
+        RollingStock.Attach(obj, new RollingStock.Spec
+        {
+            Name = file,
+            LengthMetres = length,
+            WheelRadius = 0.46f,
+            AxleSpacing = 2.6f,
+            BogieOffset = length * 0.32f,
+            BuildWheelsWhenMissing = true,
+            Driven = file == "ENRStyleDiesel",
+        });
     }
 }

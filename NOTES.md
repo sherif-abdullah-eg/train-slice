@@ -54,3 +54,30 @@ What rule 2 means in practice, as a checklist for the look pass:
 - Directional light with real shadows. Shadow is what gives the track its shape and stops
   it reading flat.
 - The same rule everywhere: station, buildings, ground. Clean shapes, clear separation.
+
+## The rolling-stock contract
+
+Every vehicle in the scene goes through one contract, so replacing a model is an asset change
+and not a rebuild.
+
+- `Assets/Scripts/RollingStockView.cs` is the contract the game talks to. It holds the wheel
+  list and turns each wheel by the distance it would roll. Nothing in game code refers to a
+  model by name.
+- `Assets/Editor/RollingStock.cs` is the builder. `Fit` puts the body at a known length along
+  Z with its bottom on the rail; `Attach` finds the wheels and attaches the contract.
+- A model drops in cleanly when it has a single root, any scale and up-axis, and wheel nodes
+  whose names start with `wheel` (the loco's are `wheel_00` ... `wheel_11`, one per wheel).
+  A wheel's axle is its thinnest axis; the other two sides give the radius.
+- A model with no wheel nodes is still accepted: wheels are built to the spec (two bogies, two
+  axles each, cylinders whose axle is X) and hung under the body. That is what the scanned loco
+  uses, because a scan has no separate wheels.
+- `Assets/Editor/UserLoco.cs` is the user's vehicle: `Assets/Models/user_loco.(fbx|obj|glb)`
+  when it exists, otherwise the scanned loco already in the project. It rides the line a fixed
+  distance ahead of the cab camera (`Assets/Scripts/LocoRide.cs`), so the player watches their
+  own vehicle on the rails.
+
+Provenance, recorded because it decides what we may ship: the scanned loco
+(`Assets/Models/loco_final.*`) came from the user as a GLB on 15 Dec 2026, exported by trimesh
+with no materials, no rig and no licence attached. It is in the project on his say-so and its
+terms are unconfirmed. Anything that replaces it must carry a source and a licence in
+CREDITS.md before it ships.

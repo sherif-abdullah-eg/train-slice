@@ -45,6 +45,7 @@ public static class SceneBuilder
             LineExtension.Build();
             BuildCamera();
             LineExtension.BakeRide(GameObject.Find("Main Camera"));
+            UserLoco.BuildRiding(null);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
