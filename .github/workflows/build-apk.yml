@@ -30,14 +30,11 @@ jobs:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
-          SKIP_APK: "1"
-        continue-on-error: true
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
             -v "$PWD":/work -w /work \
             -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
-            -e SKIP_APK \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 
@@ -68,3 +65,18 @@ jobs:
           git add -A renders
           git commit -m "rendered frames from run ${{ github.run_id }}"
           git push --force origin frames-ci
+
+      - name: Publish APK to the apk-ci branch
+        if: always()
+        run: |
+          if [ ! -f build/TrainSlice.apk ]; then
+            echo "no apk to publish"; exit 0
+          fi
+          ls -l build/TrainSlice.apk
+          sha256sum build/TrainSlice.apk
+          git config user.name "instinct-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout -B apk-ci origin/main
+          git add -f build/TrainSlice.apk
+          git commit -m "apk from run ${{ github.run_id }}"
+          git push --force origin apk-ci
