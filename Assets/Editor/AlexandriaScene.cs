@@ -28,7 +28,17 @@ public static class AlexandriaScene
     const float CoachZ = 24.985f;               // 11.445 + 12.94 + 0.6 m of coupler
     const float GaugeHalf = 0.7175f;
 
-    const float RailTop = 0.0f;
+    // The station's ground is one flat surface at y = 0 and the model has no trackbed, so the
+    // track is built on top of the paving: a ballast shoulder, sleepers at 0.65 m centres, and
+    // the rail head standing 0.60 m proud of the paving. The train then sits on the rail head,
+    // not on the ground.
+    const float BallastTop = 0.28f;
+    const float SleeperTop = 0.43f;
+    const float RailTop = 0.602f;          // rail is 0.172 m deep, seated on the sleeper
+    const float RailHeight = 0.172f;
+    const float SleeperSpacing = 0.65f;
+    const float SleeperLength = 2.6f;
+    const float SleepersTo = 220f;         // sleepers this far; ballast and rails run on to 620
     const float PlatformTop = 0.95f;
     const float ThroatEnd = 190f;
     const float TrackStubEnd = 620f;
@@ -138,27 +148,47 @@ public static class AlexandriaScene
         Debug.Log("[ALEX] station: " + renderers + " renderers, bounds " + bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"));
     }
 
-    // The model has no trackbed: the ground is one flat surface at y = 0.00 and the rail top has
-    // to sit at 0.00. So the rails are set into the ground, flush, and there are no sleepers or
-    // ballast to hang above the paving. The line runs from the facade out past the throat.
+    // Ballast, sleepers and rails on road 5, built on top of the station's paving and running
+    // out of the throat into the distance.
     static void BuildTrackStub(Transform parent)
     {
         var track = new GameObject("Road 5 and the line away");
         track.transform.SetParent(parent, false);
 
+        var ballastMat = MaterialLibrary.Get("Ballast");
+        var sleeperMat = MaterialLibrary.Get("SleeperConcrete");
         var railMat = MaterialLibrary.Get("RailSteel");
+
         const float start = 0f;
         var length = TrackStubEnd - start;
+        var mid = start + length * 0.5f;
+
+        // A stepped shoulder rather than a vertical wall: a wide base course and a narrower
+        // crown, which is what a ballast shoulder looks like from the platform.
+        Box(track.transform, "Ballast base", new Vector3(RoadX, 0.07f, mid), new Vector3(4.6f, 0.14f, length), ballastMat);
+        Box(track.transform, "Ballast crown", new Vector3(RoadX, 0.21f, mid), new Vector3(3.3f, 0.14f, length), ballastMat);
+
+        int sleepers = Mathf.FloorToInt((SleepersTo - start) / SleeperSpacing);
+        for (int i = 0; i < sleepers; i++)
+        {
+            float z = start + i * SleeperSpacing;
+            Box(track.transform, "Sleeper", new Vector3(RoadX, (BallastTop + SleeperTop) * 0.5f, z),
+                new Vector3(SleeperLength, SleeperTop - BallastTop, 0.26f), sleeperMat);
+        }
 
         for (int side = -1; side <= 1; side += 2)
         {
             float x = RoadX + side * GaugeHalf;
-            Box(track.transform, "Rail", new Vector3(x, RailTop - 0.08f, start + length * 0.5f),
-                new Vector3(0.07f, 0.16f, length), railMat);
+            Box(track.transform, "Rail", new Vector3(x, RailTop - RailHeight * 0.5f, mid),
+                new Vector3(0.07f, RailHeight, length), railMat);
         }
-        Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2")
-                  + ": two rails flush with the ground, " + length.ToString("F0") + " m from z="
-                  + start.ToString("F0") + " to z=" + TrackStubEnd.ToString("F0"));
+
+        Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": ballast top " + BallastTop.ToString("F2")
+                  + " m, sleepers " + sleepers + " at " + SleeperSpacing.ToString("F2") + " m centres to z="
+                  + SleepersTo.ToString("F0") + ", rail head " + RailTop.ToString("F2")
+                  + " m above the paving, running to z=" + TrackStubEnd.ToString("F0"));
+        Debug.Log("[ALEX] platform surface is " + PlatformTop.ToString("F2") + " m above the paving, so "
+                  + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
     }
 
     static void PlaceTrain(Transform parent)
@@ -169,7 +199,7 @@ public static class AlexandriaScene
         // of coupler between them.
         var consist = new GameObject("Consist");
         consist.transform.SetParent(parent, false);
-        consist.transform.position = new Vector3(RoadX, RailTop, 70f);
+        consist.transform.position = new Vector3(RoadX, RailTop, 70f);   // wheel treads on the rail head
 
         var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
             "Egyptian coach", 25.88f, new Vector3(RoadX, RailTop, CoachZ), 0f);
