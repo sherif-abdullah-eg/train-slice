@@ -24,8 +24,8 @@ public static class AlexandriaScene
     // Road 5 runs between the second island platform (x -4.50 .. 4.50) and the
     // third (x 12.60 .. 21.60), so a train there stands at the second platform.
     const float RoadX = 6.25f;
-    const float LocoZ = 49.9f;
-    const float CoachZ = 74.0f;
+    const float LocoZ = 0f;                     // the consist origin is the locomotive centre
+    const float CoachZ = 24.985f;               // 11.445 + 12.94 + 0.6 m of coupler
     const float GaugeHalf = 0.7175f;
 
     const float RailTop = 0.0f;
@@ -169,7 +169,7 @@ public static class AlexandriaScene
         // of coupler between them.
         var consist = new GameObject("Consist");
         consist.transform.SetParent(parent, false);
-        consist.transform.position = new Vector3(RoadX, RailTop, 0f);
+        consist.transform.position = new Vector3(RoadX, RailTop, 70f);
 
         var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
             "Egyptian coach", 25.88f, new Vector3(RoadX, RailTop, CoachZ), 0f);

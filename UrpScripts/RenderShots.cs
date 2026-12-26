@@ -290,18 +290,20 @@ public static class RenderShots
 
     // Writes renders/clip_000.jpg ... as JPEG: 144 frames as PNG would be a 150 MB push to the
     // frames branch, and these are video frames, not pictures to look at one by one.
+    //
+    // The clip is two shots on one continuous run: three seconds from the platform as the train
+    // comes in and passes the camera, then three seconds travelling alongside it, so the station
+    // sliding past carries the speed.
     static void RenderClip(Camera cam, RenderTexture rt)
     {
         var consist = GameObject.Find("Consist");
         if (consist == null) { Debug.LogError("[CLIP] no Consist object in the scene"); return; }
 
-        const int frames = 144;
+        const int shotFrames = 72;
+        const int frames = shotFrames * 2;
         const float fps = 24f;
-        const float speed = 22f;        // m/s, about 79 km/h
-        const float z0 = 140f;
-
-        cam.transform.position = new Vector3(-1.5f, 2.9f, 26f);
-        cam.transform.LookAt(new Vector3(6.25f, 2.3f, 95f));
+        const float speed = 15f;        // m/s, 54 km/h
+        const float z0 = 70f;
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         for (int i = 0; i < frames; i++)
@@ -309,6 +311,20 @@ public static class RenderShots
             float t = i / fps;
             float z = z0 - speed * t;
             consist.transform.position = new Vector3(consist.transform.position.x, consist.transform.position.y, z);
+
+            if (i < shotFrames)
+            {
+                // Fixed on the platform, looking down the line: the train comes in and passes.
+                cam.transform.position = new Vector3(-1.5f, 2.7f, 34f);
+                cam.transform.LookAt(new Vector3(6.25f, 2.4f, 78f));
+            }
+            else
+            {
+                // Travelling with it, off the left side: the train stays in frame and the station
+                // slides past behind.
+                cam.transform.position = new Vector3(6.25f - 13f, 3.0f, z + 10f);
+                cam.transform.LookAt(new Vector3(6.25f, 2.2f, z - 6f));
+            }
             cam.Render();
 
             RenderTexture.active = rt;
@@ -337,10 +353,13 @@ public static class RenderShots
 
             if (i % 12 == 0)
                 Debug.Log("[CLIP] frame " + i + "/" + frames + " t=" + t.ToString("F2") + "s consist z=" + z.ToString("F1")
+                          + (i < shotFrames ? " fixed" : " travelling")
                           + " elapsed " + watch.Elapsed.TotalSeconds.ToString("F0") + "s");
         }
-        Debug.Log("[CLIP] wrote " + frames + " frames at " + fps + " fps, " + speed + " m/s, z " + z0.ToString("F0")
-                  + " to " + (z0 - speed * frames / fps).ToString("F0") + ", total " + watch.Elapsed.TotalSeconds.ToString("F0") + "s");
+        Debug.Log("[CLIP] wrote " + frames + " frames, " + (shotFrames / fps).ToString("F1") + "s fixed then "
+                  + (shotFrames / fps).ToString("F1") + "s travelling, " + speed + " m/s, z " + z0.ToString("F0")
+                  + " to " + (z0 - speed * frames / fps).ToString("F0")
+                  + ", total " + watch.Elapsed.TotalSeconds.ToString("F0") + "s");
     }
 
     static readonly Dictionary<Material, Material> converted = new Dictionary<Material, Material>();
