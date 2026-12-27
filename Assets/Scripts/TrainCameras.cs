@@ -35,13 +35,16 @@ public class TrainCameras : MonoBehaviour
         {
             case 1: // over the driver's shoulder, looking down the line
             {
-                cam.transform.position = centre + new Vector3(0f, 3.9f, 9f * dir);
-                cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.03f, dir), Vector3.up);
+                // Just ahead of the locomotive's nose rather than inside it: the cab camera at
+                // 9 m sat in the body and showed nothing.
+                cam.transform.position = centre + new Vector3(0f, 3.6f, 12.2f * dir);
+                cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.04f, dir), Vector3.up);
                 break;
             }
             case 2: // behind the tail, following
             {
-                var from = centre + new Vector3(-4f, 11f, -150f * dir);
+                // Beyond the tail, not inside it: the train is 276 m long behind the locomotive.
+                var from = centre + new Vector3(0f, 13f, -330f * dir);
                 cam.transform.position = from;
                 cam.transform.rotation = Quaternion.LookRotation((centre + Vector3.up * 2.5f) - from, Vector3.up);
                 break;
