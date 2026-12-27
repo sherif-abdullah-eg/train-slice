@@ -238,8 +238,9 @@ public static class AlexandriaScene
             string n = m.name.ToLowerInvariant();
             if (n.Contains("sleep"))
             {
-                m.SetColor("_BaseColor", new Color(0.30f, 0.25f, 0.21f));
-                m.SetFloat("_Smoothness", 0.15f);
+                // The close-up he sent shows pale concrete sleepers on brown gravel, not timber.
+                m.SetColor("_BaseColor", new Color(0.62f, 0.60f, 0.56f));
+                m.SetFloat("_Smoothness", 0.18f);
             }
             else if (n.Contains("rail"))
             {
