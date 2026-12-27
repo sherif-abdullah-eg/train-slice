@@ -231,7 +231,8 @@ public static class AlexandriaScene
                 if (materials[i] == null && steel != null) materials[i] = steel;
         }
 
-        // The colours in his reference frames: a bright steel rail head and dark sleepers.
+        // The colours in his reference frames: a bright steel rail head and pale sleepers.
+        if (materials != null)
         foreach (var m in materials)
         {
             if (m == null) continue;
@@ -276,18 +277,30 @@ public static class AlexandriaScene
         var shoulder = GameObject.CreatePrimitive(PrimitiveType.Cube);
         shoulder.name = "Ballast shoulder";
         shoulder.transform.SetParent(track.transform, false);
-        shoulder.transform.localScale = new Vector3(6.4f, 0.20f, count * TrackChunkLength);
+        // Low and narrow enough to leave the sleepers and the rail feet showing: the first
+        // attempt was a wide slab that covered the whole trackbed and, because its material fell
+        // back to white, read as a white band with two rails on it.
+        shoulder.transform.localScale = new Vector3(4.8f, 0.16f, count * TrackChunkLength);
         shoulder.transform.localPosition = new Vector3(RoadX, 0.06f, count * TrackChunkLength * 0.5f);
-        var shoulderMaterial = MaterialLibrary.Get("Ballast");
-        if (shoulderMaterial != null)
+        var shoulderRenderer = shoulder.GetComponent<Renderer>();
+        var gravel = MaterialLibrary.Get("Ballast");
+        Material ballast;
+        if (gravel != null && gravel.GetTexture("_BaseMap") != null)
         {
-            // The brown-grey gravel of his reference frames, not the dark grey ballast of before.
-            var ballast = new Material(shoulderMaterial);
-            ballast.SetColor("_BaseColor", new Color(0.48f, 0.43f, 0.36f));
-            var shoulderRenderer = shoulder.GetComponent<Renderer>();
-            shoulderRenderer.sharedMaterial = ballast;
-            shoulderRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ballast = new Material(gravel);
         }
+        else
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            ballast = new Material(shader);
+        }
+        // Set explicitly on the instance so no fallback can leave it white.
+        ballast.name = "ballast gravel";
+        ballast.SetColor("_BaseColor", new Color(0.40f, 0.35f, 0.29f));
+        ballast.SetFloat("_Smoothness", 0.12f);
+        ballast.SetFloat("_Metallic", 0f);
+        shoulderRenderer.sharedMaterial = ballast;
+        shoulderRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var shoulderCollider = shoulder.GetComponent<Collider>();
         if (shoulderCollider != null) UnityEngine.Object.DestroyImmediate(shoulderCollider);
 
@@ -338,7 +351,7 @@ public static class AlexandriaScene
             foreach (var t in group) t.position -= new Vector3(0f, 0f, AxleSpacing * 0.5f);
             foreach (var t in group)
             {
-                var copy = UnityEngine.Object.Instantiate(t.gameObject, t.parent);
+                GameObject copy = UnityEngine.Object.Instantiate<GameObject>(t.gameObject, t.parent);
                 copy.name = t.name + " axle 2";
                 copy.transform.position = t.position + new Vector3(0f, 0f, AxleSpacing);
             }

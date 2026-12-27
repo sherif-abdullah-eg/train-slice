@@ -46,9 +46,17 @@ public static class StationShot
             // chosen from Blender previews rather than guessed.
             var views = new[]
             {
-                new object[] { "platform", centre + new Vector3(8.5f, 3.2f, 14f), centre + new Vector3(0f, 2.2f, -60f) },
+                // The platform view was 14 m ahead of the locomotive's nose and 8.5 m to the
+                // side, which put the whole train outside the frame: the still showed the
+                // station and empty rails. Backed off to a front three-quarter, the framing his
+                // own reference frame uses, so the locomotive and the coaches behind it are in
+                // shot with the station beyond them.
+                new object[] { "platform", centre + new Vector3(15f, 5.2f, 44f), centre + new Vector3(0f, 2.4f, 4f) },
                 new object[] { "cab", centre + new Vector3(0f, 3.6f, 12.2f), centre + new Vector3(0f, 2.2f, 70f) },
                 new object[] { "behind", centre + new Vector3(0f, 13f, -330f), centre + Vector3.up * 2.5f },
+                // Alongside a coach, close and low: the bogies and the eight wheels are what he
+                // judges the running gear by, and no other view shows them.
+                new object[] { "coach_side", centre + new Vector3(9f, 1.9f, -60f), centre + new Vector3(0f, 1.3f, -62f) },
                 new object[] { "three_quarter", centre + new Vector3(20f, 6f, 40f), centre + new Vector3(0f, 2.5f, -40f) },
             };
 
