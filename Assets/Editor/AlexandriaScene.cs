@@ -455,6 +455,23 @@ public static class AlexandriaScene
         {
             var b = vehicleRenderers[0].bounds;
             foreach (var r in vehicleRenderers) b.Encapsulate(r.bounds);
+            // Name the outliers: the consist has twice measured far wider and longer than the
+            // train, and a bounds box alone cannot say which object is out there.
+            Renderer minZ = null, maxZ = null, minX = null, maxX = null;
+            foreach (var r in vehicleRenderers)
+            {
+                if (minZ == null || r.bounds.min.z < minZ.bounds.min.z) minZ = r;
+                if (maxZ == null || r.bounds.max.z > maxZ.bounds.max.z) maxZ = r;
+                if (minX == null || r.bounds.min.x < minX.bounds.min.x) minX = r;
+                if (maxX == null || r.bounds.max.x > maxX.bounds.max.x) maxX = r;
+            }
+            foreach (var r in new[] { minZ, maxZ, minX, maxX })
+            {
+                if (r == null) continue;
+                Debug.Log("[ALEX] outlier " + r.name + " at " + r.transform.position.ToString("F1")
+                          + " bounds " + r.bounds.min.ToString("F1") + ".." + r.bounds.max.ToString("F1")
+                          + " parent " + (r.transform.parent != null ? r.transform.parent.name : "none"));
+            }
             Debug.Log("[ALEX] consist measured: " + vehicleRenderers.Length + " renderers, bounds "
                       + b.min.ToString("F1") + " .. " + b.max.ToString("F1") + ", centre " + b.center.ToString("F1"));
         }
