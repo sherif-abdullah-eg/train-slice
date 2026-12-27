@@ -91,7 +91,10 @@ public class MainMenu : MonoBehaviour
             SetPipeline(pipeline, "shadowCascadeCount", cascades);
             SetPipeline(pipeline, "msaaSampleCount", msaa);
             SetPipeline(pipeline, "renderScale", scale);
-            SetPipeline(pipeline, "supportsHDR", quality == 2);
+            // HDR stays on at every level: the ACES tonemapper needs it, and turning it off for
+            // LOW is what blew the whole frame out to white in the player while the editor, which
+            // kept HDR, looked right.
+            SetPipeline(pipeline, "supportsHDR", true);
         }
         else Debug.LogWarning("[MENU] no render pipeline asset to configure; quality is only partly applied");
 
