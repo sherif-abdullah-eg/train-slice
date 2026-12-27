@@ -43,3 +43,26 @@ archive the user sent, so the locomotive has no running gear yet.
 
 The user says hossam hassan is a friend of his, so permission to use the locomotive rests on the
 user's assertion, not on any document held here. Same basis as the coach.
+
+## Full inventory of the supplied asset archives
+
+`CREDITS-ASSETS.md` lists every asset in the archives the user supplied on 26 December 2026:
+850 entries with kuid, asset name, author and the licence line exactly as the asset's own
+`config.txt` carries it. 476 of them carry a licence line; 374 carry none at all. The file is
+generated from the configs, not written by hand, so it can be regenerated if more archives
+arrive. Where an asset is used in the scene, its row is still the record of its terms.
+
+## What is our own work
+
+- The Alexandria Masr station model (`Assets/Models/alexandria`): the trainshed, the seven
+  roads on the centrelines in his README, the platforms, the concourse building, the buffer
+  stops and the throat, all built to his written specification.
+- The track chunk (`Assets/Models/track/track_chunk.fbx`): rails and sleepers cut to a 4 m
+  module so the line can be laid along any alignment.
+- The layout, the stabling yard, the ballast, the terrain, the land cover, the camera work and
+  every script in `Assets/Scripts`, `Assets/Editor` and `scripts/`.
+- The line itself: the alignment sampling, the smoothing and the laying of the track on the
+  measured OSM path.
+
+The coach and the locomotive are not our work. Their meshes and textures come from the Trainz
+assets listed above; what this project adds is the import, the conversion and the placement.
