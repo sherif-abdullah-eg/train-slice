@@ -113,6 +113,9 @@ echo "== look: sky, post, lighting =="
   echo "look setup failed; tail:"; tail -40 "$LOG_DIR/look.log"; }
 grep -E "^\[LOOK\]" "$LOG_DIR/look.log" || true
 
+if [ -n "${SKIP_FRAMES:-}" ]; then
+  echo "== frames skipped (SKIP_FRAMES set): going straight to the APK =="
+else
 echo "== render frames =="
 if ! command -v xvfb-run >/dev/null 2>&1; then
   echo "installing xvfb and mesa software GL"
@@ -142,8 +145,10 @@ if [ -f "$LOG_DIR/scene.log" ]; then
   echo "scene-log lines: $(wc -l < renders/scene-log.txt)"
 fi
 
-if [ -n "${SKIP_APK:-}" ]; then
-  echo "== build apk skipped (SKIP_APK set) =="
+fi   # end of the frames block
+
+if [ "${SKIP_APK:-1}" = "1" ]; then
+  echo "== build apk skipped (SKIP_APK=1) =="
   echo "== done: frames only =="
   ls -l renders 2>/dev/null || true
   exit 0

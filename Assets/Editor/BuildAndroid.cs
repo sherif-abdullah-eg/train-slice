@@ -26,6 +26,7 @@ public static class BuildAndroid
             EnsureScene();
             ConfigurePlayer();
             ConfigureSigning();
+            ApplyIcon();
 
             Directory.CreateDirectory(OutputDir);
 
@@ -120,10 +121,25 @@ public static class BuildAndroid
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.Mono2x);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
+        PlayerSettings.Android.bundleVersionCode = 1;
+        EditorUserBuildSettings.buildAppBundle = false;   // an APK he can sideload, not a Play bundle
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
         Debug.Log("[BUILD] player configured: " + BundleId + " mono/ARMv7+ARM64, architectures=" + PlayerSettings.Android.targetArchitectures);
+    }
+
+    static void ApplyIcon()
+    {
+        const string IconPath = "Assets/Textures/AppIcon.png";
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+        if (tex == null)
+        {
+            Debug.LogWarning("[BUILD] no app icon at " + IconPath + "; Unity's default icon is used");
+            return;
+        }
+        PlayerSettings.SetIcons(NamedBuildTarget.Android, new[] { tex }, IconKind.Application);
+        Debug.Log("[BUILD] app icon set from " + IconPath + " (" + tex.width + "x" + tex.height + ")");
     }
 
     static void ConfigureSigning()

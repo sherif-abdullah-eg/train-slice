@@ -5,6 +5,15 @@ name: frames
 
 on:
   workflow_dispatch:
+    inputs:
+      apk:
+        description: "Also build an installable APK (android, debug-signed, ARMv7+ARM64)"
+        type: boolean
+        default: true
+      frames:
+        description: "Render the frame stills first (adds about ten minutes)"
+        type: boolean
+        default: false
   push:
     branches: [main, stock-contract]
 
@@ -44,7 +53,9 @@ jobs:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
-          SKIP_APK: "1"
+          # a push stays frames-only; a manual run builds the APK, and can skip the frames
+          SKIP_APK: ${{ (github.event_name == 'workflow_dispatch' && inputs.apk) && '0' || '1' }}
+          SKIP_FRAMES: ${{ (github.event_name == 'workflow_dispatch' && inputs.frames == false) && '1' || '' }}
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
             -v "$PWD":/work -w /work \
@@ -52,7 +63,7 @@ jobs:
             -e STATION_SCENE \
             -e STATION_CLIP \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
-            -e SKIP_APK \
+            -e SKIP_APK -e SKIP_FRAMES \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 
@@ -65,6 +76,15 @@ jobs:
           path: |
             renders/
             build-logs/
+          if-no-files-found: warn
+
+      - name: Upload the APK
+        continue-on-error: true
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrainSlice-apk
+          path: build/TrainSlice.apk
           if-no-files-found: warn
 
       - name: Publish rendered frames to the frames-ci branch
