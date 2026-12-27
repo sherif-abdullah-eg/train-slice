@@ -75,7 +75,7 @@ public class TrainDrive : MonoBehaviour
         }
         catch (System.Exception e)
         {
-            if (!reportedFault) { Debug.LogError("[DRIVE] update threw: " + e); reportedFault = true; }
+            if (!reportedFault) { Diag.Fault("drive", e); reportedFault = true; }
         }
     }
 

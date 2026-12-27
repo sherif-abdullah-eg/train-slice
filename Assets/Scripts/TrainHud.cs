@@ -109,7 +109,7 @@ public class TrainHud : MonoBehaviour
         }
         catch (System.Exception e)
         {
-            if (!reportedFault) { Debug.LogError("[HUD] OnGUI threw: " + e); reportedFault = true; }
+            if (!reportedFault) { Diag.Fault("hud", e); reportedFault = true; }
         }
     }
 
@@ -168,7 +168,13 @@ public class TrainHud : MonoBehaviour
                       + "  fps " + fps
                       + "  cam " + (cameras != null && cameras.HasCamera ? "ok" : "none")
                       + "  lev " + drive.lever.ToString("F2");
-        GUI.Label(new Rect(24f, VirtualHeight - 40f, 900f, 30f), line, style);
+        GUI.Label(new Rect(24f, VirtualHeight - 40f, 1500f, 30f), line, style);
+        if (!string.IsNullOrEmpty(Diag.Last))
+        {
+            var warn = new GUIStyle(style) { fontSize = 22 };
+            warn.normal.textColor = new Color(1f, 0.45f, 0.35f, 1f);
+            GUI.Label(new Rect(24f, VirtualHeight - 76f, 1500f, 30f), Diag.Last, warn);
+        }
     }
 
     static void Draw(Rect rect, Texture2D texture)

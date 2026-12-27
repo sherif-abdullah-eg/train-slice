@@ -198,6 +198,24 @@ public static class AlexandriaScene
             Debug.LogWarning("[ALEX] track had no materials; using a fallback so the rails render");
         }
 
+        // A null slot draws nothing, so a chunk whose manifest lookup failed would be invisible
+        // on the device. Fill any empty slot with steel before the chunks are placed.
+        if (materials != null && materials.Length > 0)
+        {
+            var steel = MaterialLibrary.Get("RailSteel");
+            if (steel == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader != null)
+                {
+                    steel = new Material(shader) { name = "track fallback steel" };
+                    steel.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.44f));
+                }
+            }
+            for (int i = 0; i < materials.Length; i++)
+                if (materials[i] == null && steel != null) materials[i] = steel;
+        }
+
         int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
         for (int i = 0; i < count; i++)
         {

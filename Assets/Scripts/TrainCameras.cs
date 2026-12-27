@@ -30,6 +30,18 @@ public class TrainCameras : MonoBehaviour
 
     void LateUpdate()
     {
+        try
+        {
+            Place();
+        }
+        catch (System.Exception e)
+        {
+            if (!reportedMissing) { Diag.Fault("cameras", e); reportedMissing = true; }
+        }
+    }
+
+    void Place()
+    {
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
         if (cam == null) cam = Camera.main;
         if (cam == null)
@@ -38,7 +50,7 @@ public class TrainCameras : MonoBehaviour
         }
         if (cam == null)
         {
-            if (!reportedMissing) { Debug.LogError("[CAM] no camera found to drive"); reportedMissing = true; }
+            if (!reportedMissing) { Diag.Note("cameras: no camera to drive"); reportedMissing = true; }
             return;
         }
         if (drive == null || drive.consist == null) return;
