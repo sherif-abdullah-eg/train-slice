@@ -1,6 +1,6 @@
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 // The front screen: play, settings, exit, over the game's own station instead of straight into
 // the cab. He asked for it after the reference frame he sent, so the shape is his: a title block,
@@ -81,16 +81,19 @@ public class MainMenu : MonoBehaviour
         QualitySettings.shadowDistance = shadowDistance;
         QualitySettings.antiAliasing = msaa;
 
-        var pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        // The pipeline asset is reached by reflection on purpose: naming the URP types here would
+        // tie this script to the render pipeline package at compile time, and the project adds URP
+        // after the scripts are first compiled, so that reference does not exist yet.
+        var pipeline = GraphicsSettings.currentRenderPipeline;
         if (pipeline != null)
         {
-            pipeline.shadowDistance = shadowDistance;
-            pipeline.shadowCascadeCount = cascades;
-            pipeline.msaaSampleCount = msaa;
-            pipeline.renderScale = scale;
-            pipeline.supportsHDR = quality == 2;
+            SetPipeline(pipeline, "shadowDistance", shadowDistance);
+            SetPipeline(pipeline, "shadowCascadeCount", cascades);
+            SetPipeline(pipeline, "msaaSampleCount", msaa);
+            SetPipeline(pipeline, "renderScale", scale);
+            SetPipeline(pipeline, "supportsHDR", quality == 2);
         }
-        else Debug.LogWarning("[MENU] no URP asset to configure; quality is only partly applied");
+        else Debug.LogWarning("[MENU] no render pipeline asset to configure; quality is only partly applied");
 
         int lights = 0;
         foreach (var light in FindObjectsOfType<Light>())
@@ -132,6 +135,17 @@ public class MainMenu : MonoBehaviour
         Debug.Log("[MENU] visual budget " + QualityNames[level] + ": fog " + RenderSettings.fog
                   + ", far plane " + (low ? 1500 : 4000) + ", glass renderers " + glass
                   + (low ? " switched off" : " on"));
+    }
+
+    static void SetPipeline(object pipeline, string name, object value)
+    {
+        var property = pipeline.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+        if (property == null || !property.CanWrite)
+        {
+            Debug.LogWarning("[MENU] pipeline has no " + name);
+            return;
+        }
+        property.SetValue(pipeline, value);
     }
 
     // Turning the station off is a measurement switch: if the frame rate jumps with the station
