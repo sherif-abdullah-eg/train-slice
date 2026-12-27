@@ -39,7 +39,7 @@ public class TrainDrive : MonoBehaviour
     Vector3 consistStart;
     bool ready;
 
-    void Start()
+    public void Start()
     {
         if (consist == null)
         {
@@ -77,6 +77,14 @@ public class TrainDrive : MonoBehaviour
         if (Input.GetKeyUp(KeyCode.Space)) hornPressed = false;
         if (Input.GetKeyDown(KeyCode.R)) CycleReverser();
         if (Input.GetKeyDown(KeyCode.C) && cameras != null) cameras.Cycle();
+    }
+
+    // Runs the drive for one step without a frame loop. The CI check uses this to prove the
+    // lever actually moves the train instead of only drawing a knob that moves.
+    public void Simulate(float dt)
+    {
+        Step(dt);
+        Apply();
     }
 
     void Step(float dt)

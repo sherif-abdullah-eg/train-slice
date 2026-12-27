@@ -108,6 +108,11 @@ grep -E "^\[SCENE\]|^\[ALEX\]|^\[LOCO\]" "$LOG_DIR/scene.log" || true
 mkdir -p renders
 grep -E "^\[SCENE\]|^\[ALEX\]|^\[LOCO\]|Exception|error CS|NullReference" "$LOG_DIR/scene.log" | tail -400 > renders/scene-log.txt || true
 
+echo "== check the controls drive the train =="
+"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod DriveCheck.Run -logFile "$LOG_DIR/drive.log" || {
+  echo "drive check failed; tail:"; tail -40 "$LOG_DIR/drive.log"; publish_failure "$LOG_DIR/drive.log" "drive check"; exit 8; }
+grep -E "^\[CHECK\]" "$LOG_DIR/drive.log" || true
+
 echo "== look: sky, post, lighting =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod LookSetup.Apply -logFile "$LOG_DIR/look.log" || {
   echo "look setup failed; tail:"; tail -40 "$LOG_DIR/look.log"; }
