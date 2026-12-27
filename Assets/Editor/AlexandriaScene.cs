@@ -75,8 +75,9 @@ public static class AlexandriaScene
             BuildGround(root.transform);
             BuildStation(root.transform);
             BuildTrackStub(root.transform);
-            PlaceTrain(root.transform);
-            BuildCamera();
+            var consist = PlaceTrain(root.transform);
+            var cameraGo = BuildCamera();
+            BuildDriver(root.transform, consist, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -198,7 +199,7 @@ public static class AlexandriaScene
                   + " m above the paving, so the platform is " + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
     }
 
-    static void PlaceTrain(Transform parent)
+    static GameObject PlaceTrain(Transform parent)
     {
         // The train he will drive: one locomotive and ten coaches, hanging off one Consist root at
         // fixed offsets, so nothing can stretch the couplings and the run mode moves the whole
@@ -224,9 +225,47 @@ public static class AlexandriaScene
         Debug.Log("[ALEX] consist: loco at z=0 facing +z, " + CoachCount + " coaches from z="
                   + CoachZ.ToString("F1") + " to " + (CoachZ + (CoachCount - 1) * CoachPitch).ToString("F1")
                   + ", tail " + tail.ToString("F1") + ", total length " + (11.445f - tail).ToString("F1") + " m");
+        return consist;
     }
 
-    static void BuildCamera()
+    // The controls and the sound, hung on one object so the scene has a single driver to look
+    // at. The train starts standing at the platform with the engine idling; nothing moves until
+    // the lever is pushed up.
+    static void BuildDriver(Transform parent, GameObject consist, GameObject cameraGo)
+    {
+        if (consist == null || cameraGo == null)
+        {
+            Debug.LogError("[ALEX] no consist or camera to drive");
+            return;
+        }
+        var driver = new GameObject("Driver");
+        driver.transform.SetParent(parent, false);
+
+        var drive = driver.AddComponent<TrainDrive>();
+        drive.consist = consist.transform;
+        drive.railTop = RailTop;
+        // The stub runs from z = 0 to z = 620; the consist starts at 270, so it has the station
+        // end behind it and about 330 m of line ahead of it.
+        drive.forwardLimit = TrackStubEnd - 270f - 16f;
+        drive.reverseLimit = -6f;
+
+        var cameras = driver.AddComponent<TrainCameras>();
+        cameras.drive = drive;
+        cameras.cam = cameraGo.GetComponent<Camera>();
+        cameras.view = 0;
+
+        var audio = driver.AddComponent<TrainAudio>();
+        audio.drive = drive;
+
+        var hud = driver.AddComponent<TrainHud>();
+        hud.drive = drive;
+        hud.cameras = cameras;
+
+        Debug.Log("[ALEX] driver built: lever centred, reverser forward, " + drive.forwardLimit.ToString("F0")
+                  + " m of line ahead, controls and sound attached");
+    }
+
+    static GameObject BuildCamera()
     {
         var camGo = new GameObject("Main Camera");
         camGo.tag = "MainCamera";
@@ -239,6 +278,8 @@ public static class AlexandriaScene
         // shed behind it: the train first, the station reading behind it.
         camGo.transform.position = new Vector3(-1.5f, 2.9f, 26f);
         camGo.transform.LookAt(new Vector3(RoadX, 2.3f, 95f));
+        camGo.AddComponent<AudioListener>();
+        return camGo;
     }
 
     static void Box(Transform parent, string name, Vector3 centre, Vector3 size, Material material)

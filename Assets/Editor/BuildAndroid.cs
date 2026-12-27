@@ -11,6 +11,9 @@ using UnityEngine;
 public static class BuildAndroid
 {
     const string ScenePath = "Assets/Scenes/Main.unity";
+    // The station scene is the game: if the scene builder has written it, that is what ships.
+    // Main.unity is only the proof-cube fallback for a project where nothing else was built.
+    const string GameScenePath = "Assets/Scenes/Alexandria.unity";
     const string OutputDir = "build";
     const string ApkPath = "build/TrainSlice.apk";
     const string BundleId = "com.instinct.trainslice";
@@ -32,7 +35,7 @@ public static class BuildAndroid
 
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
+                scenes = new[] { SceneToBuild() },
                 locationPathName = ApkPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
@@ -67,9 +70,21 @@ public static class BuildAndroid
         EditorApplication.Exit(exitCode);
     }
 
+    static string SceneToBuild()
+    {
+        if (File.Exists(GameScenePath)) return GameScenePath;
+        return ScenePath;
+    }
+
     static void EnsureScene()
     {
         Directory.CreateDirectory("Assets/Scenes");
+        if (File.Exists(GameScenePath))
+        {
+            Debug.Log("[BUILD] building the game scene " + GameScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(GameScenePath, true) };
+            return;
+        }
         if (File.Exists(ScenePath))
         {
             Debug.Log("[BUILD] keeping existing scene " + ScenePath);
@@ -119,6 +134,14 @@ public static class BuildAndroid
         PlayerSettings.companyName = "Instinct";
         PlayerSettings.bundleVersion = "0.1.0";
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.Mono2x);
+        // The controls sit along the bottom and the right edge, the way the mockup draws them,
+        // so the game runs in landscape and does not rotate under the player's thumb.
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.allowedAutorotateToPortrait = false;
+        PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+        PlayerSettings.allowedAutorotateToLandscapeRight = true;
+        PlayerSettings.Android.renderOutsideSafeArea = false;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
         PlayerSettings.Android.bundleVersionCode = 1;

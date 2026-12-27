@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Drives the train the player is sitting in.
+//
+// The lever is one control, the way a driver's controller is: pushed up it notches the engine
+// up through eight power steps, pulled down past the centre it applies the brake. The reverser
+// decides which way the power goes. Speed comes out of the notch the engine is sitting at, so
+// the sound, the wheels and the movement are all reading the same number instead of each
+// guessing at it.
+//
+// The consist is one rigid thing on the rails: every vehicle hangs off the Consist root at a
+// fixed offset, so moving the root moves the whole train and no coupling can stretch.
+public class TrainDrive : MonoBehaviour
+{
+    public Transform consist;
+    public float railTop = 0.257f;
+    public float forwardLimit = 330f;     // metres the consist centre may run out of the station
+    public float reverseLimit = -6f;
+
+    // One row per notch, 0 is the engine idling with no power on.
+    public float[] notchAccel = { 0f, 0.28f, 0.42f, 0.58f, 0.74f, 0.90f, 1.06f, 1.22f, 1.40f };
+    public float[] notchSpeed = { 0f, 2.4f, 3.8f, 5.4f, 7.2f, 9.2f, 11.6f, 14.4f, 18.0f };
+
+    public float brakeRate = 1.15f;
+    public float rollingResistance = 0.10f;
+
+    [Range(0f, 1f)] public float lever = 0.5f;   // 0 full brake, 0.5 neutral, 1 full power
+    public int reverser = 1;                     // +1 forward, -1 reverse
+    public int notch;
+    public float brake;
+    public float speed;                          // metres per second, signed
+    public float distance;                       // metres run from where the consist started
+    public bool hornPressed;
+
+    public TrainCameras cameras;
+
+    readonly List<RollingStockView> vehicles = new List<RollingStockView>();
+    Vector3 consistStart;
+    bool ready;
+
+    void Start()
+    {
+        if (consist == null)
+        {
+            var found = GameObject.Find("Consist");
+            if (found != null) consist = found.transform;
+        }
+        if (consist == null)
+        {
+            Debug.LogError("[DRIVE] no consist to drive");
+            enabled = false;
+            return;
+        }
+        consistStart = consist.position;
+        vehicles.AddRange(consist.GetComponentsInChildren<RollingStockView>(true));
+        ready = true;
+        ApplyLever(0.5f);
+        Debug.Log("[DRIVE] consist ready: " + vehicles.Count + " vehicles, start z=" + consistStart.z.ToString("F1"));
+    }
+
+    void Update()
+    {
+        if (!ready) return;
+        float dt = Mathf.Min(Time.deltaTime, 0.1f);
+        ReadKeys(dt);
+        Step(dt);
+        Apply();
+    }
+
+    void ReadKeys(float dt)
+    {
+        if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) lever += 0.75f * dt;
+        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) lever -= 0.75f * dt;
+        lever = Mathf.Clamp01(lever);
+        if (Input.GetKeyDown(KeyCode.Space)) hornPressed = true;
+        if (Input.GetKeyUp(KeyCode.Space)) hornPressed = false;
+        if (Input.GetKeyDown(KeyCode.R)) CycleReverser();
+        if (Input.GetKeyDown(KeyCode.C) && cameras != null) cameras.Cycle();
+    }
+
+    void Step(float dt)
+    {
+        notch = Mathf.RoundToInt(Mathf.Clamp01((lever - 0.5f) * 2f) * 8f);
+        brake = Mathf.Clamp01((0.5f - lever) * 2f);
+
+        if (brake > 0.01f)
+        {
+            speed = Mathf.MoveTowards(speed, 0f, (brakeRate * brake + rollingResistance) * dt);
+        }
+        else if (notch > 0)
+        {
+            float target = notchSpeed[Mathf.Clamp(notch, 0, notchSpeed.Length - 1)] * reverser;
+            // Pulling away, or pulling back after the lever was dropped: the notch sets the
+            // speed the engine will hold, not an instant jump to it.
+            float rate = notchAccel[Mathf.Clamp(notch, 0, notchAccel.Length - 1)];
+            if (Mathf.Abs(speed) < Mathf.Abs(target) || Mathf.Sign(speed) != Mathf.Sign(target))
+                speed = Mathf.MoveTowards(speed, target, rate * dt);
+            else
+                speed = Mathf.MoveTowards(speed, target, rate * 0.35f * dt);
+        }
+        else
+        {
+            speed = Mathf.MoveTowards(speed, 0f, rollingResistance * dt);
+        }
+
+        float delta = speed * dt;
+        distance += delta;
+        if (distance > forwardLimit) { distance = forwardLimit; speed = 0f; }
+        if (distance < reverseLimit) { distance = reverseLimit; speed = 0f; }
+
+        for (int i = 0; i < vehicles.Count; i++)
+            if (vehicles[i] != null) vehicles[i].Advance(delta);
+    }
+
+    void Apply()
+    {
+        consist.position = consistStart + Vector3.forward * distance;
+    }
+
+    // ---- what the controls talk to -------------------------------------------------------
+
+    public void SetLever(float value)
+    {
+        ApplyLever(value);
+    }
+
+    public void NudgeLever(float step)
+    {
+        ApplyLever(lever + step);
+    }
+
+    void ApplyLever(float value)
+    {
+        lever = Mathf.Clamp01(value);
+        notch = Mathf.RoundToInt(Mathf.Clamp01((lever - 0.5f) * 2f) * 8f);
+        brake = Mathf.Clamp01((0.5f - lever) * 2f);
+    }
+
+    public void CycleReverser()
+    {
+        reverser = reverser > 0 ? -1 : 1;
+        // A reverser is not a brake: the train has to be standing to change ends.
+        if (Mathf.Abs(speed) > 0.6f) speed = Mathf.MoveTowards(speed, 0f, 0.4f);
+    }
+
+    public void SetHorn(bool down)
+    {
+        hornPressed = down;
+    }
+
+    public float SpeedKmh { get { return Mathf.Abs(speed) * 3.6f; } }
+}

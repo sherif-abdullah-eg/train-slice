@@ -1,0 +1,147 @@
+using UnityEngine;
+
+// The controls he approved, drawn in the game and wired to the train.
+//
+// The layout is the one in the mockup: أمام and خلف at the top left, بوق and كاميرا as round
+// buttons at the bottom left, and one vertical lever down the right edge with قوة at the top
+// and فرملة at the bottom. Every label is a rendered sprite rather than text, because Unity's
+// built-in text cannot shape Arabic and would show the letters disconnected and backwards.
+//
+// Drawn with IMGUI on purpose: it needs no UI package, no canvas and no prefabs, so the scene
+// builder stays the only thing that has to know about it. Input is read in Update and the
+// drawing happens in OnGUI, so a single touch cannot fire a button twice through the several
+// GUI events a frame delivers.
+public class TrainHud : MonoBehaviour
+{
+    public TrainDrive drive;
+    public TrainCameras cameras;
+
+    const float VirtualWidth = 1600f;
+    const float VirtualHeight = 900f;
+
+    Texture2D forwardTex, reverseTex, hornTex, cameraTex, leverTex, knobTex;
+
+    // Where each control sits in the mockup's 1600 x 900 space, measured off the approved frame.
+    static readonly Rect ForwardRect = new Rect(48f, 40f, 148f, 72f);
+    static readonly Rect ReverseRect = new Rect(48f, 126f, 148f, 72f);
+    static readonly Rect HornRect = new Rect(88f, 700f, 128f, 128f);
+    static readonly Rect CameraRect = new Rect(244f, 706f, 116f, 116f);
+    static readonly Rect LeverRect = new Rect(1400f, 360f, 176f, 560f);
+
+    // Inside the lever sprite the slot runs from y 70 to y 478, and the knob is 76 px tall.
+    const float SlotTop = 70f;
+    const float SlotBottom = 478f;
+    const float KnobHeight = 76f;
+
+    bool draggingLever;
+    bool hornHeld;
+    bool lastHornHeld;
+
+    // Read once per frame in Update, drawn in OnGUI.
+    Vector2 pointer;
+    bool pressedThisFrame;
+    bool holding;
+
+    void Start()
+    {
+        if (drive == null) drive = FindObjectOfType<TrainDrive>();
+        if (cameras == null) cameras = FindObjectOfType<TrainCameras>();
+        forwardTex = Load("TrainUI/ui_forward");
+        reverseTex = Load("TrainUI/ui_reverse");
+        hornTex = Load("TrainUI/ui_horn");
+        cameraTex = Load("TrainUI/ui_camera");
+        leverTex = Load("TrainUI/ui_lever");
+        knobTex = Load("TrainUI/ui_knob");
+        Debug.Log("[HUD] controls loaded: forward=" + (forwardTex != null) + " reverse=" + (reverseTex != null)
+                  + " horn=" + (hornTex != null) + " camera=" + (cameraTex != null)
+                  + " lever=" + (leverTex != null) + " knob=" + (knobTex != null));
+    }
+
+    static Texture2D Load(string path)
+    {
+        var texture = Resources.Load<Texture2D>(path);
+        if (texture == null) Debug.LogError("[HUD] missing sprite Resources/" + path);
+        return texture;
+    }
+
+    void Update()
+    {
+        if (drive == null) return;
+        float scale = Screen.height / VirtualHeight;
+        float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
+        var mouse = Input.mousePosition;
+        pointer = new Vector2((mouse.x - offsetX) / scale, (Screen.height - mouse.y) / scale);
+        pressedThisFrame = Input.GetMouseButtonDown(0);
+        holding = Input.GetMouseButton(0);
+
+        if (pressedThisFrame)
+        {
+            if (HornRect.Contains(pointer)) hornHeld = true;
+            if (ForwardRect.Contains(pointer) && drive.reverser < 0) drive.CycleReverser();
+            if (ReverseRect.Contains(pointer) && drive.reverser > 0) drive.CycleReverser();
+            if (CameraRect.Contains(pointer) && cameras != null) cameras.Cycle();
+            var slot = new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop);
+            if (slot.Contains(pointer)) draggingLever = true;
+        }
+        if (!holding)
+        {
+            hornHeld = false;
+            draggingLever = false;
+        }
+        if (draggingLever)
+        {
+            float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, pointer.y);
+            drive.SetLever(t);
+        }
+        if (hornHeld != lastHornHeld)
+        {
+            drive.SetHorn(hornHeld);
+            lastHornHeld = hornHeld;
+        }
+    }
+
+    void OnGUI()
+    {
+        if (drive == null) return;
+        float scale = Screen.height / VirtualHeight;
+        float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
+        var previous = GUI.matrix;
+        GUI.matrix = Matrix4x4.TRS(new Vector3(offsetX, 0f, 0f), Quaternion.identity, new Vector3(scale, scale, 1f));
+
+        Draw(ForwardRect, forwardTex);
+        Draw(ReverseRect, reverseTex);
+        Draw(HornRect, hornTex);
+        Draw(CameraRect, cameraTex);
+        DrawLever();
+        DrawSpeed();
+
+        GUI.matrix = previous;
+    }
+
+    void DrawLever()
+    {
+        if (leverTex != null) GUI.DrawTexture(LeverRect, leverTex, ScaleMode.StretchToFill, true);
+        float knobCentreY = Mathf.Lerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, drive.lever);
+        var knob = new Rect(LeverRect.x + 46f, knobCentreY - KnobHeight * 0.5f, 84f, KnobHeight);
+        if (knobTex != null) GUI.DrawTexture(knob, knobTex, ScaleMode.StretchToFill, true);
+    }
+
+    void DrawSpeed()
+    {
+        var plate = new Rect(LeverRect.x - 10f, LeverRect.y - 74f, 158f, 52f);
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 30,
+            fontStyle = FontStyle.Bold,
+        };
+        style.normal.textColor = new Color(1f, 0.77f, 0.25f, 0.95f);
+        GUI.Label(plate, Mathf.RoundToInt(drive.SpeedKmh) + " km/h", style);
+    }
+
+    static void Draw(Rect rect, Texture2D texture)
+    {
+        if (texture != null) GUI.DrawTexture(rect, texture, ScaleMode.StretchToFill, true);
+        else GUI.Box(rect, GUIContent.none);
+    }
+}
