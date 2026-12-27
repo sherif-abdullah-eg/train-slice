@@ -147,6 +147,30 @@ public static class UserLoco
     // A material name as Unity imported it and as the Trainz config spells it are the same
     // name with different separators: '*4mstandard.pm*5fdda633*rails*m.onetex' arrives as
     // '_4mstandard.pm_5fdda633_rails_m.onetex'. Compare them with the separators flattened.
+    // A named surface for a slot that has no texture, so nothing ships white. The names come
+    // from the model itself: glass and windows go dark, running gear goes near black, a person's
+    // clothes get a cloth colour, and anything unnamed gets a neutral grey rather than white.
+    static Material PlainSurface(string name, string label, Shader shader)
+    {
+        string n = (name ?? "").ToLowerInvariant();
+        Color tint = new Color(0.42f, 0.43f, 0.45f);
+        float smoothness = 0.3f;
+        if (n.Contains("glass") || n.Contains("window") || n.Contains("windscreen")) { tint = new Color(0.06f, 0.09f, 0.13f); smoothness = 0.85f; }
+        else if (n.Contains("wheel") || n.Contains("bogie") || n.Contains("chassis") || n.Contains("underframe")) { tint = new Color(0.09f, 0.09f, 0.10f); smoothness = 0.25f; }
+        else if (n.Contains("roof")) { tint = new Color(0.30f, 0.31f, 0.33f); smoothness = 0.2f; }
+        else if (n.Contains("overall") || n.Contains("shirt") || n.Contains("trouser")) { tint = new Color(0.19f, 0.21f, 0.28f); smoothness = 0.2f; }
+        else if (n.Contains("skin")) { tint = new Color(0.72f, 0.55f, 0.44f); smoothness = 0.3f; }
+        else if (n.Contains("front") || n.Contains("back")) { tint = new Color(0.33f, 0.34f, 0.36f); smoothness = 0.3f; }
+        else if (n.Contains("color_009") || n.Contains("color_008")) { tint = new Color(0.22f, 0.28f, 0.38f); smoothness = 0.4f; }
+
+        var material = new Material(shader) { name = label + " plain " + (string.IsNullOrEmpty(name) ? "unnamed" : name) };
+        material.SetColor("_BaseColor", tint);
+        material.SetFloat("_Smoothness", smoothness);
+        material.SetFloat("_Metallic", 0.05f);
+        Debug.Log("[LOCO] " + label + " slot with no texture painted plain: " + (string.IsNullOrEmpty(name) ? "unnamed" : name) + " -> " + tint);
+        return material;
+    }
+
     static string NormalizeName(string name)
     {
         if (string.IsNullOrEmpty(name)) return "";
@@ -172,6 +196,7 @@ public static class UserLoco
 
         var built = new Dictionary<string, Material>();
         var missing = new List<string>();
+        var unbound = new List<int>();
         int slots = 0, textured = 0;
         foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
         {
@@ -181,7 +206,7 @@ public static class UserLoco
                 var source = materials[i];
                 if (source == null) continue;
                 slots++;
-                if (!map.TryGetValue(NormalizeName(source.name), out string file)) { missing.Add(source.name); continue; }
+                if (!map.TryGetValue(NormalizeName(source.name), out string file)) { missing.Add(source.name); unbound.Add(i); continue; }
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/textures/" + file);
                 if (texture == null) continue;
                 if (!built.TryGetValue(source.name, out Material material))
@@ -196,6 +221,20 @@ public static class UserLoco
                 materials[i] = material;
                 textured++;
             }
+
+            // A slot with no texture in the manifest used to keep whatever the importer gave it,
+            // which is plain white: that is the white he sees across most of the model. Every
+            // unbound slot gets a plain plausible surface instead, chosen from its own name.
+            for (int i = 0; i < unbound.Count; i++)
+            {
+                int slot = unbound[i];
+                if (slot < materials.Length)
+                {
+                    var source = materials[slot];
+                    materials[slot] = PlainSurface(source != null ? source.name : "", label, shader);
+                }
+            }
+            unbound.Clear();
             renderer.sharedMaterials = materials;
         }
 

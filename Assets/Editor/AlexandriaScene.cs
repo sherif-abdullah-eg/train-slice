@@ -67,7 +67,7 @@ public static class AlexandriaScene
             light.type = LightType.Directional;
             light.intensity = 1.15f;
             light.color = new Color(1f, 0.96f, 0.88f);
-            light.shadows = LightShadows.Soft;
+            light.shadows = LightShadows.Hard;   // soft shadows over a 600 m model stall a phone
             sun.transform.rotation = Quaternion.Euler(42f, 140f, 0f);
 
             var root = new GameObject("Alexandria Masr");
@@ -246,6 +246,23 @@ public static class AlexandriaScene
                   + " m above the paving, so the platform is " + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
     }
 
+    // The vehicle origins in these models are not at the wheel tread, so dropping the model at
+    // the rail head left the wheels in the air above the platform. Measure the model instead:
+    // its lowest point is the wheel contact, and that is what stands on the rail head.
+    static void SeatOnRail(GameObject vehicle)
+    {
+        if (vehicle == null) return;
+        var renderers = vehicle.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return;
+        var bounds = renderers[0].bounds;
+        foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+        float lift = RailTop - bounds.min.y;
+        vehicle.transform.position += new Vector3(0f, lift, 0f);
+        Debug.Log("[ALEX] " + vehicle.name + " seated on the rail head: lowest point was y=" + bounds.min.y.ToString("F3")
+                  + ", lifted " + lift.ToString("F3") + " m, wheel contact now y=" + RailTop.ToString("F3")
+                  + " (platform top y=" + PlatformTop.ToString("F2") + ")");
+    }
+
     static GameObject PlaceTrain(Transform parent)
     {
         // The train he will drive: one locomotive and ten coaches, hanging off one Consist root at
@@ -259,6 +276,7 @@ public static class AlexandriaScene
         var loco = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/ge/user_ge.fbx", "ge_materials.json", "loco",
             "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, 0f), 180f);
         if (loco != null) loco.transform.localPosition = new Vector3(0f, 0f, LocoZ);
+        SeatOnRail(loco);
 
         for (int i = 0; i < CoachCount; i++)
         {
@@ -266,6 +284,7 @@ public static class AlexandriaScene
             var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
                 "Egyptian coach " + (i + 1), 25.88f, new Vector3(RoadX, RailTop, z), 0f);
             if (coach != null) coach.transform.localPosition = new Vector3(0f, 0f, z);
+            SeatOnRail(coach);
         }
 
         float tail = CoachZ + (CoachCount - 1) * CoachPitch - 25.88f / 2f;
