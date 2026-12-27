@@ -140,15 +140,16 @@ public class MainMenu : MonoBehaviour
     {
         var label = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold };
         label.normal.textColor = new Color(1f, 1f, 1f, 0.95f);
-        GUI.Label(new Rect(64f, 300f, 500f, 40f), "GRAPHICS", label);
+        // Clear of the name block above it: the first layout put GRAPHICS on top of the subtitle.
+        GUI.Label(new Rect(64f, 372f, 500f, 40f), "GRAPHICS", label);
 
-        if (SmallButton(new Rect(64f, 352f, 470f, 84f), QualityNames[quality] + "  >"))
+        if (SmallButton(new Rect(64f, 424f, 470f, 84f), QualityNames[quality] + "  >"))
             ApplyQuality((quality + 1) % 3);
 
-        if (SmallButton(new Rect(64f, 452f, 470f, 84f), soundOn ? "SOUND  ON" : "SOUND  OFF"))
+        if (SmallButton(new Rect(64f, 524f, 470f, 84f), soundOn ? "SOUND  ON" : "SOUND  OFF"))
             ApplySound(!soundOn);
 
-        if (SmallButton(new Rect(64f, 600f, 470f, 84f), "BACK")) Show(Screen.Menu);
+        if (SmallButton(new Rect(64f, 672f, 470f, 84f), "BACK")) Show(Screen.Menu);
     }
 
     void Quit()
