@@ -51,7 +51,7 @@ public static class PlayShot
         if (ticks == 40)
         {
             Debug.Log("[PLAY] menu up, capturing");
-            ScreenCapture.CaptureScreenshot("renders/play_menu.png");
+            Capture("play_menu");
         }
         if (ticks == 90)
         {
@@ -61,7 +61,7 @@ public static class PlayShot
         }
         if (ticks == 180)
         {
-            ScreenCapture.CaptureScreenshot("renders/play_platform.png");
+            Capture("play_platform");
             Debug.Log("[PLAY] captured the platform view");
         }
         if (ticks == 190)
@@ -71,11 +71,54 @@ public static class PlayShot
         }
         if (ticks == 240)
         {
-            ScreenCapture.CaptureScreenshot("renders/play_coach.png");
+            Capture("play_coach");
             Debug.Log("[PLAY] captured the coach view");
         }
         if (ticks == 300) Finish(0);
         if (ticks > 4000) Finish(1);
+    }
+
+    // ScreenCapture writes nothing in batch mode, so the frame is taken the way the still
+    // renderer takes its own: the game camera renders into a texture and the file is written
+    // here. The screen capture is tried as well, because that one would carry the HUD strip with
+    // the frame times on it.
+    static void Capture(string name)
+    {
+        var cam = Camera.main;
+        if (cam == null) { Debug.LogError("[PLAY] no camera to capture with"); return; }
+
+        const int width = 1280;
+        const int height = 720;
+        var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+        rt.Create();
+        var previous = cam.targetTexture;
+        cam.targetTexture = rt;
+        cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+        tex.Apply();
+        RenderTexture.active = null;
+        cam.targetTexture = previous;
+        File.WriteAllBytes("renders/" + name + ".png", tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        Object.DestroyImmediate(rt);
+        Debug.Log("[PLAY] wrote renders/" + name + ".png from the game camera");
+
+        try
+        {
+            var screen = ScreenCapture.CaptureScreenshotAsTexture();
+            if (screen != null)
+            {
+                File.WriteAllBytes("renders/" + name + "_screen.png", screen.EncodeToPNG());
+                Object.DestroyImmediate(screen);
+                Debug.Log("[PLAY] wrote renders/" + name + "_screen.png with the HUD on it");
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[PLAY] screen capture unavailable: " + e.Message);
+        }
     }
 
     static void Finish(int code)
