@@ -178,6 +178,26 @@ public static class AlexandriaScene
         var materials = templateRenderer != null ? templateRenderer.sharedMaterials : null;
         UnityEngine.Object.DestroyImmediate(template);
 
+        // A chunk with no material renders as nothing at all on the device, which is how the
+        // track disappeared from his phone while the editor frame still showed it. If the
+        // manifest gave us no usable materials, fall back to plain steel and concrete so the
+        // rails are always there.
+        if (materials == null || materials.Length == 0)
+        {
+            var fallback = MaterialLibrary.Get("RailSteel");
+            if (fallback == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader != null)
+                {
+                    fallback = new Material(shader) { name = "track fallback steel" };
+                    fallback.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.44f));
+                }
+            }
+            if (fallback != null) materials = new[] { fallback, fallback };
+            Debug.LogWarning("[ALEX] track had no materials; using a fallback so the rails render");
+        }
+
         int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
         for (int i = 0; i < count; i++)
         {
@@ -193,6 +213,8 @@ public static class AlexandriaScene
             }
         }
 
+        Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + (materials != null ? materials.Length : 0)
+                  + ", first chunk at y=" + RailTop.ToString("F3"));
         Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": his AB Track 1435 mm 3 chunk, "
                   + count + " of them at " + TrackChunkLength.ToString("F0") + " m, from z=0 to z="
                   + (count * TrackChunkLength).ToString("F0") + ", rail head " + RailTop.ToString("F3")

@@ -59,13 +59,24 @@ public class TrainDrive : MonoBehaviour
         Debug.Log("[DRIVE] consist ready: " + vehicles.Count + " vehicles, start z=" + consistStart.z.ToString("F1"));
     }
 
+    bool reportedFault;
+
     void Update()
     {
         if (!ready) return;
-        float dt = Mathf.Min(Time.deltaTime, 0.1f);
-        ReadKeys(dt);
-        Step(dt);
-        Apply();
+        // One exception must not stop the train: without this, a single fault in any frame
+        // freezes the drive loop and the game looks dead from then on.
+        try
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            ReadKeys(dt);
+            Step(dt);
+            Apply();
+        }
+        catch (System.Exception e)
+        {
+            if (!reportedFault) { Debug.LogError("[DRIVE] update threw: " + e); reportedFault = true; }
+        }
     }
 
     void ReadKeys(float dt)

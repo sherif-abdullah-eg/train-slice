@@ -103,6 +103,20 @@ public class TrainHud : MonoBehaviour
     void OnGUI()
     {
         if (drive == null) return;
+        try
+        {
+            DrawHud();
+        }
+        catch (System.Exception e)
+        {
+            if (!reportedFault) { Debug.LogError("[HUD] OnGUI threw: " + e); reportedFault = true; }
+        }
+    }
+
+    bool reportedFault;
+
+    void DrawHud()
+    {
         float scale = Screen.height / VirtualHeight;
         float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
         var previous = GUI.matrix;
@@ -114,6 +128,7 @@ public class TrainHud : MonoBehaviour
         Draw(CameraRect, cameraTex);
         DrawLever();
         DrawSpeed();
+        DrawDiagnostics();
 
         GUI.matrix = previous;
     }
@@ -137,6 +152,23 @@ public class TrainHud : MonoBehaviour
         };
         style.normal.textColor = new Color(1f, 0.77f, 0.25f, 0.95f);
         GUI.Label(plate, Mathf.RoundToInt(drive.SpeedKmh) + " km/h", style);
+    }
+
+    // A line of plain latin text, so a screenshot from the phone says which part is alive: the
+    // speed the drive thinks it has, the notch, which camera view is selected, the frame rate,
+    // and whether the camera rig found its camera. Arabic is not used here on purpose: this has
+    // to render even if everything else is broken.
+    void DrawDiagnostics()
+    {
+        var style = new GUIStyle(GUI.skin.label) { fontSize = 20 };
+        style.normal.textColor = new Color(1f, 1f, 1f, 0.85f);
+        int fps = Time.frameCount > 0 ? Mathf.RoundToInt(1f / Mathf.Max(0.0001f, Time.smoothDeltaTime)) : 0;
+        string line = "spd " + drive.SpeedKmh.ToString("F0") + "  n " + drive.notch
+                      + "  view " + (cameras != null ? cameras.view : -1)
+                      + "  fps " + fps
+                      + "  cam " + (cameras != null && cameras.HasCamera ? "ok" : "none")
+                      + "  lev " + drive.lever.ToString("F2");
+        GUI.Label(new Rect(24f, VirtualHeight - 40f, 900f, 30f), line, style);
     }
 
     static void Draw(Rect rect, Texture2D texture)

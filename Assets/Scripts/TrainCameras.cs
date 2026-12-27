@@ -11,6 +11,7 @@ public class TrainCameras : MonoBehaviour
     public int view;
 
     static readonly string[] Names = { "platform", "cab", "behind" };
+    bool reportedMissing;
 
     void Start()
     {
@@ -18,6 +19,8 @@ public class TrainCameras : MonoBehaviour
         if (cam == null) cam = Camera.main;
         if (cam == null) Debug.LogWarning("[CAM] no main camera for the train views");
     }
+
+    public bool HasCamera { get { return cam != null; } }
 
     public void Cycle()
     {
@@ -27,7 +30,18 @@ public class TrainCameras : MonoBehaviour
 
     void LateUpdate()
     {
-        if (drive == null || drive.consist == null || cam == null) return;
+        if (drive == null) drive = FindObjectOfType<TrainDrive>();
+        if (cam == null) cam = Camera.main;
+        if (cam == null)
+        {
+            foreach (var c in FindObjectsOfType<Camera>()) { cam = c; break; }
+        }
+        if (cam == null)
+        {
+            if (!reportedMissing) { Debug.LogError("[CAM] no camera found to drive"); reportedMissing = true; }
+            return;
+        }
+        if (drive == null || drive.consist == null) return;
         Vector3 centre = drive.consist.position;
         float dir = drive.reverser >= 0 ? 1f : -1f;
 
