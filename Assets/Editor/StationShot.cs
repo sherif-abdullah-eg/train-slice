@@ -42,16 +42,14 @@ public static class StationShot
             Vector3 c = consist != null ? consist.transform.position : Vector3.zero;
             Debug.Log("[SHOT] consist at " + c.ToString("F1") + ", camera " + rig.name);
 
+            // The three views the camera button cycles, plus the same platform view pulled back,
+            // chosen from Blender previews rather than guessed.
             var views = new[]
             {
-                // the game's own platform view, so this also tests that view
-                new object[] { "platform", c + new Vector3(34f, 7.5f, -16f), c + Vector3.up * 1.5f },
-                // closer in, on the platform beside the train
-                new object[] { "platform_close", c + new Vector3(15f, 3.4f, -30f), c + Vector3.up * 2f },
-                // over the driver's shoulder, out of the cab
-                new object[] { "cab", c + new Vector3(0f, 3.9f, 9f), c + new Vector3(0f, 2.4f, 70f) },
-                // following behind the tail
-                new object[] { "behind", c + new Vector3(-6f, 12f, -140f), c + Vector3.up * 2f },
+                new object[] { "platform", c + new Vector3(8.25f, 2.6f, 42f), c + new Vector3(0f, 2.0f, -30f) },
+                new object[] { "cab", c + new Vector3(0f, 3.9f, 9f), c + new Vector3(0f, 2.2f, 70f) },
+                new object[] { "behind", c + new Vector3(-4f, 11f, -150f), c + Vector3.up * 2.5f },
+                new object[] { "platform_wide", c + new Vector3(14f, 6f, 70f), c + new Vector3(0f, 2.5f, -20f) },
             };
 
             Directory.CreateDirectory("renders");

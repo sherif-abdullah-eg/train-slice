@@ -29,29 +29,31 @@ public class TrainCameras : MonoBehaviour
     {
         if (drive == null || drive.consist == null || cam == null) return;
         Vector3 centre = drive.consist.position;
-        float yaw = drive.reverser >= 0 ? 0f : 180f;
+        float dir = drive.reverser >= 0 ? 1f : -1f;
 
         switch (view)
         {
             case 1: // over the driver's shoulder, looking down the line
             {
-                Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                cam.transform.position = centre + forward * 9.0f + Vector3.up * 3.9f;
-                cam.transform.rotation = Quaternion.LookRotation(forward + Vector3.down * 0.04f, Vector3.up);
+                cam.transform.position = centre + new Vector3(0f, 3.9f, 9f * dir);
+                cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.03f, dir), Vector3.up);
                 break;
             }
             case 2: // behind the tail, following
             {
-                Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                cam.transform.position = centre - forward * 150f + Vector3.up * 26f;
-                cam.transform.rotation = Quaternion.LookRotation((centre + Vector3.up * 2f) - cam.transform.position, Vector3.up);
+                var from = centre + new Vector3(-4f, 11f, -150f * dir);
+                cam.transform.position = from;
+                cam.transform.rotation = Quaternion.LookRotation((centre + Vector3.up * 2.5f) - from, Vector3.up);
                 break;
             }
-            default: // standing on the platform, train first, station behind it
+            default: // standing on the platform beside the train, looking along it
             {
-                Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
-                cam.transform.position = centre + side * 34f + Vector3.up * 7.5f - Vector3.forward * 16f;
-                cam.transform.rotation = Quaternion.LookRotation((centre + Vector3.up * 1.5f) - cam.transform.position, Vector3.up);
+                // Chosen from Blender previews: on the platform at x = 14.5, eye height, a little
+                // ahead of the locomotive looking back down the train under the shed.
+                var from = centre + new Vector3(8.25f, 2.6f, 42f * dir);
+                var at = centre + new Vector3(0f, 2.0f, -30f * dir);
+                cam.transform.position = from;
+                cam.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
                 break;
             }
         }
