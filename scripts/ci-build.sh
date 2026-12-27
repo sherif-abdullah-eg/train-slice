@@ -129,7 +129,9 @@ grep -E "^\[RENDER\]" "$LOG_DIR/render.log" || true
 mkdir -p renders
 # the render log always travels with the frames, so a failed capture answers its own questions
 if [ -f "$LOG_DIR/render.log" ]; then
-  { grep -E "^\[RENDER\]|Exception|uncaught|Aborted|Killed|EPIPE|OutOfMemory" "$LOG_DIR/render.log" | tail -60; } > renders/render-log.txt || true
+  { grep -E "^\[RENDER\]|^\[CLIP\]|Exception|uncaught|Aborted|Killed|EPIPE|OutOfMemory" "$LOG_DIR/render.log" | tail -80; } > renders/render-log.txt || true
+  echo "--- raw tail of render.log ---" >> renders/render-log.txt
+  tail -40 "$LOG_DIR/render.log" >> renders/render-log.txt || true
   tail -25 "$LOG_DIR/render.log" >> renders/render-log.txt || true
 fi
 if [ -d "$PROJECT/renders" ]; then mkdir -p renders && cp "$PROJECT"/renders/* renders/ 2>/dev/null; ls -l renders || true; fi
