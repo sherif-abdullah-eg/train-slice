@@ -13,6 +13,12 @@ public class TrainCameras : MonoBehaviour
     static readonly string[] Names = { "platform", "cab", "behind", "coach" };
     bool reportedMissing;
 
+    // Free look: a drag orbits the camera around the train from wherever the last view left it,
+    // which is what he meant by the camera turning. The button still snaps between the four views.
+    bool freeLook;
+    bool dragging;
+    float yaw, pitch, distance = 34f;
+
     void Start()
     {
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
@@ -27,7 +33,74 @@ public class TrainCameras : MonoBehaviour
     public void Cycle()
     {
         view = (view + 1) % Names.Length;
+        freeLook = false;          // the view preset takes over until the next drag
         Debug.Log("[CAM] view " + Names[view]);
+    }
+
+    Vector3 Focus(Vector3 centre) { return centre + Vector3.up * 2.2f; }
+
+    void Update()
+    {
+        if (MainMenu.Blocking) return;
+        if (drive == null) drive = FindObjectOfType<TrainDrive>();
+        if (drive == null || drive.consist == null || cam == null) return;
+        var centre = drive.consist.position;
+
+        // Pinch: two fingers change the distance. Cheap here because it only reads touches.
+        if (Input.touchCount == 2)
+        {
+            var a = Input.GetTouch(0);
+            var b = Input.GetTouch(1);
+            float now = (a.position - b.position).magnitude;
+            if (lastPinch > 0f)
+            {
+                distance = Mathf.Clamp(distance - (now - lastPinch) * 0.06f, 10f, 70f);
+                freeLook = true;
+            }
+            lastPinch = now;
+            return;
+        }
+        lastPinch = 0f;
+
+        // A touch that starts on a HUD control belongs to that control, not to the camera.
+        if (Input.GetMouseButtonDown(0) && !TrainHud.PointerCaptured)
+        {
+            dragging = true;
+            AdoptCurrentPose(centre);
+        }
+        if (Input.GetMouseButtonUp(0)) dragging = false;
+
+        if (dragging)
+        {
+            float dx = Input.GetAxis("Mouse X");
+            float dy = Input.GetAxis("Mouse Y");
+            if (Mathf.Abs(dx) + Mathf.Abs(dy) > 0.0005f)
+            {
+                yaw += dx * 4.0f;
+                pitch = Mathf.Clamp(pitch - dy * 3.0f, 4f, 78f);
+                freeLook = true;
+            }
+        }
+
+        float wheel = Input.GetAxis("Mouse ScrollWheel");
+        if (Mathf.Abs(wheel) > 0.001f)
+        {
+            distance = Mathf.Clamp(distance - wheel * 25f, 10f, 70f);
+            freeLook = true;
+        }
+    }
+
+    float lastPinch;
+
+    // Start the orbit from where the camera already stands, so a drag takes over from the view
+    // the button left instead of jumping.
+    void AdoptCurrentPose(Vector3 centre)
+    {
+        if (cam == null) return;
+        var rel = cam.transform.position - Focus(centre);
+        distance = Mathf.Clamp(rel.magnitude, 10f, 70f);
+        pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(rel.y / Mathf.Max(0.01f, rel.magnitude), -1f, 1f)) * Mathf.Rad2Deg, 4f, 78f);
+        yaw = Mathf.Atan2(-rel.x, -rel.z) * Mathf.Rad2Deg;
     }
 
     void LateUpdate()
@@ -60,6 +133,17 @@ public class TrainCameras : MonoBehaviour
         if (drive == null || drive.consist == null) return;
         Vector3 centre = drive.consist.position;
         float dir = drive.reverser >= 0 ? 1f : -1f;
+
+        if (freeLook)
+        {
+            var focus = Focus(centre);
+            var rotation = Quaternion.Euler(pitch, yaw, 0f);
+            var position = focus + rotation * new Vector3(0f, 0f, -distance);
+            position.y = Mathf.Max(position.y, 1.2f);      // never under the ground
+            cam.transform.position = position;
+            cam.transform.rotation = Quaternion.LookRotation(focus - position, Vector3.up);
+            return;
+        }
 
         switch (view)
         {

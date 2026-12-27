@@ -37,6 +37,10 @@ public class TrainHud : MonoBehaviour
     bool hornHeld;
     bool lastHornHeld;
 
+    // True while a touch that began on a control is still down: the camera leaves it alone.
+    public static bool PointerCaptured;
+    bool startedOnControl;
+
     // Read once per frame in Update, drawn in OnGUI.
     Vector2 pointer;
     bool pressedThisFrame;
@@ -67,7 +71,7 @@ public class TrainHud : MonoBehaviour
     void Update()
     {
         if (drive == null) return;
-        if (MainMenu.Blocking) return;
+        if (MainMenu.Blocking) { PointerCaptured = false; startedOnControl = false; return; }
         float scale = Screen.height / VirtualHeight;
         float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
         var mouse = Input.mousePosition;
@@ -77,6 +81,9 @@ public class TrainHud : MonoBehaviour
 
         if (pressedThisFrame)
         {
+            startedOnControl = HornRect.Contains(pointer) || ForwardRect.Contains(pointer)
+                || ReverseRect.Contains(pointer) || CameraRect.Contains(pointer)
+                || new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop).Contains(pointer);
             if (HornRect.Contains(pointer)) hornHeld = true;
             if (ForwardRect.Contains(pointer) && drive.reverser < 0) drive.CycleReverser();
             if (ReverseRect.Contains(pointer) && drive.reverser > 0) drive.CycleReverser();
@@ -88,7 +95,9 @@ public class TrainHud : MonoBehaviour
         {
             hornHeld = false;
             draggingLever = false;
+            startedOnControl = false;
         }
+        PointerCaptured = startedOnControl && holding;
         if (draggingLever)
         {
             float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, pointer.y);
@@ -104,7 +113,7 @@ public class TrainHud : MonoBehaviour
     void OnGUI()
     {
         if (drive == null) return;
-        if (MainMenu.Blocking) return;
+        if (MainMenu.Blocking) { PointerCaptured = false; startedOnControl = false; return; }
         try
         {
             DrawHud();
