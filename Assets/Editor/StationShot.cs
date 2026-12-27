@@ -38,7 +38,8 @@ public static class StationShot
                 return;
             }
 
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
+            // Same anti-aliasing the player asks for, so the frame matches what he will see.
+            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             rt.Create();
             var previous = cam.targetTexture;
             cam.targetTexture = rt;

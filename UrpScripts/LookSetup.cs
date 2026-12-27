@@ -151,6 +151,21 @@ public static class LookSetup
         volume.isGlobal = true;
         volume.priority = 1f;
         volume.profile = profile;
+
+        // A URP camera does not run post processing unless it is asked to, and without the
+        // tonemapper the HDR frame clips to white: that is what made the proof frame blow out.
+        int cams = 0;
+        foreach (var cam in Object.FindObjectsOfType<Camera>())
+        {
+            var data = cam.GetComponent<UniversalAdditionalCameraData>();
+            if (data == null) data = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+            cams++;
+            Debug.Log("[LOOK] post processing on " + cam.name + ": tonemapping ACES, SMAA");
+        }
+        if (cams == 0) Debug.LogWarning("[LOOK] no camera to turn post processing on");
     }
 
     static void AddReflectionProbe()
