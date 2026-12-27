@@ -20,8 +20,10 @@ public class TrainAudio : MonoBehaviour
 {
     public TrainDrive drive;
     public float railLengthMetres = 25f;
-    public float engineVolume = 0.62f;
-    public float rollingVolume = 0.34f;
+    // He hears the engine and not the coach. The coach bed was a third of the engine's volume
+    // and sank to almost nothing at low speed, so the engine sat on top of it.
+    public float engineVolume = 0.45f;
+    public float rollingVolume = 0.85f;
 
     AudioSource engine;
     AudioSource transition;
@@ -58,6 +60,10 @@ public class TrainAudio : MonoBehaviour
 
         AudioClip joint = Resources.Load<AudioClip>("TrainAudio/joint");
         if (joint != null) joints.clip = joint;
+        if (joints.clip == null && rolling.clip != null) joints.clip = rolling.clip;
+        Debug.Log("[SOUND] coach bed " + (rolling.clip != null ? rolling.clip.name : "MISSING")
+                  + " at volume " + rollingVolume.ToString("F2") + ", rail joints "
+                  + (joints.clip != null ? joints.clip.name : "MISSING") + ", engine " + engineVolume.ToString("F2"));
 
         Debug.Log("[SOUND] " + (recorded ? "recorded" : "synthesised") + " set: " + Loaded() + "/8 notches, ramps "
                   + Ramps() + "/14, horn " + (hornStart.clip != null && hornLoop.clip != null)
@@ -150,7 +156,7 @@ public class TrainAudio : MonoBehaviour
 
         if (rolling != null && rolling.clip != null)
         {
-            rolling.volume = rollingVolume * (0.18f + 0.82f * load);
+            rolling.volume = rollingVolume * (0.35f + 0.65f * load);
             rolling.pitch = 0.85f + 0.45f * load;
         }
 
@@ -162,8 +168,8 @@ public class TrainAudio : MonoBehaviour
         if (jointDistance >= railLengthMetres)
         {
             jointDistance -= railLengthMetres;
-            if (joints != null && joints.clip != null && speed > 0.7f)
-                joints.PlayOneShot(joints.clip, Mathf.Clamp01(0.25f + 0.75f * load));
+            if (joints != null && joints.clip != null && speed > 0.3f)
+                joints.PlayOneShot(joints.clip, Mathf.Clamp01(0.55f + 0.45f * load));
         }
 
         UpdateHorn();

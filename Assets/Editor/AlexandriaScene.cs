@@ -320,6 +320,14 @@ public static class AlexandriaScene
         var shoulderCollider = shoulder.GetComponent<Collider>();
         if (shoulderCollider != null) UnityEngine.Object.DestroyImmediate(shoulderCollider);
 
+        if (count > 0)
+        {
+            var lastChunk = track.transform.Find("track " + (count - 1));
+            if (lastChunk != null)
+                Debug.Log("[ALEX] track runs from z=0 to z=" + lastChunk.position.z.ToString("F1")
+                          + ", last chunk at " + lastChunk.position.ToString("F1")
+                          + ", rail head y=" + RailTop.ToString("F3") + ", ballast shoulder under all of it");
+        }
         Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + (materials != null ? materials.Length : 0)
                   + ", first chunk at y=" + RailTop.ToString("F3"));
         Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": his AB Track 1435 mm 3 chunk, "
