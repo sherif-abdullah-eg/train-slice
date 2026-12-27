@@ -69,8 +69,13 @@ public static class StationShot
                 trainCameras.view = vi;
                 trainCameras.Place();
                 string name = trainCameras.ViewName;
+                var viewport = rig.WorldToViewportPoint(centre + Vector3.up * 2f);
                 Debug.Log("[SHOT] view " + name + ": camera at " + rig.transform.position.ToString("F1")
-                          + " looking " + rig.transform.forward.ToString("F2"));
+                          + " looking " + rig.transform.forward.ToString("F2")
+                          + ", consist centre projects to (" + viewport.x.ToString("F2") + ", "
+                          + viewport.y.ToString("F2") + ", z " + viewport.z.ToString("F1") + ")"
+                          + (viewport.z > 0 && viewport.x > 0 && viewport.x < 1 && viewport.y > 0 && viewport.y < 1
+                             ? " INSIDE the frame" : " OUTSIDE the frame"));
 
                 var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
                 rt.Create();

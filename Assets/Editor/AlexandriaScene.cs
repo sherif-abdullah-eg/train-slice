@@ -252,7 +252,7 @@ public static class AlexandriaScene
             if (n.Contains("sleep"))
             {
                 // The close-up he sent shows pale concrete sleepers on brown gravel, not timber.
-                m.SetColor("_BaseColor", new Color(0.62f, 0.60f, 0.56f));
+                m.SetColor("_BaseColor", new Color(0.40f, 0.39f, 0.37f));
                 m.SetFloat("_Smoothness", 0.18f);
             }
             else if (n.Contains("rail"))
@@ -428,6 +428,18 @@ public static class AlexandriaScene
         }
 
         float tail = CoachZ + (CoachCount - 1) * CoachPitch - 25.88f / 2f;
+        // Where the vehicles actually ended up, measured, not assumed: the still renderer and the
+        // camera have disagreed twice about this, so the log now carries the real bounds.
+        var vehicleRenderers = consist.GetComponentsInChildren<Renderer>();
+        if (vehicleRenderers.Length > 0)
+        {
+            var b = vehicleRenderers[0].bounds;
+            foreach (var r in vehicleRenderers) b.Encapsulate(r.bounds);
+            Debug.Log("[ALEX] consist measured: " + vehicleRenderers.Length + " renderers, bounds "
+                      + b.min.ToString("F1") + " .. " + b.max.ToString("F1") + ", centre " + b.center.ToString("F1"));
+        }
+        else Debug.LogError("[ALEX] the consist has no renderers at all");
+
         Debug.Log("[ALEX] consist: loco at z=0 facing +z, " + CoachCount + " coaches from z="
                   + CoachZ.ToString("F1") + " to " + (CoachZ + (CoachCount - 1) * CoachPitch).ToString("F1")
                   + ", tail " + tail.ToString("F1") + ", total length " + (11.445f - tail).ToString("F1") + " m");
