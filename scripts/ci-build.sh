@@ -179,6 +179,12 @@ if ! grep -q "\[SHOT\] PASS" "$LOG_DIR/shot.log" 2>/dev/null; then
   exit 9
 fi
 
+echo "== in-app capture: the game's own screen, from play mode =="
+xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
+  -executeMethod PlayShot.Run -force-glcore -logFile "$LOG_DIR/play.log" >/dev/null 2>&1 || true
+grep -E "^\[PLAY\]" "$LOG_DIR/play.log" || { echo "no [PLAY] lines; tail:"; tail -20 "$LOG_DIR/play.log"; }
+cp "$PROJECT"/renders/play_*.png renders/ 2>/dev/null || echo "no in-app captures"
+
 if [ "${SKIP_APK:-1}" = "1" ]; then
   echo "== build apk skipped (SKIP_APK=1) =="
   echo "== done: frames only =="
