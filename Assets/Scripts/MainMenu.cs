@@ -99,10 +99,39 @@ public class MainMenu : MonoBehaviour
             light.shadows = shadows;
             lights++;
         }
+        ApplyVisualBudget(quality);
         PlayerPrefs.Save();
         Debug.Log("[MENU] quality " + QualityNames[quality] + ": shadows " + shadows + " at " + shadowDistance
                   + " m, cascades " + cascades + ", msaa " + msaa + ", render scale " + scale
                   + ", directional lights set " + lights + ", urp asset " + (pipeline != null));
+    }
+
+    // He has given a standing green light to cut visuals for speed, so LOW is a real cut and not
+    // only a resolution change: no shadows, no fog, a short far plane, and the glass switched off.
+    // The glass is the most expensive thing in the scene — a 300 m transparent roof and every
+    // window pane is overdraw, which a phone pays for in fill rate however few vertices there are.
+    void ApplyVisualBudget(int level)
+    {
+        bool low = level == 0;
+        RenderSettings.fog = !low;
+        foreach (var camera in FindObjectsOfType<Camera>())
+            camera.farClipPlane = low ? 1500f : 4000f;
+
+        int glass = 0;
+        foreach (var r in FindObjectsOfType<Renderer>())
+        {
+            if (r == null) continue;
+            bool isGlass = false;
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.name.ToLowerInvariant().Contains("glass")) { isGlass = true; break; }
+            if (!isGlass) continue;
+            r.enabled = !low;
+            glass++;
+        }
+        Application.targetFrameRate = 60;
+        Debug.Log("[MENU] visual budget " + QualityNames[level] + ": fog " + RenderSettings.fog
+                  + ", far plane " + (low ? 1500 : 4000) + ", glass renderers " + glass
+                  + (low ? " switched off" : " on"));
     }
 
     // Turning the station off is a measurement switch: if the frame rate jumps with the station
