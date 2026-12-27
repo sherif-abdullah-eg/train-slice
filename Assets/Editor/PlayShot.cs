@@ -25,6 +25,13 @@ public static class PlayShot
         }
         Directory.CreateDirectory("renders");
         EditorSceneManager.OpenScene(ScenePath);
+
+        // Entering play mode normally reloads the domain, which would clear the tick counter and
+        // the update callback that is doing the capturing. Turning the reload off keeps this
+        // script alive across the transition, which is the whole trick behind capturing frames.
+        EditorSettings.enterPlayModeOptionsEnabled = true;
+        EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+
         EditorApplication.update += Tick;
         Debug.Log("[PLAY] entering play mode");
         EditorApplication.EnterPlaymode();
