@@ -53,8 +53,10 @@ public class TrainCameras : MonoBehaviour
             {
                 // Chosen from Blender previews: on the platform at x = 14.5, eye height, a little
                 // ahead of the locomotive looking back down the train under the shed.
-                var from = centre + new Vector3(8.25f, 2.6f, -40f * dir);
-                var at = centre + new Vector3(0f, 2.0f, -110f * dir);
+                // Beside the locomotive, a little ahead of it, looking back down the coaches:
+                // the classic platform view, with the station behind the train.
+                var from = centre + new Vector3(8.5f, 3.2f, 14f * dir);
+                var at = centre + new Vector3(0f, 2.2f, -60f * dir);
                 cam.transform.position = from;
                 cam.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
                 break;

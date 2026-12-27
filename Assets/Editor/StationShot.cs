@@ -46,10 +46,10 @@ public static class StationShot
             // chosen from Blender previews rather than guessed.
             var views = new[]
             {
-                new object[] { "platform", centre + new Vector3(8.25f, 2.6f, -40f), centre + new Vector3(0f, 2.0f, -110f) },
+                new object[] { "platform", centre + new Vector3(8.5f, 3.2f, 14f), centre + new Vector3(0f, 2.2f, -60f) },
                 new object[] { "cab", centre + new Vector3(0f, 3.6f, 12.2f), centre + new Vector3(0f, 2.2f, 70f) },
                 new object[] { "behind", centre + new Vector3(0f, 13f, -330f), centre + Vector3.up * 2.5f },
-                new object[] { "three_quarter", centre + new Vector3(17.75f, 5.74f, -66f), centre + new Vector3(0f, 2.7f, -150f) },
+                new object[] { "three_quarter", centre + new Vector3(20f, 6f, 40f), centre + new Vector3(0f, 2.5f, -40f) },
             };
 
             Directory.CreateDirectory("renders");
