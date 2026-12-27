@@ -33,6 +33,8 @@ public class TrainHud : MonoBehaviour
     const float SlotBottom = 478f;
     const float KnobHeight = 76f;
 
+    float ms, cpuMs, gpuMs;
+
     bool draggingLever;
     bool hornHeld;
     bool lastHornHeld;
@@ -98,6 +100,17 @@ public class TrainHud : MonoBehaviour
             startedOnControl = false;
         }
         PointerCaptured = startedOnControl && holding;
+
+        // Frame cost, so the number can be seen moving instead of guessed at. cpu and gpu come
+        // from the frame timing manager, which is the only way to tell which side is the wall.
+        ms = Mathf.Lerp(ms <= 0f ? 100f : ms, Time.unscaledDeltaTime * 1000f, 0.08f);
+        FrameTimingManager.CaptureFrameTimings();
+        var timings = new FrameTiming[1];
+        if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
+        {
+            cpuMs = (float)timings[0].cpuFrameTime;
+            gpuMs = (float)timings[0].gpuFrameTime;
+        }
         if (draggingLever)
         {
             float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, pointer.y);
@@ -179,6 +192,7 @@ public class TrainHud : MonoBehaviour
                       + "  fps " + fps
                       + "  cam " + (cameras != null && cameras.HasCamera ? "ok" : "none")
                       + "  lev " + drive.lever.ToString("F2")
+                      + "  ms " + ms.ToString("F1") + " cpu " + cpuMs.ToString("F1") + " gpu " + gpuMs.ToString("F1")
                       + "  trk " + TrackGuard.ImportedVisible + "/" + TrackGuard.Imported
                       + (TrackGuard.Rebuilt ? " own" : "");
         GUI.Label(new Rect(24f, VirtualHeight - 40f, 1500f, 30f), line, style);

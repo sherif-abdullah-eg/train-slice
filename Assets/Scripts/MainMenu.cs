@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 // The front screen: play, settings, exit, over the game's own station instead of straight into
 // the cab. He asked for it after the reference frame he sent, so the shape is his: a title block,
@@ -19,6 +21,7 @@ public class MainMenu : MonoBehaviour
     const float VirtualHeight = 900f;
 
     int quality;                 // 0 low, 1 medium, 2 high
+    bool stationOn = true;
     bool soundOn = true;
 
     static readonly string[] QualityNames = { "LOW", "MEDIUM", "HIGH" };
@@ -52,41 +55,64 @@ public class MainMenu : MonoBehaviour
 
     public void Play() { Show(Page.Playing); }
 
+    // QualitySettings alone does nothing under URP: shadow distance, cascades, MSAA and render
+    // scale all live on the pipeline asset, and the shadow pass is switched on the light itself.
+    // That is why setting LOW changed nothing on his phone — the settings were being written
+    // somewhere the renderer never read.
     void ApplyQuality(int level)
     {
         quality = Mathf.Clamp(level, 0, 2);
         PlayerPrefs.SetInt("quality", quality);
+
+        float shadowDistance = 0f;
+        int cascades = 1;
+        int msaa = 1;
+        float scale = 0.6f;
+        LightShadows shadows = LightShadows.None;
         switch (quality)
         {
-            case 0:
-                // Nine frames a second on his phone was fill rate, not geometry: draw at 60% of
-                // the screen and let the phone stretch it.
-                ScalableBufferManager.ResizeBuffers(0.6f, 0.6f);
-                QualitySettings.shadows = ShadowQuality.Disable;
-                QualitySettings.shadowDistance = 0f;
-                QualitySettings.globalTextureMipmapLimit = 2;
-                QualitySettings.antiAliasing = 0;
-                break;
-            case 1:
-                ScalableBufferManager.ResizeBuffers(0.8f, 0.8f);
-                QualitySettings.shadows = ShadowQuality.HardOnly;
-                QualitySettings.shadowDistance = 60f;
-                QualitySettings.globalTextureMipmapLimit = 1;
-                QualitySettings.antiAliasing = 0;
-                break;
-            default:
-                ScalableBufferManager.ResizeBuffers(1f, 1f);
-                QualitySettings.shadows = ShadowQuality.All;
-                QualitySettings.shadowDistance = 120f;
-                QualitySettings.globalTextureMipmapLimit = 0;
-                QualitySettings.antiAliasing = 2;
-                break;
+            case 0: shadowDistance = 0f; cascades = 1; msaa = 1; scale = 0.6f; shadows = LightShadows.None; break;
+            case 1: shadowDistance = 50f; cascades = 1; msaa = 1; scale = 0.8f; shadows = LightShadows.Hard; break;
+            default: shadowDistance = 120f; cascades = 2; msaa = 2; scale = 1f; shadows = LightShadows.Soft; break;
         }
-        QualitySettings.shadowCascades = quality == 2 ? 2 : 1;
+
+        ScalableBufferManager.ResizeBuffers(scale, scale);
+        QualitySettings.shadows = shadows == LightShadows.None ? ShadowQuality.Disable : ShadowQuality.All;
+        QualitySettings.shadowDistance = shadowDistance;
+        QualitySettings.antiAliasing = msaa;
+
+        var pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        if (pipeline != null)
+        {
+            pipeline.shadowDistance = shadowDistance;
+            pipeline.shadowCascadeCount = cascades;
+            pipeline.msaaSampleCount = msaa;
+            pipeline.renderScale = scale;
+            pipeline.supportsHDR = quality == 2;
+        }
+        else Debug.LogWarning("[MENU] no URP asset to configure; quality is only partly applied");
+
+        int lights = 0;
+        foreach (var light in FindObjectsOfType<Light>())
+        {
+            if (light.type != LightType.Directional) continue;
+            light.shadows = shadows;
+            lights++;
+        }
         PlayerPrefs.Save();
-        Debug.Log("[MENU] quality " + QualityNames[quality] + ": shadows " + QualitySettings.shadows
-                  + ", distance " + QualitySettings.shadowDistance + ", texture mip limit "
-                  + QualitySettings.globalTextureMipmapLimit);
+        Debug.Log("[MENU] quality " + QualityNames[quality] + ": shadows " + shadows + " at " + shadowDistance
+                  + " m, cascades " + cascades + ", msaa " + msaa + ", render scale " + scale
+                  + ", directional lights set " + lights + ", urp asset " + (pipeline != null));
+    }
+
+    // Turning the station off is a measurement switch: if the frame rate jumps with the station
+    // hidden, the cost is its geometry and its glass, and if it does not, it is the train.
+    public static void ShowStation(bool show)
+    {
+        var station = GameObject.Find("Alexandria Masr station");
+        if (station == null) return;
+        foreach (var r in station.GetComponentsInChildren<Renderer>()) r.enabled = show;
+        Debug.Log("[MENU] station renderers " + (show ? "on" : "off"));
     }
 
     void ApplySound(bool on)
@@ -151,10 +177,16 @@ public class MainMenu : MonoBehaviour
         if (SmallButton(new Rect(64f, 424f, 470f, 84f), QualityNames[quality] + "  >"))
             ApplyQuality((quality + 1) % 3);
 
-        if (SmallButton(new Rect(64f, 524f, 470f, 84f), soundOn ? "SOUND  ON" : "SOUND  OFF"))
+        if (SmallButton(new Rect(64f, 516f, 470f, 76f), soundOn ? "SOUND  ON" : "SOUND  OFF"))
             ApplySound(!soundOn);
 
-        if (SmallButton(new Rect(64f, 672f, 470f, 84f), "BACK")) Show(Page.Menu);
+        if (SmallButton(new Rect(64f, 624f, 470f, 76f), stationOn ? "STATION  ON" : "STATION  OFF"))
+        {
+            stationOn = !stationOn;
+            ShowStation(stationOn);
+        }
+
+        if (SmallButton(new Rect(64f, 716f, 470f, 76f), "BACK")) Show(Page.Menu);
     }
 
     void Quit()
