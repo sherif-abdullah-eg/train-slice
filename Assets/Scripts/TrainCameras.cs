@@ -15,6 +15,10 @@ public class TrainCameras : MonoBehaviour
 
     // Free look: a drag orbits the camera around the train from wherever the last view left it,
     // which is what he meant by the camera turning. The button still snaps between the four views.
+    public static int TouchesSeen;
+    public static float LastDelta;
+    public static float Yaw;
+
     bool freeLook;
     bool dragging;
     bool candidate;
@@ -69,6 +73,8 @@ public class TrainCameras : MonoBehaviour
         if (Input.touchCount == 1)
         {
             var touch = Input.GetTouch(0);
+            TouchesSeen++;
+            LastDelta = touch.deltaPosition.magnitude;
             if (touch.phase == TouchPhase.Began)
             {
                 candidate = !TrainHud.PointerCaptured;
@@ -80,6 +86,7 @@ public class TrainCameras : MonoBehaviour
                 yaw += touch.deltaPosition.x * 0.22f;
                 pitch = Mathf.Clamp(pitch - touch.deltaPosition.y * 0.18f, 4f, 78f);
                 freeLook = true;
+                Yaw = yaw;
             }
             else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
             {

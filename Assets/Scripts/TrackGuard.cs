@@ -38,14 +38,42 @@ public class TrackGuard : MonoBehaviour
                   + " of them visible with real bounds; laid the game's own track instead");
     }
 
+    // Shader.Find only reaches shaders that were included in the build, and a shader created at
+    // run time from a name can come back null in the player while working in the editor — which is
+    // exactly the fault that made the game's own track invisible on his phone. So the material is
+    // cloned from a material that is already in the scene: whatever shader the station and the
+    // coaches render with is guaranteed to be in the build, and this one uses the same.
     static Material Plain(Color colour, float smoothness, float metallic)
     {
-        var shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-        var material = new Material(shader) { name = "track plain" };
-        material.SetColor("_BaseColor", colour);
-        material.SetFloat("_Smoothness", smoothness);
-        material.SetFloat("_Metallic", metallic);
+        Material source = null;
+        foreach (var r in Object.FindObjectsOfType<Renderer>())
+        {
+            if (r == null) continue;
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.shader != null && m.shader.isSupported) { source = m; break; }
+            if (source != null) break;
+        }
+
+        Material material;
+        if (source != null)
+        {
+            material = new Material(source) { name = "track plain" };
+            material.SetTexture("_BaseMap", null);
+            material.SetTexture("_MainTex", null);
+        }
+        else
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            material = new Material(shader) { name = "track plain" };
+            Debug.LogWarning("[TRACK] no scene material to clone; fell back to Shader.Find");
+        }
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+        Debug.Log("[TRACK] plain material from " + (source != null ? source.name + " shader " + source.shader.name : "Shader.Find")
+                  + ", shader now " + (material.shader != null ? material.shader.name : "NULL"));
         return material;
     }
 

@@ -193,6 +193,8 @@ public class TrainHud : MonoBehaviour
                       + "  cam " + (cameras != null && cameras.HasCamera ? "ok" : "none")
                       + "  lev " + drive.lever.ToString("F2")
                       + "  ms " + ms.ToString("F1") + " cpu " + cpuMs.ToString("F1") + " gpu " + gpuMs.ToString("F1")
+                      + "  cam t" + TrainCameras.TouchesSeen + " d" + TrainCameras.LastDelta.ToString("F0")
+                      + " y" + TrainCameras.Yaw.ToString("F0")
                       + "  trk " + TrackGuard.ImportedVisible + "/" + TrackGuard.Imported
                       + (TrackGuard.Rebuilt ? " own" : "");
         GUI.Label(new Rect(24f, VirtualHeight - 40f, 1500f, 30f), line, style);
