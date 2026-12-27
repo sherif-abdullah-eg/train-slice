@@ -29,6 +29,7 @@ public static class AlexandriaScene
     // the train sat two metres off that centre and 0.75 m from the platform edge, which is what he
     // saw as the train running into the platform.
     const float RoadX = 8.25f;
+    const float ConsistZ = 270f;               // where the locomotive stands on the line
     const float LocoZ = 0f;                     // the consist origin is the locomotive centre
     const float CoachZ = -24.985f;              // first coach behind it: 11.445 + 12.94 + 0.6 m of coupler
     const float CoachPitch = -26.48f;           // 25.88 m coach plus 0.6 m of coupler
@@ -415,11 +416,19 @@ public static class AlexandriaScene
         // way the train leaves the station; the coaches trail behind it at 26.48 m pitch.
         var consist = new GameObject("Consist");
         consist.transform.SetParent(parent, false);
-        consist.transform.position = new Vector3(RoadX, RailTop, 270f);
+        consist.transform.position = new Vector3(RoadX, RailTop, ConsistZ);
 
         var loco = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/ge/user_ge.fbx", "ge_materials.json", "loco",
             "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, 0f), 180f);
-        if (loco != null) loco.transform.localPosition = new Vector3(0f, 0f, LocoZ);
+        // Placed in world space, not as a local offset: the consist measured 827 m long and 19 m
+        // wide because the vehicles' own placement and the root's offset were being applied on
+        // top of each other. Setting the world position of each vehicle leaves nothing to
+        // compound, and the log prints where each one ended up.
+        if (loco != null)
+        {
+            loco.transform.position = new Vector3(RoadX, RailTop, ConsistZ + LocoZ);
+            loco.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+        }
         SeatOnRail(loco);
 
         for (int i = 0; i < CoachCount; i++)
@@ -427,9 +436,15 @@ public static class AlexandriaScene
             float z = CoachZ + i * CoachPitch;
             var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
                 "Egyptian coach " + (i + 1), 25.88f, new Vector3(RoadX, RailTop, z), 0f);
-            if (coach != null) coach.transform.localPosition = new Vector3(0f, 0f, z);
+            if (coach != null)
+            {
+                coach.transform.position = new Vector3(RoadX, RailTop, ConsistZ + z);
+                coach.transform.rotation = Quaternion.identity;
+            }
             SeatOnRail(coach);
             AddSecondAxle(coach);
+            if (coach != null)
+                Debug.Log("[ALEX] " + coach.name + " stands at " + coach.transform.position.ToString("F1"));
         }
 
         float tail = CoachZ + (CoachCount - 1) * CoachPitch - 25.88f / 2f;
@@ -469,7 +484,7 @@ public static class AlexandriaScene
         drive.railTop = RailTop;
         // The stub runs from z = 0 to z = 620; the consist starts at 270, so it has the station
         // end behind it and about 330 m of line ahead of it.
-        drive.forwardLimit = TrackStubEnd - 270f - 16f;
+        drive.forwardLimit = TrackStubEnd - ConsistZ - 16f;
         drive.reverseLimit = -6f;
 
         var guard = driver.AddComponent<TrackGuard>();
