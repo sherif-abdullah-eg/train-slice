@@ -67,6 +67,7 @@ public class TrainHud : MonoBehaviour
     void Update()
     {
         if (drive == null) return;
+        if (MainMenu.Blocking) return;
         float scale = Screen.height / VirtualHeight;
         float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
         var mouse = Input.mousePosition;
@@ -103,6 +104,7 @@ public class TrainHud : MonoBehaviour
     void OnGUI()
     {
         if (drive == null) return;
+        if (MainMenu.Blocking) return;
         try
         {
             DrawHud();

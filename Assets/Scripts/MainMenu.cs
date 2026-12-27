@@ -1,0 +1,196 @@
+using UnityEngine;
+
+// The front screen: play, settings, exit, over the game's own station instead of straight into
+// the cab. He asked for it after the reference frame he sent, so the shape is his: a title block,
+// one large primary button, then the two smaller ones. The background is the live scene with the
+// train standing at the platform, not a picture, and the words are ours.
+public class MainMenu : MonoBehaviour
+{
+    public enum Screen { Menu, Settings, Playing }
+
+    public TrainDrive drive;
+    public TrainCameras cameras;
+    public TrainHud hud;
+
+    public static Screen Current = Screen.Menu;
+    public static bool Blocking { get { return Current != Screen.Playing; } }
+
+    const float VirtualWidth = 1600f;
+    const float VirtualHeight = 900f;
+
+    int quality;                 // 0 low, 1 medium, 2 high
+    bool soundOn = true;
+
+    static readonly string[] QualityNames = { "LOW", "MEDIUM", "HIGH" };
+
+    void Start()
+    {
+        if (drive == null) drive = FindObjectOfType<TrainDrive>();
+        if (cameras == null) cameras = FindObjectOfType<TrainCameras>();
+        if (hud == null) hud = FindObjectOfType<TrainHud>();
+
+        quality = PlayerPrefs.GetInt("quality", 0);      // low by default: the one that runs
+        soundOn = PlayerPrefs.GetInt("sound", 1) == 1;
+        ApplyQuality(quality);
+        ApplySound(soundOn);
+        Show(Screen.Menu);
+    }
+
+    void Show(Screen screen)
+    {
+        Current = screen;
+        bool playing = screen == Screen.Playing;
+        if (drive != null) drive.enabled = playing;
+        if (hud != null) hud.enabled = playing;
+        if (cameras != null)
+        {
+            cameras.enabled = true;      // the menu stands the camera at the platform
+            cameras.view = 0;
+        }
+        Time.timeScale = playing ? 1f : 0f;
+    }
+
+    public void Play() { Show(Screen.Playing); }
+
+    void ApplyQuality(int level)
+    {
+        quality = Mathf.Clamp(level, 0, 2);
+        PlayerPrefs.SetInt("quality", quality);
+        switch (quality)
+        {
+            case 0:
+                QualitySettings.shadows = ShadowQuality.Disable;
+                QualitySettings.shadowDistance = 0f;
+                QualitySettings.globalTextureMipmapLimit = 2;
+                QualitySettings.antiAliasing = 0;
+                break;
+            case 1:
+                QualitySettings.shadows = ShadowQuality.HardOnly;
+                QualitySettings.shadowDistance = 60f;
+                QualitySettings.globalTextureMipmapLimit = 1;
+                QualitySettings.antiAliasing = 0;
+                break;
+            default:
+                QualitySettings.shadows = ShadowQuality.All;
+                QualitySettings.shadowDistance = 120f;
+                QualitySettings.globalTextureMipmapLimit = 0;
+                QualitySettings.antiAliasing = 2;
+                break;
+        }
+        QualitySettings.shadowCascades = quality == 2 ? 2 : 1;
+        PlayerPrefs.Save();
+        Debug.Log("[MENU] quality " + QualityNames[quality] + ": shadows " + QualitySettings.shadows
+                  + ", distance " + QualitySettings.shadowDistance + ", texture mip limit "
+                  + QualitySettings.globalTextureMipmapLimit);
+    }
+
+    void ApplySound(bool on)
+    {
+        soundOn = on;
+        PlayerPrefs.SetInt("sound", on ? 1 : 0);
+        AudioListener.volume = on ? 1f : 0f;
+        PlayerPrefs.Save();
+    }
+
+    void OnGUI()
+    {
+        if (!Blocking) return;
+        float scale = Screen.height / VirtualHeight;
+        float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
+        var previous = GUI.matrix;
+        GUI.matrix = Matrix4x4.TRS(new Vector3(offsetX, 0f, 0f), Quaternion.identity, new Vector3(scale, scale, 1f));
+
+        // A dark panel down the left, so the words sit on something instead of on the station.
+        DrawRect(new Rect(0f, 0f, 620f, VirtualHeight), new Color(0.03f, 0.04f, 0.05f, 0.82f));
+
+        var title = new GUIStyle(GUI.skin.label) { fontSize = 76, fontStyle = FontStyle.Bold };
+        title.normal.textColor = new Color(1f, 1f, 1f, 0.96f);
+        GUI.Label(new Rect(64f, 120f, 540f, 96f), "TRAIN SLICE", title);
+
+        var sub = new GUIStyle(GUI.skin.label) { fontSize = 28 };
+        sub.normal.textColor = new Color(0.78f, 0.80f, 0.84f, 0.9f);
+        GUI.Label(new Rect(68f, 214f, 540f, 40f), "Alexandria Masr", sub);
+
+        if (Current == Screen.Menu) DrawMain(); else DrawSettings();
+        GUI.matrix = previous;
+    }
+
+    void DrawMain()
+    {
+        if (BigButton(new Rect(64f, 380f, 470f, 108f), "PLAY")) Play();
+        if (SmallButton(new Rect(64f, 512f, 470f, 86f), "SETTINGS")) Show(Screen.Settings);
+        if (SmallButton(new Rect(64f, 618f, 470f, 86f), "EXIT")) Quit();
+    }
+
+    void DrawSettings()
+    {
+        var label = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold };
+        label.normal.textColor = new Color(1f, 1f, 1f, 0.95f);
+        GUI.Label(new Rect(64f, 300f, 500f, 40f), "GRAPHICS", label);
+
+        if (SmallButton(new Rect(64f, 352f, 470f, 84f), QualityNames[quality] + "  >"))
+            ApplyQuality((quality + 1) % 3);
+
+        if (SmallButton(new Rect(64f, 452f, 470f, 84f), soundOn ? "SOUND  ON" : "SOUND  OFF"))
+            ApplySound(!soundOn);
+
+        if (SmallButton(new Rect(64f, 600f, 470f, 84f), "BACK")) Show(Screen.Menu);
+    }
+
+    void Quit()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    bool BigButton(Rect rect, string text)
+    {
+        var previous = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.80f, 0.13f, 0.10f, 1f);
+        bool pressed = GUI.Button(rect, text, BigStyle());
+        GUI.backgroundColor = previous;
+        return pressed;
+    }
+
+    bool SmallButton(Rect rect, string text)
+    {
+        var previous = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.16f, 0.18f, 0.21f, 1f);
+        bool pressed = GUI.Button(rect, text, SmallStyle());
+        GUI.backgroundColor = previous;
+        return pressed;
+    }
+
+    static GUIStyle BigStyle()
+    {
+        return new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 44,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = Color.white },
+        };
+    }
+
+    static GUIStyle SmallStyle()
+    {
+        return new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 32,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = new Color(0.92f, 0.93f, 0.95f) },
+        };
+    }
+
+    static void DrawRect(Rect rect, Color colour)
+    {
+        var previous = GUI.color;
+        GUI.color = colour;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = previous;
+    }
+}

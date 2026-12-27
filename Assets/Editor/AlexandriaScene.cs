@@ -473,6 +473,11 @@ public static class AlexandriaScene
         hud.drive = drive;
         hud.cameras = cameras;
 
+        var menu = driver.AddComponent<MainMenu>();
+        menu.drive = drive;
+        menu.cameras = cameras;
+        menu.hud = hud;
+
         Debug.Log("[ALEX] driver built: lever centred, reverser forward, " + drive.forwardLimit.ToString("F0")
                   + " m of line ahead, controls and sound attached");
     }
