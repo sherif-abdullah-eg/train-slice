@@ -42,6 +42,8 @@ public class TrainHud : MonoBehaviour
     // True while a touch that began on a control is still down: the camera leaves it alone.
     public static bool PointerCaptured;
     bool startedOnControl;
+    Vector2 lastPointer;
+    bool orbiting;
 
     // Read once per frame in Update, drawn in OnGUI.
     Vector2 pointer;
@@ -80,6 +82,25 @@ public class TrainHud : MonoBehaviour
         pointer = new Vector2((mouse.x - offsetX) / scale, (Screen.height - mouse.y) / scale);
         pressedThisFrame = Input.GetMouseButtonDown(0);
         holding = Input.GetMouseButton(0);
+
+        if (pressedThisFrame)
+        {
+            // A touch that does not begin on a control turns the camera. The orbit is driven from
+            // here because this is the one input path that is proven to work on his phone: the
+            // same pointer that drags the lever.
+            orbiting = !(HornRect.Contains(pointer) || ForwardRect.Contains(pointer)
+                         || ReverseRect.Contains(pointer) || CameraRect.Contains(pointer)
+                         || new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop).Contains(pointer));
+            if (orbiting && cameras != null) cameras.BeginOrbit();
+            lastPointer = pointer;
+        }
+        if (orbiting && holding && cameras != null)
+        {
+            var delta = pointer - lastPointer;
+            if (delta.sqrMagnitude > 0.01f) cameras.OrbitBy(delta);
+            lastPointer = pointer;
+        }
+        if (!holding) orbiting = false;
 
         if (pressedThisFrame)
         {

@@ -74,7 +74,21 @@ public static class PlayShot
             Capture("play_coach");
             Debug.Log("[PLAY] captured the coach view");
         }
-        if (ticks == 300) Finish(0);
+        if (ticks == 260)
+        {
+            var cameras = Object.FindObjectOfType<TrainCameras>();
+            if (cameras != null)
+            {
+                cameras.view = 0;
+                cameras.SimulateDrag(260f, 40f);
+            }
+        }
+        if (ticks == 300)
+        {
+            Capture("play_orbit");
+            Debug.Log("[PLAY] captured after the simulated drag");
+        }
+        if (ticks == 360) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

@@ -35,6 +35,34 @@ public class TrainCameras : MonoBehaviour
 
     public string ViewName { get { return Names[Mathf.Clamp(view, 0, Names.Length - 1)]; } }
 
+    // Driven by the HUD's pointer, which is the input path that works on the phone.
+    public void BeginOrbit()
+    {
+        if (drive == null || drive.consist == null || cam == null) return;
+        AdoptCurrentPose(drive.consist.position);
+    }
+
+    public void OrbitBy(Vector2 delta)
+    {
+        yaw += delta.x * 0.22f;
+        pitch = Mathf.Clamp(pitch - delta.y * 0.18f, 4f, 78f);
+        freeLook = true;
+        Yaw = yaw;
+        LastDelta = delta.magnitude;
+        TouchesSeen++;
+    }
+
+    // Used by the capture to prove the orbit path itself, without a finger.
+    public void SimulateDrag(float dx, float dy)
+    {
+        if (drive == null || drive.consist == null) return;
+        BeginOrbit();
+        OrbitBy(new Vector2(dx, dy));
+        Place();
+        Debug.Log("[CAM] simulated drag: yaw now " + yaw.ToString("F1") + ", pitch " + pitch.ToString("F1")
+                  + ", camera at " + cam.transform.position.ToString("F1"));
+    }
+
     public void Cycle()
     {
         view = (view + 1) % Names.Length;
