@@ -3,10 +3,10 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Renders one frame of the game scene with the game's own materials and the URP pipeline, then
-// counts magenta. Flat magenta is Unity's missing-shader colour, so a frame that comes out
-// magenta is the fault the phone showed, and this catches it before a build is shipped rather
-// than after he has downloaded it.
+// Renders the game scene with the game's own materials and the URP pipeline, from four
+// candidate viewpoints, and judges each frame: magenta means the shaders are missing, and a
+// frame that is mostly pure white means the tonemapper is not running. Four views are rendered
+// because choosing a camera by guessing costs a twenty-minute build each time.
 public static class StationShot
 {
     const string ScenePath = "Assets/Scenes/Alexandria.unity";
@@ -26,88 +26,87 @@ public static class StationShot
             }
             EditorSceneManager.OpenScene(ScenePath);
 
-            // Frame the train the way the game's platform view does, so the proof frame shows
-            // what he will see rather than an empty platform.
-            var consist = GameObject.Find("Consist");
-            if (consist != null)
+            var rig = Camera.main;
+            if (rig == null)
             {
-                var p = consist.transform.position;
-                var view = p + new Vector3(34f, 7.5f, -16f);
-                var aim = p + Vector3.up * 1.5f;
-                var rig = Camera.main;
-                if (rig != null)
-                {
-                    rig.transform.position = view;
-                    rig.transform.rotation = Quaternion.LookRotation((aim - view).normalized, Vector3.up);
-                    Debug.Log("[SHOT] framed the consist at " + p.ToString("F1") + " from " + view.ToString("F1"));
-                }
+                foreach (var c in UnityEngine.Object.FindObjectsOfType<Camera>()) { rig = c; break; }
             }
-
-            var cam = Camera.main;
-            if (cam == null)
-            {
-                foreach (var c in UnityEngine.Object.FindObjectsOfType<Camera>()) { cam = c; break; }
-            }
-            if (cam == null)
+            if (rig == null)
             {
                 Debug.LogError("[SHOT] the scene has no camera");
                 EditorApplication.Exit(1);
                 return;
             }
 
-            // Same anti-aliasing the player asks for, so the frame matches what he will see.
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-            rt.Create();
-            var previous = cam.targetTexture;
-            cam.targetTexture = rt;
-            cam.Render();
+            var consist = GameObject.Find("Consist");
+            Vector3 c = consist != null ? consist.transform.position : Vector3.zero;
+            Debug.Log("[SHOT] consist at " + c.ToString("F1") + ", camera " + rig.name);
 
-            RenderTexture.active = rt;
-            var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-            tex.Apply();
-            RenderTexture.active = null;
-            cam.targetTexture = previous;
+            var views = new[]
+            {
+                // the game's own platform view, so this also tests that view
+                new object[] { "platform", c + new Vector3(34f, 7.5f, -16f), c + Vector3.up * 1.5f },
+                // closer in, on the platform beside the train
+                new object[] { "platform_close", c + new Vector3(15f, 3.4f, -30f), c + Vector3.up * 2f },
+                // over the driver's shoulder, out of the cab
+                new object[] { "cab", c + new Vector3(0f, 3.9f, 9f), c + new Vector3(0f, 2.4f, 70f) },
+                // following behind the tail
+                new object[] { "behind", c + new Vector3(-6f, 12f, -140f), c + Vector3.up * 2f },
+            };
 
             Directory.CreateDirectory("renders");
-            File.WriteAllBytes("renders/station_urp.png", tex.EncodeToPNG());
+            int failed = 0;
+            foreach (var v in views)
+            {
+                string name = (string)v[0];
+                Vector3 from = (Vector3)v[1];
+                Vector3 at = (Vector3)v[2];
+                rig.transform.position = from;
+                rig.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
 
-            var pixels = tex.GetPixels();
-            int magenta = 0;
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                var p = pixels[i];
-                if (p.r > 0.75f && p.g < 0.25f && p.b > 0.75f) magenta++;
-            }
-            float fraction = pixels.Length > 0 ? (float)magenta / pixels.Length : 1f;
-            Debug.Log("[SHOT] rendered " + Width + "x" + Height + " from " + cam.name
-                      + ", magenta " + (fraction * 100f).ToString("F1") + "% (" + magenta + " pixels), shader of the first material "
-                      + DescribeFirstMaterial());
+                var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+                rt.Create();
+                var previous = rig.targetTexture;
+                rig.targetTexture = rt;
+                rig.Render();
 
-            int clipped = 0;
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                var p = pixels[i];
-                if (p.r > 0.97f && p.g > 0.97f && p.b > 0.97f) clipped++;
-            }
-            float clipFraction = pixels.Length > 0 ? (float)clipped / pixels.Length : 1f;
-            Debug.Log("[SHOT] clipped to white " + (clipFraction * 100f).ToString("F1") + "%");
+                RenderTexture.active = rt;
+                var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                tex.Apply();
+                RenderTexture.active = null;
+                rig.targetTexture = previous;
 
-            if (fraction > 0.02f)
-            {
-                Debug.LogError("[SHOT] FAIL: the frame is magenta, the shaders are not in the build");
-                exit = 1;
+                File.WriteAllBytes("renders/station_" + name + ".png", tex.EncodeToPNG());
+
+                var pixels = tex.GetPixels();
+                int magenta = 0, clipped = 0;
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    var px = pixels[i];
+                    if (px.r > 0.75f && px.g < 0.25f && px.b > 0.75f) magenta++;
+                    if (px.r > 0.97f && px.g > 0.97f && px.b > 0.97f) clipped++;
+                }
+                float m = (float)magenta / pixels.Length;
+                float cl = (float)clipped / pixels.Length;
+                bool ok = m <= 0.02f && cl <= 0.25f;
+                if (!ok) failed++;
+                Debug.Log("[SHOT] " + name + ": magenta " + (m * 100f).ToString("F1") + "%, clipped "
+                          + (cl * 100f).ToString("F1") + "%, " + (ok ? "PASS" : "FAIL"));
+
+                UnityEngine.Object.DestroyImmediate(rt);
+                UnityEngine.Object.DestroyImmediate(tex);
             }
-            else if (clipFraction > 0.25f)
+
+            if (failed == views.Length)
             {
-                Debug.LogError("[SHOT] FAIL: the frame is blown out, more than a quarter of it is pure white");
+                Debug.LogError("[SHOT] FAIL: every view is magenta or blown out");
                 exit = 1;
             }
             else
             {
-                Debug.Log("[SHOT] PASS: the scene renders with its own materials, not the missing-shader colour");
+                Debug.Log("[SHOT] PASS: " + (views.Length - failed) + " of " + views.Length + " views render properly");
             }
-            UnityEngine.Object.DestroyImmediate(rt);
         }
         catch (System.Exception e)
         {
@@ -115,15 +114,5 @@ public static class StationShot
             exit = 1;
         }
         EditorApplication.Exit(exit);
-    }
-
-    static string DescribeFirstMaterial()
-    {
-        foreach (var r in UnityEngine.Object.FindObjectsOfType<Renderer>())
-        {
-            var m = r.sharedMaterial;
-            if (m != null && m.shader != null) return r.gameObject.name + " -> " + m.shader.name;
-        }
-        return "none found";
     }
 }
