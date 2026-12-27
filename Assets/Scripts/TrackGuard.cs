@@ -39,8 +39,8 @@ public class TrackGuard : MonoBehaviour
             Rebuilt = true;
             LayOwnTrack(track != null ? track.transform.parent : transform.parent);
         }
-        Diag.Note("track: " + Chunks + " renderers, " + WithMaterial + " with material"
-                  + (Rebuilt ? ", laid a plain track" : ""));
+        Debug.Log("[TRACK] " + Chunks + " renderers under the line, " + WithMaterial
+                  + " with material" + (Rebuilt ? ", laid a plain track" : ""));
     }
 
     static Material Plain(Color colour, float smoothness, float metallic)
