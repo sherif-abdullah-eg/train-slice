@@ -144,6 +144,16 @@ public static class UserLoco
     // The importer is not trusted with materials: it took the shape last time and left the car
     // white. Textures ship as separate files with a manifest, and every slot is wired here, so a
     // vehicle that arrives without them fails loudly instead of rendering white.
+    // A material name as Unity imported it and as the Trainz config spells it are the same
+    // name with different separators: '*4mstandard.pm*5fdda633*rails*m.onetex' arrives as
+    // '_4mstandard.pm_5fdda633_rails_m.onetex'. Compare them with the separators flattened.
+    static string NormalizeName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "";
+        var flat = name.Replace('*', '_').Replace(' ', '_').ToLowerInvariant();
+        return flat.TrimStart('_');
+    }
+
     public static void ApplyMaterials(GameObject model, string dir, string manifestFile, string label)
     {
         string manifestPath = dir + "/" + manifestFile;
@@ -155,7 +165,7 @@ public static class UserLoco
 
         var map = new Dictionary<string, string>();
         foreach (Match match in Regex.Matches(File.ReadAllText(manifestPath), "\"([^\"]+)\"\\s*:\\s*\"([^\"]+)\""))
-            map[match.Groups[1].Value] = match.Groups[2].Value;
+            map[NormalizeName(match.Groups[1].Value)] = match.Groups[2].Value;
 
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) { Debug.LogError("[LOCO] no URP Lit shader for " + label); return; }
@@ -171,7 +181,7 @@ public static class UserLoco
                 var source = materials[i];
                 if (source == null) continue;
                 slots++;
-                if (!map.TryGetValue(source.name, out string file)) { missing.Add(source.name); continue; }
+                if (!map.TryGetValue(NormalizeName(source.name), out string file)) { missing.Add(source.name); continue; }
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/textures/" + file);
                 if (texture == null) continue;
                 if (!built.TryGetValue(source.name, out Material material))

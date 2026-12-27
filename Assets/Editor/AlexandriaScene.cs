@@ -181,7 +181,7 @@ public static class AlexandriaScene
         {
             untextured = true;
             foreach (var m in materials)
-                if (m != null && m.mainTexture != null) { untextured = false; break; }
+                if (m != null && (m.GetTexture("_BaseMap") != null || m.GetTexture("_MainTex") != null)) { untextured = false; break; }
         }
         UnityEngine.Object.DestroyImmediate(template);
 
