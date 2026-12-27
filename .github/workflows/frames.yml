@@ -69,6 +69,28 @@ jobs:
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 
+      # The job log is only readable while signed in to GitHub, and the agent building this
+      # cannot read it there. The logs the build produces are committed to their own branch so
+      # they can be fetched and read like any other file.
+      - name: Publish the build logs to the build-log branch
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p /tmp/logs
+          cp -r build-logs /tmp/logs/ 2>/dev/null || true
+          cp -r renders /tmp/logs/ 2>/dev/null || true
+          cd /tmp/logs
+          git init -q
+          git config user.email "build@instinct.local"
+          git config user.name "build"
+          git checkout -q -b build-log
+          git add -A
+          git commit -q -m "build logs for ${GITHUB_SHA}" || echo "nothing to commit"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" build-log
+
       - name: Upload frames and logs
         continue-on-error: true
         if: always()
