@@ -23,7 +23,12 @@ public static class AlexandriaScene
     //   road 5 +6.25, road 6 +10.85, road 7 +23.35.
     // Road 5 runs between the second island platform (x -4.50 .. 4.50) and the
     // third (x 12.60 .. 21.60), so a train there stands at the second platform.
-    const float RoadX = 6.25f;
+    // Measured from his station model, not taken from the Trainz road list: the platform edges at
+    // platform height are at x = -36.5, -26.5, -21.6, -13.2, -4.5, 3.9, 12.6 and 21.0, so the
+    // track bed the train stands in runs from 3.9 to 12.6 and its centre is 8.25. At the old 6.25
+    // the train sat two metres off that centre and 0.75 m from the platform edge, which is what he
+    // saw as the train running into the platform.
+    const float RoadX = 8.25f;
     const float LocoZ = 0f;                     // the consist origin is the locomotive centre
     const float CoachZ = -24.985f;              // first coach behind it: 11.445 + 12.94 + 0.6 m of coupler
     const float CoachPitch = -26.48f;           // 25.88 m coach plus 0.6 m of coupler
