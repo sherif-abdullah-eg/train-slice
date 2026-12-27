@@ -167,7 +167,9 @@ public class TrainHud : MonoBehaviour
                       + "  view " + (cameras != null ? cameras.view : -1)
                       + "  fps " + fps
                       + "  cam " + (cameras != null && cameras.HasCamera ? "ok" : "none")
-                      + "  lev " + drive.lever.ToString("F2");
+                      + "  lev " + drive.lever.ToString("F2")
+                      + "  trk " + TrackGuard.WithMaterial + "/" + TrackGuard.Chunks
+                      + (TrackGuard.Rebuilt ? " rebuilt" : "");
         GUI.Label(new Rect(24f, VirtualHeight - 40f, 1500f, 30f), line, style);
         if (!string.IsNullOrEmpty(Diag.Last))
         {

@@ -455,6 +455,12 @@ public static class AlexandriaScene
         drive.forwardLimit = TrackStubEnd - 270f - 16f;
         drive.reverseLimit = -6f;
 
+        var guard = driver.AddComponent<TrackGuard>();
+        guard.railX = RoadX;
+        guard.railTop = RailTop;
+        guard.fromZ = 0f;
+        guard.toZ = TrackStubEnd;
+
         var cameras = driver.AddComponent<TrainCameras>();
         cameras.drive = drive;
         cameras.cam = cameraGo.GetComponent<Camera>();
