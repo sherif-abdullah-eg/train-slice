@@ -54,6 +54,12 @@ public static class StationShot
             }
             if (trainCameras.drive == null) trainCameras.drive = UnityEngine.Object.FindObjectOfType<TrainDrive>();
             if (trainCameras.cam == null) trainCameras.cam = rig;
+            if (trainCameras.drive == null || trainCameras.drive.consist == null)
+            {
+                Debug.LogError("[SHOT] the camera rig has no consist to look at: the frames would all be the same empty view");
+                EditorApplication.Exit(1);
+                return;
+            }
             int viewCount = 4;
 
             Directory.CreateDirectory("renders");
