@@ -42,33 +42,29 @@ public static class StationShot
             Vector3 centre = consist != null ? consist.transform.position : Vector3.zero;
             Debug.Log("[SHOT] consist at " + centre.ToString("F1") + ", camera " + rig.name);
 
-            // The three views the camera button cycles, plus the same platform view pulled back,
-            // chosen from Blender previews rather than guessed.
-            var views = new[]
+            // The frame is taken with the game's own camera code: the same component, the same
+            // placement method the player's camera button drives. A second copy of the numbers
+            // here is what let a still show an empty station while the train stood in front of it.
+            var trainCameras = UnityEngine.Object.FindObjectOfType<TrainCameras>();
+            if (trainCameras == null)
             {
-                // The platform view was 14 m ahead of the locomotive's nose and 8.5 m to the
-                // side, which put the whole train outside the frame: the still showed the
-                // station and empty rails. Backed off to a front three-quarter, the framing his
-                // own reference frame uses, so the locomotive and the coaches behind it are in
-                // shot with the station beyond them.
-                new object[] { "platform", centre + new Vector3(15f, 5.2f, 44f), centre + new Vector3(0f, 2.4f, 4f) },
-                new object[] { "cab", centre + new Vector3(0f, 3.6f, 12.2f), centre + new Vector3(0f, 2.2f, 70f) },
-                new object[] { "behind", centre + new Vector3(0f, 13f, -330f), centre + Vector3.up * 2.5f },
-                // Alongside a coach, close and low: the bogies and the eight wheels are what he
-                // judges the running gear by, and no other view shows them.
-                new object[] { "coach_side", centre + new Vector3(9f, 1.9f, -60f), centre + new Vector3(0f, 1.3f, -62f) },
-                new object[] { "three_quarter", centre + new Vector3(20f, 6f, 40f), centre + new Vector3(0f, 2.5f, -40f) },
-            };
+                Debug.LogError("[SHOT] the scene has no train camera rig");
+                EditorApplication.Exit(1);
+                return;
+            }
+            if (trainCameras.drive == null) trainCameras.drive = UnityEngine.Object.FindObjectOfType<TrainDrive>();
+            if (trainCameras.cam == null) trainCameras.cam = rig;
+            int viewCount = 4;
 
             Directory.CreateDirectory("renders");
             int failed = 0;
-            foreach (var v in views)
+            for (int vi = 0; vi < viewCount; vi++)
             {
-                string name = (string)v[0];
-                Vector3 from = (Vector3)v[1];
-                Vector3 at = (Vector3)v[2];
-                rig.transform.position = from;
-                rig.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
+                trainCameras.view = vi;
+                trainCameras.Place();
+                string name = trainCameras.ViewName;
+                Debug.Log("[SHOT] view " + name + ": camera at " + rig.transform.position.ToString("F1")
+                          + " looking " + rig.transform.forward.ToString("F2"));
 
                 var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
                 rt.Create();

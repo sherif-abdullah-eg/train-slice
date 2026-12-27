@@ -101,9 +101,21 @@ public static class AlexandriaScene
         ground.transform.SetParent(parent, false);
         ground.transform.localScale = new Vector3(90f, 1f, 90f);   // a 900 x 900 m plane, 10 m per unit
         ground.transform.position = new Vector3(0f, -0.6f, 250f);
-        var material = MaterialLibrary.Get("Ground");
+        // A plain neutral site: the first attempt came out almost black, which reads as a hole
+        // in the world behind the station. The colour is set explicitly and printed, so the frame
+        // can never surprise us about this surface again.
         var renderer = ground.GetComponent<Renderer>();
-        if (material != null && renderer != null) renderer.sharedMaterial = material;
+        var source = MaterialLibrary.Get("Ground");
+        Material material;
+        if (source != null && source.GetTexture("_BaseMap") != null) material = new Material(source);
+        else material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        material.name = "site ground neutral";
+        material.SetColor("_BaseColor", new Color(0.38f, 0.36f, 0.32f));
+        material.SetFloat("_Smoothness", 0.08f);
+        material.SetFloat("_Metallic", 0f);
+        if (renderer != null) renderer.sharedMaterial = material;
+        Debug.Log("[ALEX] ground material: " + material.name + ", colour " + material.GetColor("_BaseColor").ToString("F3")
+                  + ", texture " + (material.GetTexture("_BaseMap") != null ? material.GetTexture("_BaseMap").name : "none"));
         var collider = ground.GetComponent<Collider>();
         if (collider != null) UnityEngine.Object.DestroyImmediate(collider);
     }
@@ -301,6 +313,10 @@ public static class AlexandriaScene
         ballast.SetFloat("_Metallic", 0f);
         shoulderRenderer.sharedMaterial = ballast;
         shoulderRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Debug.Log("[ALEX] ballast material: " + ballast.name + ", colour " + ballast.GetColor("_BaseColor").ToString("F3")
+                  + ", texture " + (ballast.GetTexture("_BaseMap") != null ? ballast.GetTexture("_BaseMap").name : "none")
+                  + ", shoulder " + shoulder.transform.localScale.x.ToString("F1") + " m wide, top at y="
+                  + (shoulder.transform.localPosition.y + shoulder.transform.localScale.y * 0.5f).ToString("F2"));
         var shoulderCollider = shoulder.GetComponent<Collider>();
         if (shoulderCollider != null) UnityEngine.Object.DestroyImmediate(shoulderCollider);
 

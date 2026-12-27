@@ -10,7 +10,7 @@ public class TrainCameras : MonoBehaviour
     public Camera cam;
     public int view;
 
-    static readonly string[] Names = { "platform", "cab", "behind" };
+    static readonly string[] Names = { "platform", "cab", "behind", "coach" };
     bool reportedMissing;
 
     void Start()
@@ -21,6 +21,8 @@ public class TrainCameras : MonoBehaviour
     }
 
     public bool HasCamera { get { return cam != null; } }
+
+    public string ViewName { get { return Names[Mathf.Clamp(view, 0, Names.Length - 1)]; } }
 
     public void Cycle()
     {
@@ -40,7 +42,9 @@ public class TrainCameras : MonoBehaviour
         }
     }
 
-    void Place()
+    // Public so the build's proof renderer places the camera with this exact code instead of a
+    // second copy of the numbers: the still is then the game's own view by construction.
+    public void Place()
     {
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
         if (cam == null) cam = Camera.main;
@@ -65,6 +69,14 @@ public class TrainCameras : MonoBehaviour
                 // 9 m sat in the body and showed nothing.
                 cam.transform.position = centre + new Vector3(0f, 3.6f, 12.2f * dir);
                 cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.04f, dir), Vector3.up);
+                break;
+            }
+            case 3: // alongside a coach, low and close: the bogies and the wheels
+            {
+                var from = centre + new Vector3(9f, 1.9f, -60f * dir);
+                var at = centre + new Vector3(0f, 1.3f, -62f * dir);
+                cam.transform.position = from;
+                cam.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
                 break;
             }
             case 2: // behind the tail, following
