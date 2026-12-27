@@ -246,12 +246,74 @@ public static class AlexandriaScene
             }
         }
 
+        // A dark ballast shoulder under the chunk, so the line reads as a track on a phone screen
+        // even before the rail detail is visible. It sits below the sleepers, so it is a band
+        // under the track rather than a cover over it.
+        var shoulder = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        shoulder.name = "Ballast shoulder";
+        shoulder.transform.SetParent(track.transform, false);
+        shoulder.transform.localScale = new Vector3(5.2f, 0.20f, count * TrackChunkLength);
+        shoulder.transform.localPosition = new Vector3(RoadX, 0.06f, count * TrackChunkLength * 0.5f);
+        var shoulderMaterial = MaterialLibrary.Get("Ballast");
+        if (shoulderMaterial != null) shoulder.GetComponent<Renderer>().sharedMaterial = shoulderMaterial;
+        var shoulderCollider = shoulder.GetComponent<Collider>();
+        if (shoulderCollider != null) UnityEngine.Object.DestroyImmediate(shoulderCollider);
+
         Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + (materials != null ? materials.Length : 0)
                   + ", first chunk at y=" + RailTop.ToString("F3"));
         Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": his AB Track 1435 mm 3 chunk, "
                   + count + " of them at " + TrackChunkLength.ToString("F0") + " m, from z=0 to z="
                   + (count * TrackChunkLength).ToString("F0") + ", rail head " + RailTop.ToString("F3")
                   + " m above the paving, so the platform is " + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
+    }
+
+    // His coach model carries two bogie frames but only one axle under each: four wheels on the
+    // whole coach where a real coach has two axles per bogie, eight wheels. The axle that is
+    // there sits at the bogie centre, so it moves back half an axle spacing and a copy goes
+    // forward of it: two axles 2.00 m apart under each bogie, four wheels per bogie.
+    static void AddSecondAxle(GameObject coach)
+    {
+        if (coach == null) return;
+        const float AxleSpacing = 2.0f;
+        var wheelObjects = new System.Collections.Generic.List<Transform>();
+        foreach (var t in coach.GetComponentsInChildren<Transform>())
+        {
+            string n = t.name;
+            if (n.Contains("bogey_chunk_001") || n.Contains("bogey_chunk_002") ||
+                n.Contains("bogey_chunk_003") || n.Contains("bogey_chunk_004"))
+                wheelObjects.Add(t);
+        }
+        if (wheelObjects.Count == 0)
+        {
+            Debug.LogWarning("[ALEX] no wheel objects found on " + coach.name);
+            return;
+        }
+
+        // Group by position along the coach: everything in one group is the same axle.
+        var groups = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<Transform>>();
+        foreach (var t in wheelObjects)
+        {
+            var r = t.GetComponent<Renderer>();
+            float centreZ = r != null ? r.bounds.center.z : t.position.z;
+            int key = Mathf.RoundToInt(centreZ * 2f);
+            if (!groups.ContainsKey(key)) groups[key] = new System.Collections.Generic.List<Transform>();
+            groups[key].Add(t);
+        }
+
+        int axles = 0;
+        foreach (var group in groups.Values)
+        {
+            foreach (var t in group) t.position -= new Vector3(0f, 0f, AxleSpacing * 0.5f);
+            foreach (var t in group)
+            {
+                var copy = UnityEngine.Object.Instantiate(t.gameObject, t.parent);
+                copy.name = t.name + " axle 2";
+                copy.transform.position = t.position + new Vector3(0f, 0f, AxleSpacing);
+            }
+            axles += 2;
+        }
+        Debug.Log("[ALEX] " + coach.name + ": " + axles + " axles under " + groups.Count
+                  + " bogies, " + (axles * 2) + " wheels, axle spacing " + AxleSpacing.ToString("F2") + " m");
     }
 
     // The vehicle origins in these models are not at the wheel tread, so dropping the model at
@@ -293,6 +355,7 @@ public static class AlexandriaScene
                 "Egyptian coach " + (i + 1), 25.88f, new Vector3(RoadX, RailTop, z), 0f);
             if (coach != null) coach.transform.localPosition = new Vector3(0f, 0f, z);
             SeatOnRail(coach);
+            AddSecondAxle(coach);
         }
 
         float tail = CoachZ + (CoachCount - 1) * CoachPitch - 25.88f / 2f;

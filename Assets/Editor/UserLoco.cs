@@ -214,7 +214,11 @@ public static class UserLoco
                     material = new Material(shader);
                     material.name = label + " " + source.name;
                     material.SetTexture("_BaseMap", texture);
-                    material.SetColor("_BaseColor", Color.white);
+                    // Running gear reads as white under a bright sun on a phone: the wheels,
+                    // tyres and bogie frames get knocked back to a dark steel instead.
+                    string slotName = source.name.ToLowerInvariant();
+                    bool runningGear = slotName.Contains("kolpara") || slotName.Contains("blik") || slotName.Contains("podvagon");
+                    material.SetColor("_BaseColor", runningGear ? new Color(0.45f, 0.45f, 0.47f) : Color.white);
                     material.SetFloat("_Smoothness", 0.32f);
                     built[source.name] = material;
                 }
