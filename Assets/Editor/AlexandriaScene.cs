@@ -108,20 +108,28 @@ public static class AlexandriaScene
         if (collider != null) UnityEngine.Object.DestroyImmediate(collider);
     }
 
+    // He asked for the buildings out of the way until the game runs: keep the track and the
+    // station, the shed and the platforms, and leave the head building for later. The open file
+    // is his own station OBJ with the "building" object's faces dropped and nothing else touched,
+    // so the station hall, the platforms, the furniture and the forecourt are all still there.
+    const string StationObjOpen = "Assets/Models/alexandria/alexandria_misr_station_open.obj";
+
     static void BuildStation(Transform parent)
     {
-        if (!File.Exists(StationObj))
+        string stationPath = File.Exists(StationObjOpen) ? StationObjOpen : StationObj;
+        if (!File.Exists(stationPath))
         {
-            Debug.LogError("[ALEX] station OBJ missing at " + StationObj);
+            Debug.LogError("[ALEX] station OBJ missing at " + stationPath);
             return;
         }
         AssetDatabase.Refresh();
-        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(StationObj);
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(stationPath);
         if (asset == null)
         {
-            Debug.LogError("[ALEX] the station did not import: " + StationObj);
+            Debug.LogError("[ALEX] the station did not import: " + stationPath);
             return;
         }
+        Debug.Log("[ALEX] station source: " + stationPath + (stationPath == StationObjOpen ? " (head building removed as he asked)" : " (full model)"));
         Debug.Log("[ALEX] station asset loaded: " + asset.name);
         var station = (GameObject)UnityEngine.Object.Instantiate(asset);
         station.name = "Alexandria Masr station";
