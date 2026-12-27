@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, stock-contract]
+    branches: [main, stock-contract, apk]
 
 # One frames build at a time: a newer push cancels the older run rather than queueing a
 # second twenty-minute Unity build behind it.
@@ -54,7 +54,9 @@ jobs:
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
           # a push stays frames-only; a manual run builds the APK, and can skip the frames
-          SKIP_APK: ${{ (github.event_name == 'workflow_dispatch' && inputs.apk) && '0' || '1' }}
+          # a push stays frames-only, except on the apk branch, which exists to produce one
+          # installable build; a manual run builds the APK too
+          SKIP_APK: ${{ ((github.event_name == 'workflow_dispatch' && inputs.apk == true) || github.ref_name == 'apk') && '0' || '1' }}
           SKIP_FRAMES: ${{ (github.event_name == 'workflow_dispatch' && inputs.frames == false) && '1' || '' }}
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
@@ -76,6 +78,7 @@ jobs:
           path: |
             renders/
             build-logs/
+            build/TrainSlice.apk
           if-no-files-found: warn
 
       - name: Upload the APK
