@@ -59,18 +59,23 @@ public class MainMenu : MonoBehaviour
         switch (quality)
         {
             case 0:
+                // Nine frames a second on his phone was fill rate, not geometry: draw at 60% of
+                // the screen and let the phone stretch it.
+                ScalableBufferManager.ResizeBuffers(0.6f, 0.6f);
                 QualitySettings.shadows = ShadowQuality.Disable;
                 QualitySettings.shadowDistance = 0f;
                 QualitySettings.globalTextureMipmapLimit = 2;
                 QualitySettings.antiAliasing = 0;
                 break;
             case 1:
+                ScalableBufferManager.ResizeBuffers(0.8f, 0.8f);
                 QualitySettings.shadows = ShadowQuality.HardOnly;
                 QualitySettings.shadowDistance = 60f;
                 QualitySettings.globalTextureMipmapLimit = 1;
                 QualitySettings.antiAliasing = 0;
                 break;
             default:
+                ScalableBufferManager.ResizeBuffers(1f, 1f);
                 QualitySettings.shadows = ShadowQuality.All;
                 QualitySettings.shadowDistance = 120f;
                 QualitySettings.globalTextureMipmapLimit = 0;

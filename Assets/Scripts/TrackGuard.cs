@@ -1,12 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// The track has to be in the player, not only in the editor's still.
-//
-// His phone showed coaches standing on grass with no rails while the still from the same scene
-// showed them. So at run time this counts what the player actually has under the train, puts the
-// count on the diagnostic strip, and if the imported track did not survive the build it lays a
-// plain track of its own: two bright rails on pale sleepers over a gravel shoulder, the colours
-// of his reference frames. A game with a plain track beats a game with none.
+// The track has to be visible in the player. Twice now the imported track has reported itself
+// present (311 renderers, every one with a material) and drawn nothing on his phone, while the
+// editor showed it. So the game no longer relies on it: at start it builds its own track as one
+// mesh in three parts — gravel bed, sleepers, two rails — in the colours of his reference
+// frames, and switches the imported chunks off. One mesh is also three draw calls instead of
+// three hundred, which is most of why the phone was running at nine frames a second.
 public class TrackGuard : MonoBehaviour
 {
     public float railX = 6.25f;
@@ -14,33 +14,28 @@ public class TrackGuard : MonoBehaviour
     public float fromZ = 0f;
     public float toZ = 620f;
 
-    public static int Chunks;
-    public static int WithMaterial;
+    public static int Imported;
+    public static int ImportedVisible;
     public static bool Rebuilt;
 
     void Start()
     {
-        var track = GameObject.Find("Road 5, his 1435 mm track");
-        Chunks = 0;
-        WithMaterial = 0;
-        if (track != null)
+        var imported = GameObject.Find("Road 5, his 1435 mm track");
+        Imported = 0;
+        ImportedVisible = 0;
+        if (imported != null)
         {
-            foreach (var r in track.GetComponentsInChildren<Renderer>())
+            foreach (var r in imported.GetComponentsInChildren<Renderer>())
             {
-                Chunks++;
-                var mats = r.sharedMaterials;
-                bool ok = mats != null && mats.Length > 0;
-                if (ok) foreach (var m in mats) if (m == null) ok = false;
-                if (ok) WithMaterial++;
+                Imported++;
+                if (r.enabled && r.gameObject.activeInHierarchy && r.bounds.size.sqrMagnitude > 0.0001f)
+                    ImportedVisible++;
+                r.enabled = false;          // its own track replaces it
             }
         }
-        if (WithMaterial == 0)
-        {
-            Rebuilt = true;
-            LayOwnTrack(track != null ? track.transform.parent : transform.parent);
-        }
-        Debug.Log("[TRACK] " + Chunks + " renderers under the line, " + WithMaterial
-                  + " with material" + (Rebuilt ? ", laid a plain track" : ""));
+        BuildOwnTrack();
+        Debug.Log("[TRACK] imported " + Imported + " renderers, " + ImportedVisible
+                  + " of them visible with real bounds; laid the game's own track instead");
     }
 
     static Material Plain(Color colour, float smoothness, float metallic)
@@ -54,45 +49,74 @@ public class TrackGuard : MonoBehaviour
         return material;
     }
 
-    void LayOwnTrack(Transform parent)
+    static void Box(List<Vector3> verts, List<Vector3> norms, List<int> tris, Vector3 centre, Vector3 size)
     {
-        var root = new GameObject("Track laid at run time");
-        root.transform.SetParent(parent, false);
+        Vector3 h = size * 0.5f;
+        Vector3[] c =
+        {
+            centre + new Vector3(-h.x, -h.y, -h.z), centre + new Vector3(h.x, -h.y, -h.z),
+            centre + new Vector3(h.x, -h.y, h.z),   centre + new Vector3(-h.x, -h.y, h.z),
+            centre + new Vector3(-h.x, h.y, -h.z),  centre + new Vector3(h.x, h.y, -h.z),
+            centre + new Vector3(h.x, h.y, h.z),    centre + new Vector3(-h.x, h.y, h.z),
+        };
+        Vector3[] n = { Vector3.down, Vector3.up, Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
+        int[][] faces =
+        {
+            new[] { 0, 1, 2, 3 }, new[] { 7, 6, 5, 4 }, new[] { 0, 4, 5, 1 },
+            new[] { 1, 5, 6, 2 }, new[] { 2, 6, 7, 3 }, new[] { 3, 7, 4, 0 },
+        };
+        for (int f = 0; f < faces.Length; f++)
+        {
+            int start = verts.Count;
+            for (int k = 0; k < 4; k++) { verts.Add(c[faces[f][k]]); norms.Add(n[f]); }
+            tris.Add(start); tris.Add(start + 1); tris.Add(start + 2);
+            tris.Add(start); tris.Add(start + 2); tris.Add(start + 3);
+        }
+    }
+
+    void BuildOwnTrack()
+    {
         float length = toZ - fromZ;
+        float midZ = fromZ + length * 0.5f;
 
-        var gravel = Plain(new Color(0.40f, 0.35f, 0.29f), 0.12f, 0f);
-        var sleeper = Plain(new Color(0.62f, 0.60f, 0.56f), 0.18f, 0f);
-        var rail = Plain(new Color(0.85f, 0.86f, 0.88f), 0.78f, 0.55f);
+        var root = new GameObject("Track (built by the game)");
+        root.transform.SetParent(transform.parent, false);
 
-        var bed = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        bed.name = "ballast";
-        bed.transform.SetParent(root.transform, false);
-        bed.transform.localScale = new Vector3(4.8f, 0.16f, length);
-        bed.transform.localPosition = new Vector3(railX, 0.06f, fromZ + length * 0.5f);
-        bed.GetComponent<Renderer>().sharedMaterial = gravel;
-        Destroy(bed.GetComponent<Collider>());
+        var verts = new List<Vector3>();
+        var norms = new List<Vector3>();
+        var ballast = new List<int>();
+        var sleepers = new List<int>();
+        var rails = new List<int>();
 
+        Box(verts, norms, ballast, new Vector3(railX, 0.05f, midZ), new Vector3(4.8f, 0.10f, length));
         for (float z = fromZ; z < toZ; z += 0.65f)
-        {
-            var s = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            s.name = "sleeper";
-            s.transform.SetParent(root.transform, false);
-            s.transform.localScale = new Vector3(2.6f, 0.12f, 0.26f);
-            s.transform.localPosition = new Vector3(railX, 0.20f, z);
-            s.GetComponent<Renderer>().sharedMaterial = sleeper;
-            Destroy(s.GetComponent<Collider>());
-        }
-
+            Box(verts, norms, sleepers, new Vector3(railX, 0.19f, z), new Vector3(2.6f, 0.12f, 0.26f));
         for (int side = -1; side <= 1; side += 2)
+            Box(verts, norms, rails, new Vector3(railX + side * 0.7175f, railTop - 0.06f, midZ),
+                new Vector3(0.07f, 0.12f, length));
+
+        var mesh = new Mesh { name = "plain track" };
+        mesh.SetVertices(verts);
+        mesh.SetNormals(norms);
+        mesh.subMeshCount = 3;
+        mesh.SetTriangles(ballast, 0);
+        mesh.SetTriangles(sleepers, 1);
+        mesh.SetTriangles(rails, 2);
+        mesh.RecalculateBounds();
+
+        var go = new GameObject("plain track mesh");
+        go.transform.SetParent(root.transform, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterials = new[]
         {
-            var r = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            r.name = "rail";
-            r.transform.SetParent(root.transform, false);
-            r.transform.localScale = new Vector3(0.07f, 0.12f, length);
-            r.transform.localPosition = new Vector3(railX + side * 0.7175f, railTop - 0.06f, fromZ + length * 0.5f);
-            r.GetComponent<Renderer>().sharedMaterial = rail;
-            Destroy(r.GetComponent<Collider>());
-        }
-        Debug.Log("[TRACK] laid a plain track from z=" + fromZ + " to z=" + toZ + " at x=" + railX);
+            Plain(new Color(0.40f, 0.35f, 0.29f), 0.12f, 0f),
+            Plain(new Color(0.44f, 0.43f, 0.41f), 0.18f, 0f),
+            Plain(new Color(0.86f, 0.87f, 0.89f), 0.78f, 0.55f),
+        };
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Rebuilt = true;
+        Debug.Log("[TRACK] built one mesh: " + verts.Count + " vertices, 3 submeshes, "
+                  + sleepers.Count / 6 + " sleepers, from z=" + fromZ + " to z=" + toZ);
     }
 }

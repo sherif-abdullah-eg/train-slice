@@ -17,6 +17,7 @@ public class TrainCameras : MonoBehaviour
     // which is what he meant by the camera turning. The button still snaps between the four views.
     bool freeLook;
     bool dragging;
+    bool candidate;
     float yaw, pitch, distance = 34f;
 
     void Start()
@@ -62,7 +63,32 @@ public class TrainCameras : MonoBehaviour
         }
         lastPinch = 0f;
 
-        // A touch that starts on a HUD control belongs to that control, not to the camera.
+        // A touch that starts on a HUD control belongs to that control, not to the camera. The
+        // orbit starts on the first movement rather than on the touch itself, so the HUD has a
+        // frame to claim the touch before the camera can take it.
+        if (Input.touchCount == 1)
+        {
+            var touch = Input.GetTouch(0);
+            if (touch.phase == TouchPhase.Began)
+            {
+                candidate = !TrainHud.PointerCaptured;
+                AdoptCurrentPose(centre);
+            }
+            else if (touch.phase == TouchPhase.Moved && candidate && !TrainHud.PointerCaptured)
+            {
+                dragging = true;
+                yaw += touch.deltaPosition.x * 0.22f;
+                pitch = Mathf.Clamp(pitch - touch.deltaPosition.y * 0.18f, 4f, 78f);
+                freeLook = true;
+            }
+            else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+            {
+                candidate = false;
+                dragging = false;
+            }
+            return;
+        }
+
         if (Input.GetMouseButtonDown(0) && !TrainHud.PointerCaptured)
         {
             dragging = true;
