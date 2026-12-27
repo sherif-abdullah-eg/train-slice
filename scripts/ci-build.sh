@@ -120,6 +120,11 @@ echo "== check the controls drive the train =="
   echo "drive check failed; tail:"; tail -40 "$LOG_DIR/drive.log"; }
 grep -E "^\[CHECK\]" "$LOG_DIR/drive.log" || true
 
+echo "== player shaders: pipeline and always-included list =="
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod PlayerShaders.Run -logFile "$LOG_DIR/shaders.log" || {
+  echo "player shader pass failed; tail:"; tail -40 "$LOG_DIR/shaders.log"; }
+grep -E "^\[SHADERS\]" "$LOG_DIR/shaders.log" || true
+
 echo "== look: sky, post, lighting =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod LookSetup.Apply -logFile "$LOG_DIR/look.log" || {
   echo "look setup failed; tail:"; tail -40 "$LOG_DIR/look.log"; }
@@ -159,6 +164,16 @@ fi
 
 fi   # end of the frames block
 
+echo "== proof frame: the scene rendered with the game's own materials =="
+if ! command -v xvfb-run >/dev/null 2>&1; then
+  apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa >/dev/null 2>&1 || echo "xvfb install failed"
+fi
+mkdir -p renders
+xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
+  -executeMethod StationShot.Run -force-glcore -logFile "$LOG_DIR/shot.log" >/dev/null 2>&1 || true
+grep -E "^\[SHOT\]" "$LOG_DIR/shot.log" || { echo "no [SHOT] lines; tail:"; tail -30 "$LOG_DIR/shot.log"; }
+if [ -f "$PROJECT/renders/station_urp.png" ]; then cp "$PROJECT/renders/station_urp.png" renders/; fi
+
 if [ "${SKIP_APK:-1}" = "1" ]; then
   echo "== build apk skipped (SKIP_APK=1) =="
   echo "== done: frames only =="
@@ -174,6 +189,14 @@ grep -E "^\[BUILD\]" "$LOG_DIR/build.log" || true
 if [ ! -f "$PROJECT/build/TrainSlice.apk" ]; then echo "APK missing"; exit 6; fi
 mkdir -p build
 cp "$PROJECT/build/TrainSlice.apk" build/TrainSlice.apk
+
+# The shaders have to be inside the APK, not only in the editor. A shader name survives in the
+# built data as a string, so this is a direct check rather than an assumption.
+echo "== proof: the URP shaders are inside the APK =="
+for name in "Universal Render Pipeline/Lit" "Universal Render Pipeline/Unlit" "Universal Render Pipeline/Simple Lit"; do
+  hits=$(grep -a -o "$name" build/TrainSlice.apk | wc -l)
+  echo "[APK] \"$name\": $hits occurrence(s) in the APK"
+done
 echo "== done =="
 ls -l build/TrainSlice.apk
 sha256sum build/TrainSlice.apk
