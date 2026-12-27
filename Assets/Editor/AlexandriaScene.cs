@@ -231,6 +231,24 @@ public static class AlexandriaScene
                 if (materials[i] == null && steel != null) materials[i] = steel;
         }
 
+        // The colours in his reference frames: a bright steel rail head and dark sleepers.
+        foreach (var m in materials)
+        {
+            if (m == null) continue;
+            string n = m.name.ToLowerInvariant();
+            if (n.Contains("sleep"))
+            {
+                m.SetColor("_BaseColor", new Color(0.30f, 0.25f, 0.21f));
+                m.SetFloat("_Smoothness", 0.15f);
+            }
+            else if (n.Contains("rail"))
+            {
+                m.SetColor("_BaseColor", new Color(1f, 1f, 1f));
+                m.SetFloat("_Smoothness", 0.78f);
+                m.SetFloat("_Metallic", 0.55f);
+            }
+        }
+
         int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
         for (int i = 0; i < count; i++)
         {
@@ -242,7 +260,12 @@ public static class AlexandriaScene
             if (materials != null)
             {
                 foreach (var renderer in chunk.GetComponentsInChildren<Renderer>())
+                {
                     renderer.sharedMaterials = materials;
+                    // 155 chunks casting shadows is the most expensive thing in the scene and he
+                    // has released us on graphics: the track stops casting and the platform keeps it.
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
             }
         }
 
@@ -252,10 +275,18 @@ public static class AlexandriaScene
         var shoulder = GameObject.CreatePrimitive(PrimitiveType.Cube);
         shoulder.name = "Ballast shoulder";
         shoulder.transform.SetParent(track.transform, false);
-        shoulder.transform.localScale = new Vector3(5.2f, 0.20f, count * TrackChunkLength);
+        shoulder.transform.localScale = new Vector3(6.4f, 0.20f, count * TrackChunkLength);
         shoulder.transform.localPosition = new Vector3(RoadX, 0.06f, count * TrackChunkLength * 0.5f);
         var shoulderMaterial = MaterialLibrary.Get("Ballast");
-        if (shoulderMaterial != null) shoulder.GetComponent<Renderer>().sharedMaterial = shoulderMaterial;
+        if (shoulderMaterial != null)
+        {
+            // The brown-grey gravel of his reference frames, not the dark grey ballast of before.
+            var ballast = new Material(shoulderMaterial);
+            ballast.SetColor("_BaseColor", new Color(0.48f, 0.43f, 0.36f));
+            var shoulderRenderer = shoulder.GetComponent<Renderer>();
+            shoulderRenderer.sharedMaterial = ballast;
+            shoulderRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
         var shoulderCollider = shoulder.GetComponent<Collider>();
         if (shoulderCollider != null) UnityEngine.Object.DestroyImmediate(shoulderCollider);
 

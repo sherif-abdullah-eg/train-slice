@@ -52,6 +52,10 @@ public class TrainDrive : MonoBehaviour
             enabled = false;
             return;
         }
+        // He accepted lower graphics if that is what keeps it running. A 120 m shadow distance
+        // on a 600 m station is the cheapest large saving, and nothing in the view is further off.
+        QualitySettings.shadowDistance = 120f;
+        QualitySettings.shadowCascades = 1;
         consistStart = consist.position;
         vehicles.AddRange(consist.GetComponentsInChildren<RollingStockView>(true));
         ready = true;
