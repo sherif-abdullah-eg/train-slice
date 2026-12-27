@@ -109,7 +109,7 @@ mkdir -p renders
 grep -E "^\[SCENE\]|^\[ALEX\]|^\[LOCO\]|Exception|error CS|NullReference" "$LOG_DIR/scene.log" | tail -400 > renders/scene-log.txt || true
 
 echo "== check the controls drive the train =="
-"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod DriveCheck.Run -logFile "$LOG_DIR/drive.log" || {
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod DriveCheck.Run -logFile "$LOG_DIR/drive.log" || {
   echo "drive check failed; tail:"; tail -40 "$LOG_DIR/drive.log"; }
 grep -E "^\[CHECK\]" "$LOG_DIR/drive.log" || true
 

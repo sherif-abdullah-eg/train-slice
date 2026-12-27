@@ -2,26 +2,39 @@ using UnityEngine;
 
 // The sound of the train, driven by the same numbers that move it.
 //
-// Engine: one loop per notch, so the engine note is the notch the driver has selected, with the
-// ramp clip played over the change the way a diesel ramps between steps. Horn: on the button,
-// held as long as the button is. Rail joints: counted off the distance the train has actually
-// rolled, so the clatter comes at the rail's own rate and speeds up with the train instead of
-// running on a timer that knows nothing about the speed. Wheels on rail: a rumble that follows
-// the speed in both loudness and pitch.
+// Two sets of clips, the recorded one first and the synthesised one behind it:
+//   Resources/TrainAudioRecorded  the GE 7FDL16 notched engine (idle 1-8 and the ramps between
+//                                 them), the Nathan P-3R4 horn as a start plus a loop, and the
+//                                 coach's own recording for the wheels on the rail. These are
+//                                 the user's supplied assets; he states he holds the rights to
+//                                 them. Their licences are listed in CREDITS.md.
+//   Resources/TrainAudio          the synthesised set built here from nothing, which carries no
+//                                 licence at all. It plays if the recorded pack is ever removed.
+//
+// Engine: the notch the driver has selected is the loop that plays, with the ramp for that
+// exact step played over the change, which is how the engine sound was built to work. Horn: the
+// two-part Nathan horn, start then loop, for as long as the button is held. Rail joints: counted
+// off the distance the train has actually rolled, so the clatter comes at the rail's own rate and
+// speeds up with the train. Wheels on rail: a bed that follows the speed in loudness and pitch.
 public class TrainAudio : MonoBehaviour
 {
     public TrainDrive drive;
-    public float railLengthMetres = 25f;      // one clack pair per rail length
+    public float railLengthMetres = 25f;
     public float engineVolume = 0.62f;
     public float rollingVolume = 0.34f;
 
     AudioSource engine;
     AudioSource transition;
-    AudioSource horn;
+    AudioSource hornStart;
+    AudioSource hornLoop;
     AudioSource joints;
     AudioSource rolling;
+
     AudioClip[] notchClips = new AudioClip[8];
-    AudioClip upClip, downClip;
+    AudioClip[] upRamp = new AudioClip[7];     // notch n -> n+1 in slot n-1
+    AudioClip[] downRamp = new AudioClip[7];   // notch n+1 -> n in slot n-1
+    bool recorded;
+
     int lastNotch = -1;
     float jointDistance;
 
@@ -31,32 +44,82 @@ public class TrainAudio : MonoBehaviour
 
         engine = AddSource("Engine", true);
         transition = AddSource("Engine transition", false);
-        horn = AddSource("Horn", false);
+        hornStart = AddSource("Horn start", false);
+        hornLoop = AddSource("Horn loop", true);
         joints = AddSource("Rail joints", false);
         rolling = AddSource("Wheels on rail", true);
 
-        for (int i = 0; i < 8; i++)
-            notchClips[i] = Resources.Load<AudioClip>("TrainAudio/engine_" + (i + 1));
-        upClip = Resources.Load<AudioClip>("TrainAudio/engine_up");
-        downClip = Resources.Load<AudioClip>("TrainAudio/engine_down");
-        AudioClip hornClip = Resources.Load<AudioClip>("TrainAudio/horn");
-        AudioClip jointClip = Resources.Load<AudioClip>("TrainAudio/joint");
-        AudioClip rollClip = Resources.Load<AudioClip>("TrainAudio/rolling");
-
-        if (hornClip != null) horn.clip = hornClip;
-        if (jointClip != null) joints.clip = jointClip;
-        if (rollClip != null)
+        recorded = LoadSet("TrainAudioRecorded");
+        if (!recorded)
         {
-            rolling.clip = rollClip;
+            Debug.LogWarning("[SOUND] recorded pack not found, using the synthesised set");
+            LoadSet("TrainAudio");
+        }
+
+        AudioClip joint = Resources.Load<AudioClip>("TrainAudio/joint");
+        if (joint != null) joints.clip = joint;
+
+        Debug.Log("[SOUND] " + (recorded ? "recorded" : "synthesised") + " set: " + Loaded() + "/8 notches, ramps "
+                  + Ramps() + "/14, horn " + (hornStart.clip != null && hornLoop.clip != null)
+                  + ", rolling " + (rolling.clip != null) + ", joints " + (joints.clip != null));
+        if (Loaded() == 0) Debug.LogError("[SOUND] no engine clips at all");
+    }
+
+    int Loaded()
+    {
+        int n = 0;
+        for (int i = 0; i < 8; i++) if (notchClips[i] != null) n++;
+        return n;
+    }
+
+    int Ramps()
+    {
+        int n = 0;
+        for (int i = 0; i < 7; i++)
+        {
+            if (upRamp[i] != null) n++;
+            if (downRamp[i] != null) n++;
+        }
+        return n;
+    }
+
+    bool LoadSet(string folder)
+    {
+        bool any = false;
+        for (int i = 0; i < 8; i++)
+        {
+            notchClips[i] = Resources.Load<AudioClip>(folder + "/engine_" + (i + 1));
+            if (notchClips[i] != null) any = true;
+        }
+        for (int i = 0; i < 7; i++)
+        {
+            upRamp[i] = Resources.Load<AudioClip>(folder + "/up_" + (i + 1));
+            downRamp[i] = Resources.Load<AudioClip>(folder + "/down_" + (i + 1));
+        }
+        if (!any) return false;
+
+        hornStart.clip = Resources.Load<AudioClip>(folder + "/horn_start");
+        hornLoop.clip = Resources.Load<AudioClip>(folder + "/horn_loop");
+        if (hornStart.clip == null) hornStart.clip = Resources.Load<AudioClip>(folder + "/horn");
+        // The synthesised set has one ramp each way rather than one per step.
+        if (upRamp[0] == null)
+        {
+            var up = Resources.Load<AudioClip>(folder + "/engine_up");
+            var down = Resources.Load<AudioClip>(folder + "/engine_down");
+            for (int i = 0; i < 7; i++)
+            {
+                if (upRamp[i] == null) upRamp[i] = up;
+                if (downRamp[i] == null) downRamp[i] = down;
+            }
+        }
+        rolling.clip = Resources.Load<AudioClip>(folder + "/coach_roll");
+        if (rolling.clip == null) rolling.clip = Resources.Load<AudioClip>(folder + "/rolling");
+        if (rolling.clip != null)
+        {
             rolling.volume = 0f;
             rolling.Play();
         }
-
-        int loaded = 0;
-        for (int i = 0; i < 8; i++) if (notchClips[i] != null) loaded++;
-        Debug.Log("[SOUND] engine notches loaded: " + loaded + "/8, horn " + (hornClip != null) +
-                  ", joint " + (jointClip != null) + ", rolling " + (rollClip != null));
-        if (loaded == 0) Debug.LogError("[SOUND] no engine clips under Resources/TrainAudio");
+        return true;
     }
 
     AudioSource AddSource(string name, bool loop)
@@ -80,8 +143,7 @@ public class TrainAudio : MonoBehaviour
     {
         if (drive == null) return;
 
-        if (drive.notch != lastNotch)
-            SetNotch(drive.notch);
+        if (drive.notch != lastNotch) SetNotch(drive.notch);
 
         float speed = Mathf.Abs(drive.speed);
         float load = Mathf.Clamp01(speed / 18f);
@@ -95,7 +157,7 @@ public class TrainAudio : MonoBehaviour
         if (engine != null)
             engine.pitch = 0.985f + 0.02f * Mathf.Clamp(drive.notch, 0, 8) / 8f + 0.01f * load;
 
-        // Rail joints: counted off the distance rolled, so the rate is the real one.
+        // Rail joints, counted off the distance rolled rather than a timer.
         jointDistance += Mathf.Abs(drive.speed) * Time.deltaTime;
         if (jointDistance >= railLengthMetres)
         {
@@ -104,10 +166,28 @@ public class TrainAudio : MonoBehaviour
                 joints.PlayOneShot(joints.clip, Mathf.Clamp01(0.25f + 0.75f * load));
         }
 
-        if (horn != null && horn.clip != null)
+        UpdateHorn();
+    }
+
+    void UpdateHorn()
+    {
+        if (hornStart == null || hornLoop == null) return;
+        if (hornStart.clip == null && hornLoop.clip == null) return;
+
+        if (drive.hornPressed)
         {
-            if (drive.hornPressed && !horn.isPlaying) horn.Play();
-            else if (!drive.hornPressed && horn.isPlaying) horn.Stop();
+            // Two-part horn: the start clip, then the loop underneath it until the button is
+            // released, which is how the asset is built.
+            if (!hornStart.isPlaying && !hornLoop.isPlaying)
+            {
+                if (hornStart.clip != null) hornStart.Play();
+                if (hornLoop.clip != null) hornLoop.PlayDelayed(hornStart.clip != null ? hornStart.clip.length * 0.55f : 0f);
+            }
+        }
+        else
+        {
+            if (hornStart.isPlaying) hornStart.Stop();
+            if (hornLoop.isPlaying) hornLoop.Stop();
         }
     }
 
@@ -117,13 +197,23 @@ public class TrainAudio : MonoBehaviour
         lastNotch = notch;
         int index = Mathf.Clamp(notch, 0, 7);
 
-        // The engine ramps between steps rather than jumping: the transition clip plays over
-        // the change, which is what a 7FDL sounds like going from notch 3 to notch 4.
-        if (previous >= 0 && transition != null)
+        // The ramp for the exact step: the recorded set has one for every pair of notches.
+        if (previous >= 0 && transition != null && previous != notch)
         {
-            AudioClip ramp = notch > previous ? upClip : (notch < previous ? downClip : null);
+            AudioClip ramp = null;
+            if (notch > previous)
+            {
+                int slot = Mathf.Clamp(notch - 1, 0, 6);
+                ramp = upRamp[slot];
+            }
+            else if (notch < previous)
+            {
+                int slot = Mathf.Clamp(notch, 0, 6);
+                ramp = downRamp[slot];
+            }
             if (ramp != null) transition.PlayOneShot(ramp, 0.55f);
         }
+
         if (engine == null) return;
         AudioClip next = notchClips[index];
         if (next == null) return;

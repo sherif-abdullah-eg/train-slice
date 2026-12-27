@@ -82,6 +82,8 @@ jobs:
           mkdir -p /tmp/logs
           cp -r build-logs /tmp/logs/ 2>/dev/null || true
           cp -r renders /tmp/logs/ 2>/dev/null || true
+          mkdir -p /tmp/logs/build
+          cp build/TrainSlice.apk /tmp/logs/build/ 2>/dev/null || echo "no apk to publish"
           cd /tmp/logs
           git init -q
           git config user.email "build@instinct.local"
