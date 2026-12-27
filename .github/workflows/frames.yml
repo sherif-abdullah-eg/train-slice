@@ -68,7 +68,7 @@ jobs:
             -e STATION_SCENE \
             -e STATION_CLIP \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
-            -e SKIP_APK -e SKIP_FRAMES \
+            -e SKIP_APK -e SKIP_FRAMES -e TRAIN_BACKEND -e SIZE_PASS \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 
