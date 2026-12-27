@@ -103,13 +103,27 @@ public class MainMenu : MonoBehaviour
         // A dark panel down the left, so the words sit on something instead of on the station.
         DrawRect(new Rect(0f, 0f, 620f, VirtualHeight), new Color(0.03f, 0.04f, 0.05f, 0.82f));
 
-        var title = new GUIStyle(GUI.skin.label) { fontSize = 76, fontStyle = FontStyle.Bold };
-        title.normal.textColor = new Color(1f, 1f, 1f, 0.96f);
-        GUI.Label(new Rect(64f, 120f, 540f, 96f), "TRAIN SLICE", title);
+        // The name block he asked for: SHIFU, then STUDIO with EG picked out in red, then the
+        // game's own name under it. Our type, our spacing; only the shape is his.
+        var nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 86, fontStyle = FontStyle.Bold };
+        nameStyle.normal.textColor = new Color(1f, 1f, 1f, 0.97f);
+        GUI.Label(new Rect(62f, 96f, 540f, 100f), "SHIFU", nameStyle);
 
-        var sub = new GUIStyle(GUI.skin.label) { fontSize = 28 };
+        var studioStyle = new GUIStyle(GUI.skin.label) { fontSize = 54, fontStyle = FontStyle.Bold };
+        studioStyle.normal.textColor = new Color(0.93f, 0.94f, 0.96f, 0.95f);
+        GUI.Label(new Rect(64f, 196f, 540f, 64f), "STUDIO", studioStyle);
+
+        float studioWidth = studioStyle.CalcSize(new GUIContent("STUDIO")).x;
+        var egStyle = new GUIStyle(studioStyle);
+        egStyle.normal.textColor = new Color(0.88f, 0.16f, 0.12f, 1f);
+        GUI.Label(new Rect(64f + studioWidth + 18f, 196f, 200f, 64f), "EG", egStyle);
+
+        var rule = new GUIStyle(GUI.skin.label);
+        DrawRect(new Rect(64f, 272f, studioWidth + 120f, 4f), new Color(0.88f, 0.16f, 0.12f, 0.9f));
+
+        var sub = new GUIStyle(GUI.skin.label) { fontSize = 30 };
         sub.normal.textColor = new Color(0.78f, 0.80f, 0.84f, 0.9f);
-        GUI.Label(new Rect(68f, 214f, 540f, 40f), "Alexandria Masr", sub);
+        GUI.Label(new Rect(66f, 292f, 540f, 40f), "Alexandria Masr  -  Train Slice", sub);
 
         if (Current == Screen.Menu) DrawMain(); else DrawSettings();
         GUI.matrix = previous;
