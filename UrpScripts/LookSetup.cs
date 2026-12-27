@@ -13,13 +13,18 @@ public static class LookSetup
 {
     const string SettingsDir = "Assets/Settings";
     const string ScenePath = "Assets/Scenes/Main.unity";
+    const string GameScenePath = "Assets/Scenes/Alexandria.unity";
 
     public static void Apply()
     {
         int exitCode = 0;
         try
         {
-            var scene = EditorSceneManager.OpenScene(ScenePath);
+            // The game scene is Alexandria; Main.unity is only the proof-cube fallback. Opening
+            // the wrong one is why this whole step threw and the frame rendered unlit and white.
+            string path = System.IO.File.Exists(GameScenePath) ? GameScenePath : ScenePath;
+            Debug.Log("[LOOK] opening " + path);
+            var scene = EditorSceneManager.OpenScene(path);
 
             ApplySky();
             ApplyPostProcessing();
@@ -70,7 +75,7 @@ public static class LookSetup
         RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.82f);
         RenderSettings.ambientEquatorColor = new Color(0.52f, 0.52f, 0.50f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.31f, 0.26f);
-        RenderSettings.ambientIntensity = 3.0f;
+        RenderSettings.ambientIntensity = 1.1f;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
     }
 

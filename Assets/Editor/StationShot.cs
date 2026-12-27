@@ -26,6 +26,23 @@ public static class StationShot
             }
             EditorSceneManager.OpenScene(ScenePath);
 
+            // Frame the train the way the game's platform view does, so the proof frame shows
+            // what he will see rather than an empty platform.
+            var consist = GameObject.Find("Consist");
+            if (consist != null)
+            {
+                var p = consist.transform.position;
+                var view = p + new Vector3(34f, 7.5f, -16f);
+                var aim = p + Vector3.up * 1.5f;
+                var rig = Camera.main;
+                if (rig != null)
+                {
+                    rig.transform.position = view;
+                    rig.transform.rotation = Quaternion.LookRotation((aim - view).normalized, Vector3.up);
+                    Debug.Log("[SHOT] framed the consist at " + p.ToString("F1") + " from " + view.ToString("F1"));
+                }
+            }
+
             var cam = Camera.main;
             if (cam == null)
             {
@@ -67,9 +84,23 @@ public static class StationShot
                       + ", magenta " + (fraction * 100f).ToString("F1") + "% (" + magenta + " pixels), shader of the first material "
                       + DescribeFirstMaterial());
 
+            int clipped = 0;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                if (p.r > 0.97f && p.g > 0.97f && p.b > 0.97f) clipped++;
+            }
+            float clipFraction = pixels.Length > 0 ? (float)clipped / pixels.Length : 1f;
+            Debug.Log("[SHOT] clipped to white " + (clipFraction * 100f).ToString("F1") + "%");
+
             if (fraction > 0.02f)
             {
                 Debug.LogError("[SHOT] FAIL: the frame is magenta, the shaders are not in the build");
+                exit = 1;
+            }
+            else if (clipFraction > 0.25f)
+            {
+                Debug.LogError("[SHOT] FAIL: the frame is blown out, more than a quarter of it is pure white");
                 exit = 1;
             }
             else
