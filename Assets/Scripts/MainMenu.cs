@@ -6,14 +6,14 @@ using UnityEngine;
 // train standing at the platform, not a picture, and the words are ours.
 public class MainMenu : MonoBehaviour
 {
-    public enum Screen { Menu, Settings, Playing }
+    public enum Page { Menu, Settings, Playing }
 
     public TrainDrive drive;
     public TrainCameras cameras;
     public TrainHud hud;
 
-    public static Screen Current = Screen.Menu;
-    public static bool Blocking { get { return Current != Screen.Playing; } }
+    public static Page Current = Page.Menu;
+    public static bool Blocking { get { return Current != Page.Playing; } }
 
     const float VirtualWidth = 1600f;
     const float VirtualHeight = 900f;
@@ -33,13 +33,13 @@ public class MainMenu : MonoBehaviour
         soundOn = PlayerPrefs.GetInt("sound", 1) == 1;
         ApplyQuality(quality);
         ApplySound(soundOn);
-        Show(Screen.Menu);
+        Show(Page.Menu);
     }
 
-    void Show(Screen screen)
+    void Show(Page screen)
     {
         Current = screen;
-        bool playing = screen == Screen.Playing;
+        bool playing = screen == Page.Playing;
         if (drive != null) drive.enabled = playing;
         if (hud != null) hud.enabled = playing;
         if (cameras != null)
@@ -50,7 +50,7 @@ public class MainMenu : MonoBehaviour
         Time.timeScale = playing ? 1f : 0f;
     }
 
-    public void Play() { Show(Screen.Playing); }
+    public void Play() { Show(Page.Playing); }
 
     void ApplyQuality(int level)
     {
@@ -125,14 +125,14 @@ public class MainMenu : MonoBehaviour
         sub.normal.textColor = new Color(0.78f, 0.80f, 0.84f, 0.9f);
         GUI.Label(new Rect(66f, 292f, 540f, 40f), "Alexandria Masr  -  Train Slice", sub);
 
-        if (Current == Screen.Menu) DrawMain(); else DrawSettings();
+        if (Current == Page.Menu) DrawMain(); else DrawSettings();
         GUI.matrix = previous;
     }
 
     void DrawMain()
     {
         if (BigButton(new Rect(64f, 380f, 470f, 108f), "PLAY")) Play();
-        if (SmallButton(new Rect(64f, 512f, 470f, 86f), "SETTINGS")) Show(Screen.Settings);
+        if (SmallButton(new Rect(64f, 512f, 470f, 86f), "SETTINGS")) Show(Page.Settings);
         if (SmallButton(new Rect(64f, 618f, 470f, 86f), "EXIT")) Quit();
     }
 
@@ -149,7 +149,7 @@ public class MainMenu : MonoBehaviour
         if (SmallButton(new Rect(64f, 524f, 470f, 84f), soundOn ? "SOUND  ON" : "SOUND  OFF"))
             ApplySound(!soundOn);
 
-        if (SmallButton(new Rect(64f, 672f, 470f, 84f), "BACK")) Show(Screen.Menu);
+        if (SmallButton(new Rect(64f, 672f, 470f, 84f), "BACK")) Show(Page.Menu);
     }
 
     void Quit()
