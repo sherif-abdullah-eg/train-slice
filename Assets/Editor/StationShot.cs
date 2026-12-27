@@ -29,7 +29,7 @@ public static class StationShot
             var cam = Camera.main;
             if (cam == null)
             {
-                foreach (var c in Object.FindObjectsOfType<Camera>()) { cam = c; break; }
+                foreach (var c in UnityEngine.Object.FindObjectsOfType<Camera>()) { cam = c; break; }
             }
             if (cam == null)
             {
@@ -76,7 +76,7 @@ public static class StationShot
             {
                 Debug.Log("[SHOT] PASS: the scene renders with its own materials, not the missing-shader colour");
             }
-            Object.DestroyImmediate(rt);
+            UnityEngine.Object.DestroyImmediate(rt);
         }
         catch (System.Exception e)
         {
@@ -88,7 +88,7 @@ public static class StationShot
 
     static string DescribeFirstMaterial()
     {
-        foreach (var r in Object.FindObjectsOfType<Renderer>())
+        foreach (var r in UnityEngine.Object.FindObjectsOfType<Renderer>())
         {
             var m = r.sharedMaterial;
             if (m != null && m.shader != null) return r.gameObject.name + " -> " + m.shader.name;

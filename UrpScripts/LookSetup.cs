@@ -155,7 +155,7 @@ public static class LookSetup
         // A URP camera does not run post processing unless it is asked to, and without the
         // tonemapper the HDR frame clips to white: that is what made the proof frame blow out.
         int cams = 0;
-        foreach (var cam in Object.FindObjectsOfType<Camera>())
+        foreach (var cam in UnityEngine.Object.FindObjectsOfType<Camera>())
         {
             var data = cam.GetComponent<UniversalAdditionalCameraData>();
             if (data == null) data = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
