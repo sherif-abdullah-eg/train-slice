@@ -176,13 +176,20 @@ public static class AlexandriaScene
         UserLoco.ApplyMaterials(template, "Assets/Models/track", "track_materials.json", "track");
         var templateRenderer = template.GetComponentInChildren<Renderer>();
         var materials = templateRenderer != null ? templateRenderer.sharedMaterials : null;
+        bool untextured = templateRenderer == null;
+        if (templateRenderer != null)
+        {
+            untextured = true;
+            foreach (var m in materials)
+                if (m != null && m.mainTexture != null) { untextured = false; break; }
+        }
         UnityEngine.Object.DestroyImmediate(template);
 
         // A chunk with no material renders as nothing at all on the device, which is how the
         // track disappeared from his phone while the editor frame still showed it. If the
         // manifest gave us no usable materials, fall back to plain steel and concrete so the
         // rails are always there.
-        if (materials == null || materials.Length == 0)
+        if (materials == null || materials.Length == 0 || untextured)
         {
             var fallback = MaterialLibrary.Get("RailSteel");
             if (fallback == null)
@@ -195,7 +202,7 @@ public static class AlexandriaScene
                 }
             }
             if (fallback != null) materials = new[] { fallback, fallback };
-            Debug.LogWarning("[ALEX] track had no materials; using a fallback so the rails render");
+            Debug.LogWarning("[ALEX] track came out untextured; using dark steel so the rails are visible instead of white");
         }
 
         // A null slot draws nothing, so a chunk whose manifest lookup failed would be invisible
