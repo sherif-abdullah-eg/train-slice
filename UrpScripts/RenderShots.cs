@@ -296,6 +296,15 @@ public static class RenderShots
     // sliding past carries the speed.
     static void RenderClip(Camera cam, RenderTexture rt)
     {
+        // The clip renders at 1280 x 720 rather than the stills' 1600 x 900: ten coaches is 1.4
+        // million triangles and the rasteriser is software, so a third fewer pixels is a third
+        // less time, and 720p is what a phone plays anyway.
+        const int clipWidth = 1280;
+        const int clipHeight = 720;
+        rt = new RenderTexture(clipWidth, clipHeight, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+        rt.Create();
+        cam.targetTexture = rt;
+
         var consist = GameObject.Find("Consist");
         if (consist == null) { Debug.LogError("[CLIP] no Consist object in the scene"); return; }
 
@@ -332,8 +341,8 @@ public static class RenderShots
             cam.Render();
 
             RenderTexture.active = rt;
-            var linear = new Texture2D(Width, Height, TextureFormat.RGBAHalf, false, true);
-            linear.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            var linear = new Texture2D(clipWidth, clipHeight, TextureFormat.RGBAHalf, false, true);
+            linear.ReadPixels(new Rect(0, 0, clipWidth, clipHeight), 0, 0);
             linear.Apply();
             var px = linear.GetPixels();
             var output = new Color32[px.Length];
@@ -347,7 +356,7 @@ public static class RenderShots
                     Mathf.LinearToGammaSpace(Mathf.Max(0f, c.g * scale)),
                     Mathf.LinearToGammaSpace(Mathf.Max(0f, c.b * scale)), 1f);
             }
-            var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false, true);
+            var tex = new Texture2D(clipWidth, clipHeight, TextureFormat.RGB24, false, true);
             tex.SetPixels32(output);
             tex.Apply();
             File.WriteAllBytes(string.Format("{0}/clip_{1:000}.jpg", OutDir, i), tex.EncodeToJPG(88));
