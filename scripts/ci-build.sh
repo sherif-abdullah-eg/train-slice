@@ -173,6 +173,11 @@ xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PR
   -executeMethod StationShot.Run -force-glcore -logFile "$LOG_DIR/shot.log" >/dev/null 2>&1 || true
 grep -E "^\[SHOT\]" "$LOG_DIR/shot.log" || { echo "no [SHOT] lines; tail:"; tail -30 "$LOG_DIR/shot.log"; }
 if [ -f "$PROJECT/renders/station_urp.png" ]; then cp "$PROJECT/renders/station_urp.png" renders/; fi
+if ! grep -q "\[SHOT\] PASS" "$LOG_DIR/shot.log" 2>/dev/null; then
+  echo "the proof frame did not pass; not shipping an APK that might be magenta"
+  publish_failure "$LOG_DIR/shot.log" "proof frame"
+  exit 9
+fi
 
 if [ "${SKIP_APK:-1}" = "1" ]; then
   echo "== build apk skipped (SKIP_APK=1) =="
