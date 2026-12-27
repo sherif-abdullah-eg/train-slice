@@ -133,7 +133,12 @@ public static class BuildAndroid
         PlayerSettings.productName = "TrainSlice";
         PlayerSettings.companyName = "Instinct";
         PlayerSettings.bundleVersion = "0.1.0";
-        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.Mono2x);
+        // Mono is 32-bit only: an ARM64 build needs IL2CPP, so the backend is a switch rather
+        // than a constant. TRAIN_BACKEND=il2cpp gives a 64-bit build; anything else keeps the
+        // smaller Mono build that runs on a 32-bit userspace.
+        bool il2cpp = (System.Environment.GetEnvironmentVariable("TRAIN_BACKEND") ?? "").ToLowerInvariant() == "il2cpp";
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,
+            il2cpp ? ScriptingImplementation.IL2CPP : ScriptingImplementation.Mono2x);
         // The controls sit along the bottom and the right edge, the way the mockup draws them,
         // so the game runs in landscape and does not rotate under the player's thumb.
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
@@ -142,13 +147,16 @@ public static class BuildAndroid
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
         PlayerSettings.allowedAutorotateToLandscapeRight = true;
         PlayerSettings.Android.renderOutsideSafeArea = false;
-        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+        PlayerSettings.Android.targetArchitectures = il2cpp ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7;
+        Debug.Log("[BUILD] backend " + (il2cpp ? "IL2CPP, ARM64" : "Mono, ARMv7"));
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
         PlayerSettings.Android.bundleVersionCode = 1;
         EditorUserBuildSettings.buildAppBundle = false;   // an APK he can sideload, not a Play bundle
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
-        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.High);
+        PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.Android, Il2CppCompilerConfiguration.Release);
+        PlayerSettings.stripEngineCode = true;
         Debug.Log("[BUILD] player configured: " + BundleId + " mono/ARMv7+ARM64, architectures=" + PlayerSettings.Android.targetArchitectures);
     }
 

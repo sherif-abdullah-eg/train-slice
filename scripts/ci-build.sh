@@ -92,6 +92,13 @@ if [ -d Assets/Textures ]; then
   cp -r Assets/Textures/. "$PROJECT/Assets/Textures/" && echo "textures copied: $(ls "$PROJECT/Assets/Textures" | tr '\n' ' ')"
 fi
 
+if [ "${SIZE_PASS:-}" = "1" ]; then
+  echo "== size pass: textures, meshes, stripping =="
+  "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod SizePass.Run -logFile "$LOG_DIR/size.log" || {
+    echo "size pass failed; tail:"; tail -30 "$LOG_DIR/size.log"; }
+  grep -E "^\[SIZE\]" "$LOG_DIR/size.log" || true
+fi
+
 echo "== build materials =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod MaterialLibrary.BuildAll -logFile "$LOG_DIR/mats.log" || {
   echo "material build failed; tail:"; tail -40 "$LOG_DIR/mats.log"; }
