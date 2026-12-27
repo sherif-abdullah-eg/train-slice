@@ -66,3 +66,25 @@ arrive. Where an asset is used in the scene, its row is still the record of its 
 
 The coach and the locomotive are not our work. Their meshes and textures come from the Trainz
 assets listed above; what this project adds is the import, the conversion and the placement.
+
+## Sound in the game
+
+The game's engine, horn and rolling sound are the recorded assets from the two packs the user
+supplied, converted to OGG and shipped under `Assets/Resources/TrainAudioRecorded/`:
+
+| In game | File | Source asset | Author and licence as written in the asset |
+| --- | --- | --- | --- |
+| Engine, notches 1-8 | `engine_1.ogg` .. `engine_8.ogg` | GE 7FDL16 diesel engine sounds late dash 7, `idle 1.wav` .. `idle 8.wav` | Justin Cornell (Norfolksouthern37), recordings 2017 Bruce Rogers, modified by Matthew Fleming; JointedRail: "All material is ©JointedRail Productions LLC, 2009-2017. No modifications to be distributed without written permission." |
+| Engine, ramps between notches | `up_1.ogg` .. `up_7.ogg`, `down_1.ogg` .. `down_7.ogg` | same asset, `up N - N+1.wav` and `down N+1 - N.wav` | as above |
+| Horn | `horn_start.ogg`, `horn_loop.ogg` | Nathan P-3R4 New Casting Horn Sound | Eddie Robles (CSX_SD60), US Trainz; the asset's own licence forbids modification and redistribution without prior consent |
+| Wheels on rail | `coach_roll.ogg` | the coach pack's `idle 1.wav` | as listed for the coach elsewhere in this file |
+
+The user states that he holds the rights to these recordings and takes responsibility for
+clearing them with the authors. That is his assertion, recorded here; it is not a licence
+grant from the authors, and the licence lines above are reproduced exactly as the assets
+carry them.
+
+`Assets/Resources/TrainAudio/` holds a second, fully synthesised set (eight engine notches,
+ramps, horn, rail-joint clack, rolling rumble) generated from nothing in `sasa/sound/train_sound.py`.
+It carries no third-party rights at all, and the game falls back to it automatically if the
+recorded folder is removed.
