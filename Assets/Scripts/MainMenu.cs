@@ -134,6 +134,21 @@ public class MainMenu : MonoBehaviour
             r.enabled = !low;
             glass++;
         }
+        // The editor stills are tonemapped and the player is not, which is why every colour in
+        // the player washes out to white. Post processing is switched on the camera's pipeline
+        // data component, reached by name because naming the URP types breaks the first compile.
+        int postOn = 0;
+        foreach (var camera in FindObjectsOfType<Camera>())
+        {
+            foreach (var component in camera.GetComponents<Component>())
+            {
+                if (component == null || component.GetType().Name != "UniversalAdditionalCameraData") continue;
+                var flag = component.GetType().GetProperty("renderPostProcessing");
+                if (flag != null && flag.CanWrite) { flag.SetValue(component, true); postOn++; }
+            }
+        }
+        Debug.Log("[MENU] post processing enabled on " + postOn + " cameras");
+
         Application.targetFrameRate = 60;
         Debug.Log("[MENU] visual budget " + QualityNames[level] + ": fog " + RenderSettings.fog
                   + ", far plane " + (low ? 1500 : 4000) + ", glass renderers " + glass
