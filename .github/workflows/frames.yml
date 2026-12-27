@@ -58,8 +58,8 @@ jobs:
           # installable build; a manual run builds the APK too
           SKIP_APK: ${{ ((github.event_name == 'workflow_dispatch' && inputs.apk == true) || github.ref_name == 'apk') && '0' || '1' }}
           # A 64-bit build is TRAIN_BACKEND=il2cpp; the size pass caps textures for delivery.
-          TRAIN_BACKEND: ${{ vars.TRAIN_BACKEND || 'mono' }}
-          SIZE_PASS: ${{ vars.SIZE_PASS || '' }}
+          TRAIN_BACKEND: 'il2cpp'
+          SIZE_PASS: ''
           SKIP_FRAMES: ${{ (github.event_name == 'workflow_dispatch' && inputs.frames == false) && '1' || '' }}
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
