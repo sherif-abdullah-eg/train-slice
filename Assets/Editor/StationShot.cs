@@ -106,14 +106,14 @@ public static class StationShot
                 UnityEngine.Object.DestroyImmediate(tex);
             }
 
-            if (failed == views.Length)
+            if (failed == viewCount)
             {
                 Debug.LogError("[SHOT] FAIL: every view is magenta or blown out");
                 exit = 1;
             }
             else
             {
-                Debug.Log("[SHOT] PASS: " + (views.Length - failed) + " of " + views.Length + " views render properly");
+                Debug.Log("[SHOT] PASS: " + (viewCount - failed) + " of " + viewCount + " views render properly");
             }
         }
         catch (System.Exception e)
