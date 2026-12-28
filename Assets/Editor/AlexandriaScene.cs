@@ -76,6 +76,8 @@ public static class AlexandriaScene
             light.shadows = LightShadows.Hard;   // soft shadows over a 600 m model stall a phone
             sun.transform.rotation = Quaternion.Euler(42f, 140f, 0f);
 
+            StripModelCamerasAtImport();
+
             var root = new GameObject("Alexandria Masr");
 
             BuildGround(root.transform);
@@ -620,6 +622,26 @@ public static class AlexandriaScene
                   + " m of line ahead, controls and sound attached");
     }
 
+    // The root fix, and the documented one: a model importer brings cameras and lights across by
+    // default, so the flag is turned off for every model we ship and the camera inside the coach
+    // never exists in the first place.
+    static void StripModelCamerasAtImport()
+    {
+        int changed = 0;
+        foreach (var path in Directory.GetFiles("Assets/Models", "*.fbx", SearchOption.AllDirectories))
+        {
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (importer == null) continue;
+            if (!importer.importCameras && !importer.importLights) continue;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.SaveAndReimport();
+            changed++;
+            Debug.Log("[ALEX] stopped importing cameras and lights from " + path);
+        }
+        Debug.Log("[ALEX] model import pass: " + changed + " file(s) changed");
+    }
+
     // Models carry more than meshes. The coach he sent has a camera node inside it, and Unity's
     // model importer brings cameras and lights across by default (ModelImporter.importCameras), so
     // ten instantiated coaches put ten cameras in the scene. Cameras of equal depth have no
@@ -629,17 +651,20 @@ public static class AlexandriaScene
     static void StripStrayCameras(Transform root, GameObject keep)
     {
         int removed = 0;
+        int before = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Length;
         foreach (var camera in root.GetComponentsInChildren<Camera>(true))
         {
             if (keep != null && camera.gameObject == keep) continue;
             Debug.Log("[ALEX] removed a camera that came in with a model: " + NodePath(camera.transform) + " at depth " + camera.depth);
-            UnityEngine.Object.DestroyImmediate(camera);
+            // The node goes, not only the component: destroying the component alone left the camera
+            // in the scene, which the log then reported as eleven cameras still standing.
+            UnityEngine.Object.DestroyImmediate(camera.gameObject);
             removed++;
         }
         foreach (var light in root.GetComponentsInChildren<Light>(true))
         {
             Debug.Log("[ALEX] removed a light that came in with a model: " + NodePath(light.transform));
-            UnityEngine.Object.DestroyImmediate(light);
+            UnityEngine.Object.DestroyImmediate(light.gameObject);
             removed++;
         }
         foreach (var listener in root.GetComponentsInChildren<AudioListener>(true))
@@ -649,6 +674,7 @@ public static class AlexandriaScene
             UnityEngine.Object.DestroyImmediate(listener);
             removed++;
         }
+        Debug.Log("[ALEX] scene cameras before the sweep: " + before);
         Debug.Log("[ALEX] scene cameras after the sweep: " + UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Length
                   + " (removed " + removed + " imported component" + (removed == 1 ? "" : "s") + ")");
     }
