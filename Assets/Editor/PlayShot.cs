@@ -215,9 +215,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-1160f, 80f, 4990f);
-                cam.transform.LookAt(new Vector3(-1352f, 10f, 4711f));
-                Debug.Log("[PLAY] Sidi Gaber view: camera at -1160,80,4990 looking at -1352,10,4711");
+                cam.transform.position = new Vector3(-1127.8f, 80f, 3865.4f);
+                cam.transform.LookAt(new Vector3(-1208.6f, 10f, 4154.3f));
+                Debug.Log("[PLAY] Sidi Gaber view: camera at -1127.8,80,3865.4 looking at -1208.6,10,4154.3");
             }
         }
         if (ticks == 355) { Capture("play_sidigaber"); Debug.Log("[PLAY] captured Sidi Gaber"); }
@@ -230,9 +230,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-1295.5f, 25f, 4447.9f);
-                cam.transform.LookAt(new Vector3(-1320.9f, 10f, 4565.2f));
-                Debug.Log("[PLAY] Sidi Gaber near view: camera at -1295.5,25,4447.9 looking at the near end");
+                cam.transform.position = new Vector3(-1135.9f, 25f, 3894.3f);
+                cam.transform.LookAt(new Vector3(-1168.2f, 10f, 4009.8f));
+                Debug.Log("[PLAY] Sidi Gaber near view: camera at -1135.9,25,3894.3 looking at the near end");
             }
         }
         if (ticks == 365) { Capture("play_sidi_near"); Debug.Log("[PLAY] captured Sidi Gaber's near end"); }
@@ -243,9 +243,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-1304.7f, 500f, 4588.9f);
-                cam.transform.LookAt(new Vector3(-1344.7f, 0f, 4748.9f));
-                Debug.Log("[PLAY] Sidi Gaber air view: camera at -1304.7,500,4588.9 looking down at the station");
+                cam.transform.position = new Vector3(-1168.6f, 500f, 3994.3f);
+                cam.transform.LookAt(new Vector3(-1208.6f, 0f, 4154.3f));
+                Debug.Log("[PLAY] Sidi Gaber air view: camera at -1168.6,500,3994.3 looking down at the station");
             }
         }
         if (ticks == 375) { Capture("play_sidi_air"); Debug.Log("[PLAY] captured Sidi Gaber from above"); }

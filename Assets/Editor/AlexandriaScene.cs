@@ -653,9 +653,13 @@ public static class AlexandriaScene
         guard.extraToZ = 300f;
 
         float sidiHeading;
-        var corridorEnd = CorridorEnd(out sidiHeading);
-        var corridorForward = Quaternion.Euler(0f, sidiHeading, 0f) * Vector3.forward;
-        guard.sidiOrigin = corridorEnd + corridorForward * 150f + Vector3.up * RailTop;
+        // The station, and the four roads that belong to it, sit at the station node rather than
+        // at the end of the alignment.
+        var sidiStation = CorridorPoint(SidiStationS, out sidiHeading);
+        // sidiOrigin is the station's own model origin, which is also where the station object is
+        // put, and LaySidiGaber starts its roads 150 m before that because the model's platforms
+        // begin there: the roads then run exactly under the platforms.
+        guard.sidiOrigin = sidiStation + Vector3.up * RailTop;
         guard.sidiHeading = sidiHeading;
 
         // The camera rig sits on the camera object itself, which is how a Unity free camera is
@@ -945,27 +949,40 @@ public static class AlexandriaScene
     const string SidiDir = "Assets/Models/sidi_gaber";
     static readonly string[] SidiPieces = { "building", "platform_1", "platform_2", "platform_3" };
 
-    public static Vector3 CorridorEnd(out float headingDegrees)
+    // Sidi Gaber's station node is 4,504 m along this path, not at its end. Measured against the
+    // same OpenStreetMap data the alignment came from: Al-Hadra projects to 2,452 m along OSM's own
+    // corridor and 2,464 m along this one, and Sidi Gaber to 4,497 m along OSM's and 4,504 m along
+    // this one. So the path is the right length and the right shape; what was wrong is that the
+    // station was being placed at the far end of it, and the alignment runs 431 m past the station
+    // because OSM's way carries on toward the Abu Qir branch. That is what put the station beyond
+    // the last of its own roads.
+    public const float SidiStationS = 4504f;
+
+    public static Vector3 CorridorPoint(float s, out float headingDegrees)
     {
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
         float offsetZ = 300f - origin.z;
-        var end = AlexandriaPath.At(AlexandriaPath.Length - 5f, 0f, 0f);
-        headingDegrees = AlexandriaPath.Heading(AlexandriaPath.Length - 5f);
-        return new Vector3(end.x + offsetX, 0f, end.z + offsetZ);
+        var point = AlexandriaPath.At(s, 0f, 0f);
+        headingDegrees = AlexandriaPath.Heading(s);
+        return new Vector3(point.x + offsetX, 0f, point.z + offsetZ);
+    }
+
+    public static Vector3 CorridorEnd(out float headingDegrees)
+    {
+        return CorridorPoint(AlexandriaPath.Length - 5f, out headingDegrees);
     }
 
     static void BuildSidiGaber(Transform parent)
     {
         float heading;
-        var end = CorridorEnd(out heading);
-        var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+        var end = CorridorPoint(SidiStationS, out heading);
 
         var root = new GameObject("Sidi Gaber station");
         root.transform.SetParent(parent, false);
-        // The station's own platforms start 150 m before its origin, so the origin goes 150 m past
-        // the end of the corridor and the platforms begin exactly where the corridor stops.
-        root.transform.position = end + forward * 150f + Vector3.up * RailTop;
+        // The model's own platforms start 150 m before its origin, so its origin sits at the
+        // station node and its platforms run back down the line from there.
+        root.transform.position = end + Vector3.up * RailTop;
         root.transform.rotation = Quaternion.Euler(0f, heading, 0f)
                                   * Quaternion.LookRotation(Vector3.up, Vector3.right);
         Debug.Log("[ALEX] Sidi Gaber placed at " + root.transform.position.ToString("F1")
