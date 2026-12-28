@@ -28,8 +28,11 @@ public class TrainCameras : MonoBehaviour
     void Start()
     {
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
+        if (cam == null) cam = GetComponent<Camera>();
         if (cam == null) cam = Camera.main;
         if (cam == null) Debug.LogWarning("[CAM] no main camera for the train views");
+        else if (cam.transform != transform)
+            Diag.Note("cameras: the rig is not on the camera it drives");
     }
 
     public bool HasCamera { get { return cam != null; } }
@@ -100,28 +103,13 @@ public class TrainCameras : MonoBehaviour
         yaw = Mathf.Atan2(-rel.x, -rel.z) * Mathf.Rad2Deg;
     }
 
+    // The standard construction: the rig sits on the camera object itself and places it in
+    // LateUpdate, after everything else in the frame has moved. Unity's own issue tracker records
+    // that a camera moved inside beginCameraRendering is not drawn where it was moved to, which is
+    // why this is not done from a render hook.
     void LateUpdate()
     {
         SafePlace("late");
-    }
-
-    // URP renders through this hook, and it fires after every LateUpdate in the frame, so the
-    // camera is placed at the last possible moment before the picture is drawn. Whatever else
-    // moves the transform, the orbit has the final word.
-    void OnEnable()
-    {
-        RenderPipelineManager.beginCameraRendering += BeforeRender;
-    }
-
-    void OnDisable()
-    {
-        RenderPipelineManager.beginCameraRendering -= BeforeRender;
-    }
-
-    void BeforeRender(ScriptableRenderContext context, Camera rendering)
-    {
-        if (rendering == null || rendering != cam) return;
-        SafePlace("render");
     }
 
     int enabledCameras = 1;
@@ -197,8 +185,7 @@ public class TrainCameras : MonoBehaviour
             var rotation = Quaternion.Euler(pitch, yaw, 0f);
             var position = focus + rotation * new Vector3(0f, 0f, -distance);
             position.y = Mathf.Max(position.y, 1.2f);      // never under the ground
-            cam.transform.position = position;
-            cam.transform.rotation = Quaternion.LookRotation(focus - position, Vector3.up);
+            transform.SetPositionAndRotation(position, Quaternion.LookRotation(focus - position, Vector3.up));
             return;
         }
 
@@ -208,24 +195,22 @@ public class TrainCameras : MonoBehaviour
             {
                 // Just ahead of the locomotive's nose rather than inside it: the cab camera at
                 // 9 m sat in the body and showed nothing.
-                cam.transform.position = centre + new Vector3(0f, 3.6f, 12.2f * dir);
-                cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.04f, dir), Vector3.up);
+                transform.SetPositionAndRotation(centre + new Vector3(0f, 3.6f, 12.2f * dir),
+                                                 Quaternion.LookRotation(new Vector3(0f, -0.04f, dir), Vector3.up));
                 break;
             }
             case 3: // alongside a coach, low and close: the bogies and the wheels
             {
                 var from = centre + new Vector3(9f, 1.9f, -60f * dir);
                 var at = centre + new Vector3(0f, 1.3f, -62f * dir);
-                cam.transform.position = from;
-                cam.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
+                transform.SetPositionAndRotation(from, Quaternion.LookRotation((at - from).normalized, Vector3.up));
                 break;
             }
             case 2: // behind the tail, following
             {
                 // Beyond the tail, not inside it: the train is 276 m long behind the locomotive.
                 var from = centre + new Vector3(0f, 13f, -330f * dir);
-                cam.transform.position = from;
-                cam.transform.rotation = Quaternion.LookRotation((centre + Vector3.up * 2.5f) - from, Vector3.up);
+                transform.SetPositionAndRotation(from, Quaternion.LookRotation((centre + Vector3.up * 2.5f) - from, Vector3.up));
                 break;
             }
             default: // standing on the platform beside the train, looking along it
@@ -241,8 +226,7 @@ public class TrainCameras : MonoBehaviour
                 // the station out of shot behind the camera.
                 var from = centre + new Vector3(26f, 9f, 62f * dir);
                 var at = centre + new Vector3(0f, 2.2f, -70f * dir);
-                cam.transform.position = from;
-                cam.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
+                transform.SetPositionAndRotation(from, Quaternion.LookRotation((at - from).normalized, Vector3.up));
                 break;
             }
         }

@@ -84,6 +84,7 @@ public static class AlexandriaScene
             var consist = PlaceTrain(root.transform);
             var cameraGo = BuildCamera();
             BuildDriver(root.transform, consist, cameraGo);
+            StripStrayCameras(root.transform, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -595,7 +596,10 @@ public static class AlexandriaScene
         guard.fromZ = 0f;
         guard.toZ = TrackStubEnd;
 
-        var cameras = driver.AddComponent<TrainCameras>();
+        // The camera rig sits on the camera object itself, which is how a Unity free camera is
+        // normally built: the thing that decides where the camera goes is the thing the camera is
+        // on, so there is no way to drive one camera while another one renders.
+        var cameras = cameraGo.AddComponent<TrainCameras>();
         cameras.drive = drive;
         cameras.cam = cameraGo.GetComponent<Camera>();
         cameras.view = 0;
@@ -614,6 +618,46 @@ public static class AlexandriaScene
 
         Debug.Log("[ALEX] driver built: lever centred, reverser forward, " + drive.forwardLimit.ToString("F0")
                   + " m of line ahead, controls and sound attached");
+    }
+
+    // Models carry more than meshes. The coach he sent has a camera node inside it, and Unity's
+    // model importer brings cameras and lights across by default (ModelImporter.importCameras), so
+    // ten instantiated coaches put ten cameras in the scene. Cameras of equal depth have no
+    // defined draw order, and one of them clears the frame and draws its own fixed view on top of
+    // the game camera, which is a picture that never moves however far the game camera travels.
+    // Imported models do not get to own the screen: only the camera we build survives.
+    static void StripStrayCameras(Transform root, GameObject keep)
+    {
+        int removed = 0;
+        foreach (var camera in root.GetComponentsInChildren<Camera>(true))
+        {
+            if (keep != null && camera.gameObject == keep) continue;
+            Debug.Log("[ALEX] removed a camera that came in with a model: " + NodePath(camera.transform) + " at depth " + camera.depth);
+            UnityEngine.Object.DestroyImmediate(camera);
+            removed++;
+        }
+        foreach (var light in root.GetComponentsInChildren<Light>(true))
+        {
+            Debug.Log("[ALEX] removed a light that came in with a model: " + NodePath(light.transform));
+            UnityEngine.Object.DestroyImmediate(light);
+            removed++;
+        }
+        foreach (var listener in root.GetComponentsInChildren<AudioListener>(true))
+        {
+            if (keep != null && listener.gameObject == keep) continue;
+            Debug.Log("[ALEX] removed a second audio listener: " + NodePath(listener.transform));
+            UnityEngine.Object.DestroyImmediate(listener);
+            removed++;
+        }
+        Debug.Log("[ALEX] scene cameras after the sweep: " + UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Length
+                  + " (removed " + removed + " imported component" + (removed == 1 ? "" : "s") + ")");
+    }
+
+    static string NodePath(Transform t)
+    {
+        string path = t.name;
+        while (t.parent != null) { t = t.parent; path = t.name + "/" + path; }
+        return path;
     }
 
     static GameObject BuildCamera()
