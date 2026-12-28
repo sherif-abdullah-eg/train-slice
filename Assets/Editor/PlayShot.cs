@@ -341,31 +341,67 @@ public static class PlayShot
                 Debug.Log("[PLAY] locomotive head on from " + p.ToString("F1"));
             }
         }
-        // The white bed under the locomotive has now cost three builds and two wrong guesses, so
-        // it gets written down instead of argued about: every renderer that stands over the
-        // running road at the station is listed with its own material, colour, texture and bounds,
-        // and the list goes into renders/probe.txt where the build log can be read afterwards.
+        // The white bed under the locomotive has cost three builds and three wrong guesses, so it
+        // gets written down instead of argued about. This probe reports every renderer whose
+        // world bounds intersect the road at the station, including inactive ones and every
+        // material slot on each, with the shader, the base map, the colour and any property
+        // block. It also takes one capture with the camera cleared to black, because a strip that
+        // turns black there is not a white material at all: nothing is drawn at those pixels.
         if (ticks == 424)
         {
             var lines = new List<string>();
-            lines.Add("probe of the running road at the station, x 2..11, z -30..80");
-            foreach (var r in Object.FindObjectsOfType<Renderer>())
+            var test = new Bounds(new Vector3(6.25f, 2f, 20f), new Vector3(60f, 60f, 400f));
+            lines.Add("probe of the running road at the station, test bounds "
+                      + test.min.ToString("F1") + " .. " + test.max.ToString("F1"));
+            int n = 0;
+            foreach (var r in Resources.FindObjectsOfTypeAll<Renderer>())
             {
-                var b = r.bounds;
-                if (b.max.x < 2f || b.min.x > 11f) continue;
-                if (b.max.z < -30f || b.min.z > 80f) continue;
-                var m = r.sharedMaterial;
-                lines.Add(r.gameObject.name
-                          + " | y " + b.min.y.ToString("F2") + ".." + b.max.y.ToString("F2")
-                          + " | x " + b.min.x.ToString("F1") + ".." + b.max.x.ToString("F1")
-                          + " | z " + b.min.z.ToString("F1") + ".." + b.max.z.ToString("F1")
-                          + " | material " + (m != null ? m.name : "none")
-                          + " | colour " + (m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString("F3") : "n/a")
-                          + " | texture " + (m != null && m.GetTexture("_BaseMap") != null ? m.GetTexture("_BaseMap").name : "none"));
+                if (r == null || r.gameObject == null) continue;
+                if (!r.gameObject.scene.IsValid()) continue;
+                if (!r.bounds.Intersects(test)) continue;
+                n++;
+                string path = r.gameObject.name;
+                var t = r.transform.parent;
+                while (t != null) { path = t.name + "/" + path; t = t.parent; }
+                var mf = r.GetComponent<MeshFilter>();
+                int subs = mf != null && mf.sharedMesh != null ? mf.sharedMesh.subMeshCount : -1;
+                var mats = r.sharedMaterials;
+                lines.Add("--- " + path + " | bounds " + r.bounds.min.ToString("F1") + " .. " + r.bounds.max.ToString("F1")
+                          + " | subMeshes " + subs + " | slots " + mats.Length
+                          + " | enabled " + r.enabled + " active " + r.gameObject.activeInHierarchy
+                          + " visible " + r.isVisible + " layer " + r.gameObject.layer);
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    var mpb = new MaterialPropertyBlock();
+                    r.GetPropertyBlock(mpb);
+                    if (m == null) { lines.Add("      slot " + i + " NULL"); continue; }
+                    lines.Add("      slot " + i + " " + m.name
+                              + " | shader " + (m.shader != null ? m.shader.name : "none")
+                              + " | baseMap " + (m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap") != null ? m.GetTexture("_BaseMap").name : "NULL")
+                              + " | colour " + (m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString("F3") : "n/a")
+                              + " | metallic " + (m.HasProperty("_Metallic") ? m.GetFloat("_Metallic").ToString("F2") : "n/a")
+                              + " | smooth " + (m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness").ToString("F2") : "n/a")
+                              + " | block " + (mpb.isEmpty ? "none" : "set"));
+                }
             }
-            lines.Add("end of probe, " + lines.Count + " lines");
+            lines.Add("end of probe, " + n + " renderers over the road");
             File.WriteAllText("renders/probe.txt", string.Join("\n", lines.ToArray()));
-            Debug.Log("[PROBE] wrote renders/probe.txt");
+
+            var probeCam = Camera.main;
+            if (probeCam != null)
+            {
+                var flags = probeCam.clearFlags;
+                var bg = probeCam.backgroundColor;
+                probeCam.clearFlags = CameraClearFlags.SolidColor;
+                probeCam.backgroundColor = Color.black;
+                Capture("play_probe_black");
+                probeCam.clearFlags = flags;
+                probeCam.backgroundColor = bg;
+                lines.Add("black-clear capture written as play_probe_black.png");
+                File.WriteAllText("renders/probe.txt", string.Join("\n", lines.ToArray()));
+            }
+            Debug.Log("[PROBE] wrote renders/probe.txt with " + n + " renderers");
         }
         if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
         // The lineside he filmed: the track, the wide green field, the barrel roofed workshop and the
