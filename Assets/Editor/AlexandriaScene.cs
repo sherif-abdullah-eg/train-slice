@@ -88,6 +88,7 @@ public static class AlexandriaScene
             BuildDriver(root.transform, consist, cameraGo);
             BuildSidiGaber(root.transform);
             CorridorDetails.Build(root.transform);
+            Poles.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);

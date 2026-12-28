@@ -310,6 +310,24 @@ public static class PlayShot
             if (night != null) night.SetHeadlight(false);
         }
         if (ticks == 418) { Capture("play_night_light_off"); Debug.Log("[PLAY] captured night with the headlight off"); }
+        // The locomotive's own lamps, close up in daylight, so where they are on the model is a
+        // picture rather than a guess: the headlight has to come out of them, not out of a point
+        // somebody picked.
+        if (ticks == 420)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetNight(false);
+            var drive = Object.FindObjectOfType<TrainDrive>();
+            var cam = Camera.main;
+            if (cam != null && drive != null && drive.consist != null)
+            {
+                var p = drive.consist.position;
+                cam.transform.position = p + new Vector3(6.5f, 3.2f, 11f);
+                cam.transform.LookAt(p + new Vector3(0f, 2.2f, 0f));
+                Debug.Log("[PLAY] locomotive nose close up from " + p.ToString("F1"));
+            }
+        }
+        if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
         if (ticks == 430) Finish(0);
         if (ticks > 4000) Finish(1);
     }

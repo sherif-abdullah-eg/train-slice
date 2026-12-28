@@ -22,7 +22,7 @@ public class NightMode : MonoBehaviour
     Color daySun = new Color(1f, 0.96f, 0.89f);
     Color nightSun = new Color(0.62f, 0.70f, 0.95f);
     float daySunIntensity = 1.15f;
-    float nightSunIntensity = 0.16f;
+    float nightSunIntensity = 0.05f;
 
     bool fogAtStart = true;
     Material daySkybox;
@@ -153,11 +153,14 @@ public class NightMode : MonoBehaviour
 
         if (on)
         {
+            // Night as he described it: the ground and the buildings go dark, and the poles are what
+            // is lit. Ambient at 0.03 is what makes the station's own buildings read as shadow
+            // rather than as a dimmed daytime model.
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.10f, 0.12f, 0.19f);
+            RenderSettings.ambientLight = new Color(0.030f, 0.034f, 0.048f);
             RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.10f);
-            RenderSettings.fogDensity = 0.0016f;
+            RenderSettings.fogColor = new Color(0.02f, 0.025f, 0.045f);
+            RenderSettings.fogDensity = 0.0022f;
         }
         else
         {
