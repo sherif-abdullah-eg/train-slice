@@ -1,0 +1,180 @@
+using UnityEngine;
+
+// Day and night for the corridor, and the locomotive's headlight.
+//
+// Two rules from him decide how this is built. One sun only in daylight, and at night that same
+// sun drops to moonlight rather than more lights being added: the five fill lights he complained
+// about came from adding light to fix darkness. And the headlight has to be a real light aimed
+// down the rails, not a glowing disc: at night, with it on, the track ahead is lit.
+public class NightMode : MonoBehaviour
+{
+    public static NightMode Instance;
+
+    public Light sun;
+    public bool night;
+    public bool headlightOn;
+
+    TrainDrive drive;
+    Light headlight;
+    Light[] poleLights = new Light[0];
+    Material[] poleGlow = new Material[0];
+
+    Color daySun = new Color(1f, 0.96f, 0.89f);
+    Color nightSun = new Color(0.62f, 0.70f, 0.95f);
+    float daySunIntensity = 1.15f;
+    float nightSunIntensity = 0.16f;
+
+    bool fogAtStart = true;
+
+    void Awake()
+    {
+        Instance = this;
+        fogAtStart = RenderSettings.fog;
+        drive = FindObjectOfType<TrainDrive>();
+
+        if (sun == null)
+        {
+            foreach (var light in FindObjectsOfType<Light>())
+            {
+                if (light.type == LightType.Directional) { sun = light; break; }
+            }
+        }
+
+        var found = new System.Collections.Generic.List<Light>();
+        foreach (var light in FindObjectsOfType<Light>())
+            if (light.name == "lamp light") found.Add(light);
+        poleLights = found.ToArray();
+
+        var glows = new System.Collections.Generic.List<Material>();
+        foreach (var renderer in FindObjectsOfType<Renderer>())
+        {
+            if (renderer.name != "lamp head") continue;
+            foreach (var material in renderer.sharedMaterials)
+                if (material != null && !glows.Contains(material)) glows.Add(material);
+        }
+        poleGlow = glows.ToArray();
+
+        BuildHeadlight();
+        SetNight(false);
+        Debug.Log("[NIGHT] day and night ready: one sun " + (sun != null ? sun.name : "MISSING")
+                  + ", " + poleLights.Length + " pole lights, " + poleGlow.Length
+                  + " lamp materials, headlight " + (headlight != null ? "built" : "MISSING"));
+    }
+
+    // A spot light on the nose of the locomotive, aimed along the alignment rather than along the
+    // model's own forward axis, because the model's forward axis is not something to assume.
+    void BuildHeadlight()
+    {
+        if (drive == null || drive.consist == null) return;
+
+        Transform loco = null;
+        foreach (var t in drive.consist.GetComponentsInChildren<Transform>())
+        {
+            var name = t.name.ToLowerInvariant();
+            if (name.Contains("loco")) { loco = t; break; }
+        }
+        if (loco == null) loco = drive.consist;
+
+        var go = new GameObject("headlight");
+        go.transform.SetParent(loco, false);
+        go.transform.localPosition = new Vector3(0f, 2.6f, 3.2f);
+
+        headlight = go.AddComponent<Light>();
+        headlight.type = LightType.Spot;
+        headlight.range = 180f;
+        headlight.spotAngle = 55f;
+        headlight.innerSpotAngle = 24f;
+        headlight.intensity = 9f;
+        headlight.color = new Color(1f, 0.95f, 0.84f);
+        headlight.shadows = LightShadows.None;
+        headlight.renderMode = LightRenderMode.ForcePixel;
+        headlight.enabled = false;
+    }
+
+    void LateUpdate()
+    {
+        if (headlight == null || drive == null || drive.consist == null) return;
+
+        // Aim down the alignment at the train's own position, whichever way the model faces.
+        var p = drive.consist.position;
+        float bestS = 0f;
+        float bestDistance = float.MaxValue;
+        for (float s = 0f; s <= AlexandriaPath.Length; s += 20f)
+        {
+            var q = AlexandriaPath.At(s, 0f, 0f);
+            float dx = q.x - p.x;
+            float dz = q.z - p.z;
+            float d = dx * dx + dz * dz;
+            if (d < bestDistance) { bestDistance = d; bestS = s; }
+        }
+
+        float heading = AlexandriaPath.Heading(bestS);
+        var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+        headlight.transform.position = p + forward * 3.2f + Vector3.up * 2.6f;
+        headlight.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
+    }
+
+    public void ToggleNight() { SetNight(!night); }
+    public void ToggleHeadlight() { SetHeadlight(!headlightOn); }
+
+    public void SetHeadlight(bool on)
+    {
+        headlightOn = on;
+        if (headlight != null) headlight.enabled = on;
+    }
+
+    public void SetNight(bool on)
+    {
+        night = on;
+
+        if (sun != null)
+        {
+            sun.intensity = on ? nightSunIntensity : daySunIntensity;
+            sun.color = on ? nightSun : daySun;
+            sun.transform.rotation = Quaternion.Euler(on ? 52f : 38f, -34f, 0f);
+        }
+
+        if (on)
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.10f, 0.12f, 0.19f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.05f, 0.06f, 0.10f);
+            RenderSettings.fogDensity = 0.0016f;
+        }
+        else
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.42f, 0.44f, 0.47f);
+            // His visual budget decides whether there is fog at all in daylight, so day puts it back
+            // the way the budget left it rather than switching it on.
+            RenderSettings.fog = fogAtStart;
+            RenderSettings.fogColor = new Color(0.62f, 0.66f, 0.72f);
+            RenderSettings.fogDensity = 0.0007f;
+        }
+
+        var sky = Camera.main;
+        if (sky != null)
+            sky.backgroundColor = on ? new Color(0.03f, 0.04f, 0.08f) : new Color(0.55f, 0.66f, 0.82f);
+
+        foreach (var light in poleLights)
+            if (light != null) light.enabled = on;
+
+        foreach (var material in poleGlow)
+        {
+            if (material == null) continue;
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", on ? new Color(1f, 0.94f, 0.72f) : new Color(0.72f, 0.72f, 0.70f));
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", on ? new Color(1f, 0.88f, 0.55f) * 2.2f : Color.black);
+            }
+        }
+
+        Debug.Log("[NIGHT] " + (on ? "night" : "day") + ": sun intensity "
+                  + (sun != null ? sun.intensity.ToString("F2") : "-") + ", ambient "
+                  + RenderSettings.ambientLight.ToString("F2") + ", pole lights " + poleLights.Length
+                  + ", headlight " + (headlightOn ? "on" : "off"));
+    }
+}

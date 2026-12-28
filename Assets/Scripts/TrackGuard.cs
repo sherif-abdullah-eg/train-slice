@@ -38,6 +38,15 @@ public class TrackGuard : MonoBehaviour
     public float sidiLength = 369f;
     public float[] sidiOffsets = { -1.9f, 1.9f, 12.9f, 16.7f };
 
+    // Al-Hadra's yard, from the map: a cross-section through the station has four tracks over about
+    // 24 m, two main and a siding each side. The pair stays where it is and a siding fans off each
+    // side and closes back, over the stretch OSM maps the sidings on. Moharram Bey has no yard here
+    // because it is not on this line: its station node is 1,418 m off this alignment.
+    public bool alHadraYard = true;
+    public float alHadraFrom = 2352f;
+    public float alHadraTo = 2552f;
+    public float alHadraSidingExtra = 7.1f;
+
     public static int Imported;
     public static int ImportedVisible;
     public static bool Rebuilt;
@@ -217,11 +226,64 @@ public class TrackGuard : MonoBehaviour
             }
         }
 
+        if (alHadraYard) LayAlHadraYard(verts, norms, ballast, sleepers, rails);
         if (sidiRoads) LaySidiGaber(verts, norms, ballast, sleepers, rails);
 
         Debug.Log("[TRACK] corridor laid to Sidi Gaber: " + segments + " segments, " + sleeperCount
                   + " sleepers, " + AlexandriaPath.Length.ToString("F0") + " m of alignment, offset x "
                   + offsetX.ToString("F2"));
+    }
+
+    // Al-Hadra's sidings: one each side of the pair, fanning out from the pair and closing back into
+    // it, so the line reads as a station with a small yard rather than a bare double track.
+    void LayAlHadraYard(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    {
+        var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
+        float offsetX = corridorCentreX - origin.x;
+        float offsetZ = corridorFrom - origin.z;
+        int laid = 0;
+
+        for (float s = alHadraFrom; s < alHadraTo; s += 5f)
+        {
+            float heading = AlexandriaPath.Heading(s + 2.5f);
+            float rad = heading * Mathf.Deg2Rad;
+            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+
+            var a = AlexandriaPath.At(s, 0f, 0f);
+            var b = AlexandriaPath.At(s + 5f, 0f, 0f);
+            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
+            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
+            var mid = (pa + pb) * 0.5f;
+            float seg = Vector3.Distance(pa, pb);
+
+            // The siding leaves the pair, runs out and comes back: a ramp at each end of the yard.
+            float ramp = Mathf.Min(Mathf.InverseLerp(alHadraFrom, alHadraFrom + 45f, s),
+                                   1f - Mathf.InverseLerp(alHadraTo - 45f, alHadraTo, s));
+            // It never sits exactly on the pair's rails, which would z-fight: it starts 0.7 m out,
+            // close enough to read as the turnout throat it is.
+            float extra = Mathf.Lerp(corridorEndHalfSpacing + 0.7f, corridorEndHalfSpacing + alHadraSidingExtra, ramp);
+
+            BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f,
+                   new Vector3(extra * 2f + 8f, 0.08f, seg + 0.4f), heading);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var roadMid = mid + across * (extra * side);
+                for (int k = 0; k < 8; k++)
+                {
+                    var p = Vector3.Lerp(pa, pb, (k + 0.5f) / 8f) + across * (extra * side);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
+                }
+                for (int r = -1; r <= 1; r += 2)
+                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                           new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
+            }
+            laid++;
+        }
+
+        Debug.Log("[TRACK] Al-Hadra yard laid: " + laid + " segments, a siding each side out to "
+                  + (corridorEndHalfSpacing + alHadraSidingExtra).ToString("F1") + " m from the centre, from "
+                  + alHadraFrom.ToString("F0") + " m to " + alHadraTo.ToString("F0") + " m");
     }
 
     // Sidi Gaber's own four roads, straight along the heading the corridor arrives on, from the end

@@ -674,6 +674,10 @@ public static class AlexandriaScene
         var audio = driver.AddComponent<TrainAudio>();
         audio.drive = drive;
 
+        // Day and night and the headlight. It finds the one sun itself, so no reference is passed:
+        // the sun is built in the scene before this runs.
+        driver.AddComponent<NightMode>();
+
         var hud = driver.AddComponent<TrainHud>();
         hud.drive = drive;
         hud.cameras = cameras;

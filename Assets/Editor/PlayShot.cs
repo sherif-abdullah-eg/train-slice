@@ -284,7 +284,33 @@ public static class PlayShot
             }
         }
         if (ticks == 405) { Capture("play_level"); Debug.Log("[PLAY] captured the level crossing"); }
-        if (ticks == 420) Finish(0);
+        // Night, with the locomotive's headlight on and then off, from beside the nose looking down
+        // the rails. These two are the proof of the headlight: the track ahead has to be lit in the
+        // first and dark in the second, with nothing else changed between them.
+        if (ticks == 408)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            var drive = Object.FindObjectOfType<TrainDrive>();
+            if (night != null) { night.SetNight(true); night.SetHeadlight(true); }
+            var cam = Camera.main;
+            if (cam != null && drive != null && drive.consist != null)
+            {
+                var p = drive.consist.position;
+                cam.transform.position = p + new Vector3(11f, 6.5f, 34f);
+                cam.transform.LookAt(p + new Vector3(0f, 1.8f, 6f));
+                Debug.Log("[PLAY] night view from beside the nose at " + p.ToString("F1"));
+            }
+            if (night != null)
+                Debug.Log("[PLAY] night mode on, headlight on, sun " + (night.sun != null ? night.sun.intensity.ToString("F2") : "-"));
+        }
+        if (ticks == 412) { Capture("play_night_light_on"); Debug.Log("[PLAY] captured night with the headlight on"); }
+        if (ticks == 415)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetHeadlight(false);
+        }
+        if (ticks == 418) { Capture("play_night_light_off"); Debug.Log("[PLAY] captured night with the headlight off"); }
+        if (ticks == 430) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

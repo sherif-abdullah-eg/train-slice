@@ -19,7 +19,7 @@ public class TrainHud : MonoBehaviour
     const float VirtualWidth = 1600f;
     const float VirtualHeight = 900f;
 
-    Texture2D forwardTex, reverseTex, hornTex, cameraTex, leverTex, knobTex;
+    Texture2D forwardTex, reverseTex, hornTex, cameraTex, leverTex, knobTex, nightTex, headTex;
 
     // Where each control sits in the mockup's 1600 x 900 space, measured off the approved frame.
     static readonly Rect ForwardRect = new Rect(48f, 40f, 148f, 72f);
@@ -31,6 +31,11 @@ public class TrainHud : MonoBehaviour
     // job is also on two buttons he can reach with the thumb that is already on the glass.
     static readonly Rect ZoomInRect = new Rect(386f, 700f, 96f, 96f);
     static readonly Rect ZoomOutRect = new Rect(386f, 584f, 96f, 96f);
+    // Two more buttons beside the zoom pair: day and night, and the locomotive's headlight. They
+    // are labelled in Latin letters because Unity's built-in text cannot shape Arabic; every Arabic
+    // label in this game is a rendered sprite instead.
+    static readonly Rect NightRect = new Rect(500f, 700f, 96f, 96f);
+    static readonly Rect HeadRect = new Rect(500f, 584f, 96f, 96f);
 
     // Inside the lever sprite the slot runs from y 70 to y 478, and the knob is 76 px tall.
     const float SlotTop = 70f;
@@ -64,9 +69,12 @@ public class TrainHud : MonoBehaviour
         cameraTex = Load("TrainUI/ui_camera");
         leverTex = Load("TrainUI/ui_lever");
         knobTex = Load("TrainUI/ui_knob");
+        nightTex = Load("TrainUI/ui_night");
+        headTex = Load("TrainUI/ui_headlight");
         Debug.Log("[HUD] controls loaded: forward=" + (forwardTex != null) + " reverse=" + (reverseTex != null)
                   + " horn=" + (hornTex != null) + " camera=" + (cameraTex != null)
-                  + " lever=" + (leverTex != null) + " knob=" + (knobTex != null));
+                  + " lever=" + (leverTex != null) + " knob=" + (knobTex != null)
+                  + " night=" + (nightTex != null) + " headlight=" + (headTex != null));
     }
 
     static Texture2D Load(string path)
@@ -130,7 +138,8 @@ public class TrainHud : MonoBehaviour
     {
         return HornRect.Contains(p) || ForwardRect.Contains(p) || ReverseRect.Contains(p)
                || CameraRect.Contains(p) || LeverSlot.Contains(p)
-               || ZoomInRect.Contains(p) || ZoomOutRect.Contains(p);
+               || ZoomInRect.Contains(p) || ZoomOutRect.Contains(p)
+               || NightRect.Contains(p) || HeadRect.Contains(p);
     }
 
     public enum PointerKind { Down, Drag, Up }
@@ -199,6 +208,8 @@ public class TrainHud : MonoBehaviour
                 if (CameraRect.Contains(p) && cameras != null) cameras.Cycle();
                 if (ZoomInRect.Contains(p) && cameras != null) cameras.ZoomBy(0.78f);
                 if (ZoomOutRect.Contains(p) && cameras != null) cameras.ZoomBy(1.28f);
+                if (NightRect.Contains(p) && NightMode.Instance != null) NightMode.Instance.ToggleNight();
+                if (HeadRect.Contains(p) && NightMode.Instance != null) NightMode.Instance.ToggleHeadlight();
                 if (LeverSlot.Contains(p)) draggingLever = true;
             }
             else if (cameras != null)
@@ -245,6 +256,14 @@ public class TrainHud : MonoBehaviour
         Draw(CameraRect, cameraTex);
         DrawZoom(ZoomInRect, "+");
         DrawZoom(ZoomOutRect, "-");
+        // Both labels are rendered sprites: Unity's built-in text cannot shape Arabic, so «نهار / ليل»
+        // and «كشاف» are pictures like every other Arabic label in this game.
+        Draw(NightRect, nightTex);
+        var previousColour = GUI.color;
+        if (NightMode.Instance != null && NightMode.Instance.headlightOn)
+            GUI.color = new Color(1f, 0.93f, 0.72f, 1f);
+        Draw(HeadRect, headTex);
+        GUI.color = previousColour;
         DrawLever();
         DrawSpeed();
         DrawDiagnostics();
@@ -316,7 +335,11 @@ public class TrainHud : MonoBehaviour
                   + " lever " + draggingLever + " horn " + hornHeld + " orbit " + orbiting
                   + " ptr " + pointer.x.ToString("F0") + "," + pointer.y.ToString("F0")
                   + " yaw " + TrainCameras.Yaw.ToString("F0")
-                  + " cam " + (cameras != null ? cameras.DebugState : "none"), probe);
+                  + " cam " + (cameras != null ? cameras.DebugState : "none")
+                  + " light " + (NightMode.Instance != null && NightMode.Instance.headlightOn ? "on" : "off")
+                  + " night " + (NightMode.Instance != null && NightMode.Instance.night ? "on" : "off")
+                  + " sun " + (NightMode.Instance != null && NightMode.Instance.sun != null
+                                ? NightMode.Instance.sun.intensity.ToString("F2") : "-"), probe);
         GUI.Label(new Rect(24f, VirtualHeight - 146f, 1500f, 30f),
                   cameras != null ? cameras.CameraState : "no cameras", probe);
 
