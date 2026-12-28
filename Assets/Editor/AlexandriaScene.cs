@@ -91,6 +91,11 @@ public static class AlexandriaScene
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             Debug.Log("[ALEX] built " + ScenePath);
+            if (ManifestFailures > 0)
+            {
+                Debug.LogError("[ALEX] station manifest check failed for " + ManifestFailures + " piece(s): the station is not where its own files say it is");
+                exitCode = 1;
+            }
         }
         catch (Exception e)
         {
@@ -218,6 +223,7 @@ public static class AlexandriaScene
                   + " materials, file x " + xrange
                   + ", world " + (first ? "no renderer" : bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"))
                   + ", slots [" + string.Join(", ", names.ToArray()) + "]");
+        if (!first) CheckAgainstManifest(piece, path, bounds);
         return true;
     }
 
@@ -752,6 +758,60 @@ public static class AlexandriaScene
         {
             Debug.LogError("[ALEX] could not unmirror " + piece.name + ": " + e.Message);
         }
+    }
+
+    // The station agent ships manifest.txt with each piece's authored min/max in the file frame.
+    // Every piece is checked against it after the mirror is undone, and a piece that is not where
+    // its own file says it is fails the build instead of quietly sitting on the grass.
+    static int ManifestFailures;
+
+    static System.Collections.Generic.Dictionary<string, float[]> ReadManifest()
+    {
+        var table = new System.Collections.Generic.Dictionary<string, float[]>();
+        string path = ModelDir + "/manifest.txt";
+        if (!File.Exists(path))
+        {
+            Debug.LogWarning("[ALEX] no station manifest at " + path + ", pieces are not asserted");
+            return table;
+        }
+        foreach (var raw in File.ReadLines(path))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line[0] == '#') continue;
+            var parts = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 9) continue;
+            var range = new float[6];
+            bool ok = true;
+            for (int i = 0; i < 6; i++)
+                ok &= float.TryParse(parts[i + 3], System.Globalization.NumberStyles.Float,
+                                     System.Globalization.CultureInfo.InvariantCulture, out range[i]);
+            if (ok) table[parts[0]] = range;
+        }
+        Debug.Log("[ALEX] station manifest read: " + table.Count + " pieces");
+        return table;
+    }
+
+    static System.Collections.Generic.Dictionary<string, float[]> manifest;
+
+    static void CheckAgainstManifest(string piece, string path, Bounds world)
+    {
+        if (manifest == null) manifest = ReadManifest();
+        string file = System.IO.Path.GetFileName(path);
+        float[] expected;
+        if (!manifest.TryGetValue(file, out expected))
+        {
+            Debug.LogWarning("[ALEX] manifest has no entry for " + file);
+            return;
+        }
+        float[] actual = { world.min.x, world.max.x, world.min.y, world.max.y, world.min.z, world.max.z };
+        string[] names = { "x_min", "x_max", "y_min", "y_max", "z_min", "z_max" };
+        bool ok = true;
+        for (int i = 0; i < 6; i++) ok &= Mathf.Abs(actual[i] - expected[i]) <= 0.05f;
+        string report = "[ALEX] manifest " + (ok ? "OK " : "FAILED ") + piece;
+        for (int i = 0; i < 6; i++)
+            report += " " + names[i] + " expected " + expected[i].ToString("F2") + " actual " + actual[i].ToString("F2");
+        if (ok) Debug.Log(report);
+        else { ManifestFailures++; Debug.LogError(report); }
     }
 
     static string ObjXRange(string path)
