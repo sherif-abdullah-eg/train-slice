@@ -59,13 +59,18 @@ public static class AlexandriaMaterials
     // still line up with the submeshes the importer built for it.
     public static void Apply(GameObject model, string objPath, string mtlPath)
     {
+        Apply(model, objPath, mtlPath, Dir);
+    }
+
+    public static void Apply(GameObject model, string objPath, string mtlPath, string textureDir)
+    {
         if (model == null) return;
         var entries = ParseMtl(mtlPath);
         var groups = ParseGroups(objPath);
         var built = new Dictionary<string, Material>();
         foreach (var pair in entries)
         {
-            built[pair.Key] = Build(pair.Key, pair.Value);
+            built[pair.Key] = Build(pair.Key, pair.Value, textureDir);
         }
 
         int slots = 0, textured = 0;
@@ -148,7 +153,7 @@ public static class AlexandriaMaterials
         return result;
     }
 
-    static Material Build(string name, Entry entry)
+    static Material Build(string name, Entry entry, string textureDir)
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
@@ -164,7 +169,7 @@ public static class AlexandriaMaterials
 
         if (!string.IsNullOrEmpty(entry.Texture))
         {
-            string path = (Dir + "/" + entry.Texture).Replace("//", "/");
+            string path = (textureDir + "/" + entry.Texture).Replace("//", "/");
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (texture != null)
             {

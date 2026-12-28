@@ -21,6 +21,13 @@ public class TrackGuard : MonoBehaviour
     public float[] extraRailXs;
     public float extraToZ = 300f;
 
+    // The corridor east to Sidi Gaber, on the real OSM alignment: a running pair continuing the two
+    // roads the station's island is served by, from the end of the station's roads to the far end.
+    public bool corridor = true;
+    public float corridorFrom = 300f;
+    public float corridorCentreX = 8.55f;
+    public float corridorHalfSpacing = 2.3f;
+
     public static int Imported;
     public static int ImportedVisible;
     public static bool Rebuilt;
@@ -109,6 +116,34 @@ public class TrackGuard : MonoBehaviour
         }
     }
 
+    // A box with a heading, for track that curves: the station roads are all along +z, the corridor
+    // is not.
+    static void BoxRot(List<Vector3> verts, List<Vector3> norms, List<int> tris, Vector3 centre, Vector3 size, float yawDeg)
+    {
+        var rot = Quaternion.Euler(0f, yawDeg, 0f);
+        Vector3 h = size * 0.5f;
+        Vector3[] local =
+        {
+            new Vector3(-h.x, -h.y, -h.z), new Vector3(h.x, -h.y, -h.z),
+            new Vector3(h.x, -h.y, h.z),   new Vector3(-h.x, -h.y, h.z),
+            new Vector3(-h.x, h.y, -h.z),  new Vector3(h.x, h.y, -h.z),
+            new Vector3(h.x, h.y, h.z),    new Vector3(-h.x, h.y, h.z),
+        };
+        Vector3[] n = { Vector3.down, Vector3.up, Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
+        int[][] faces =
+        {
+            new[] { 0, 1, 2, 3 }, new[] { 7, 6, 5, 4 }, new[] { 0, 4, 5, 1 },
+            new[] { 1, 5, 6, 2 }, new[] { 2, 6, 7, 3 }, new[] { 3, 7, 4, 0 },
+        };
+        for (int f = 0; f < faces.Length; f++)
+        {
+            int start = verts.Count;
+            for (int k = 0; k < 4; k++) { verts.Add(centre + rot * local[faces[f][k]]); norms.Add(rot * n[f]); }
+            tris.Add(start); tris.Add(start + 1); tris.Add(start + 2);
+            tris.Add(start); tris.Add(start + 2); tris.Add(start + 3);
+        }
+    }
+
     static void Lay(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers,
                     List<int> rails, float x, float z0, float z1)
     {
@@ -125,6 +160,55 @@ public class TrackGuard : MonoBehaviour
     // Lay is static so the same construction lays every road; the rail height is passed through a
     // static field because Box and the lists already are.
     static float railTopValue = 0.257f;
+
+    // The corridor is generated with its first sample at the station's own origin, so it is shifted
+    // sideways to continue the running pair the station already has, and starts where the station's
+    // roads end. Sleepers are dense over the first 900 m and spaced out beyond, because past that
+    // they are a metre wide on a phone screen and the triangles are not worth it.
+    void LayCorridor(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    {
+        var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
+        float offsetX = corridorCentreX - origin.x;
+        float offsetZ = corridorFrom - origin.z;
+        int segments = 0, sleeperCount = 0;
+
+        for (float s = corridorFrom; s < AlexandriaPath.Length - 5f; s += 5f)
+        {
+            float heading = AlexandriaPath.Heading(s + 2.5f);
+            float rad = heading * Mathf.Deg2Rad;
+            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+
+            var a = AlexandriaPath.At(s, 0f, 0f);
+            var b = AlexandriaPath.At(s + 5f, 0f, 0f);
+            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
+            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
+            var mid = (pa + pb) * 0.5f;
+            float seg = Vector3.Distance(pa, pb);
+
+            BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(11.6f, 0.08f, seg + 0.4f), heading);
+            segments++;
+
+            int perSegment = s < 900f ? 8 : 2;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var roadMid = mid + across * (corridorHalfSpacing * side);
+                for (int k = 0; k < perSegment; k++)
+                {
+                    float t = (k + 0.5f) / perSegment;
+                    var p = Vector3.Lerp(pa, pb, t) + across * (corridorHalfSpacing * side);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    sleeperCount++;
+                }
+                for (int r = -1; r <= 1; r += 2)
+                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                           new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
+            }
+        }
+
+        Debug.Log("[TRACK] corridor laid to Sidi Gaber: " + segments + " segments, " + sleeperCount
+                  + " sleepers, " + AlexandriaPath.Length.ToString("F0") + " m of alignment, offset x "
+                  + offsetX.ToString("F2"));
+    }
 
     void BuildOwnTrack()
     {
@@ -152,6 +236,8 @@ public class TrackGuard : MonoBehaviour
             Debug.Log("[TRACK] laid " + extraRailXs.Length + " station roads at rail top " + railTop
                       + " from z=0 to z=" + extraToZ);
         }
+
+        if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails);
 
         var mesh = new Mesh { name = "plain track" };
         mesh.SetVertices(verts);

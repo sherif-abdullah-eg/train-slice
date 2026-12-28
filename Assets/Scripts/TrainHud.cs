@@ -141,7 +141,35 @@ public class TrainHud : MonoBehaviour
         else if (e.type == EventType.KeyDown) drive.KeyPressed(e.keyCode);
         else if (e.type == EventType.KeyUp) drive.KeyReleased(e.keyCode);
         else pointer = ToVirtual(e.mousePosition);
+
+        // Pinch: two fingers on the glass, measured through the same event stream as everything
+        // else. The distance between the fingers is compared with the last frame's, so spreading
+        // them brings the train closer and closing them pushes it away.
+        if (cameras != null)
+        {
+            if (e.touchCount >= 2)
+            {
+                var first = e.GetTouch(0);
+                var second = e.GetTouch(1);
+                if (first.phase != TouchPhase.Ended && second.phase != TouchPhase.Ended)
+                {
+                    float spread = (first.position - second.position).magnitude;
+                    if (lastPinch > 1f && spread > 1f) cameras.ZoomBy(lastPinch / spread);
+                    lastPinch = spread;
+                    pinches++;
+                }
+                else lastPinch = 0f;
+            }
+            else lastPinch = 0f;
+
+            // The desktop editor has no second finger, so the wheel does the same job.
+            if (e.type == EventType.ScrollWheel)
+                cameras.ZoomBy(1f + Mathf.Clamp(e.delta.y, -3f, 3f) * 0.12f);
+        }
     }
+
+    float lastPinch;
+    int pinches;
 
     // One pointer event, from whichever stream delivered it. OnGUI passes what Event.current says;
     // the capture passes the same calls from a script, so a build can prove this path before it
@@ -258,6 +286,7 @@ public class TrainHud : MonoBehaviour
         probe.normal.textColor = new Color(0.6f, 1f, 0.7f, 0.95f);
         GUI.Label(new Rect(24f, VirtualHeight - 112f, 1500f, 30f),
                   "ev " + pointerEvents + " down " + downs + " drag " + dragsSeen
+                  + " pinch " + pinches + " zoom " + TrainCameras.ZoomCount
                   + " lever " + draggingLever + " horn " + hornHeld + " orbit " + orbiting
                   + " ptr " + pointer.x.ToString("F0") + "," + pointer.y.ToString("F0")
                   + " yaw " + TrainCameras.Yaw.ToString("F0")

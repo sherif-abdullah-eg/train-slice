@@ -113,8 +113,10 @@ public static class AlexandriaScene
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Station site ground";
         ground.transform.SetParent(parent, false);
-        ground.transform.localScale = new Vector3(90f, 1f, 90f);   // a 900 x 900 m plane, 10 m per unit
-        ground.transform.position = new Vector3(0f, -0.6f, 250f);
+        // The corridor runs 4.9 km east to Sidi Gaber, so the ground has to reach it: one plane,
+        // 5 km square, centred on the middle of the alignment rather than on the station.
+        ground.transform.localScale = new Vector3(500f, 1f, 500f);   // 5 km, 10 m per unit
+        ground.transform.position = new Vector3(-600f, -0.6f, 2300f);
         // A plain neutral site: the first attempt came out almost black, which reads as a hole
         // in the world behind the station. The colour is set explicitly and printed, so the frame
         // can never surprise us about this surface again.

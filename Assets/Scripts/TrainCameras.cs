@@ -76,6 +76,23 @@ public class TrainCameras : MonoBehaviour
                   + ", camera at " + cam.transform.position.ToString("F1"));
     }
 
+    // Pinch zoom, from the same event stream as the drag so it cannot fight the rig. A scale above
+    // one pushes the camera away from the train, below one brings it in. Clamped so he cannot pinch
+    // through the train or out past the sky.
+    public static float Distance;
+
+    public void ZoomBy(float scale)
+    {
+        if (drive == null || drive.consist == null || cam == null) return;
+        if (!freeLook) AdoptCurrentPose(drive.consist.position);
+        distance = Mathf.Clamp(distance * scale, 6f, 160f);
+        freeLook = true;
+        Distance = distance;
+        ZoomCount++;
+    }
+
+    public static int ZoomCount;
+
     public void Cycle()
     {
         view = (view + 1) % Names.Length;
