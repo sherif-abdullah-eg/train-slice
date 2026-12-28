@@ -340,6 +340,29 @@ public static class PlayShot
                 Debug.Log("[PLAY] locomotive head on from " + p.ToString("F1"));
             }
         }
+        // The white bed under the locomotive has now cost two builds and one wrong diagnosis, so
+        // it gets measured instead of argued about: every surface whose bounds sit at track bed
+        // level over the running road is listed with its own material, colour and texture.
+        if (ticks == 424)
+        {
+            var probes = new[] { new Vector3(6.25f, 1.2f, 6f), new Vector3(6.25f, 1.2f, 14f), new Vector3(6.25f, 1.2f, 40f) };
+            foreach (var r in Object.FindObjectsOfType<Renderer>())
+            {
+                var b = r.bounds;
+                bool covers = false;
+                foreach (var pt in probes)
+                    if (pt.x >= b.min.x && pt.x <= b.max.x && pt.z >= b.min.z && pt.z <= b.max.z) covers = true;
+                if (!covers) continue;
+                if (b.max.y > 1.60f || b.min.y < 0.10f) continue;
+                var m = r.sharedMaterial;
+                Debug.Log("[PROBE] " + r.gameObject.name + " y " + b.min.y.ToString("F2") + ".." + b.max.y.ToString("F2")
+                          + " x " + b.min.x.ToString("F1") + ".." + b.max.x.ToString("F1")
+                          + " material " + (m != null ? m.name : "none")
+                          + " colour " + (m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString("F3") : "n/a")
+                          + " texture " + (m != null && m.GetTexture("_BaseMap") != null ? m.GetTexture("_BaseMap").name : "none"));
+            }
+            Debug.Log("[PROBE] done");
+        }
         if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
         // The lineside he filmed: the track, the wide green field, the barrel roofed workshop and the
         // stadium masts behind it, from above the line looking across.
