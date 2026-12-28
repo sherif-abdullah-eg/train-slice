@@ -304,7 +304,10 @@ public static class LinesideStructures
         var deck = Plain(new Color(0.66f, 0.63f, 0.57f), 0.10f);
         var bench = Plain(new Color(0.30f, 0.24f, 0.18f), 0.15f);
 
-        for (float s = 2378f; s < 2526f; s += 12f)
+        // Between the two ramps of the yard, not across them: the sidings fan out to nine metres
+        // and close back, and a platform laid where that fan is happening is a platform the train
+        // drives through.
+        for (float s = 2400f; s < 2490f; s += 12f)
         {
             float heading = AlexandriaPath.Heading(s + 6f);
             var rot = Quaternion.Euler(0f, heading, 0f);

@@ -335,32 +335,44 @@ public class TrackGuard : MonoBehaviour
         float offsetZ = corridorFrom - origin.z;
         int laid = 0;
 
+        // Each segment takes the offset at both of its ends and lays its rails along the line
+        // between those two points. Placing every segment parallel to the path and then shifting
+        // it sideways leaves a staircase of short rails, which is what he saw as track that is cut
+        // and starts again.
         for (float s = workshopFrom; s < workshopTo; s += 5f)
         {
-            float heading = AlexandriaPath.Heading(s + 2.5f);
-            float rad = heading * Mathf.Deg2Rad;
-            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+            float s2 = s + 5f;
+            float rampA = Mathf.InverseLerp(workshopFrom, workshopFrom + 110f, s);
+            float rampB = Mathf.InverseLerp(workshopFrom, workshopFrom + 110f, s2);
+            float offA = Mathf.Lerp(corridorEndHalfSpacing + 1.2f, workshopOffset, rampA);
+            float offB = Mathf.Lerp(corridorEndHalfSpacing + 1.2f, workshopOffset, rampB);
 
             var a = AlexandriaPath.At(s, 0f, 0f);
-            var b = AlexandriaPath.At(s + 5f, 0f, 0f);
-            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
-            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
+            var b = AlexandriaPath.At(s2, 0f, 0f);
+            float hA = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+            float hB = AlexandriaPath.Heading(s2) * Mathf.Deg2Rad;
+            var acrossA = new Vector3(Mathf.Cos(hA), 0f, -Mathf.Sin(hA));
+            var acrossB = new Vector3(Mathf.Cos(hB), 0f, -Mathf.Sin(hB));
+
+            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) + acrossA * offA;
+            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ) + acrossB * offB;
             var mid = (pa + pb) * 0.5f;
             float seg = Vector3.Distance(pa, pb);
+            float heading = Mathf.Atan2(pb.x - pa.x, pb.z - pa.z) * Mathf.Rad2Deg;
+            var rot = Quaternion.Euler(0f, heading, 0f);
+            var across = rot * Vector3.right;
 
-            float ramp = Mathf.InverseLerp(workshopFrom, workshopFrom + 110f, s);
-            float off = Mathf.Lerp(corridorEndHalfSpacing + 1.2f, workshopOffset, ramp);
-
-            var roadMid = mid + across * off;
-            for (int k = 0; k < 8; k++)
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
+                   new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
+            int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.65f));
+            for (int k = 0; k < n; k++)
             {
-                var p = Vector3.Lerp(pa, pb, (k + 0.5f) / 8f) + across * off;
-                BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+                var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
+                BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
             }
             for (int r = -1; r <= 1; r += 2)
-                BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                        new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
-            BoxRot(verts, norms, ballast, roadMid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
             laid++;
         }
 
@@ -379,37 +391,45 @@ public class TrackGuard : MonoBehaviour
 
         for (float s = alHadraFrom; s < alHadraTo; s += 5f)
         {
-            float heading = AlexandriaPath.Heading(s + 2.5f);
-            float rad = heading * Mathf.Deg2Rad;
-            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
-
-            var a = AlexandriaPath.At(s, 0f, 0f);
-            var b = AlexandriaPath.At(s + 5f, 0f, 0f);
-            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
-            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
-            var mid = (pa + pb) * 0.5f;
-            float seg = Vector3.Distance(pa, pb);
-
-            // The siding leaves the pair, runs out and comes back: a ramp at each end of the yard.
+            float s2 = s + 5f;
             float ramp = Mathf.Min(Mathf.InverseLerp(alHadraFrom, alHadraFrom + 45f, s),
                                    1f - Mathf.InverseLerp(alHadraTo - 45f, alHadraTo, s));
-            // It never sits exactly on the pair's rails, which would z-fight: it starts 0.7 m out,
-            // close enough to read as the turnout throat it is.
+            float ramp2 = Mathf.Min(Mathf.InverseLerp(alHadraFrom, alHadraFrom + 45f, s2),
+                                    1f - Mathf.InverseLerp(alHadraTo - 45f, alHadraTo, s2));
             float extra = Mathf.Lerp(corridorEndHalfSpacing + 0.7f, corridorEndHalfSpacing + alHadraSidingExtra, ramp);
+            float extra2 = Mathf.Lerp(corridorEndHalfSpacing + 0.7f, corridorEndHalfSpacing + alHadraSidingExtra, ramp2);
 
-            BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f,
-                   new Vector3(extra * 2f + 8f, 0.08f, seg + 0.4f), heading);
+            var a = AlexandriaPath.At(s, 0f, 0f);
+            var b = AlexandriaPath.At(s2, 0f, 0f);
+            float hA = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+            float hB = AlexandriaPath.Heading(s2) * Mathf.Deg2Rad;
+            var acrossA = new Vector3(Mathf.Cos(hA), 0f, -Mathf.Sin(hA));
+            var acrossB = new Vector3(Mathf.Cos(hB), 0f, -Mathf.Sin(hB));
+            var ca = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
+            var cb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
 
             for (int side = -1; side <= 1; side += 2)
             {
-                var roadMid = mid + across * (extra * side);
-                for (int k = 0; k < 8; k++)
+                var pa = ca + acrossA * (extra * side);
+                var pb = cb + acrossB * (extra2 * side);
+                var mid = (pa + pb) * 0.5f;
+                float seg = Vector3.Distance(pa, pb);
+                float heading = Mathf.Atan2(pb.x - pa.x, pb.z - pa.z) * Mathf.Rad2Deg;
+                var rot = Quaternion.Euler(0f, heading, 0f);
+                var across = rot * Vector3.right;
+
+                // Its own bed, not one slab across the pair: the wide slab reached under the
+                // platforms, which is what made the train look as if it ran over them.
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
+                       new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
+                int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.65f));
+                for (int k = 0; k < n; k++)
                 {
-                    var p = Vector3.Lerp(pa, pb, (k + 0.5f) / 8f) + across * (extra * side);
-                    BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
+                    BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                            new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
             }
             laid++;
