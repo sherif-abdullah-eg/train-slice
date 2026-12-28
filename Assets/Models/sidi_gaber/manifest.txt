@@ -1,0 +1,16 @@
+# Sidi Gaber station - pieces
+# frame: metres, Z up, X along the line, Y across, rail top z = 0.
+# Every piece keeps the station global origin, so they seat together.
+# file                          faces   verts      x_min     x_max      y_min     y_max      z_min     z_max
+sidi_gaber_building.obj       10647   42588    -150.24    219.46     -14.28     45.40       0.00     27.60
+sidi_gaber_platform_1.obj       282    1128    -150.00    219.00     -10.00     -3.60      -0.75      5.40
+sidi_gaber_platform_2.obj       234     936    -150.00    219.00       3.60     11.20      -0.75      5.40
+sidi_gaber_platform_3.obj        96     384    -150.00    219.00      18.40     25.40      -0.75      3.20
+sidi_gaber_tracks.obj         16236   64944    -150.00    262.00      -4.45     19.25      -0.70      0.15
+#
+# Platform deck surfaces, no longer coplanar (no z-fighting):
+#   concrete slab top    z = 0.990
+#   brick coping         z = 0.992 .. 1.052   (lifted 2 mm)
+#   platbrown tile field z = 0.994 .. 1.054   (lifted 4 mm)
+#
+# Coincident duplicate faces removed at export: total 157.

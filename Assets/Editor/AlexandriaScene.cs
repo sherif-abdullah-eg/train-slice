@@ -86,6 +86,7 @@ public static class AlexandriaScene
             var consist = PlaceTrain(root.transform);
             var cameraGo = BuildCamera();
             BuildDriver(root.transform, consist, cameraGo);
+            BuildSidiGaber(root.transform);
             StripStrayCameras(root.transform, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
@@ -647,6 +648,12 @@ public static class AlexandriaScene
         guard.extraRailXs = new[] { -38.60f, -23.35f, -10.85f, -6.25f, 6.25f, 10.85f, 23.35f };
         guard.extraToZ = 300f;
 
+        float sidiHeading;
+        var corridorEnd = CorridorEnd(out sidiHeading);
+        var corridorForward = Quaternion.Euler(0f, sidiHeading, 0f) * Vector3.forward;
+        guard.sidiOrigin = corridorEnd + corridorForward * 150f + Vector3.up * RailTop;
+        guard.sidiHeading = sidiHeading;
+
         // The camera rig sits on the camera object itself, which is how a Unity free camera is
         // normally built: the thing that decides where the camera goes is the thing the camera is
         // on, so there is no way to drive one camera while another one renders.
@@ -915,6 +922,117 @@ public static class AlexandriaScene
         string path = t.name;
         while (t.parent != null) { t = t.parent; path = t.name + "/" + path; }
         return path;
+    }
+
+    // Sidi Gaber sits at the far end of the corridor. Its own frame is Z up, X along the line and Y
+    // across, where this scene is Y up, Z along and X across, so each piece is turned once to map one
+    // frame onto the other and again to the heading the corridor has when it arrives. The pieces are
+    // checked against their own manifest while they still sit at the origin, where their bounds are
+    // their file's bounds.
+    const string SidiDir = "Assets/Models/sidi_gaber";
+    static readonly string[] SidiPieces = { "building", "platform_1", "platform_2", "platform_3" };
+
+    public static Vector3 CorridorEnd(out float headingDegrees)
+    {
+        var origin = AlexandriaPath.At(300f, 0f, 0f);
+        float offsetX = 8.55f - origin.x;
+        float offsetZ = 300f - origin.z;
+        var end = AlexandriaPath.At(AlexandriaPath.Length - 5f, 0f, 0f);
+        headingDegrees = AlexandriaPath.Heading(AlexandriaPath.Length - 5f);
+        return new Vector3(end.x + offsetX, 0f, end.z + offsetZ);
+    }
+
+    static void BuildSidiGaber(Transform parent)
+    {
+        float heading;
+        var end = CorridorEnd(out heading);
+        var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+
+        var root = new GameObject("Sidi Gaber station");
+        root.transform.SetParent(parent, false);
+        // The station's own platforms start 150 m before its origin, so the origin goes 150 m past
+        // the end of the corridor and the platforms begin exactly where the corridor stops.
+        root.transform.position = end + forward * 150f + Vector3.up * RailTop;
+        root.transform.rotation = Quaternion.Euler(0f, heading, 0f)
+                                  * Quaternion.LookRotation(Vector3.up, Vector3.right);
+        Debug.Log("[ALEX] Sidi Gaber placed at " + root.transform.position.ToString("F1")
+                  + " heading " + heading.ToString("F1") + " degrees");
+
+        var table = ReadManifestFrom(SidiDir + "/manifest.txt");
+        int built = 0;
+        foreach (var piece in SidiPieces)
+        {
+            string path = SidiDir + "/sidi_gaber_" + piece + ".obj";
+            if (!File.Exists(path)) { Debug.LogError("[ALEX] missing Sidi Gaber piece " + path); continue; }
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (asset == null) { Debug.LogError("[ALEX] Sidi Gaber piece did not import: " + path); continue; }
+
+            var go = (GameObject)UnityEngine.Object.Instantiate(asset);
+            go.name = "Sidi Gaber " + piece.Replace('_', ' ');
+            Unmirror(go);
+            AlexandriaMaterials.Apply(go, path, SidiDir + "/sidi_gaber_" + piece + ".mtl", SidiDir);
+
+            var bounds = new Bounds();
+            bool first = true;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (first) { bounds = r.bounds; first = false; } else bounds.Encapsulate(r.bounds);
+            }
+            CheckAgainst(table, "sidi " + piece, System.IO.Path.GetFileName(path), bounds);
+
+            go.transform.SetParent(root.transform, false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            built++;
+            Debug.Log("[ALEX] Sidi Gaber piece " + piece + " at local zero, world bounds now "
+                      + BoundsOf(go).ToString("F1"));
+        }
+        Debug.Log("[ALEX] Sidi Gaber: " + built + " pieces placed at the end of the corridor");
+    }
+
+    static Bounds BoundsOf(GameObject go)
+    {
+        var bounds = new Bounds();
+        bool first = true;
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            if (first) { bounds = r.bounds; first = false; } else bounds.Encapsulate(r.bounds);
+        }
+        return bounds;
+    }
+
+    static System.Collections.Generic.Dictionary<string, float[]> ReadManifestFrom(string path)
+    {
+        var table = new System.Collections.Generic.Dictionary<string, float[]>();
+        if (!File.Exists(path)) { Debug.LogWarning("[ALEX] no manifest at " + path); return table; }
+        foreach (var raw in File.ReadLines(path))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line[0] == '#') continue;
+            var parts = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 9) continue;
+            var range = new float[6];
+            bool ok = true;
+            for (int i = 0; i < 6; i++)
+                ok &= float.TryParse(parts[i + 3], System.Globalization.NumberStyles.Float,
+                                     System.Globalization.CultureInfo.InvariantCulture, out range[i]);
+            if (ok) table[parts[0]] = range;
+        }
+        return table;
+    }
+
+    static void CheckAgainst(System.Collections.Generic.Dictionary<string, float[]> table, string label, string file, Bounds world)
+    {
+        float[] expected;
+        if (!table.TryGetValue(file, out expected)) { Debug.LogWarning("[ALEX] no manifest entry for " + file); return; }
+        float[] actual = { world.min.x, world.max.x, world.min.y, world.max.y, world.min.z, world.max.z };
+        string[] names = { "x_min", "x_max", "y_min", "y_max", "z_min", "z_max" };
+        bool ok = true;
+        for (int i = 0; i < 6; i++) ok &= Mathf.Abs(actual[i] - expected[i]) <= 0.05f;
+        string report = "[ALEX] manifest " + (ok ? "OK " : "FAILED ") + label;
+        for (int i = 0; i < 6; i++)
+            report += " " + names[i] + " expected " + expected[i].ToString("F2") + " actual " + actual[i].ToString("F2");
+        if (ok) Debug.Log(report); else { ManifestFailures++; Debug.LogError(report); }
     }
 
     static GameObject BuildCamera()

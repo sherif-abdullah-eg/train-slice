@@ -27,6 +27,16 @@ public class TrackGuard : MonoBehaviour
     public float corridorFrom = 300f;
     public float corridorCentreX = 8.55f;
     public float corridorHalfSpacing = 2.3f;
+    public float corridorEndHalfSpacing = 1.9f;   // Sidi Gaber's pair is 3.8 m apart, not 4.6
+
+    // Sidi Gaber is a four-road station: -1.9 and +1.9 continue the corridor, +12.9 and +16.7 serve
+    // its other platform faces. Its roads are laid here, in the same mesh, from the end of the
+    // corridor for the length of its platforms.
+    public bool sidiRoads = true;
+    public Vector3 sidiOrigin;
+    public float sidiHeading;
+    public float sidiLength = 369f;
+    public float[] sidiOffsets = { -1.9f, 1.9f, 12.9f, 16.7f };
 
     public static int Imported;
     public static int ImportedVisible;
@@ -185,17 +195,19 @@ public class TrackGuard : MonoBehaviour
             var mid = (pa + pb) * 0.5f;
             float seg = Vector3.Distance(pa, pb);
 
-            BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(11.6f, 0.08f, seg + 0.4f), heading);
+            float t = Mathf.InverseLerp(corridorFrom, AlexandriaPath.Length, s);
+            float half = Mathf.Lerp(corridorHalfSpacing, corridorEndHalfSpacing, t);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(half * 2f + 7f, 0.08f, seg + 0.4f), heading);
             segments++;
 
             int perSegment = s < 900f ? 8 : 2;
             for (int side = -1; side <= 1; side += 2)
             {
-                var roadMid = mid + across * (corridorHalfSpacing * side);
+                var roadMid = mid + across * (half * side);
                 for (int k = 0; k < perSegment; k++)
                 {
                     float t = (k + 0.5f) / perSegment;
-                    var p = Vector3.Lerp(pa, pb, t) + across * (corridorHalfSpacing * side);
+                    var p = Vector3.Lerp(pa, pb, t) + across * (half * side);
                     BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
                     sleeperCount++;
                 }
@@ -205,9 +217,46 @@ public class TrackGuard : MonoBehaviour
             }
         }
 
+        if (sidiRoads) LaySidiGaber(verts, norms, ballast, sleepers, rails);
+
         Debug.Log("[TRACK] corridor laid to Sidi Gaber: " + segments + " segments, " + sleeperCount
                   + " sleepers, " + AlexandriaPath.Length.ToString("F0") + " m of alignment, offset x "
                   + offsetX.ToString("F2"));
+    }
+
+    // Sidi Gaber's own four roads, straight along the heading the corridor arrives on, from the end
+    // of the corridor for the length of its platforms.
+    void LaySidiGaber(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    {
+        if (sidiOffsets == null || sidiOffsets.Length == 0) return;
+        float rad = sidiHeading * Mathf.Deg2Rad;
+        var forward = new Vector3(Mathf.Sin(rad), 0f, Mathf.Cos(rad));
+        var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+        float start = -150f;          // its platforms begin 150 m before its origin
+        int count = 0;
+
+        foreach (var offset in sidiOffsets)
+        {
+            var origin = sidiOrigin + across * offset;
+            for (float d = start; d < start + sidiLength; d += 5f)
+            {
+                var a = origin + forward * d;
+                var b = origin + forward * (d + 5f);
+                var mid = (a + b) * 0.5f;
+                BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(4.8f, 0.08f, 5.4f), sidiHeading);
+                for (int k = 0; k < 8; k++)
+                {
+                    var p = Vector3.Lerp(a, b, (k + 0.5f) / 8f);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), sidiHeading);
+                }
+                for (int r = -1; r <= 1; r += 2)
+                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                           new Vector3(0.07f, 0.12f, 5.2f), sidiHeading);
+            }
+            count++;
+        }
+        Debug.Log("[TRACK] Sidi Gaber roads laid: " + count + " roads at " + sidiLength.ToString("F0")
+                  + " m from the corridor end, heading " + sidiHeading.ToString("F1"));
     }
 
     void BuildOwnTrack()
