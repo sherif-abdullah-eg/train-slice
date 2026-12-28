@@ -13,6 +13,9 @@ public class TrackGuard : MonoBehaviour
     // ballast sits, so our black bed is buried under their pale one. The station's roads are laid
     // this much higher, and the train is raised with them, so ours is the surface on top.
     public float stationLift = 0.22f;
+    // Every road reads this, not only the station's: the train's height is one number, so a road
+    // laid lower than the one next to it would leave the wheels hanging over the joint.
+    float lift { get { return stationLift; } }
 
     public float railX = 6.25f;
     public float railTop = 0.257f;
@@ -186,7 +189,6 @@ public class TrackGuard : MonoBehaviour
     {
         float length = z1 - z0;
         float midZ = z0 + length * 0.5f;
-        float lift = stationLift;
         Box(verts, norms, ballast, new Vector3(x, 0.04f + lift, midZ), new Vector3(6.4f, 0.08f, length));
         for (float z = z0; z < z1; z += 0.65f)
             Box(verts, norms, sleepers, new Vector3(x, 0.11f + lift, z), new Vector3(2.6f, 0.10f, 0.26f));
@@ -225,7 +227,7 @@ public class TrackGuard : MonoBehaviour
 
             float progress = Mathf.InverseLerp(corridorFrom, AlexandriaPath.Length, s);
             float half = Mathf.Lerp(corridorHalfSpacing, corridorEndHalfSpacing, progress);
-            BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(half * 2f + 7f, 0.08f, seg + 0.4f), heading);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(half * 2f + 7f, 0.08f + lift, seg + 0.4f), heading);
             segments++;
 
             int perSegment = s < 900f ? 8 : 2;
@@ -236,11 +238,11 @@ public class TrackGuard : MonoBehaviour
                 {
                     float t = (k + 0.5f) / perSegment;
                     var p = Vector3.Lerp(pa, pb, t) + across * (half * side);
-                    BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
                     sleeperCount++;
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                            new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
             }
         }
@@ -282,12 +284,12 @@ public class TrackGuard : MonoBehaviour
             for (int k = 0; k < 8; k++)
             {
                 var p = Vector3.Lerp(pa, pb, (k + 0.5f) / 8f) + across * off;
-                BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
+                BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
             }
             for (int r = -1; r <= 1; r += 2)
-                BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                        new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
-            BoxRot(verts, norms, ballast, roadMid + Vector3.up * 0.04f, new Vector3(4.8f, 0.08f, seg + 0.4f), heading);
+            BoxRot(verts, norms, ballast, roadMid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
             laid++;
         }
 
@@ -333,10 +335,10 @@ public class TrackGuard : MonoBehaviour
                 for (int k = 0; k < 8; k++)
                 {
                     var p = Vector3.Lerp(pa, pb, (k + 0.5f) / 8f) + across * (extra * side);
-                    BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                            new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
             }
             laid++;
@@ -366,14 +368,14 @@ public class TrackGuard : MonoBehaviour
                 var a = origin + forward * d;
                 var b = origin + forward * (d + 5f);
                 var mid = (a + b) * 0.5f;
-                BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(4.8f, 0.08f, 5.4f), sidiHeading);
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(4.8f, 0.08f + lift, 5.4f), sidiHeading);
                 for (int k = 0; k < 8; k++)
                 {
                     var p = Vector3.Lerp(a, b, (k + 0.5f) / 8f);
-                    BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), sidiHeading);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), sidiHeading);
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                            new Vector3(0.07f, 0.12f, 5.2f), sidiHeading);
             }
             count++;
