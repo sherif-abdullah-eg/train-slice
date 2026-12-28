@@ -34,13 +34,7 @@ public class NightMode : MonoBehaviour
         daySkybox = RenderSettings.skybox;
         drive = FindObjectOfType<TrainDrive>();
 
-        if (sun == null)
-        {
-            foreach (var light in FindObjectsOfType<Light>())
-            {
-                if (light.type == LightType.Directional) { sun = light; break; }
-            }
-        }
+        if (sun == null) sun = FindSun();
 
         var found = new System.Collections.Generic.List<Light>();
         foreach (var light in FindObjectsOfType<Light>())
@@ -61,6 +55,22 @@ public class NightMode : MonoBehaviour
         Debug.Log("[NIGHT] day and night ready: one sun " + (sun != null ? sun.name : "MISSING")
                   + ", " + poleLights.Length + " pole lights, " + poleGlow.Length
                   + " lamp materials, headlight " + (headlight != null ? "built" : "MISSING"));
+    }
+
+    // The first directional light in the scene was a fill light called "Fill across platforms", not
+    // the sun, so the sun is looked up by name first and only then by brightness. It is looked up
+    // again whenever it is needed, because the scene strips stray lights at start and a reference
+    // taken in Awake can end up pointing at something that no longer exists.
+    Light FindSun()
+    {
+        Light best = null;
+        foreach (var light in FindObjectsOfType<Light>())
+        {
+            if (light.type != LightType.Directional) continue;
+            if (light.gameObject.name == "Sun" || light.name == "Sun") return light;
+            if (best == null || light.intensity > best.intensity) best = light;
+        }
+        return best;
     }
 
     // A spot light on the nose of the locomotive, aimed along the alignment rather than along the
@@ -89,7 +99,7 @@ public class NightMode : MonoBehaviour
         // URP's spot lights are dim at this distance unless the intensity is large: at 9 the beam
         // was invisible against the ground in the night frames, so it is 400 here and aimed down
         // at the rails rather than out at the horizon.
-        headlight.intensity = 400f;
+        headlight.intensity = 900f;
         headlight.color = new Color(1f, 0.95f, 0.84f);
         headlight.shadows = LightShadows.None;
         headlight.renderMode = LightRenderMode.ForcePixel;
@@ -116,7 +126,7 @@ public class NightMode : MonoBehaviour
         float heading = AlexandriaPath.Heading(bestS);
         var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
         headlight.transform.position = p + forward * 3.2f + Vector3.up * 2.6f;
-        var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(3.5f, 0f, 0f);
+        var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(2f, 0f, 0f);
         headlight.transform.rotation = aim;
     }
 
@@ -133,6 +143,7 @@ public class NightMode : MonoBehaviour
     {
         night = on;
 
+        if (sun == null) sun = FindSun();
         if (sun != null)
         {
             sun.intensity = on ? nightSunIntensity : daySunIntensity;

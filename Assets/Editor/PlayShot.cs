@@ -256,8 +256,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(22.3f, 9f, 956.0f);
-                cam.transform.LookAt(new Vector3(4.1f, 2f, 1014.3f));
+                cam.transform.position = new Vector3(41.0f, 26f, 889.6f);
+                cam.transform.LookAt(new Vector3(4.4f, 2f, 1018.3f));
                 Debug.Log("[PLAY] underpass side view at s=1015");
             }
         }
@@ -267,8 +267,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(66.2f, 9f, 1758.2f);
-                cam.transform.LookAt(new Vector3(41.5f, 2f, 1814.1f));
+                cam.transform.position = new Vector3(92.2f, 26f, 1694.3f);
+                cam.transform.LookAt(new Vector3(41.3f, 2f, 1818.1f));
                 Debug.Log("[PLAY] road bridge side view at s=1815.9");
             }
         }
@@ -278,8 +278,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-413.4f, 9f, 2923.2f);
-                cam.transform.LookAt(new Vector3(-463.3f, 2f, 2958.4f));
+                cam.transform.position = new Vector3(-358.1f, 26f, 2881.9f);
+                cam.transform.LookAt(new Vector3(-465.5f, 2f, 2961.7f));
                 Debug.Log("[PLAY] level crossing side view at s=3088");
             }
         }
