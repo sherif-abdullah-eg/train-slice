@@ -753,6 +753,9 @@ public static class AlexandriaScene
         }
         foreach (var light in root.GetComponentsInChildren<Light>(true))
         {
+            // The corridor's own lighting poles are built here, not imported, and their lights are
+            // the whole point of the night: this pass deleted all 39 of them once.
+            if (light.gameObject.name == "lamp light") continue;
             Debug.Log("[ALEX] removed a light that came in with a model: " + NodePath(light.transform));
             UnityEngine.Object.DestroyImmediate(light.gameObject);
             removed++;

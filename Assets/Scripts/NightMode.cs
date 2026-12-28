@@ -15,7 +15,9 @@ public class NightMode : MonoBehaviour
     public bool headlightOn;
 
     TrainDrive drive;
-    Light headlight;
+    Transform loco;
+    Light[] headlights = new Light[0];
+    float locoFront;
     Light[] poleLights = new Light[0];
     Material[] poleGlow = new Material[0];
 
@@ -50,11 +52,11 @@ public class NightMode : MonoBehaviour
         }
         poleGlow = glows.ToArray();
 
-        BuildHeadlight();
+        BuildHeadlights();
         SetNight(false);
         Debug.Log("[NIGHT] day and night ready: one sun " + (sun != null ? sun.name : "MISSING")
                   + ", " + poleLights.Length + " pole lights, " + poleGlow.Length
-                  + " lamp materials, headlight " + (headlight != null ? "built" : "MISSING"));
+                  + " lamp materials, " + headlights.Length + " headlights built");
     }
 
     // The first directional light in the scene was a fill light called "Fill across platforms", not
@@ -73,13 +75,17 @@ public class NightMode : MonoBehaviour
         return best;
     }
 
-    // A spot light on the nose of the locomotive, aimed along the alignment rather than along the
-    // model's own forward axis, because the model's forward axis is not something to assume.
-    void BuildHeadlight()
+    // Two spot lights, one on each of the locomotive's own headlamps.
+    //
+    // The model does not name its lamps: it is one geometry mesh with five materials and no object,
+    // node or material called lamp, light, lens or headlight. So the lights are put on the nose
+    // where the night frame shows the two lamp lenses, symmetric about the centreline at two thirds
+    // of the body height, and their forward offset is taken from the model's own bounds rather than
+    // from a number picked by hand.
+    void BuildHeadlights()
     {
         if (drive == null || drive.consist == null) return;
 
-        Transform loco = null;
         foreach (var t in drive.consist.GetComponentsInChildren<Transform>())
         {
             var name = t.name.ToLowerInvariant();
@@ -87,28 +93,47 @@ public class NightMode : MonoBehaviour
         }
         if (loco == null) loco = drive.consist;
 
-        var go = new GameObject("headlight");
-        go.transform.SetParent(loco, false);
-        go.transform.localPosition = new Vector3(0f, 2.6f, 3.2f);
+        var lights = new System.Collections.Generic.List<Light>();
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var go = new GameObject(side < 0 ? "headlight left" : "headlight right");
+            go.transform.SetParent(loco, false);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.range = 220f;
+            light.spotAngle = 58f;
+            light.innerSpotAngle = 28f;
+            light.intensity = 480f;
+            light.color = new Color(1f, 0.95f, 0.84f);
+            light.shadows = LightShadows.None;
+            light.renderMode = LightRenderMode.ForcePixel;
+            light.enabled = false;
+            lights.Add(light);
+        }
+        headlights = lights.ToArray();
+    }
 
-        headlight = go.AddComponent<Light>();
-        headlight.type = LightType.Spot;
-        headlight.range = 220f;
-        headlight.spotAngle = 62f;
-        headlight.innerSpotAngle = 30f;
-        // URP's spot lights are dim at this distance unless the intensity is large: at 9 the beam
-        // was invisible against the ground in the night frames, so it is 400 here and aimed down
-        // at the rails rather than out at the horizon.
-        headlight.intensity = 900f;
-        headlight.color = new Color(1f, 0.95f, 0.84f);
-        headlight.shadows = LightShadows.None;
-        headlight.renderMode = LightRenderMode.ForcePixel;
-        headlight.enabled = false;
+    // How far in front of the locomotive's centre its nose is, from the model's own bounds.
+    float FrontOffset(Vector3 forward)
+    {
+        if (locoFront > 0f) return locoFront;
+        float best = 0f;
+        foreach (var renderer in loco.GetComponentsInChildren<Renderer>())
+        {
+            var b = renderer.bounds;
+            float centre = Vector3.Dot(b.center, forward);
+            float reach = Mathf.Abs(b.extents.x * forward.x) + Mathf.Abs(b.extents.z * forward.z);
+            if (centre + reach > best) best = centre + reach;
+        }
+        var origin = Vector3.Dot(loco.position, forward);
+        locoFront = Mathf.Max(best - origin, 0f);
+        if (locoFront < 1f) locoFront = 4f;
+        return locoFront;
     }
 
     void LateUpdate()
     {
-        if (headlight == null || drive == null || drive.consist == null) return;
+        if (headlights.Length == 0 || drive == null || drive.consist == null) return;
 
         // Aim down the alignment at the train's own position, whichever way the model faces.
         var p = drive.consist.position;
@@ -125,9 +150,17 @@ public class NightMode : MonoBehaviour
 
         float heading = AlexandriaPath.Heading(bestS);
         var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
-        headlight.transform.position = p + forward * 3.2f + Vector3.up * 2.6f;
+        var right = Vector3.Cross(Vector3.up, forward);
+        float front = FrontOffset(forward);
+        var nose = p + forward * front;
         var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(2f, 0f, 0f);
-        headlight.transform.rotation = aim;
+
+        for (int i = 0; i < headlights.Length; i++)
+        {
+            float side = i == 0 ? -1f : 1f;
+            headlights[i].transform.position = nose + right * (side * 0.78f) + Vector3.up * 2.35f;
+            headlights[i].transform.rotation = aim;
+        }
     }
 
     public void ToggleNight() { SetNight(!night); }
@@ -136,7 +169,7 @@ public class NightMode : MonoBehaviour
     public void SetHeadlight(bool on)
     {
         headlightOn = on;
-        if (headlight != null) headlight.enabled = on;
+        foreach (var light in headlights) if (light != null) light.enabled = on;
     }
 
     public void SetNight(bool on)

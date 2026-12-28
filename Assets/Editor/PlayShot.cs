@@ -321,10 +321,23 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null && drive != null && drive.consist != null)
             {
+                // Head on, from in front of the nose, so the two headlamps are the subject rather
+                // than the locomotive's flank.
                 var p = drive.consist.position;
-                cam.transform.position = p + new Vector3(6.5f, 3.2f, 11f);
-                cam.transform.LookAt(p + new Vector3(0f, 2.2f, 0f));
-                Debug.Log("[PLAY] locomotive nose close up from " + p.ToString("F1"));
+                float bestS = 0f;
+                float bestD = float.MaxValue;
+                for (float q = 0f; q <= AlexandriaPath.Length; q += 20f)
+                {
+                    var point = AlexandriaPath.At(q, 0f, 0f);
+                    float dx = point.x - p.x;
+                    float dz = point.z - p.z;
+                    float d = dx * dx + dz * dz;
+                    if (d < bestD) { bestD = d; bestS = q; }
+                }
+                var forward = Quaternion.Euler(0f, AlexandriaPath.Heading(bestS), 0f) * Vector3.forward;
+                cam.transform.position = p + forward * 22f + Vector3.up * 2.6f;
+                cam.transform.LookAt(p + forward * 4f + Vector3.up * 2.2f);
+                Debug.Log("[PLAY] locomotive head on from " + p.ToString("F1"));
             }
         }
         if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
