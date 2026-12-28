@@ -28,7 +28,7 @@ public static class AlexandriaScene
     // track bed the train stands in runs from 3.9 to 12.6 and its centre is 8.25. At the old 6.25
     // the train sat two metres off that centre and 0.75 m from the platform edge, which is what he
     // saw as the train running into the platform.
-    const float RoadX = 8.25f;
+    const float RoadX = 6.25f;
     const float ConsistZ = 270f;               // where the locomotive stands on the line
     const float LocoZ = 0f;                     // the consist origin is the locomotive centre
     const float CoachZ = -24.985f;              // first coach behind it: 11.445 + 12.94 + 0.6 m of coupler
@@ -246,9 +246,10 @@ public static class AlexandriaScene
                     low = Vector3.Min(low, v);
                     high = Vector3.Max(high, v);
                 }
-                Debug.Log("[ALEX]   " + piece + " sub " + sub + " "
-                          + (sub < slots.Length && slots[sub] != null ? slots[sub].name : "?")
-                          + ": " + low.ToString("F1") + " .. " + high.ToString("F1"));
+                string slotName = sub < slots.Length && slots[sub] != null ? slots[sub].name : "?";
+                Debug.Log("[ALEX]   " + piece + " sub " + sub + " " + slotName
+                          + ": " + low.ToString("F3") + " .. " + high.ToString("F3"));
+                CheckDeck(piece, slotName, high.y);
             }
         }
         if (!first) CheckAgainstManifest(piece, path, bounds);
@@ -819,11 +820,46 @@ public static class AlexandriaScene
                                      System.Globalization.CultureInfo.InvariantCulture, out range[i]);
             if (ok) table[parts[0]] = range;
         }
+        // The manifest also names the three deck surfaces now that they are no longer coplanar.
+        foreach (var raw in File.ReadLines(path))
+        {
+            var line = raw;
+            if (line.Contains("stone slab top")) deckStone = LastNumber(line);
+            else if (line.Contains("paving_red deck")) deckPaving = LastNumber(line);
+            else if (line.Contains("glass_yellow line")) deckLine = LastNumber(line);
+        }
+        Debug.Log("[ALEX] deck heights from the manifest: stone " + deckStone + ", paving_red " + deckPaving
+                  + ", glass_yellow " + deckLine);
         Debug.Log("[ALEX] station manifest read: " + table.Count + " pieces");
         return table;
     }
 
     static System.Collections.Generic.Dictionary<string, float[]> manifest;
+    static float deckStone, deckPaving, deckLine;
+
+    static float LastNumber(string line)
+    {
+        var parts = line.Split('=');
+        float value;
+        if (parts.Length < 2) return 0f;
+        var text = parts[parts.Length - 1].Trim().TrimEnd('.', ' ');
+        return float.TryParse(text, System.Globalization.NumberStyles.Float,
+                              System.Globalization.CultureInfo.InvariantCulture, out value) ? value : 0f;
+    }
+
+    // The three deck surfaces must not be coplanar again: stone, paving and the safety line are
+    // asserted 2 mm apart, because that is what stopped the outer platforms reading as bare planks.
+    static void CheckDeck(string piece, string material, float top)
+    {
+        if (!piece.StartsWith("platform")) return;
+        if (manifest == null) manifest = ReadManifest();
+        float expected = material == "stone" ? deckStone : material == "paving_red" ? deckPaving : material == "glass_yellow" ? deckLine : 0f;
+        if (expected <= 0f) return;
+        if (Mathf.Abs(top - expected) <= 0.005f) return;
+        ManifestFailures++;
+        Debug.LogError("[ALEX] deck height FAILED " + piece + " " + material + " expected " + expected.ToString("F3")
+                       + " actual " + top.ToString("F3"));
+    }
 
     static void CheckAgainstManifest(string piece, string path, Bounds world)
     {

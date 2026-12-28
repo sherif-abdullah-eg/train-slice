@@ -9,6 +9,11 @@ alexandria_misr_platform_2.obj    1711    1868     -21.60    -12.60      -0.45  
 alexandria_misr_platform_3.obj    1151    1420      -4.50      4.50      -0.45      5.05      22.00    144.00
 alexandria_misr_platform_4.obj    1711    1868      12.60     21.60      -0.45      5.05      22.00    144.00
 #
+# Platform deck surfaces, no longer coplanar (no z-fighting):
+#   stone slab top   y = 0.954
+#   paving_red deck  y = 0.956   (lifted 2 mm above the stone)
+#   glass_yellow line y = 0.958  (lifted 2 mm above the paving)
+#
 # Coincident duplicate faces removed at export: {'building': 146, 'platform_3': 41, 'platform_4': 41, 'platform_2': 41, 'platform_1': 41} (total 310).
 # Dropped from the monolith: the 600 x 600 m ground apron, the catenary masts
 # beyond the shed, and the palms that stood on the apron.
