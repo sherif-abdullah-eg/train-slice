@@ -38,6 +38,7 @@ public class TrainDrive : MonoBehaviour
     readonly List<RollingStockView> vehicles = new List<RollingStockView>();
     Vector3 consistStart;
     float startS;
+    Vector3[] vehicleOffset;
     bool ready;
 
     public void Start()
@@ -60,6 +61,12 @@ public class TrainDrive : MonoBehaviour
         consistStart = consist.position;
         startS = consistStart.z;
         vehicles.AddRange(consist.GetComponentsInChildren<RollingStockView>(true));
+        // Every vehicle keeps its own offset along the line, so it can be placed at its own
+        // chainage. Adding one fixed world offset to the locomotive makes the coaches cut the
+        // corner on a bend and bunch up behind it, which is visible on the S curve.
+        vehicleOffset = new Vector3[vehicles.Count];
+        for (int i = 0; i < vehicles.Count; i++)
+            vehicleOffset[i] = vehicles[i].transform.position - consistStart;
         ready = true;
         ApplyLever(0.5f);
         Debug.Log("[DRIVE] consist ready: " + vehicles.Count + " vehicles, start z=" + consistStart.z.ToString("F1"));
@@ -162,32 +169,48 @@ public class TrainDrive : MonoBehaviour
     void Apply()
     {
         float s = startS + distance;
-        float railX = 6.25f;
-        const float CorridorFrom = 300f;
         Vector3 pos;
         float yaw;
-        if (s <= CorridorFrom)
-        {
-            // The station's own roads are straight along +z, at their own offset.
-            pos = new Vector3(railX, 0f, s);
-            yaw = 0f;
-        }
-        else
-        {
-            // Past the station the corridor continues the same two roads: it is the alignment
-            // shifted so its pair lands on the station's pair, so the left road is the centre
-            // less half the pair spacing.
-            var origin = AlexandriaPath.At(CorridorFrom, 0f, 0f);
-            float offsetX = 8.55f - origin.x;
-            float offsetZ = CorridorFrom - origin.z;
-            var a = AlexandriaPath.At(s, 0f, 0f);
-            float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
-            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
-            pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * 2.3f;
-            yaw = AlexandriaPath.Heading(s);
-        }
+        PointAt(s, out pos, out yaw);
         consist.position = new Vector3(pos.x, consistStart.y, pos.z);
         consist.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        // Each vehicle on its own chainage: the locomotive's, less its own offset behind it.
+        if (vehicleOffset != null)
+        {
+            for (int i = 0; i < vehicles.Count; i++)
+            {
+                if (vehicles[i] == null) continue;
+                Vector3 p;
+                float y;
+                PointAt(s + vehicleOffset[i].z, out p, out y);
+                vehicles[i].transform.position = new Vector3(p.x, consistStart.y + vehicleOffset[i].y, p.z);
+                vehicles[i].transform.rotation = Quaternion.Euler(0f, y, 0f);
+            }
+        }
+    }
+
+    // Where the track is at a chainage, and which way it runs there. The station's own roads are
+    // straight along +z; past them the corridor is the alignment shifted so its pair lands on the
+    // station's pair, and the road he drives is the left one of that pair.
+    void PointAt(float s, out Vector3 pos, out float yaw)
+    {
+        const float CorridorFrom = 300f;
+        const float RailX = 6.25f;
+        if (s <= CorridorFrom)
+        {
+            pos = new Vector3(RailX, 0f, s);
+            yaw = 0f;
+            return;
+        }
+        var origin = AlexandriaPath.At(CorridorFrom, 0f, 0f);
+        float offsetX = 8.55f - origin.x;
+        float offsetZ = CorridorFrom - origin.z;
+        var a = AlexandriaPath.At(s, 0f, 0f);
+        float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+        var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * 2.3f;
+        yaw = AlexandriaPath.Heading(s);
     }
 
     // ---- what the controls talk to -------------------------------------------------------
