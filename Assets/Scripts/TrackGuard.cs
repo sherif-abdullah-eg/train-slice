@@ -15,7 +15,8 @@ public class TrackGuard : MonoBehaviour
     public float stationLift = 0.22f;
     // Every road reads this, not only the station's: the train's height is one number, so a road
     // laid lower than the one next to it would leave the wheels hanging over the joint.
-    float lift { get { return stationLift; } }
+    // Static because Lay and the other mesh builders are static, like railTopValue.
+    static float lift;
 
     public float railX = 6.25f;
     public float railTop = 0.257f;
@@ -393,6 +394,7 @@ public class TrackGuard : MonoBehaviour
         root.transform.SetParent(transform.parent, false);
 
         railTopValue = railTop;
+        lift = stationLift;
         var verts = new List<Vector3>();
         var norms = new List<Vector3>();
         var ballast = new List<int>();
