@@ -700,6 +700,7 @@ public static class AlexandriaScene
         camGo.transform.position = new Vector3(-1.5f, 2.9f, 26f);
         camGo.transform.LookAt(new Vector3(RoadX, 2.3f, 95f));
         camGo.AddComponent<AudioListener>();
+        camGo.AddComponent<CameraGuard>();
         return camGo;
     }
 

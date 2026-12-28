@@ -86,6 +86,50 @@ public static class PlayShot
                 Debug.Log("[CAM] before the drag: " + cameras.CameraState + " | " + cameras.DebugState);
             }
         }
+        if (ticks == 258)
+        {
+            // The follow-behind view looks at the train from 330 m back, which puts the station in
+            // the frame behind it: the one game frame that shows the five pieces and the ground
+            // where the black apron used to be.
+            Capture("play_behind");
+            Debug.Log("[PLAY] captured the station behind the train");
+        }
+        // A frame aimed at the station from a known place, with the camera rig switched off so
+        // nothing moves it: this is the frame that shows him the five pieces in the scene. The
+        // station's own bounds are logged with it, so a frame that should contain the station and
+        // does not is a fact in the log rather than a guess about framing.
+        if (ticks == 310)
+        {
+            var cameras = Object.FindObjectOfType<TrainCameras>();
+            if (cameras != null) cameras.enabled = false;
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(90f, 35f, 235f);
+                cam.transform.LookAt(new Vector3(0f, 8f, 80f));
+                var station = GameObject.Find("Alexandria Masr station");
+                string where = "MISSING";
+                if (station != null)
+                {
+                    var b = new Bounds();
+                    bool first = true;
+                    foreach (var r in station.GetComponentsInChildren<Renderer>())
+                    {
+                        if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds);
+                    }
+                    where = "bounds " + b.min.ToString("F1") + " .. " + b.max.ToString("F1")
+                            + ", " + station.GetComponentsInChildren<Renderer>().Length + " renderers";
+                }
+                Debug.Log("[PLAY] station frame: camera at 90,35,235 looking at 0,8,80; station " + where);
+            }
+        }
+        if (ticks == 315)
+        {
+            Capture("play_station");
+            Debug.Log("[PLAY] captured the station frame");
+            var cameras = Object.FindObjectOfType<TrainCameras>();
+            if (cameras != null) cameras.enabled = true;
+        }
         if (ticks == 272)
         {
             var cameras = Object.FindObjectOfType<TrainCameras>();
@@ -115,7 +159,7 @@ public static class PlayShot
             Capture("play_orbit");
             Debug.Log("[PLAY] captured after the HUD-fed drag");
         }
-        if (ticks == 360) Finish(0);
+        if (ticks == 380) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
