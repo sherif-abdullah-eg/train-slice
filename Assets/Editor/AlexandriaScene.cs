@@ -90,6 +90,7 @@ public static class AlexandriaScene
             CorridorDetails.Build(root.transform);
             Poles.Build(root.transform);
             PlatformLights.Build(root.transform);
+            Verges.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);

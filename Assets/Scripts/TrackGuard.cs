@@ -367,9 +367,12 @@ public class TrackGuard : MonoBehaviour
         {
             // The colours of his reference frames, and deliberately darker than they look on paper:
             // the device renders far brighter than the editor, and the first pass came out cream.
-            Plain(new Color(0.26f, 0.22f, 0.18f), 0.10f, 0f),
-            Plain(new Color(0.30f, 0.29f, 0.27f), 0.16f, 0f),
-            Plain(new Color(0.62f, 0.63f, 0.66f), 0.80f, 0.60f),
+            Plain(new Color(0.20f, 0.17f, 0.14f), 0.08f, 0f),
+            Plain(new Color(0.28f, 0.27f, 0.25f), 0.14f, 0f),
+            // The railheads. His corridor video: they read almost white against the dark ballast,
+            // the most striking thing on the track. Bright, very smooth, and only lightly metallic,
+            // because a metal with nothing to reflect renders grey however bright it is painted.
+            Plain(new Color(0.84f, 0.86f, 0.89f), 0.95f, 0.35f),
         };
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Rebuilt = true;
