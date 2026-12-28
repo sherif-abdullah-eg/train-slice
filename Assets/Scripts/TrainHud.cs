@@ -83,24 +83,24 @@ public class TrainHud : MonoBehaviour
         pressedThisFrame = Input.GetMouseButtonDown(0);
         holding = Input.GetMouseButton(0);
 
-        if (pressedThisFrame)
-        {
-            // A touch that does not begin on a control turns the camera. The orbit is driven from
-            // here because this is the one input path that is proven to work on his phone: the
-            // same pointer that drags the lever.
-            orbiting = !(HornRect.Contains(pointer) || ForwardRect.Contains(pointer)
-                         || ReverseRect.Contains(pointer) || CameraRect.Contains(pointer)
-                         || new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop).Contains(pointer));
-            if (orbiting && cameras != null) cameras.BeginOrbit();
-            lastPointer = pointer;
-        }
-        if (orbiting && holding && cameras != null)
+        // The camera turns whenever a finger is down and that finger is not working the lever or
+        // the horn. Nothing else can veto it: the earlier version asked whether the touch had
+        // started on a control, and if that question was ever answered wrongly the orbit could
+        // never begin. Only a drag that is actually moving the lever or holding the horn is
+        // excluded now, and both of those are states this script sets itself.
+        if (pressedThisFrame && cameras != null) cameras.BeginOrbit();
+        bool workingAControl = draggingLever || hornHeld;
+        if (holding && !workingAControl && cameras != null)
         {
             var delta = pointer - lastPointer;
-            if (delta.sqrMagnitude > 0.01f) cameras.OrbitBy(delta);
-            lastPointer = pointer;
+            if (delta.sqrMagnitude > 0.01f)
+            {
+                cameras.OrbitBy(delta);
+                orbiting = true;
+            }
         }
         if (!holding) orbiting = false;
+        lastPointer = pointer;
 
         if (pressedThisFrame)
         {
@@ -219,6 +219,15 @@ public class TrainHud : MonoBehaviour
                       + "  trk " + TrackGuard.ImportedVisible + "/" + TrackGuard.Imported
                       + (TrackGuard.Rebuilt ? " own" : "");
         GUI.Label(new Rect(24f, VirtualHeight - 40f, 1500f, 30f), line, style);
+        var probe = new GUIStyle(GUI.skin.label) { fontSize = 22 };
+        probe.normal.textColor = new Color(0.6f, 1f, 0.7f, 0.95f);
+        GUI.Label(new Rect(24f, VirtualHeight - 112f, 1500f, 30f),
+                  "touch " + Input.touchCount + " press " + pressedThisFrame + " hold " + holding
+                  + " lever " + draggingLever + " horn " + hornHeld + " orbit " + orbiting
+                  + " ptr " + pointer.x.ToString("F0") + "," + pointer.y.ToString("F0")
+                  + " yaw " + TrainCameras.Yaw.ToString("F0")
+                  + " cam " + (cameras != null ? cameras.DebugState : "none"), probe);
+
         if (!string.IsNullOrEmpty(Diag.Last))
         {
             var warn = new GUIStyle(style) { fontSize = 22 };

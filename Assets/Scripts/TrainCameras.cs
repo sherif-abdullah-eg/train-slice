@@ -33,6 +33,15 @@ public class TrainCameras : MonoBehaviour
 
     public bool HasCamera { get { return cam != null; } }
 
+    public string DebugState
+    {
+        get
+        {
+            return (freeLook ? "free" : "preset") + " yaw " + yaw.ToString("F0")
+                   + " pitch " + pitch.ToString("F0") + " d " + distance.ToString("F0");
+        }
+    }
+
     public string ViewName { get { return Names[Mathf.Clamp(view, 0, Names.Length - 1)]; } }
 
     // Driven by the HUD's pointer, which is the input path that works on the phone.
