@@ -257,6 +257,38 @@ public class TrackGuard : MonoBehaviour
                   + offsetX.ToString("F2"));
     }
 
+    // A straight connector between two points on the ground, for a turnout that does not run
+    // along +z: Sidi Gaber's roads are laid on its own heading, so the join is built in world
+    // space between the two road ends.
+    void LayBetween(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails,
+                    Vector3 a, Vector3 b)
+    {
+        float seg = Vector3.Distance(a, b);
+        if (seg < 0.5f) return;
+        int steps = Mathf.Max(1, Mathf.RoundToInt(seg / 5f));
+        for (int i = 0; i < steps; i++)
+        {
+            var pa = Vector3.Lerp(a, b, (float)i / steps);
+            var pb = Vector3.Lerp(a, b, (float)(i + 1) / steps);
+            var mid = (pa + pb) * 0.5f;
+            float piece = Vector3.Distance(pa, pb);
+            float heading = Mathf.Atan2(pb.x - pa.x, pb.z - pa.z) * Mathf.Rad2Deg;
+            var rot = Quaternion.Euler(0f, heading, 0f);
+            var across = rot * Vector3.right;
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
+                   new Vector3(6.4f, 0.08f + lift, piece + 0.3f), heading);
+            int n = Mathf.Max(1, Mathf.RoundToInt(piece / 0.65f));
+            for (int k = 0; k < n; k++)
+            {
+                var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
+                BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+            }
+            for (int r = -1; r <= 1; r += 2)
+                BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                       new Vector3(0.07f, 0.12f, piece + 0.2f), heading);
+        }
+    }
+
     // A turnout: one road curving into another over a set length, laid with the same ballast,
     // sleepers and rails as every other road. He asked for the lines to be joined with the points
     // between them, so the geometry is built even though the routing between roads is not.
@@ -416,8 +448,22 @@ public class TrackGuard : MonoBehaviour
             }
             count++;
         }
+        // Its outer roads join its pair at the far end, so all four are one railway rather than
+        // four parallel lines.
+        if (sidiOffsets.Length >= 4)
+        {
+            float far = start + sidiLength - 40f;
+            var flat = new Vector3(sidiOrigin.x, 0f, sidiOrigin.z);
+            var a1 = flat + across * sidiOffsets[3] + forward * far;
+            var b1 = flat + across * sidiOffsets[2] + forward * (far + 34f);
+            var a2 = flat + across * sidiOffsets[2] + forward * (far + 6f);
+            var b2 = flat + across * sidiOffsets[1] + forward * (far + 40f);
+            LayBetween(verts, norms, ballast, sleepers, rails, a1, b1);
+            LayBetween(verts, norms, ballast, sleepers, rails, a2, b2);
+        }
         Debug.Log("[TRACK] Sidi Gaber roads laid: " + count + " roads at " + sidiLength.ToString("F0")
-                  + " m from the corridor end, heading " + sidiHeading.ToString("F1"));
+                  + " m from the corridor end, heading " + sidiHeading.ToString("F1")
+                  + ", outer roads joined into its pair");
     }
 
     void BuildOwnTrack()
