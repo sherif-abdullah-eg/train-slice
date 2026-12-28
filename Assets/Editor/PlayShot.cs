@@ -422,15 +422,29 @@ public static class PlayShot
             for (float s = 0f; s < AlexandriaPath.Length; s += 25f)
             {
                 var p = AlexandriaPath.At(s, 0f, 0f);
+                float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+                var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+                // The clearance envelope: nothing static within three metres of the running line
+                // either side, not only on the centreline, because a corner reaching the rail is
+                // as wrong as a building across it.
+                var probes = new[] { p - across * 3f, p, p + across * 3f };
                 foreach (var r in all)
                 {
+                    bool inEnvelope = false;
+                    foreach (var pt in probes)
+                    {
+                        var b0 = r.bounds;
+                        if (pt.x < b0.min.x || pt.x > b0.max.x) continue;
+                        if (pt.z < b0.min.z || pt.z > b0.max.z) continue;
+                        if (b0.max.y < 0.1f || b0.min.y > 3f) continue;
+                        inEnvelope = true;
+                        break;
+                    }
+                    if (!inEnvelope) continue;
                     if (r == null || r.gameObject == null) continue;
                     if (!r.gameObject.scene.IsValid()) continue;
                     if (r.gameObject.name == "plain track mesh") continue;
                     var b = r.bounds;
-                    if (p.x < b.min.x || p.x > b.max.x) continue;
-                    if (p.z < b.min.z || p.z > b.max.z) continue;
-                    if (b.max.y < 0.1f || b.min.y > 3f) continue;
                     string entry = r.gameObject.name + " | y " + b.min.y.ToString("F1") + ".." + b.max.y.ToString("F1")
                                    + " | x " + b.min.x.ToString("F0") + ".." + b.max.x.ToString("F0")
                                    + " | z " + b.min.z.ToString("F0") + ".." + b.max.z.ToString("F0")
