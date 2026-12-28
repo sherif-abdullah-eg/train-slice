@@ -137,6 +137,19 @@ public class MainMenu : MonoBehaviour
         // The editor stills are tonemapped and the player is not, which is why every colour in
         // the player washes out to white. Post processing is switched on the camera's pipeline
         // data component, reached by name because naming the URP types breaks the first compile.
+        // The player is lit much harder than the editor render: the same scene that reads properly
+        // in a still comes out pale yellow and white on the device. Pull the ambient and the sun
+        // back so the colours have somewhere to sit.
+        RenderSettings.ambientIntensity = level == 0 ? 0.6f : 0.85f;
+        int lights = 0;
+        foreach (var light in FindObjectsOfType<Light>())
+        {
+            if (light.type != LightType.Directional) continue;
+            light.intensity = level == 0 ? 0.85f : 1.0f;
+            lights++;
+        }
+        Debug.Log("[MENU] lighting: ambient " + RenderSettings.ambientIntensity + ", directional lights " + lights);
+
         int postOn = 0;
         foreach (var camera in FindObjectsOfType<Camera>())
         {

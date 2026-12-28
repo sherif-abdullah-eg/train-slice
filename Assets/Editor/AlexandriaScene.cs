@@ -394,6 +394,23 @@ public static class AlexandriaScene
     // The vehicle origins in these models are not at the wheel tread, so dropping the model at
     // the rail head left the wheels in the air above the platform. Measure the model instead:
     // its lowest point is the wheel contact, and that is what stands on the rail head.
+    // The body mesh keeps a position of its own relative to the vehicle root, so the vehicle was
+    // drawn where it was first placed while its root stood somewhere else. The outlier log named
+    // it: "parent Egyptian coach 10 body" at z=-263.3 with its root at 6.7. Pinning the body to
+    // its root removes the offset for good.
+    static void PinBody(GameObject vehicle)
+    {
+        if (vehicle == null) return;
+        foreach (var t in vehicle.GetComponentsInChildren<Transform>(true))
+        {
+            if (t == vehicle.transform) continue;
+            if (!t.name.EndsWith(" body")) continue;
+            t.localPosition = Vector3.zero;
+            t.localRotation = Quaternion.identity;
+            Debug.Log("[ALEX] pinned " + t.name + " to " + vehicle.name);
+        }
+    }
+
     static void SeatOnRail(GameObject vehicle)
     {
         if (vehicle == null) return;
@@ -429,6 +446,7 @@ public static class AlexandriaScene
             loco.transform.position = new Vector3(RoadX, RailTop, ConsistZ + LocoZ);
             loco.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
         }
+        PinBody(loco);
         SeatOnRail(loco);
 
         for (int i = 0; i < CoachCount; i++)
@@ -441,6 +459,7 @@ public static class AlexandriaScene
                 coach.transform.position = new Vector3(RoadX, RailTop, ConsistZ + z);
                 coach.transform.rotation = Quaternion.identity;
             }
+            PinBody(coach);
             SeatOnRail(coach);
             AddSecondAxle(coach);
             if (coach != null)
