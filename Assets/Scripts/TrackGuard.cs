@@ -107,6 +107,12 @@ public class TrackGuard : MonoBehaviour
             material = new Material(shader) { name = "track plain" };
             Debug.LogWarning("[TRACK] no scene material to clone; fell back to Shader.Find");
         }
+        // A cloned material keeps the source's emission, and an emissive surface stays bright
+        // whatever colour is painted on it. That is one way a surface we authored black renders
+        // pale, so the emission is switched off explicitly before the colour goes on.
+        material.DisableKeyword("_EMISSION");
+        if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", Color.black);
+        if (material.HasProperty("_EmissionMap")) material.SetTexture("_EmissionMap", null);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
@@ -175,7 +181,7 @@ public class TrackGuard : MonoBehaviour
     {
         float length = z1 - z0;
         float midZ = z0 + length * 0.5f;
-        Box(verts, norms, ballast, new Vector3(x, 0.04f, midZ), new Vector3(4.8f, 0.08f, length));
+        Box(verts, norms, ballast, new Vector3(x, 0.04f, midZ), new Vector3(6.4f, 0.08f, length));
         for (float z = z0; z < z1; z += 0.65f)
             Box(verts, norms, sleepers, new Vector3(x, 0.11f, z), new Vector3(2.6f, 0.10f, 0.26f));
         for (int side = -1; side <= 1; side += 2)

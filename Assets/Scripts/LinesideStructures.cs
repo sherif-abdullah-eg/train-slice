@@ -143,6 +143,9 @@ public static class LinesideStructures
         new B(-1193.6f, 4237.1f, -88.5f, 17.1f, 11.9f, 10.0f),
     };
 
+    // Off tonight by his instruction: the lineside blocks are built from the map but not placed.
+    public static bool placeBlocks = false;
+
     static Material wallBeige, wallCream, roofGrey, pylonSteel, shedWall, shedRoof, signalBlack;
     static Material workshopBlue, workshopDark, fenceSteel;
     static Texture2D wallWindows;
@@ -166,8 +169,11 @@ public static class LinesideStructures
         // A window grid on the walls, so the blocks read as buildings rather than as bare slabs.
         wallWindows = Resources.Load<Texture2D>("TrainUI/wall_windows");
 
+        // He asked for the buildings to come out so the line can be finished: «مش محتاجين عمارات
+        // دلوقتي». The map data and the whole build stay here, one switch away, and nothing is
+        // placed while this is false.
         int built = 0;
-        foreach (var b in Blocks)
+        foreach (var b in placeBlocks ? Blocks : new B[0])
         {
             var rot = Quaternion.Euler(0f, -b.angle, 0f);
             var centre = new Vector3(b.x, b.height * 0.5f, b.z);
