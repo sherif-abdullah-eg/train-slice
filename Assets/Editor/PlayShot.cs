@@ -74,19 +74,30 @@ public static class PlayShot
             Capture("play_coach");
             Debug.Log("[PLAY] captured the coach view");
         }
-        if (ticks == 260)
+        if (ticks >= 260 && ticks <= 268)
         {
             var cameras = Object.FindObjectOfType<TrainCameras>();
-            if (cameras != null)
+            var hud = Object.FindObjectOfType<TrainHud>();
+            if (cameras != null && hud != null)
             {
-                cameras.view = 0;
-                cameras.SimulateDrag(260f, 40f);
+                if (ticks == 260) cameras.view = 0;
+                // A finger on the middle of the screen, away from every control, dragged
+                // sideways: this goes through the same FeedPointer the touch events use, so the
+                // frame it produces proves the HUD path and not just the camera maths.
+                var start = new Vector2(Screen.width * 0.42f, Screen.height * 0.45f);
+                if (ticks == 260) hud.FeedPointer(TrainHud.PointerKind.Down, start, Vector2.zero);
+                else
+                {
+                    int step = ticks - 260;
+                    hud.FeedPointer(TrainHud.PointerKind.Drag, start + new Vector2(step * 30f, 0f), new Vector2(30f, 0f));
+                }
+                if (ticks == 268) hud.FeedPointer(TrainHud.PointerKind.Up, start + new Vector2(240f, 0f), Vector2.zero);
             }
         }
         if (ticks == 300)
         {
             Capture("play_orbit");
-            Debug.Log("[PLAY] captured after the simulated drag");
+            Debug.Log("[PLAY] captured after the HUD-fed drag");
         }
         if (ticks == 360) Finish(0);
         if (ticks > 4000) Finish(1);

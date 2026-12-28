@@ -83,15 +83,32 @@ public class TrainDrive : MonoBehaviour
         }
     }
 
+    // Keyboard state as the HUD reports it. Nothing in this project reads the Input class any
+    // more: on his phone those calls came back as garbage, and because the whole update is
+    // guarded, one exception there stopped the drive before it ever stepped the train.
+    bool keyUp, keyDown;
+
     void ReadKeys(float dt)
     {
-        if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) lever += 0.75f * dt;
-        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) lever -= 0.75f * dt;
+        if (keyUp) lever += 0.75f * dt;
+        if (keyDown) lever -= 0.75f * dt;
         lever = Mathf.Clamp01(lever);
-        if (Input.GetKeyDown(KeyCode.Space)) hornPressed = true;
-        if (Input.GetKeyUp(KeyCode.Space)) hornPressed = false;
-        if (Input.GetKeyDown(KeyCode.R)) CycleReverser();
-        if (Input.GetKeyDown(KeyCode.C) && cameras != null) cameras.Cycle();
+    }
+
+    public void KeyPressed(KeyCode key)
+    {
+        if (key == KeyCode.UpArrow || key == KeyCode.W) keyUp = true;
+        if (key == KeyCode.DownArrow || key == KeyCode.S) keyDown = true;
+        if (key == KeyCode.Space) SetHorn(true);
+        if (key == KeyCode.R) CycleReverser();
+        if (key == KeyCode.C && cameras != null) cameras.Cycle();
+    }
+
+    public void KeyReleased(KeyCode key)
+    {
+        if (key == KeyCode.UpArrow || key == KeyCode.W) keyUp = false;
+        if (key == KeyCode.DownArrow || key == KeyCode.S) keyDown = false;
+        if (key == KeyCode.Space) SetHorn(false);
     }
 
     // Runs the drive for one step without a frame loop. The CI check uses this to prove the

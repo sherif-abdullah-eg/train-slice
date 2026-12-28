@@ -106,14 +106,17 @@ public class TrainHud : MonoBehaviour
     bool reportedFault;
 
     bool orbitDrag;
-    int eventsSeen, dragsSeen;
+    int pointerEvents, downs, dragsSeen;
 
     float Scale { get { return Screen.height / VirtualHeight; } }
     float OffsetX { get { return (Screen.width - VirtualWidth * Scale) * 0.5f; } }
 
+    // The event stream measures from the top of the screen, which is also how the rects are drawn
+    // here, so the y axis is not flipped. It was flipped when the pointer came from the Input
+    // class, which measures from the bottom.
     Vector2 ToVirtual(Vector2 screen)
     {
-        return new Vector2((screen.x - OffsetX) / Scale, (Screen.height - screen.y) / Scale);
+        return new Vector2((screen.x - OffsetX) / Scale, screen.y / Scale);
     }
 
     Rect LeverSlot { get { return new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop); } }
@@ -124,24 +127,42 @@ public class TrainHud : MonoBehaviour
                || CameraRect.Contains(p) || LeverSlot.Contains(p);
     }
 
+    public enum PointerKind { Down, Drag, Up }
+
     // The whole control set is driven from here. IMGUI delivers a touch as a mouse event, which is
     // why his buttons have always worked while the Input class has not.
     void HandleEvents()
     {
         var e = Event.current;
         if (e == null) return;
-        pointer = ToVirtual(e.mousePosition);
-        eventsSeen++;
+        if (e.type == EventType.MouseDown) FeedPointer(PointerKind.Down, e.mousePosition, Vector2.zero);
+        else if (e.type == EventType.MouseDrag) FeedPointer(PointerKind.Drag, e.mousePosition, new Vector2(e.delta.x, -e.delta.y));
+        else if (e.type == EventType.MouseUp) FeedPointer(PointerKind.Up, e.mousePosition, Vector2.zero);
+        else if (e.type == EventType.KeyDown) drive.KeyPressed(e.keyCode);
+        else if (e.type == EventType.KeyUp) drive.KeyReleased(e.keyCode);
+        else pointer = ToVirtual(e.mousePosition);
+    }
 
-        if (e.type == EventType.MouseDown)
+    // One pointer event, from whichever stream delivered it. OnGUI passes what Event.current says;
+    // the capture passes the same calls from a script, so a build can prove this path before it
+    // ships. Counting only real pointer events is what makes the probe line mean something: with
+    // no finger on the screen ev stays at 0, and every touch raises it.
+    public void FeedPointer(PointerKind kind, Vector2 screenPosition, Vector2 delta)
+    {
+        var p = ToVirtual(screenPosition);
+        pointer = p;
+        pointerEvents++;
+
+        if (kind == PointerKind.Down)
         {
-            if (OnAControl(pointer))
+            downs++;
+            if (OnAControl(p))
             {
-                if (HornRect.Contains(pointer)) { hornHeld = true; drive.SetHorn(true); }
-                if (ForwardRect.Contains(pointer) && drive.reverser < 0) drive.CycleReverser();
-                if (ReverseRect.Contains(pointer) && drive.reverser > 0) drive.CycleReverser();
-                if (CameraRect.Contains(pointer) && cameras != null) cameras.Cycle();
-                if (LeverSlot.Contains(pointer)) draggingLever = true;
+                if (HornRect.Contains(p)) { hornHeld = true; drive.SetHorn(true); }
+                if (ForwardRect.Contains(p) && drive.reverser < 0) drive.CycleReverser();
+                if (ReverseRect.Contains(p) && drive.reverser > 0) drive.CycleReverser();
+                if (CameraRect.Contains(p) && cameras != null) cameras.Cycle();
+                if (LeverSlot.Contains(p)) draggingLever = true;
             }
             else if (cameras != null)
             {
@@ -149,21 +170,21 @@ public class TrainHud : MonoBehaviour
                 cameras.BeginOrbit();
             }
         }
-        else if (e.type == EventType.MouseDrag)
+        else if (kind == PointerKind.Drag)
         {
             if (draggingLever)
             {
-                float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, pointer.y);
+                float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, p.y);
                 drive.SetLever(t);
             }
             else if (orbitDrag && cameras != null)
             {
-                cameras.OrbitBy(new Vector2(e.delta.x, e.delta.y));
+                cameras.OrbitBy(delta);
                 dragsSeen++;
                 orbiting = true;
             }
         }
-        else if (e.type == EventType.MouseUp)
+        else
         {
             if (hornHeld) { drive.SetHorn(false); hornHeld = false; }
             draggingLever = false;
@@ -236,7 +257,7 @@ public class TrainHud : MonoBehaviour
         var probe = new GUIStyle(GUI.skin.label) { fontSize = 22 };
         probe.normal.textColor = new Color(0.6f, 1f, 0.7f, 0.95f);
         GUI.Label(new Rect(24f, VirtualHeight - 112f, 1500f, 30f),
-                  "ev " + eventsSeen + " drag " + dragsSeen
+                  "ev " + pointerEvents + " down " + downs + " drag " + dragsSeen
                   + " lever " + draggingLever + " horn " + hornHeld + " orbit " + orbiting
                   + " ptr " + pointer.x.ToString("F0") + "," + pointer.y.ToString("F0")
                   + " yaw " + TrainCameras.Yaw.ToString("F0")
