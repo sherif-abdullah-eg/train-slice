@@ -387,6 +387,9 @@ public static class PlayShot
             }
             lines.Add("end of probe, " + n + " renderers over the road");
             File.WriteAllText("renders/probe.txt", string.Join("\n", lines.ToArray()));
+            // The CI only copies play_*.png out of renders/, so the file never reaches the branch.
+            // Every line goes to the log as well, and the log is published.
+            foreach (var line in lines) Debug.Log("[PROBE] " + line);
 
             var probeCam = Camera.main;
             if (probeCam != null)
@@ -430,11 +433,14 @@ public static class PlayShot
                 // The shed stands at its mapped spot, 46 m off the line at 2,075 m, so the camera
                 // aims at that point instead of at a guessed offset, and it stands over the
                 // running line 100 m back so the siding leads out of the picture to the shed.
-                var shed = new Vector3(53.3f, 7f, 2075.4f);
-                var onLine = LineExtension.PointOnLine(1975f, 1, 0f);
-                cam.transform.position = onLine + Vector3.up * 9f;
+                // The shed is placed by hand at its own world position, and LineExtension's
+                // chainage is not that frame: asking it for 1,975 m put the camera 1,045 m away
+                // in empty field. So the camera stands in the same frame as the shed, 110 m back
+                // and low, where the siding and the fence run across the foreground.
+                var shed = new Vector3(53.3f, 6f, 2075.4f);
+                cam.transform.position = new Vector3(-40f, 10f, 1990f);
                 cam.transform.LookAt(shed);
-                Debug.Log("[PLAY] workshop view from " + (onLine + Vector3.up * 9f).ToString("F1")
+                Debug.Log("[PLAY] workshop view from " + cam.transform.position.ToString("F1")
                           + " at the blue shed at " + shed.ToString("F1") + ", " + Vector3.Distance(cam.transform.position, shed).ToString("F0") + " m apart");
             }
         }
