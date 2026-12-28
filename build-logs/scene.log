@@ -1,0 +1,2575 @@
+Unity Editor version:    6000.7.0f1 (ea2b73bb28cf)
+Branch:                  6000.7/respin/6000.7.0f1-b7846be941b4
+Build type:              Release
+IsHeadless:              NO
+Batch mode:              YES
+System name:             Linux
+Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
+Kernel version:          7.0.0-1024-azure
+Architecture:            x86_64
+Available memory:        15982 MB
+Date:                    2026-12-28T06:27:02Z
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 4784)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 4786)
+VBCSCompiler prewarm took 13.39 ms
+Initialize udev device monitor.
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-root doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 4796)
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-quit
+-nographics
+-projectPath
+/tmp/TrainSlice
+-executeMethod
+AlexandriaScene.Build
+-logFile
+/work/build-logs/scene.log
+Successfully changed project path to: /tmp/TrainSlice
+/tmp/TrainSlice
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-entities-archetype-allocator-budget=16777216"
+    "memorysetup-entities-query-allocator-budget=16777216"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [139884027685312]  Target information:
+
+Player connection [139884027685312]  * "[IP] 172.17.0.2 [Port] 55504 [Flags] 2 [Guid] 3083240312 [EditorId] 3083240312 [Version] 1048832 [Id] LinuxEditor(16,172.17.0.2) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+
+Player connection [139884027685312] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [139884027685312] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root" at "2026-12-28T06:27:02.970428Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              1e45d8386e684e4d849ef6af94b954d8
+  Correlation Id:          36d0b9a7d0d1af63206151ba0a8f18d1
+  External correlation Id: 3764256048047112597
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.07s, validation: 0.05s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root-notifications" at "2026-12-28T06:27:03.016685Z"
+[Licensing::Module] Connected to LicensingClient (PId: 4796, launch time: 0.00, total connection time: 0.11s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: F4-D6AF-UFA8-DZC6-FQR3-XXXX
+  Product: Unity Personal
+  Type: ULF
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.14s
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: c7c0d5258d090ca0a4d246da9e3b20ec
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052624
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+[Package Manager] Connected to IPC stream "Upm-4768" after 0.4 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - /opt/unity/Editor/Data/Tools/Unity.DataStore 
+Unity Data Store artifact dir = Library/DataStore, working dir = /tmp/TrainSliceUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /opt/unity/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /tmp/TrainSlice/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = '/opt/unity/Editor/Data/Managed'
+Mono path[1] = '/opt/unity/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = '/opt/unity/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
+Mono config path = '/opt/unity/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56768
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
+Registered in 0.003496 seconds.
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-TrainSlice
+Package Manager log level set to [2]
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+[Licensing::Client] Successfully resolved entitlement details
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.902 seconds
+Domain Reload Profiling: 2869ms
+	BeginReloadAssembly (142ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (20ms)
+	initialDomainReloadingComplete (108ms)
+	LoadAllAssembliesAndSetupDomain (687ms)
+		LoadAssemblies (141ms)
+		TypeCache.Refresh (433ms)
+			TypeCache.ScanAssembly (406ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1903ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			BeforeProcessingInitializeOnLoad (437ms)
+			ProcessInitializeOnLoadAttributes (96ms)
+			ProcessInitializeOnLoadMethodAttributes (813ms)
+	Serialization: 88ms
+		Read: 88ms, 14424494 bytes
+		Write: 0ms, 0 bytes
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 56 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ide.rider@3.0.38 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ide.rider@1f60b3138684)
+    com.unity.ide.visualstudio@2.0.29 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ide.visualstudio@42af3a235209)
+    com.unity.searcher@4.9.5 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.searcher@a463122f2c00)
+    com.unity.nuget.mono-cecil@1.11.6 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.nuget.mono-cecil@ecb9724e46ff)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.universal@6c8d2aa8a6b9)
+    com.unity.modules.accessibility@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.jsonserialize)
+    com.unity.modules.localizationruntime@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.localizationruntime)
+    com.unity.modules.particlesystem@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.screencapture)
+    com.unity.modules.smartstrings@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.smartstrings)
+    com.unity.modules.spritemask@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.spritemask)
+    com.unity.modules.terrain@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.hierarchycore)
+    com.unity.render-pipelines.core@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.core@4a18a24fbb56)
+    com.unity.shadergraph@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.shadergraph@5a9ad9879e83)
+    com.unity.render-pipelines.universal-config@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.universal-config@b8074c4d6c48)
+    com.unity.ext.nunit@2.1.1 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ext.nunit@34629c509049)
+    com.unity.graph-authoring@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.graph-authoring@f8926ccf2c8f)
+    com.unity.burst@2.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.burst@c3ed5b778d56)
+    com.unity.collections@6.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.collections@ee2dd6563e4e)
+    com.unity.profiling.core@1.0.3 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.profiling.core@d5d9b57c3f5b)
+    com.unity.test-framework@1.9.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.test-framework@b7c73d0e2d13)
+    com.unity.test-framework.performance@6.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.test-framework.performance@8442aba91180)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+Starting: /opt/unity/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2400b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /tmp/TrainSlice
+ExitCode: 0 Duration: 0s275ms
+[434/543    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.23 seconds), 1 items updated, 543 evaluated
+DisplayProgressbar: Compiling Scripts
+Total cache size 16099508
+Total cache size after purge 16099508, took 00:00:00.0230839
+AssetDatabase: script compilation time: 0.931223s
+Begin MonoManager ReloadAssembly
+Out-of-process importers: 'AudioImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ComputeShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'FBXImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'Mesh3DSImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'NativeFormatImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'PrefabImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'RayTracingShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextScriptImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextureImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TrueTypeFontImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VideoClipImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VisualEffectImporter' will import out-of-process when Parallel Import is enabled
+ADB: OOP importers: queue -1003 composition: TextureImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1001 composition: ComputeShaderImporter, RayTracingShaderImporter, ShaderImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1000 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 2 composition: TrueTypeFontImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 100 composition: FBXImporter, Mesh3DSImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 150 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 198 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 199 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 200 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1050 composition: TextScriptImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1100 composition: AudioImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1500 composition: PrefabImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1700 composition: VideoClipImporter (only the named importers above run OOP; the rest stay in-process)
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.265 seconds
+Domain Reload Profiling: 2602ms
+	BeginReloadAssembly (333ms)
+		DisableScriptedObjects (17ms)
+		CreateAndSetChildDomain (86ms)
+	RebuildCommonClasses (16ms)
+	RebuildNativeTypeToScriptingClass (19ms)
+	initialDomainReloadingComplete (95ms)
+	LoadAllAssembliesAndSetupDomain (873ms)
+		LoadAssemblies (357ms)
+		TypeCache.Refresh (144ms)
+			TypeCache.ScanAssembly (125ms)
+		AnalyzeDomain (47ms)
+			BuildScriptInfoCaches (43ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (1266ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (12ms)
+			BeforeProcessingInitializeOnLoad (227ms)
+			ProcessInitializeOnLoadAttributes (149ms)
+			ProcessInitializeOnLoadMethodAttributes (221ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (33ms)
+	Serialization: 257ms
+		Read: 199ms, 9831119 bytes
+		Write: 58ms, 219865 bytes
+Starting new worker id: 0 with log in /tmp/TrainSlice/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=b3d2b044164d3a9439abb2b925cd69e3): Total: 4.400 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1986 ms
+		Asset DB Callback time: managed=98 ms, native=8 ms
+		Scripting: domain reloads=1, domain reload time=1372 ms, compile time=934 ms, other=0 ms
+		Serialization: total=304.863 ms / 10137.8 KB (read=203.169 ms / 9762.4 KB, write=101.694 ms / 375.4 KB)
+		Project Asset Count: scripts=759, non-scripts=1771
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 1
+	InvokePackagesCallback: 9.555ms
+	ApplyChangesToAssetFolders: 0.604ms
+	Scan: 374.892ms
+	Collect global state as custom dependencies: 26.811ms
+	CategorizeScriptCompilationAssets: 29.119ms
+	ProcessAssetsWithTransientArtifactChanges: 38.066ms
+	CategorizeAssets: 70.636ms
+	CompileScripts: 934.079ms
+	ImportOutOfDateAssets: 1335.386ms (1269.135ms without children)
+		UnloadImportedAssets: 1.444ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.666ms
+		ImportSchedulerStart: 64.094ms
+	PostProcessAllAssets: 98.711ms
+		MonoPostProcessAllAssets: 98.606ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 59.780ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 3.169ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 2.583ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 1.106ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.998ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.623ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.569ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.523ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.395ms
+			SyncVS.PostprocessSyncProject 0.116ms
+	UnloadStreamsBegin: 2.205ms
+	PersistCurrentRevisions: 0.159ms
+	GenerateScriptTypeHashes: 2.696ms
+	GenerateScriptTypeSerializationHashes: 4.798ms
+	Untracked: 1477.447ms
+
+Application.AssetDatabase Initial Refresh End
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 0.583ms
+Initializing Unity extensions:
+UpdateMenuTitleForLanguage: 10
+Unloading 59 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 2962 unused Assets / (3.5 MB). Loaded Objects now: 3986.
+Memory consumption went from 174.0 MB to 170.5 MB.
+Total: 24.156673 ms (FindLiveObjects: 0.557334 ms CreateObjectMapping: 0.393218 ms MarkObjects: 18.277138 ms  DeleteObjects: 4.699802 ms)
+
+Serialization during EditorStartup: 436.86 ms / 33675.1 KB (read 335.16 ms / 33299.8 KB, write 101.69 ms / 375.4 KB)
+	DomainReload: 345.65 ms / 23901.8 KB (read 287.27 ms / 23687.1 KB, write 58.38 ms / 214.7 KB)
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 3988.
+Memory consumption went from 166.0 MB to 166.0 MB.
+Total: 16.034855 ms (FindLiveObjects: 0.452725 ms CreateObjectMapping: 0.160044 ms MarkObjects: 15.188688 ms  DeleteObjects: 0.017553 ms)
+
+Importing 'GUID: 55dcb02de65e3f56d9ed302653f44097 - Path: Assets/Models/loco_final.fbx' with importer (FBXImporter)
+WARNING: Couldn't open libxml2.so.16 (error=libxml2.so.16: cannot open shared object file: No such file or directory). Trying libxml2.so.2...
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Imported 'GUID: 55dcb02de65e3f56d9ed302653f44097' -> (Import Result ID: 'd42b333e6497d7ade30dd9e4671b28bb') in 0.264 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f263363dba8f1d8f2da86d7649df638a DependenciesID=6947e32224e65e2532f3cfb563570330 StaticDependenciesID=3a78cda9d34443f14b03fc516eb38852 
+
+Asset Pipeline Refresh (id=07870ccfbcd3b24cb95648981ba312b5): Total: 0.506 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=34 ms, native=351 ms
+		Asset DB Callback time: managed=119 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=4.973 ms / 1919.6 KB (read=0.073 ms / 1.7 KB, write=4.901 ms / 1917.9 KB)
+		Project Asset Count: scripts=759, non-scripts=1771
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 3
+	ApplyChangesToAssetFolders: 0.315ms
+	Scan: 16.033ms
+	Collect global state as custom dependencies: 0.230ms
+	OnSourceAssetsModified: 1.033ms
+	ProcessAssetsWithTransientArtifactChanges: 0.272ms
+	CategorizeAssets: 79.250ms
+	ImportOutOfDateAssets: 267.917ms (0.302ms without children)
+		ImportManagerImport: 266.402ms (1.563ms without children)
+		UnloadImportedAssets: 0.162ms
+		ReloadImportedAssets: 0.738ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.475ms
+		ImportSchedulerStart: 0.521ms
+	PostProcessAllAssets: 118.897ms
+		MonoPostProcessAllAssets: 118.188ms
+			AssetPostprocessor.OnPostprocessAllAssets 67.563ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 24.431ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 10.447ms
+			AssetChangedListener.OnPostprocessAllAssets 2.745ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.030ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.815ms
+			ResourceTableCollectionPostprocessor.OnPostprocessAllAssets 1.729ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.722ms
+			RoslynAnalyzerAssetWatcher.OnPostprocessAllAssets 0.621ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.600ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.568ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.478ms
+			PostProcessor.OnPostprocessAllAssets 0.421ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.374ms
+			AssetEvents.OnPostprocessAllAssets 0.357ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.236ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.224ms
+			Postprocessor.OnPostprocessAllAssets 0.224ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.191ms
+			TextCoreAssetPostprocessor.OnPostprocessAllAssets 0.180ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.091ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.058ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.053ms
+	PostAssetChangesProfiler: 0.268ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.332ms
+	PersistCurrentRevisions: 0.179ms
+	Untracked: 19.311ms
+
+[ALEX] stopped importing cameras and lights from Assets/Models/loco_final.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: d5652c9c42b2b1019b21c7db39f7d00c - Path: Assets/Models/rail_straight.fbx' with importer (FBXImporter)
+Imported 'GUID: d5652c9c42b2b1019b21c7db39f7d00c' -> (Import Result ID: '352d725d2f2f4d0c5605bde51d402d12') in 0.033 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=550a702d7a428c1c146e008e2d573248 DependenciesID=677e4ce6b27c37160c801a98a34e080d StaticDependenciesID=49ccd2ba1f6ee9950cee24777a5f1d8f 
+Asset Pipeline Refresh (id=31459ad4b8a1ce8c0b35196f1395b63d): Total: 0.092 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] stopped importing cameras and lights from Assets/Models/rail_straight.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: 7c9fa571761ce6233b740e94f7dfdd03 - Path: Assets/Models/tree_a.fbx' with importer (FBXImporter)
+Imported 'GUID: 7c9fa571761ce6233b740e94f7dfdd03' -> (Import Result ID: '5c94fe621dd1767ae6adba45741e0a16') in 0.437 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ab71aa60643ceebdc06c7acfa9b1c25d DependenciesID=f7e20ab95d7b0fa7d871464eebcfc173 StaticDependenciesID=6313f8ee5a701460522b53677e2248ef 
+
+Asset Pipeline Refresh (id=a58c2225ded27034facff67f235b519d): Total: 0.493 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=36 ms, native=454 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=11.783 ms / 1352.4 KB (read=0.301 ms / 38.4 KB, write=11.482 ms / 1314.1 KB)
+		Project Asset Count: scripts=759, non-scripts=1771
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 3
+	ApplyChangesToAssetFolders: 0.216ms
+	Scan: 8.675ms
+	Collect global state as custom dependencies: 0.139ms
+	OnSourceAssetsModified: 0.061ms
+	ProcessAssetsWithTransientArtifactChanges: 0.101ms
+	CategorizeAssets: 33.528ms
+	ImportOutOfDateAssets: 441.738ms (0.201ms without children)
+		ImportManagerImport: 440.440ms (0.883ms without children)
+		UnloadImportedAssets: 0.214ms
+		ReloadImportedAssets: 2.161ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.429ms
+		ImportSchedulerStart: 0.404ms
+	PostProcessAllAssets: 1.034ms
+		ShaderAssetModifiedCallback 0.056ms
+		MonoPostProcessAllAssets: 0.672ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 0.106ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.089ms
+	PostAssetChangesProfiler: 0.167ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.185ms
+	UnloadStreamsBegin: 0.695ms
+	PersistCurrentRevisions: 0.183ms
+	Untracked: 6.076ms
+
+[ALEX] stopped importing cameras and lights from Assets/Models/tree_a.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: 1b9c3873cd119ecfda2771dff2b007e1 - Path: Assets/Models/coach/user_coach.fbx' with importer (FBXImporter)
+Imported 'GUID: 1b9c3873cd119ecfda2771dff2b007e1' -> (Import Result ID: '6b96500517d80ef14160bdf2fc1bbf7c') in 0.366 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a252cb47b44d8e5dcf59f84d463e8d80 DependenciesID=d704728410c104693419b165f52ee388 StaticDependenciesID=f1df8f32259503b5fcf39d7ecccda1b8 
+
+Asset Pipeline Refresh (id=4de1a20f105a0c4bab1d8b2df2268a47): Total: 0.418 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=34 ms, native=382 ms
+		Asset DB Callback time: managed=1 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=51.574 ms / 42582.1 KB (read=40.630 ms / 37267.3 KB, write=10.944 ms / 5314.9 KB)
+		Project Asset Count: scripts=759, non-scripts=1771
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	ApplyChangesToAssetFolders: 0.220ms
+	Scan: 8.197ms
+	Collect global state as custom dependencies: 0.139ms
+	OnSourceAssetsModified: 0.051ms
+	ProcessAssetsWithTransientArtifactChanges: 0.097ms
+	CategorizeAssets: 32.517ms
+	ImportOutOfDateAssets: 369.398ms (0.181ms without children)
+		ImportManagerImport: 368.159ms (0.668ms without children)
+			UpdateCategorizedAssets: 0.203ms
+		UnloadImportedAssets: 0.228ms
+		ReloadImportedAssets: 0.737ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.413ms
+		ImportSchedulerStart: 0.367ms
+	PostProcessAllAssets: 1.503ms
+		MonoPostProcessAllAssets: 1.299ms
+			AssetChangedListener.OnPostprocessAllAssets 0.337ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.123ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 0.108ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.107ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.095ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.063ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.063ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.168ms
+	UnloadStreamsBegin: 0.051ms
+	PersistCurrentRevisions: 0.177ms
+	Untracked: 5.299ms
+
+[ALEX] stopped importing cameras and lights from Assets/Models/coach/user_coach.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: da356b5c705476d8d88a3ba9969c755a - Path: Assets/Models/ge/user_ge.fbx' with importer (FBXImporter)
+Worker ready: AssetImportWorkerHW0 0
+Imported 'GUID: da356b5c705476d8d88a3ba9969c755a' -> (Import Result ID: 'a5d15bdd367c78b21befaa6f939abee1') in 1.507 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b72b8adaf083806606155242560e965d DependenciesID=d362f6b36cb8689572b42d9ccb611903 StaticDependenciesID=3b6592b8ceeef024dd9420c514404907 
+
+Asset Pipeline Refresh (id=2ca3067ce19576f37a38fe4cd7d373dd): Total: 1.564 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=70 ms, native=1491 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=71.092 ms / 46144.9 KB (read=5.129 ms / 7428.6 KB, write=65.964 ms / 38716.3 KB)
+		Project Asset Count: scripts=759, non-scripts=1771
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 4
+	ApplyChangesToAssetFolders: 0.214ms
+	Scan: 8.439ms
+	Collect global state as custom dependencies: 0.140ms
+	OnSourceAssetsModified: 0.054ms
+	ProcessAssetsWithTransientArtifactChanges: 0.096ms
+	CategorizeAssets: 35.919ms
+	ImportOutOfDateAssets: 1511.257ms (0.179ms without children)
+		ImportManagerImport: 1510.008ms (1.054ms without children)
+			UpdateCategorizedAssets: 0.327ms
+		UnloadImportedAssets: 0.225ms
+		ReloadImportedAssets: 1.096ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.419ms
+		ImportSchedulerStart: 0.377ms
+	PostProcessAllAssets: 0.950ms
+		MonoPostProcessAllAssets: 0.719ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 0.116ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.096ms
+	PostAssetChangesProfiler: 0.057ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.160ms
+	UnloadStreamsBegin: 0.095ms
+	PersistCurrentRevisions: 0.236ms
+	Untracked: 6.105ms
+
+[ALEX] stopped importing cameras and lights from Assets/Models/ge/user_ge.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: 95da9a048cc096059b7993ea428a8b6c - Path: Assets/Models/props/TLW_SB_PLT_BS_SHED_SH.fbx' with importer (FBXImporter)
+Imported 'GUID: 95da9a048cc096059b7993ea428a8b6c' -> (Import Result ID: '50a30c7fc178e0772b6d64a8bbff745d') in 0.125 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dc3e2cf2a6aa2ba03cb2c0e4c7dad476 DependenciesID=4763f6f40f4c0a0cffab4e33a123c28f StaticDependenciesID=44c84313bb24b476681b58ef53ec9a82 
+Asset Pipeline Refresh (id=b3cb0dc536639428384466dd1dca24f7): Total: 0.186 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] stopped importing cameras and lights from Assets/Models/props/TLW_SB_PLT_BS_SHED_SH.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: f3a3947c23ad8d56ebd06834e54c33cd - Path: Assets/Models/track/track_chunk.fbx' with importer (FBXImporter)
+Imported 'GUID: f3a3947c23ad8d56ebd06834e54c33cd' -> (Import Result ID: '7cc5665d99cf44b7c132f23adc7c6c3a') in 0.018 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f694cafa1fd62b7e640664ff03d78c58 DependenciesID=a59cf36b8e5d2611178b021c13d9586e StaticDependenciesID=30dd7485095ed553a967822a4239c6f1 
+Asset Pipeline Refresh (id=1c64ac932df648542b179aaaf55b16d3): Total: 0.059 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] stopped importing cameras and lights from Assets/Models/track/track_chunk.fbx
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:654)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 654)
+
+Importing 'GUID: 88525eec689c0c63d9cfa7e3504ed56e - Path: Assets/Models/alexandria/alexandria_misr_building.obj' with importer (FBXImporter)
+Imported 'GUID: 88525eec689c0c63d9cfa7e3504ed56e' -> (Import Result ID: '1a50fe52c2467984960bf241c5c278e0') in 0.179 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b2ee4d5956a6140a23810b0d4595595a DependenciesID=3be7a75ba3ef575f7fc211d030f6f969 StaticDependenciesID=7b1c5e0fa9dc0694dc4c8bec2fa87e29 
+Asset Pipeline Refresh (id=5516e3baf8ab3b6b79946b00bc4fa02b): Total: 0.221 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_building.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: 324537102712fc1328da8b8dc170cc1d - Path: Assets/Models/alexandria/alexandria_misr_platform_1.obj' with importer (FBXImporter)
+Imported 'GUID: 324537102712fc1328da8b8dc170cc1d' -> (Import Result ID: 'a24f76c7c123c80101c93a0d50ad7c82') in 0.030 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a76fba24b45fa0038d4baba31f9d7239 DependenciesID=9283f888bdc4f1db7db2c8485bf2cd58 StaticDependenciesID=11569d73453ce161802336f9e8a41b50 
+Asset Pipeline Refresh (id=661822ee9424dab9eb9cab48c4dfc5c3): Total: 0.070 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_platform_1.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: a43858a49dff90207a492cf14e4878ea - Path: Assets/Models/alexandria/alexandria_misr_platform_2.obj' with importer (FBXImporter)
+Imported 'GUID: a43858a49dff90207a492cf14e4878ea' -> (Import Result ID: '3b7866e4420577933511b35cbc57e8d3') in 0.036 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=53430325e96c176631c114e87e02b143 DependenciesID=76000830d7cced4251e41d896440cf0b StaticDependenciesID=ffd936dae03a59ec8d15249573e48e38 
+Asset Pipeline Refresh (id=973df71a32fd111dca8cec0f2bb5db31): Total: 0.078 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_platform_2.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: dadde78cc4404c58fbddaae8a28c89c1 - Path: Assets/Models/alexandria/alexandria_misr_platform_3.obj' with importer (FBXImporter)
+Imported 'GUID: dadde78cc4404c58fbddaae8a28c89c1' -> (Import Result ID: '0caf20e737d01cfc39af1598ba19c59c') in 0.032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e2824a5f97b82e0e0abf6f181f2d7307 DependenciesID=1b312841431741fdab6e3212ebde7447 StaticDependenciesID=7414e16959112870561cb4800b7cefe8 
+Asset Pipeline Refresh (id=1faa508d7ea8187eab50ece514a33851): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_platform_3.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: 1ade5322fcb66778bb919ef54f35ae58 - Path: Assets/Models/alexandria/alexandria_misr_platform_4.obj' with importer (FBXImporter)
+Imported 'GUID: 1ade5322fcb66778bb919ef54f35ae58' -> (Import Result ID: '236017e3fa44da22cbd7bd59304f6dbf') in 0.046 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d86149210c27f8aedc6fe37ea0958c08 DependenciesID=2d4870ab79a5b0d420f2a55fe2170702 StaticDependenciesID=25e12780994dca66dabf04363aa91cdb 
+Asset Pipeline Refresh (id=9c043e59ef093b0e28d912fcd03bca3e): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_platform_4.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: 043ea8b03939da928a1d6238c0497dae - Path: Assets/Models/alexandria/alexandria_misr_station.obj' with importer (FBXImporter)
+Imported 'GUID: 043ea8b03939da928a1d6238c0497dae' -> (Import Result ID: '1fb8c4afe382da1a07d74e51df96ef9a') in 0.239 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b542d1023f1a60fc70c261a8788508dd DependenciesID=eeac7bd665263604078d60caf5a4cb9a StaticDependenciesID=5d6cd68526a48bd82c895ce6e982631c 
+Asset Pipeline Refresh (id=4ef19706f5c205536bde1faa5057fbe2): Total: 0.281 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_station.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: 5fafb16bea6df63fab0f3764c8b72501 - Path: Assets/Models/alexandria/alexandria_misr_station_open.obj' with importer (FBXImporter)
+Imported 'GUID: 5fafb16bea6df63fab0f3764c8b72501' -> (Import Result ID: '8a8fc3bc5fa27d25eabeb110fc7e0c45') in 0.162 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d578ec4e402acf75016ca40307ff71cf DependenciesID=f86b7bc8d20ef08d820c89b946408281 StaticDependenciesID=f9aee6deb6ae9b5f01038740f08c3bd9 
+Asset Pipeline Refresh (id=4b1ac239ec7cd0f5cae4d1c754516e34): Total: 0.202 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_station_open.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+Importing 'GUID: 127e7f9771490a4f99c5f8d2f3cc28ea - Path: Assets/Models/alexandria/alexandria_misr_station_site.obj' with importer (FBXImporter)
+Imported 'GUID: 127e7f9771490a4f99c5f8d2f3cc28ea' -> (Import Result ID: 'fa4800df25f9c17498a6a7e855f4d817') in 0.180 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=500f5780db26c1ad27caf96008c1bd2c DependenciesID=cc52fa9ea8185b1f051402261252edf3 StaticDependenciesID=e90b1573b720c47c76297a3a03e15dcb 
+Asset Pipeline Refresh (id=4e00b55cc335e858397edb43a4bec318): Total: 0.221 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] made readable for the mirror fix: Assets/Models/alexandria/alexandria_misr_station_site.obj
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:665)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 665)
+
+[ALEX] model import pass: 15 file(s) changed
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripModelCamerasAtImport () (at Assets/Editor/AlexandriaScene.cs:667)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:79)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 667)
+
+[ALEX] ground material: site ground neutral, colour RGBA(0.380, 0.360, 0.320, 1.000), texture Ground037_1K-JPG_Color
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildGround (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:131)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:83)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 131)
+
+Importing 'GUID: 2f00c8804cb51ebf586d9642576dcab2 - Path: Assets/Scenes' with importer (DefaultImporter)
+Imported 'GUID: 2f00c8804cb51ebf586d9642576dcab2' -> (Import Result ID: 'd1b8ad845759798abd1ca929b9b8c822') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=374c47785725b47ae5f50cd52c2d30b1 DependenciesID=a617da32224ee56da35fd8da7a3ad802 StaticDependenciesID=25d2003e3044f362c504f5ace9cb42c7 
+Asset Pipeline Refresh (id=ea703b86c226f47fb97398b7b1765d14): Total: 0.098 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[ALEX] default: 12 slots (no obj group)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:99)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 99)
+
+[ALEX] station materials: 12 of 12 slots textured, 18 materials built from Assets/Models/alexandria/alexandria_misr_station.mtl
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:102)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 102)
+
+[ALEX] station piece building: 40767 triangles, 12 materials, file x -48.6 .. 48.6, world (-48.6, 0.0, -44.3) .. (48.6, 21.3, 190.0), slots [stone, render, brick, steel, glass_win, dark, roof, glass_roof, glass_blue, glass_yellow, red, white]
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:222)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 222)
+
+[ALEX] station manifest read: 5 pieces
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:ReadManifest () (at Assets/Editor/AlexandriaScene.cs:790)
+AlexandriaScene:CheckAgainstManifest (string,string,UnityEngine.Bounds) (at Assets/Editor/AlexandriaScene.cs:798)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:226)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 790)
+
+[ALEX] manifest OK building x_min expected -48.55 actual -48.55 x_max expected 48.55 actual 48.55 y_min expected 0.00 actual 0.00 y_max expected 21.30 actual 21.30 z_min expected -44.30 actual -44.30 z_max expected 190.00 actual 190.00
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:CheckAgainstManifest (string,string,UnityEngine.Bounds) (at Assets/Editor/AlexandriaScene.cs:813)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:226)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 813)
+
+[ALEX] default: 10 slots (no obj group)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:99)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 99)
+
+[ALEX] station materials: 10 of 10 slots textured, 18 materials built from Assets/Models/alexandria/alexandria_misr_station.mtl
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:102)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 102)
+
+[ALEX] station piece platform_1: 2142 triangles, 10 materials, file x -36.5 .. -25.9, world (-36.5, -0.4, 22.0) .. (-25.9, 5.1, 144.0), slots [steel, glass_roof, glass_win, dark, red, white, red_dark, stone, glass_yellow, paving_red]
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:222)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 222)
+
+[ALEX] manifest OK platform_1 x_min expected -36.50 actual -36.50 x_max expected -25.90 actual -25.90 y_min expected -0.45 actual -0.45 y_max expected 5.05 actual 5.05 z_min expected 22.00 actual 22.00 z_max expected 144.00 actual 144.00
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:CheckAgainstManifest (string,string,UnityEngine.Bounds) (at Assets/Editor/AlexandriaScene.cs:813)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:226)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 813)
+
+[ALEX] default: 10 slots (no obj group)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:99)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 99)
+
+[ALEX] station materials: 10 of 10 slots textured, 18 materials built from Assets/Models/alexandria/alexandria_misr_station.mtl
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:102)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 102)
+
+[ALEX] station piece platform_2: 2942 triangles, 10 materials, file x -21.6 .. -12.6, world (-21.6, -0.4, 22.0) .. (-12.6, 5.1, 144.0), slots [steel, glass_roof, glass_win, dark, red, white, red_dark, stone, glass_yellow, paving_red]
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:222)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 222)
+
+[ALEX] manifest OK platform_2 x_min expected -21.60 actual -21.60 x_max expected -12.60 actual -12.60 y_min expected -0.45 actual -0.45 y_max expected 5.05 actual 5.05 z_min expected 22.00 actual 22.00 z_max expected 144.00 actual 144.00
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:CheckAgainstManifest (string,string,UnityEngine.Bounds) (at Assets/Editor/AlexandriaScene.cs:813)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:226)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 813)
+
+[ALEX] default: 10 slots (no obj group)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:99)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 99)
+
+[ALEX] station materials: 10 of 10 slots textured, 18 materials built from Assets/Models/alexandria/alexandria_misr_station.mtl
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:102)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 102)
+
+[ALEX] station piece platform_3: 2142 triangles, 10 materials, file x -4.5 .. 4.5, world (-4.5, -0.4, 22.0) .. (4.5, 5.1, 144.0), slots [steel, glass_roof, glass_win, dark, red, white, red_dark, stone, glass_yellow, paving_red]
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:222)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 222)
+
+[ALEX] manifest OK platform_3 x_min expected -4.50 actual -4.50 x_max expected 4.50 actual 4.50 y_min expected -0.45 actual -0.45 y_max expected 5.05 actual 5.05 z_min expected 22.00 actual 22.00 z_max expected 144.00 actual 144.00
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:CheckAgainstManifest (string,string,UnityEngine.Bounds) (at Assets/Editor/AlexandriaScene.cs:813)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:226)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 813)
+
+[ALEX] default: 10 slots (no obj group)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:99)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 99)
+
+[ALEX] station materials: 10 of 10 slots textured, 18 materials built from Assets/Models/alexandria/alexandria_misr_station.mtl
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaMaterials:Apply (UnityEngine.GameObject,string,string) (at Assets/Editor/AlexandriaMaterials.cs:102)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:198)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaMaterials.cs Line: 102)
+
+[ALEX] station piece platform_4: 2942 triangles, 10 materials, file x 12.6 .. 21.6, world (12.6, -0.4, 22.0) .. (21.6, 5.1, 144.0), slots [steel, glass_roof, glass_win, dark, red, white, red_dark, stone, glass_yellow, paving_red]
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:222)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 222)
+
+[ALEX] manifest OK platform_4 x_min expected 12.60 actual 12.60 x_max expected 21.60 actual 21.60 y_min expected -0.45 actual -0.45 y_max expected 5.05 actual 5.05 z_min expected 22.00 actual 22.00 z_max expected 144.00 actual 144.00
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:CheckAgainstManifest (string,string,UnityEngine.Bounds) (at Assets/Editor/AlexandriaScene.cs:813)
+AlexandriaScene:AddStationPiece (UnityEngine.Transform,string,string) (at Assets/Editor/AlexandriaScene.cs:226)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:165)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 813)
+
+[ALEX] station: 5 separate pieces under Alexandria Masr station, each with its own transform, no apron
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildStation (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:170)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:84)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 170)
+
+[LOCO] track materials: 2 of 2 slots textured, 2 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+AlexandriaScene:BuildTrackStub (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:285)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:85)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[ALEX] ballast material: ballast gravel, colour RGBA(0.400, 0.350, 0.290, 1.000), texture Gravel023_1K-JPG_Color, shoulder 4.8 m wide, top at y=0.14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildTrackStub (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:405)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:85)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 405)
+
+[ALEX] track runs from z=0 to z=618.0, last chunk at (8.3, 0.3, 618.0), rail head y=0.257, ballast shoulder under all of it
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildTrackStub (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:416)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:85)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 416)
+
+[ALEX] track chunks placed: 155, material slots 1, first chunk at y=0.257
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildTrackStub (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:420)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:85)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 420)
+
+[ALEX] track on road 5 at x=8.25: his AB Track 1435 mm 3 chunk, 155 of them at 4 m, from z=0 to z=620, rail head 0.257 m above the paving, so the platform is 0.69 m above the rail head
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildTrackStub (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:422)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:85)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 422)
+
+[STOCK] Egyptian diesel body fitted: (3.20, 4.80, 22.89) -> 22.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] loco slot with no texture painted plain: _color_009__m.notex -> RGBA(0.220, 0.280, 0.380, 1.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlainSurface (string,string,UnityEngine.Shader) (at Assets/Editor/UserLoco.cs:170)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:238)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 170)
+
+[LOCO] loco slot with no texture painted plain: default_front_material_m.notex -> RGBA(0.330, 0.340, 0.360, 1.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlainSurface (string,string,UnityEngine.Shader) (at Assets/Editor/UserLoco.cs:170)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:238)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 170)
+
+[LOCO] loco slot with no texture painted plain: default_back_material_m.notex -> RGBA(0.330, 0.340, 0.360, 1.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlainSurface (string,string,UnityEngine.Shader) (at Assets/Editor/UserLoco.cs:170)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:238)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 170)
+
+[LOCO] loco slot with no texture painted plain: _color_008__m.notex -> RGBA(0.220, 0.280, 0.380, 1.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlainSurface (string,string,UnityEngine.Shader) (at Assets/Editor/UserLoco.cs:170)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:238)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 170)
+
+[LOCO] loco slot with no texture painted plain: _______________________________________________________________ -> RGBA(0.420, 0.430, 0.450, 1.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlainSurface (string,string,UnityEngine.Shader) (at Assets/Editor/UserLoco.cs:170)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:238)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 170)
+
+[LOCO] loco slot with no texture painted plain: lisanne_overalls_m.notex -> RGBA(0.190, 0.210, 0.280, 1.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlainSurface (string,string,UnityEngine.Shader) (at Assets/Editor/UserLoco.cs:170)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:238)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 170)
+
+[LOCO] loco materials: 79 of 85 slots textured, 79 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[LOCO] slots with no texture in the manifest (6): _color_009__m.notex, default_front_material_m.notex, default_back_material_m.notex, _color_008__m.notex, _______________________________________________________________, lisanne_overalls_m.notex
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:247)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 247)
+
+[STOCK] Egyptian diesel: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian diesel placed at (8.3, 0.3, 0.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:521)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian diesel body to Egyptian diesel
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:532)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian diesel seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:533)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[STOCK] Egyptian coach 1 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 1: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 1 placed at (8.3, 0.3, -25.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 1 body to Egyptian coach 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 1 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 1: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 1 stands at (8.3, 0.3, 245.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 2 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 2: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 2 placed at (8.3, 0.3, -51.5)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 2 body to Egyptian coach 2
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 2 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 2: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 2 stands at (8.3, 0.3, 218.5)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 3 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 3: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 3 placed at (8.3, 0.3, -77.9)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 3 body to Egyptian coach 3
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 3 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 3: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 3 stands at (8.3, 0.3, 192.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 4 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 4: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 4 placed at (8.3, 0.3, -104.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 4 body to Egyptian coach 4
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 4 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 4: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 4 stands at (8.3, 0.3, 165.6)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 5 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 5: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 5 placed at (8.3, 0.3, -130.9)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 5 body to Egyptian coach 5
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 5 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 5: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 5 stands at (8.3, 0.3, 139.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 6 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 6: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 6 placed at (8.3, 0.3, -157.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 6 body to Egyptian coach 6
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 6 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 6: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 6 stands at (8.3, 0.3, 112.6)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 7 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 7: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 7 placed at (8.3, 0.3, -183.9)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 7 body to Egyptian coach 7
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 7 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 7: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 7 stands at (8.3, 0.3, 86.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 8 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 8: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 8 placed at (8.3, 0.3, -210.3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 8 body to Egyptian coach 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 8 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 8: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 8 stands at (8.3, 0.3, 59.7)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 9 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 9: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 9 placed at (8.3, 0.3, -236.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 9 body to Egyptian coach 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 9 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 9: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 9 stands at (8.3, 0.3, 33.2)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[STOCK] Egyptian coach 10 body fitted: (3.15, 4.58, 25.88) -> 25.9 m, scale 1.000
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Fit (UnityEngine.GameObject,single) (at Assets/Editor/RollingStock.cs:65)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:310)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 65)
+
+[LOCO] coach materials: 33 of 33 slots textured, 33 materials built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:ApplyMaterials (UnityEngine.GameObject,string,string,string) (at Assets/Editor/UserLoco.cs:245)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:311)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 245)
+
+[STOCK] Egyptian coach 10: 0 wheels, 0 driven
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RollingStock:Attach (UnityEngine.GameObject,RollingStock/Spec) (at Assets/Editor/RollingStock.cs:87)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:312)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/RollingStock.cs Line: 87)
+
+[LOCO] Egyptian coach 10 placed at (8.3, 0.3, -263.3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UserLoco:PlaceVehicle (UnityEngine.Transform,string,string,string,string,single,UnityEngine.Vector3,single) (at Assets/Editor/UserLoco.cs:315)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:538)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/UserLoco.cs Line: 315)
+
+[ALEX] pinned Egyptian coach 10 body to Egyptian coach 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PinBody (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:493)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:545)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 493)
+
+[ALEX] Egyptian coach 10 seated on the rail head: lowest point was y=0.257, lifted 0.000 m, wheel contact now y=0.257 (platform top y=0.95)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:SeatOnRail (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:506)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:546)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 506)
+
+[ALEX] Egyptian coach 10: 4 axles under 2 bogies, 8 wheels, axle spacing 2.00 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:AddSecondAxle (UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:473)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:547)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 473)
+
+[ALEX] Egyptian coach 10 stands at (8.3, 0.3, 6.7)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:549)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 549)
+
+[ALEX] outlier td_kupelod0_chunk_006_12.m.onetex at (8.3, 0.3, 6.7) bounds (8.0, 1.0, -6.2)..(8.5, 1.5, 19.7) parent Egyptian coach 10 body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:573)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 573)
+
+[ALEX] outlier ge___0_chunk_011_wood_024_jpg_m.onetex at (8.3, 0.3, 270.0) bounds (6.7, 0.9, 258.6)..(9.8, 4.6, 281.5) parent Egyptian diesel body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:573)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 573)
+
+[ALEX] outlier ge___0_chunk_027_aluminum_jpg_m.onetex at (8.3, 0.3, 270.0) bounds (6.7, 1.0, 259.0)..(9.9, 4.9, 281.0) parent Egyptian diesel body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:573)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 573)
+
+[ALEX] outlier ge___0_chunk_027_aluminum_jpg_m.onetex at (8.3, 0.3, 270.0) bounds (6.7, 1.0, 259.0)..(9.9, 4.9, 281.0) parent Egyptian diesel body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:573)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 573)
+
+[ALEX] consist measured: 495 renderers, bounds (6.7, 0.3, -6.2) .. (9.9, 5.1, 281.5), centre (8.3, 2.7, 137.6)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:577)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 577)
+
+[ALEX] consist: loco at z=0 facing +z, 10 coaches from z=-25.0 to -263.3, tail -276.2, total length 287.7 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:PlaceTrain (UnityEngine.Transform) (at Assets/Editor/AlexandriaScene.cs:582)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:86)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 582)
+
+[ALEX] driver built: lever centred, reverser forward, 334 m of line ahead, controls and sound attached
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:BuildDriver (UnityEngine.Transform,UnityEngine.GameObject,UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:635)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:88)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 635)
+
+[ALEX] directional light in the scene: Sun intensity 1.15
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripStrayCameras (UnityEngine.Transform,UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:710)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:89)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 710)
+
+[ALEX] directional lights in the scene: 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripStrayCameras (UnityEngine.Transform,UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:712)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:89)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 712)
+
+[ALEX] scene cameras before the sweep: 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripStrayCameras (UnityEngine.Transform,UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:714)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:89)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 714)
+
+[ALEX] scene cameras after the sweep: 1 (removed 0 imported components)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:StripStrayCameras (UnityEngine.Transform,UnityEngine.GameObject) (at Assets/Editor/AlexandriaScene.cs:715)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:89)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 715)
+
+Importing 'GUID: 849857021fb7be4a0b2113210eddddf2 - Path: Assets/Materials/Ground_90x90.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 849857021fb7be4a0b2113210eddddf2' -> (Import Result ID: 'e9c92aa7b783ead3474a26cd571e2aa9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=aaddcbadf5747585e9d92c4e3c8e28fe DependenciesID=6a287ba46a066cca5057b6327d45e455 StaticDependenciesID=c83758e4ab4d83957431c21f1d6caadf 
+Importing 'GUID: 88d6cc91aa5950736bd98d15fdebad1d - Path: Assets/Materials/Ballast_1x1.6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 88d6cc91aa5950736bd98d15fdebad1d' -> (Import Result ID: 'abeffbc729ff40efaad30d78cdaddcc5') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=6968d144d82bf219a78c4ac0d242dad8 DependenciesID=e1518a1a2c83f2f3b3c5c86a7e1ab868 StaticDependenciesID=6b6f106628e92e2788d67ef8bb119102 
+Importing 'GUID: 3e526556346dee1b89d3d975ce28ae70 - Path: Assets/Materials/RailSteel_1x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3e526556346dee1b89d3d975ce28ae70' -> (Import Result ID: 'b8e26783d49091f92966c51680451dc0') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=9ad3edfc9282ea650cdb0b9f79f7aca7 DependenciesID=08c06d7108407d443d857b53bb4695da StaticDependenciesID=a2d12914a62a4c8711d06bffba2f1509 
+Asset Pipeline Refresh (id=8af79b26489babcadb444083679f5f88): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0d70b7b761b63c0e09ef3fa6f115253e - Path: Assets/Scenes/Alexandria.unity' with importer (DefaultImporter)
+Imported 'GUID: 0d70b7b761b63c0e09ef3fa6f115253e' -> (Import Result ID: '45a09f426ab7427c0a473b5d95d93a1d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ecdfeb6f9a627ac3f0deb4df9aefa6b8 DependenciesID=924fd0917d0e9ad982dab49af619a3c0 StaticDependenciesID=5a3d62444fc5e13ce1d1e8d65ca85ac5 
+Asset Pipeline Refresh (id=0e74f632b6816a64bbac39cdebc49670): Total: 0.066 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ALEX] built Assets/Scenes/Alexandria.unity
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+AlexandriaScene:Build () (at Assets/Editor/AlexandriaScene.cs:93)
+
+(Filename: Assets/Editor/AlexandriaScene.cs Line: 93)
+
+MonoPathRemapper: Attempts to remap: 3730; Successful remaps: 0
+Serialized file version minimum: 0, current 26
+Killing ADB server in 0.051433 seconds.
+AcceleratorClientConnectionCallback - disconnected - :0
+Importing 'GUID: 0000000000000000b000000000000000 - Path: ProjectSettings/EditorBuildSettings.asset' with importer (LibraryAssetImporter)
+Imported 'GUID: 0000000000000000b000000000000000' -> (Import Result ID: '697ba573521b6cd5d600665c7fa319da') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c142d91cb87e3e0d28731e09e2c551d7 DependenciesID=d6fbd2b04eeeb94c05f29948d9ddfd82 StaticDependenciesID=856c48d6896ae615a169900dea781e72 
+Asset Pipeline Refresh (id=753f33c55f1a769afb615c839648c102): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+Shut down UDS service system complete
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+debugger-agent: Unable to listen on 47
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1798439247131,"processId":4768,"allocatedMemory":9984452,"memoryLabels":[{"Default":221261},{"Permanent":16160},{"Thread":1052376},{"Manager":22186},{"VertexData":8},{"Geometry":416},{"Texture":24},{"Shader":97746},{"Material":132},{"GfxDevice":36368},{"Animation":1048},{"Audio":1128},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":463053},{"Input":64416},{"JobScheduler":264},{"TextLib":400},{"Mono":80},{"MonoCode":192},{"ScriptingNativeRuntime":155096},{"BaseObject":60256},{"Resource":1268},{"Renderer":2496},{"Transform":4757},{"File":13447},{"WebCam":80},{"Culling":32},{"Terrain":11346},{"Wind":24},{"String":880632},{"StaticString":3808},{"Utility":2672848},{"Curl":2648},{"PoolAlloc":2152},{"AI":80},{"TypeTree":503149},{"ScriptManager":12384},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7408},{"Director":8264},{"CloudService":8000},{"WebRequest":19700},{"VR":53530},{"SceneManager":672},{"Video":64},{"LazyScriptCache":32},{"Tilemap":16},{"Camera":729},{"Secure":10161},{"SerializationCache":9256},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":592},{"Hierarchy":1436},{"UIElements":72},{"CoreStats":15784},{"Identifiers":7776},{"EntityIdStore":33088},{"Gui":160},{"EditorUtility":103504},{"VersionControl":8},{"Undo":971},{"AssetDatabase":2986584},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":42992},{"Upm":1760},{"UpmDiagnostics":8},{"AssetPackage":2376},{"AssetCompliance":160},{"DrivenProperties":72},{"HubClient":784},{"LocalIPC":147},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2455},{"Windowing":480},{"Licensing":1272},{"AssetReference":32},{"IPCStream":32}]}
