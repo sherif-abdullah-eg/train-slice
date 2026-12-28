@@ -381,8 +381,9 @@ public static class AlexandriaScene
             string n = m.name.ToLowerInvariant();
             if (n.Contains("sleep"))
             {
-                // The close-up he sent shows pale concrete sleepers on brown gravel, not timber.
-                m.SetColor("_BaseColor", new Color(0.40f, 0.39f, 0.37f));
+                // Near black, as he asked: the pale concrete sleepers he photographed read as a
+                // bright band from a distance, and black sleepers are what he wants now.
+                m.SetColor("_BaseColor", new Color(0.115f, 0.110f, 0.105f));
                 m.SetFloat("_Smoothness", 0.18f);
             }
             else if (n.Contains("rail"))
@@ -438,7 +439,12 @@ public static class AlexandriaScene
         }
         // Set explicitly on the instance so no fallback can leave it white.
         ballast.name = "ballast gravel";
-        ballast.SetColor("_BaseColor", new Color(0.40f, 0.35f, 0.29f));
+        // Black basalt, as he asked for by hand. This shoulder is the track bed under the
+        // locomotive, and at 0.40, 0.35, 0.29 with the pale gravel texture on it, it read as a
+        // white band with two rails on it in the head-on frame. The texture goes too, so the
+        // colour is what shows.
+        if (ballast.HasProperty("_BaseMap")) ballast.SetTexture("_BaseMap", null);
+        ballast.SetColor("_BaseColor", new Color(0.075f, 0.075f, 0.085f));
         ballast.SetFloat("_Smoothness", 0.12f);
         ballast.SetFloat("_Metallic", 0f);
         shoulderRenderer.sharedMaterial = ballast;
