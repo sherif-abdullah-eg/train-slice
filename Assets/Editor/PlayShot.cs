@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -340,28 +341,31 @@ public static class PlayShot
                 Debug.Log("[PLAY] locomotive head on from " + p.ToString("F1"));
             }
         }
-        // The white bed under the locomotive has now cost two builds and one wrong diagnosis, so
-        // it gets measured instead of argued about: every surface whose bounds sit at track bed
-        // level over the running road is listed with its own material, colour and texture.
+        // The white bed under the locomotive has now cost three builds and two wrong guesses, so
+        // it gets written down instead of argued about: every renderer that stands over the
+        // running road at the station is listed with its own material, colour, texture and bounds,
+        // and the list goes into renders/probe.txt where the build log can be read afterwards.
         if (ticks == 424)
         {
-            var probes = new[] { new Vector3(6.25f, 1.2f, 6f), new Vector3(6.25f, 1.2f, 14f), new Vector3(6.25f, 1.2f, 40f) };
+            var lines = new List<string>();
+            lines.Add("probe of the running road at the station, x 2..11, z -30..80");
             foreach (var r in Object.FindObjectsOfType<Renderer>())
             {
                 var b = r.bounds;
-                bool covers = false;
-                foreach (var pt in probes)
-                    if (pt.x >= b.min.x && pt.x <= b.max.x && pt.z >= b.min.z && pt.z <= b.max.z) covers = true;
-                if (!covers) continue;
-                if (b.max.y > 1.60f || b.min.y < 0.10f) continue;
+                if (b.max.x < 2f || b.min.x > 11f) continue;
+                if (b.max.z < -30f || b.min.z > 80f) continue;
                 var m = r.sharedMaterial;
-                Debug.Log("[PROBE] " + r.gameObject.name + " y " + b.min.y.ToString("F2") + ".." + b.max.y.ToString("F2")
-                          + " x " + b.min.x.ToString("F1") + ".." + b.max.x.ToString("F1")
-                          + " material " + (m != null ? m.name : "none")
-                          + " colour " + (m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString("F3") : "n/a")
-                          + " texture " + (m != null && m.GetTexture("_BaseMap") != null ? m.GetTexture("_BaseMap").name : "none"));
+                lines.Add(r.gameObject.name
+                          + " | y " + b.min.y.ToString("F2") + ".." + b.max.y.ToString("F2")
+                          + " | x " + b.min.x.ToString("F1") + ".." + b.max.x.ToString("F1")
+                          + " | z " + b.min.z.ToString("F1") + ".." + b.max.z.ToString("F1")
+                          + " | material " + (m != null ? m.name : "none")
+                          + " | colour " + (m != null && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString("F3") : "n/a")
+                          + " | texture " + (m != null && m.GetTexture("_BaseMap") != null ? m.GetTexture("_BaseMap").name : "none"));
             }
-            Debug.Log("[PROBE] done");
+            lines.Add("end of probe, " + lines.Count + " lines");
+            File.WriteAllText("renders/probe.txt", string.Join("\n", lines.ToArray()));
+            Debug.Log("[PROBE] wrote renders/probe.txt");
         }
         if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
         // The lineside he filmed: the track, the wide green field, the barrel roofed workshop and the
@@ -387,14 +391,15 @@ public static class PlayShot
                 // From 30 m up the siding was a hairline on grey and the shed hid it. This stands
                 // beside the running line and looks down the siding itself at the shed, so the
                 // road he asked for, the fence and the blue shed are all in one picture.
-                float hs = 1968f;
-                float hh = LineExtension.Heading(hs);
-                var right = new Vector3(Mathf.Cos(hh), 0f, -Mathf.Sin(hh));
-                var onLine = LineExtension.PointOnLine(hs, 1, 0f);
-                cam.transform.position = onLine + right * 14f + Vector3.up * 6.5f;
-                var shed = LineExtension.PointOnLine(2078f, 1, 0f) + right * 40f + Vector3.up * 4f;
+                // The shed stands at its mapped spot, 46 m off the line at 2,075 m, so the camera
+                // aims at that point instead of at a guessed offset, and it stands over the
+                // running line 100 m back so the siding leads out of the picture to the shed.
+                var shed = new Vector3(53.3f, 7f, 2075.4f);
+                var onLine = LineExtension.PointOnLine(1975f, 1, 0f);
+                cam.transform.position = onLine + Vector3.up * 9f;
                 cam.transform.LookAt(shed);
-                Debug.Log("[PLAY] workshop view from 1968 m down the siding at the blue shed at " + shed.ToString("F1"));
+                Debug.Log("[PLAY] workshop view from " + (onLine + Vector3.up * 9f).ToString("F1")
+                          + " at the blue shed at " + shed.ToString("F1") + ", " + Vector3.Distance(cam.transform.position, shed).ToString("F0") + " m apart");
             }
         }
         if (ticks == 444) { Capture("play_workshop"); Debug.Log("[PLAY] captured the blue workshop, its siding and its fence"); }

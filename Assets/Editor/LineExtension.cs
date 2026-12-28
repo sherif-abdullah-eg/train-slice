@@ -249,7 +249,6 @@ public static class LineExtension
         BuildGround(root.transform);
         BuildBallast(root.transform);
         for (int side = -1; side <= 1; side += 2) BuildTrack(root.transform, side);
-        BuildRealTrack(root.transform);
         BuildCableTrough(root.transform);
         BuildBoundaryWall(root.transform);
         BuildYardFan(root.transform);
@@ -423,36 +422,6 @@ public static class LineExtension
         return false;
     }
 
-    // Places the CC0 railway-track module (vinish.dev, CC BY 4.0) along the detail windows.
-    // Its rail head sits 0.40 m above its origin, ours at 0.548 m, so it is lifted by the
-    // difference; its own ballast then sits inside ours and never shows.
-    static void BuildRealTrack(Transform parent)
-    {
-        var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/rail_straight.fbx");
-        if (asset == null)
-        {
-            Debug.Log("[SCENE] real track module missing at Assets/Models/rail_straight.fbx");
-            return;
-        }
-        var root = new GameObject("Real track modules");
-        root.transform.SetParent(parent, false);
-        int placed = 0;
-        for (int side = -1; side <= 1; side += 2)
-        {
-            for (int w = 0; w < DetailWindows.Length; w++)
-            {
-                for (float s = DetailWindows[w] - 8f; s < DetailWindows[w] + 144f; s += 8f)
-                {
-                    var go = (GameObject)Object.Instantiate(asset);
-                    go.transform.SetParent(root.transform, false);
-                    go.transform.localPosition = PointOnLine(s + 4f, side, 0.148f);
-                    go.transform.localRotation = Quaternion.Euler(0f, HeadingDeg(s + 4f), 0f);
-                    placed++;
-                }
-            }
-        }
-        Debug.Log("[SCENE] real track modules placed: " + placed);
-    }
 
 
     // A turnout on the running line: a diverging road that leaves the eastern road on a smooth
