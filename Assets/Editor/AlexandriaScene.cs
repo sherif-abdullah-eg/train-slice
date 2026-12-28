@@ -839,14 +839,18 @@ public static class AlexandriaScene
     static System.Collections.Generic.Dictionary<string, float[]> manifest;
     static float deckStone, deckPaving, deckLine;
 
+    // The manifest writes "y = 0.956   (lifted 2 mm above the stone)", so the number is the first
+    // token after the equals sign, not the rest of the line.
     static float LastNumber(string line)
     {
         var parts = line.Split('=');
-        float value;
         if (parts.Length < 2) return 0f;
-        var text = parts[parts.Length - 1].Trim().TrimEnd('.', ' ');
-        return float.TryParse(text, System.Globalization.NumberStyles.Float,
-                              System.Globalization.CultureInfo.InvariantCulture, out value) ? value : 0f;
+        var tokens = parts[parts.Length - 1].Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+        float value;
+        foreach (var token in tokens)
+            if (float.TryParse(token.TrimEnd('.', ','), System.Globalization.NumberStyles.Float,
+                               System.Globalization.CultureInfo.InvariantCulture, out value)) return value;
+        return 0f;
     }
 
     // The three deck surfaces must not be coplanar again: stone, paving and the safety line are
