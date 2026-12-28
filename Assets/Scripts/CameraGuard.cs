@@ -22,14 +22,15 @@ public class CameraGuard : MonoBehaviour
         }
         if (removed > 0) Debug.Log("[CAM] cameras removed on start: " + removed);
 
-        // One sun as well. The scene is lit by a single directional light at the root, and a model
-        // that carries a light brings its own: the running game was found lit by five of them,
-        // which is why the colours wash out to white. Anything that is not the root sun goes.
+        // One sun as well. The look pass adds four fill lights to the scene for the stills, and they
+        // are saved with it, so the game was being lit by five directional lights at once, twelve
+        // point nine five of intensity in total, which is why every colour washed out to white on
+        // the phone. The game keeps the one sun it was lit for; the stills keep their fills.
         int extra = 0;
         foreach (var light in FindObjectsOfType<Light>())
         {
             if (light.type != LightType.Directional) continue;
-            if (light.transform.parent == null || light.name == "Sun") continue;
+            if (light.name == "Sun") continue;
             Debug.Log("[CAM] removing a light that came in with a model: " + light.name);
             Destroy(light.gameObject);
             extra++;

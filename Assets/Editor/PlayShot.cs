@@ -135,8 +135,10 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(58f, 9f, 108f);
-                cam.transform.LookAt(new Vector3(18f, 1.5f, 100f));
+                // Eye level at the forecourt end, looking down the outer platform on the plus side,
+                // so its deck, its edge and whatever stands on it are all in one frame.
+                cam.transform.position = new Vector3(31f, 5f, 30f);
+                cam.transform.LookAt(new Vector3(17f, 1.2f, 120f));
             }
         }
         if (ticks == 325)
@@ -149,8 +151,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-60f, 9f, 108f);
-                cam.transform.LookAt(new Vector3(-30f, 1.5f, 100f));
+                cam.transform.position = new Vector3(-45f, 5f, 30f);
+                cam.transform.LookAt(new Vector3(-31f, 1.2f, 120f));
             }
         }
         if (ticks == 335)
