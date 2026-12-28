@@ -414,6 +414,10 @@ public class TrackGuard : MonoBehaviour
         if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails);
 
         var mesh = new Mesh { name = "plain track" };
+        // 437,000 vertices is past the 65,535 a 16-bit index buffer can address, and a mesh that
+        // overruns it draws part of itself or nothing at all in a player while the editor still
+        // shows it. The index buffer is widened before any triangle goes in.
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);
         mesh.SetNormals(norms);
         mesh.subMeshCount = 3;
