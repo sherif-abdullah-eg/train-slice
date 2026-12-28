@@ -412,6 +412,36 @@ public static class PlayShot
         // The lineside frame carries a dashed white run standing in the sky over the left-hand
         // mast. This lists everything within 400 m of that camera that starts above head height,
         // so the owner of that run is named instead of guessed.
+        // He reports blocks standing in the middle of the track. This walks the running line in
+        // 25 m steps and names every renderer whose bounds cover the centreline between rail
+        // level and three metres up, so the object on the track is named instead of guessed.
+        if (ticks == 430)
+        {
+            var all = Resources.FindObjectsOfTypeAll<Renderer>();
+            var named = new List<string>();
+            for (float s = 0f; s < AlexandriaPath.Length; s += 25f)
+            {
+                var p = AlexandriaPath.At(s, 0f, 0f);
+                foreach (var r in all)
+                {
+                    if (r == null || r.gameObject == null) continue;
+                    if (!r.gameObject.scene.IsValid()) continue;
+                    if (r.gameObject.name == "plain track mesh") continue;
+                    var b = r.bounds;
+                    if (p.x < b.min.x || p.x > b.max.x) continue;
+                    if (p.z < b.min.z || p.z > b.max.z) continue;
+                    if (b.max.y < 0.1f || b.min.y > 3f) continue;
+                    string entry = r.gameObject.name + " | y " + b.min.y.ToString("F1") + ".." + b.max.y.ToString("F1")
+                                   + " | x " + b.min.x.ToString("F0") + ".." + b.max.x.ToString("F0")
+                                   + " | z " + b.min.z.ToString("F0") + ".." + b.max.z.ToString("F0")
+                                   + " | material " + (r.sharedMaterials.Length > 0 && r.sharedMaterials[0] != null ? r.sharedMaterials[0].name : "none")
+                                   + " | first seen at " + s.ToString("F0") + " m";
+                    if (!named.Contains(entry)) named.Add(entry);
+                }
+            }
+            foreach (var line in named) Debug.Log("[ONTRACK] " + line);
+            Debug.Log("[ONTRACK] " + named.Count + " renderers stand over the running line");
+        }
         if (ticks == 431)
         {
             var near = new Bounds(new Vector3(40f, 20f, 636f), new Vector3(500f, 120f, 500f));

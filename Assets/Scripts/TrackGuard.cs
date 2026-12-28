@@ -41,7 +41,10 @@ public class TrackGuard : MonoBehaviour
     // Sidi Gaber is a four-road station: -1.9 and +1.9 continue the corridor, +12.9 and +16.7 serve
     // its other platform faces. Its roads are laid here, in the same mesh, from the end of the
     // corridor for the length of its platforms.
-    public bool sidiRoads = true;
+    // Off until the four roads are placed from the Sidi Gaber model's own platform geometry. Our
+    // offsets put the running road through a platform and left lamps standing on the track, so the
+    // model's own track shows there until the positions are derived rather than guessed.
+    public bool sidiRoads = false;
     public Vector3 sidiOrigin;
     public float sidiHeading;
     public float sidiLength = 369f;

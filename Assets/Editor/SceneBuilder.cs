@@ -42,7 +42,11 @@ public static class SceneBuilder
             BuildPlatformFurniture();
             BuildPeople();
             RollingStockProps.Build(TrackX(3));
-            LineExtension.Build();
+            // The old corridor builder placed its props in a chainage frame that does not match
+            // the one the game's track uses, so its buildings and stacks could land across the
+            // running line. The corridor is built at run time now (TrackGuard, CorridorDetails,
+            // LinesideStructures) in the same frame as the track, so it is switched off here.
+            if (false) LineExtension.Build();
             BuildCamera();
             LineExtension.BakeRide(GameObject.Find("Main Camera"));
             UserLoco.BuildOnLine(null, 3062f, -1);

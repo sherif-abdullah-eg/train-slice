@@ -181,11 +181,21 @@ public class TrainDrive : MonoBehaviour
             for (int i = 0; i < vehicles.Count; i++)
             {
                 if (vehicles[i] == null) continue;
-                Vector3 p;
-                float y;
-                PointAt(s + vehicleOffset[i].z, out p, out y);
-                vehicles[i].transform.position = new Vector3(p.x, consistStart.y + vehicleOffset[i].y, p.z);
-                vehicles[i].transform.rotation = Quaternion.Euler(0f, y, 0f);
+                // A vehicle sits on the chord between its two bogie centres, not on its body
+                // centre: that is what makes it cross a curve the way a real one does instead of
+                // swinging round as a solid block. Half the bogie spacing is taken as seven
+                // metres, which is about a third of a coach between pivots.
+                const float HalfBogie = 7f;
+                float sc = s + vehicleOffset[i].z;
+                Vector3 front, rear;
+                float yf, yr;
+                PointAt(sc + HalfBogie, out front, out yf);
+                PointAt(sc - HalfBogie, out rear, out yr);
+                var mid = (front + rear) * 0.5f;
+                var chord = front - rear;
+                float yawV = Mathf.Atan2(chord.x, chord.z) * Mathf.Rad2Deg;
+                vehicles[i].transform.position = new Vector3(mid.x, consistStart.y + vehicleOffset[i].y, mid.z);
+                vehicles[i].transform.rotation = Quaternion.Euler(0f, yawV, 0f);
             }
         }
     }
