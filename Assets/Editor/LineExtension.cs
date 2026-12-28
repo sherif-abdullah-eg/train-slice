@@ -266,7 +266,6 @@ public static class LineExtension
         BuildWaterCrossing(root.transform);
         BuildMosque(root.transform);
         BuildTreeBelt(root.transform);
-        BuildTrackKit(root.transform);
         BuildCorridorTurnout(root.transform);
         BuildSideRoads(root.transform);
         BuildDieselDepot(root.transform);
@@ -455,68 +454,6 @@ public static class LineExtension
         Debug.Log("[SCENE] real track modules placed: " + placed);
     }
 
-    // A free CC0 railway track module kit (concrete straight, PCC parts) placed beside the
-    // corridor for comparison: its ballast, sleepers, fastenings and rails are separate
-    // meshes with their own PBR maps, which is what makes them read as separate things.
-    static void BuildTrackKit(Transform parent)
-    {
-        var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/trackkit/track_kit.obj");
-        if (asset == null)
-        {
-            Debug.Log("[SCENE] track kit missing at Assets/Models/trackkit/track_kit.obj");
-            return;
-        }
-        var lit = Shader.Find("Universal Render Pipeline/Lit");
-        var baseColor = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/trackkit/kit_basecolor.png");
-        var normalMap = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/trackkit/kit_normal.png");
-        Material Kit(string name, float metallic, float smooth)
-        {
-            var m = new Material(lit);
-            m.name = name;
-            if (baseColor != null) { m.SetTexture("_BaseMap", baseColor); m.SetTexture("_MainTex", baseColor); }
-            if (normalMap != null)
-            {
-                m.SetTexture("_BumpMap", normalMap);
-                m.SetFloat("_BumpScale", 1f);
-                m.EnableKeyword("_NORMALMAP");
-            }
-            m.SetFloat("_Metallic", metallic);
-            m.SetFloat("_Smoothness", smooth);
-            return m;
-        }
-        var kitBallast = Kit("KitBallast", 0.0f, 0.25f);
-        var kitRail = Kit("KitRail", 0.75f, 0.55f);
-        var kitSleeper = Kit("KitSleeper", 0.05f, 0.30f);
-
-        var root = new GameObject("Track kit comparison");
-        root.transform.SetParent(parent, false);
-        int placed = 0;
-        for (float s = 2990f; s < 3230f; s += 10f)
-        {
-            var go = (GameObject)Object.Instantiate(asset);
-            go.name = "Track kit module";
-            go.transform.SetParent(root.transform, false);
-            var across = new Vector3(Mathf.Cos(Heading(s + 5f)), 0f, -Mathf.Sin(Heading(s + 5f)));
-            var p = PointOnLine(s + 5f, -1, -1.30f) + across * -5.6f;
-            go.transform.position = p;
-            // the module runs along its own local X, our corridor runs along local Z
-            go.transform.rotation = Quaternion.Euler(0f, HeadingDeg(s + 5f) - 90f, 0f);
-            var mr = go.GetComponentInChildren<MeshRenderer>();
-            if (mr != null)
-            {
-                var mats = new Material[mr.sharedMaterials.Length];
-                var order = new[] { "kit_ballast", "kit_rail", "kit_sleeper" };
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    string n = i < order.Length ? order[i] : "kit_ballast";
-                    mats[i] = n == "kit_rail" ? kitRail : (n == "kit_sleeper" ? kitSleeper : kitBallast);
-                }
-                mr.sharedMaterials = mats;
-            }
-            placed++;
-        }
-        Debug.Log("[SCENE] track kit modules placed: " + placed);
-    }
 
     // A turnout on the running line: a diverging road that leaves the eastern road on a smooth
     // S-curve, with point blades at the toe, a frog and check rails where the rails cross, and

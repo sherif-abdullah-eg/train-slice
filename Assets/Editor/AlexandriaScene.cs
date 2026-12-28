@@ -381,25 +381,17 @@ public static class AlexandriaScene
                 if (perRenderer[r][s] == null && steel != null) perRenderer[r][s] = steel;
         }
 
-        // The colours in his reference frames: a bright steel rail head on a black bed. Both are
-        // one photo texture each, so the colour multiplies the photo: the sleeper photo goes dark
-        // so the bed reads black, the rail photo stays bright so the head still catches the sun.
+        // His track, exactly as he sent it. He said so by hand tonight: use his model as it is.
+        // The pale sleepers and the white bed were mine, not his: this pass used to force the
+        // rail material to pure white and the sleeper material to a grey of my choosing, and his
+        // "rails" group carries the ballast bed as well as the rails, so the bed went white. The
+        // textures are left as the asset ships them and nothing is tinted.
         foreach (var m in materials)
         {
             if (m == null) continue;
-            string n = m.name.ToLowerInvariant();
-            if (n.Contains("sleep"))
-            {
-                m.SetColor("_BaseColor", new Color(0.16f, 0.155f, 0.15f));
-                m.SetFloat("_Smoothness", 0.18f);
-            }
-            else if (n.Contains("rail"))
-            {
-                m.SetColor("_BaseColor", new Color(1f, 1f, 1f));
-                m.SetFloat("_Smoothness", 0.78f);
-                m.SetFloat("_Metallic", 0.55f);
-            }
-            Debug.Log("[ALEX] track material " + m.name + " colour " + m.GetColor("_BaseColor").ToString("F3"));
+            var map = m.GetTexture("_BaseMap");
+            Debug.Log("[ALEX] his track material " + m.name + ", texture " + (map != null ? map.name : "none")
+                      + ", colour " + m.GetColor("_BaseColor").ToString("F3"));
         }
 
         int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
@@ -421,47 +413,6 @@ public static class AlexandriaScene
             }
         }
 
-        // A dark ballast shoulder under the chunk, so the line reads as a track on a phone screen
-        // even before the rail detail is visible. It sits below the sleepers, so it is a band
-        // under the track rather than a cover over it.
-        var shoulder = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        shoulder.name = "Ballast shoulder";
-        shoulder.transform.SetParent(track.transform, false);
-        // Low and narrow enough to leave the sleepers and the rail feet showing: the first
-        // attempt was a wide slab that covered the whole trackbed and, because its material fell
-        // back to white, read as a white band with two rails on it.
-        shoulder.transform.localScale = new Vector3(4.8f, 0.16f, count * TrackChunkLength);
-        shoulder.transform.localPosition = new Vector3(RoadX, 0.06f, count * TrackChunkLength * 0.5f);
-        var shoulderRenderer = shoulder.GetComponent<Renderer>();
-        var gravel = MaterialLibrary.Get("Ballast");
-        Material ballast;
-        if (gravel != null && gravel.GetTexture("_BaseMap") != null)
-        {
-            ballast = new Material(gravel);
-        }
-        else
-        {
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            ballast = new Material(shader);
-        }
-        // Set explicitly on the instance so no fallback can leave it white.
-        ballast.name = "ballast gravel";
-        // Black basalt, as he asked for by hand. This shoulder is the track bed under the
-        // locomotive, and at 0.40, 0.35, 0.29 with the pale gravel texture on it, it read as a
-        // white band with two rails on it in the head-on frame. The texture goes too, so the
-        // colour is what shows.
-        if (ballast.HasProperty("_BaseMap")) ballast.SetTexture("_BaseMap", null);
-        ballast.SetColor("_BaseColor", new Color(0.075f, 0.075f, 0.085f));
-        ballast.SetFloat("_Smoothness", 0.12f);
-        ballast.SetFloat("_Metallic", 0f);
-        shoulderRenderer.sharedMaterial = ballast;
-        shoulderRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        Debug.Log("[ALEX] ballast material: " + ballast.name + ", colour " + ballast.GetColor("_BaseColor").ToString("F3")
-                  + ", texture " + (ballast.GetTexture("_BaseMap") != null ? ballast.GetTexture("_BaseMap").name : "none")
-                  + ", shoulder " + shoulder.transform.localScale.x.ToString("F1") + " m wide, top at y="
-                  + (shoulder.transform.localPosition.y + shoulder.transform.localScale.y * 0.5f).ToString("F2"));
-        var shoulderCollider = shoulder.GetComponent<Collider>();
-        if (shoulderCollider != null) UnityEngine.Object.DestroyImmediate(shoulderCollider);
 
         if (count > 0)
         {
@@ -469,7 +420,7 @@ public static class AlexandriaScene
             if (lastChunk != null)
                 Debug.Log("[ALEX] track runs from z=0 to z=" + lastChunk.position.z.ToString("F1")
                           + ", last chunk at " + lastChunk.position.ToString("F1")
-                          + ", rail head y=" + RailTop.ToString("F3") + ", ballast shoulder under all of it");
+                          + ", rail head y=" + RailTop.ToString("F3") + ", his own ballast bed under all of it");
         }
         Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + materials.Count
                   + ", first chunk at y=" + RailTop.ToString("F3"));
