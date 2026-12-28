@@ -37,6 +37,7 @@ public class TrainDrive : MonoBehaviour
 
     readonly List<RollingStockView> vehicles = new List<RollingStockView>();
     Vector3 consistStart;
+    float startS;
     bool ready;
 
     public void Start()
@@ -57,6 +58,7 @@ public class TrainDrive : MonoBehaviour
         QualitySettings.shadowDistance = 120f;
         QualitySettings.shadowCascades = 1;
         consistStart = consist.position;
+        startS = consistStart.z;
         vehicles.AddRange(consist.GetComponentsInChildren<RollingStockView>(true));
         ready = true;
         ApplyLever(0.5f);
@@ -153,9 +155,39 @@ public class TrainDrive : MonoBehaviour
             if (vehicles[i] != null) vehicles[i].Advance(delta);
     }
 
+    // The line is not straight: it leaves Misr due north and then bends away towards Sidi Gaber.
+    // Moving the consist along a fixed forward vector took the train off the rails a few hundred
+    // metres out, which is what he saw as the track ending. So the consist is placed on the
+    // alignment itself, at the chainage it has run to, and turned to the heading there.
     void Apply()
     {
-        consist.position = consistStart + Vector3.forward * distance;
+        float s = startS + distance;
+        float railX = 6.25f;
+        const float CorridorFrom = 300f;
+        Vector3 pos;
+        float yaw;
+        if (s <= CorridorFrom)
+        {
+            // The station's own roads are straight along +z, at their own offset.
+            pos = new Vector3(railX, 0f, s);
+            yaw = 0f;
+        }
+        else
+        {
+            // Past the station the corridor continues the same two roads: it is the alignment
+            // shifted so its pair lands on the station's pair, so the left road is the centre
+            // less half the pair spacing.
+            var origin = AlexandriaPath.At(CorridorFrom, 0f, 0f);
+            float offsetX = 8.55f - origin.x;
+            float offsetZ = CorridorFrom - origin.z;
+            var a = AlexandriaPath.At(s, 0f, 0f);
+            float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+            pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * 2.3f;
+            yaw = AlexandriaPath.Heading(s);
+        }
+        consist.position = new Vector3(pos.x, consistStart.y, pos.z);
+        consist.rotation = Quaternion.Euler(0f, yaw, 0f);
     }
 
     // ---- what the controls talk to -------------------------------------------------------

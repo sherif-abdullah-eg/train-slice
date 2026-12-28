@@ -502,7 +502,8 @@ public static class AlexandriaScene
         drive.railTop = RailTopStation;
         // The stub runs from z = 0 to z = 620; the consist starts at 270, so it has the station
         // end behind it and about 330 m of line ahead of it.
-        drive.forwardLimit = TrackStubEnd - ConsistZ - 16f;
+        // All the way to Sidi Gaber, not just out of the station: he drives this.
+        drive.forwardLimit = 4500f - ConsistZ;
         drive.reverseLimit = -6f;
 
         var guard = driver.AddComponent<TrackGuard>();
