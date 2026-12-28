@@ -223,6 +223,34 @@ public static class AlexandriaScene
                   + " materials, file x " + xrange
                   + ", world " + (first ? "no renderer" : bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"))
                   + ", slots [" + string.Join(", ", names.ToArray()) + "]");
+        // Every submesh named with its own bounds. A piece is one renderer with many submeshes, so a
+        // stray slab inside a piece is invisible to a bounds check of the whole piece: this prints
+        // each material group's own extent, which is how a piece of geometry lying out on the grass
+        // gets identified instead of argued about.
+        foreach (var filter in go.GetComponentsInChildren<MeshFilter>(true))
+        {
+            var mesh = filter.sharedMesh;
+            if (mesh == null) continue;
+            var vertices = mesh.vertices;
+            var renderer = filter.GetComponent<Renderer>();
+            var slots = renderer != null ? renderer.sharedMaterials : new Material[0];
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                var tris = mesh.GetTriangles(sub);
+                if (tris.Length == 0) continue;
+                var low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                var high = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                for (int i = 0; i < tris.Length; i++)
+                {
+                    var v = vertices[tris[i]];
+                    low = Vector3.Min(low, v);
+                    high = Vector3.Max(high, v);
+                }
+                Debug.Log("[ALEX]   " + piece + " sub " + sub + " "
+                          + (sub < slots.Length && slots[sub] != null ? slots[sub].name : "?")
+                          + ": " + low.ToString("F1") + " .. " + high.ToString("F1"));
+            }
+        }
         if (!first) CheckAgainstManifest(piece, path, bounds);
         return true;
     }

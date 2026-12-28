@@ -183,12 +183,12 @@ public class MainMenu : MonoBehaviour
         // The player is lit much harder than the editor render: the same scene that reads properly
         // in a still comes out pale yellow and white on the device. Pull the ambient and the sun
         // back so the colours have somewhere to sit.
-        RenderSettings.ambientIntensity = level == 0 ? 0.6f : 0.85f;
+        RenderSettings.ambientIntensity = level == 0 ? 0.78f : 0.9f;
         int lights = 0;
         foreach (var light in FindObjectsOfType<Light>())
         {
             if (light.type != LightType.Directional) continue;
-            light.intensity = level == 0 ? 0.85f : 1.0f;
+            light.intensity = level == 0 ? 1.1f : 1.2f;
             lights++;
         }
         Debug.Log("[MENU] lighting: ambient " + RenderSettings.ambientIntensity + ", directional lights " + lights);
