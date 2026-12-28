@@ -262,6 +262,8 @@ public class TrainHud : MonoBehaviour
                   + " ptr " + pointer.x.ToString("F0") + "," + pointer.y.ToString("F0")
                   + " yaw " + TrainCameras.Yaw.ToString("F0")
                   + " cam " + (cameras != null ? cameras.DebugState : "none"), probe);
+        GUI.Label(new Rect(24f, VirtualHeight - 146f, 1500f, 30f),
+                  cameras != null ? cameras.CameraState : "no cameras", probe);
 
         if (!string.IsNullOrEmpty(Diag.Last))
         {

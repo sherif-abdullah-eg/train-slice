@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // Three views the player can cycle with the camera button: standing beside the train at the
 // platform, looking over the driver's shoulder out of the cab, and following behind the tail.
@@ -101,15 +102,75 @@ public class TrainCameras : MonoBehaviour
 
     void LateUpdate()
     {
+        SafePlace("late");
+    }
+
+    // URP renders through this hook, and it fires after every LateUpdate in the frame, so the
+    // camera is placed at the last possible moment before the picture is drawn. Whatever else
+    // moves the transform, the orbit has the final word.
+    void OnEnable()
+    {
+        RenderPipelineManager.beginCameraRendering += BeforeRender;
+    }
+
+    void OnDisable()
+    {
+        RenderPipelineManager.beginCameraRendering -= BeforeRender;
+    }
+
+    void BeforeRender(ScriptableRenderContext context, Camera rendering)
+    {
+        if (rendering == null || rendering != cam) return;
+        SafePlace("render");
+    }
+
+    int enabledCameras = 1;
+    int rigs = 1;
+
+    // Counted now and then rather than on every probe draw: the line is redrawn twice a frame and
+    // a scene search that often would cost more than the whole camera.
+    void CountCameras()
+    {
+        if (Time.frameCount % 120 != 1) return;
+        int count = 0;
+        foreach (var c in FindObjectsOfType<Camera>()) if (c.enabled) count++;
+        enabledCameras = count;
+        rigs = FindObjectsOfType<TrainCameras>().Length;
+    }
+
+    void SafePlace(string from)
+    {
         try
         {
+            CountCameras();
             Place();
+            placedBy = from;
         }
         catch (System.Exception e)
         {
             if (!reportedMissing) { Diag.Fault("cameras", e); reportedMissing = true; }
         }
     }
+
+    // What the probe line prints: where the camera really stands and which way it looks, taken
+    // from the transform itself rather than from the orbit's own numbers. If the picture ever
+    // stops following a drag again, this says whether the transform moved and something else
+    // rendered, or the transform never moved at all.
+    public string CameraState
+    {
+        get
+        {
+            if (cam == null) return "no cam";
+            var e = cam.transform.eulerAngles;
+            return "cams " + enabledCameras + (cam.enabled ? "" : " (off)") + " rigs " + rigs
+                   + " at " + cam.transform.position.x.ToString("F0") + "," + cam.transform.position.y.ToString("F0")
+                   + "," + cam.transform.position.z.ToString("F0")
+                   + " look " + Mathf.DeltaAngle(0f, e.y).ToString("F0") + "/" + Mathf.DeltaAngle(0f, e.x).ToString("F0")
+                   + " " + placedBy;
+        }
+    }
+
+    string placedBy = "none";
 
     // Public so the build's proof renderer places the camera with this exact code instead of a
     // second copy of the numbers: the still is then the game's own view by construction.

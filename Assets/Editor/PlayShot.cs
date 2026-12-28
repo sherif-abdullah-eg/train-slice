@@ -74,13 +74,29 @@ public static class PlayShot
             Capture("play_coach");
             Debug.Log("[PLAY] captured the coach view");
         }
+        // The orbit is tested in the view he was actually in when he reported it frozen: view 2,
+        // the follow-behind preset, so a preset that keeps re-applying its own transform shows up
+        // here instead of only on his phone.
+        if (ticks == 255)
+        {
+            var cameras = Object.FindObjectOfType<TrainCameras>();
+            if (cameras != null)
+            {
+                cameras.view = 2;
+                Debug.Log("[CAM] before the drag: " + cameras.CameraState + " | " + cameras.DebugState);
+            }
+        }
+        if (ticks == 272)
+        {
+            var cameras = Object.FindObjectOfType<TrainCameras>();
+            if (cameras != null) Debug.Log("[CAM] after the drag: " + cameras.CameraState + " | " + cameras.DebugState);
+        }
         if (ticks >= 260 && ticks <= 268)
         {
             var cameras = Object.FindObjectOfType<TrainCameras>();
             var hud = Object.FindObjectOfType<TrainHud>();
             if (cameras != null && hud != null)
             {
-                if (ticks == 260) cameras.view = 0;
                 // A finger on the middle of the screen, away from every control, dragged
                 // sideways: this goes through the same FeedPointer the touch events use, so the
                 // frame it produces proves the HUD path and not just the camera maths.
