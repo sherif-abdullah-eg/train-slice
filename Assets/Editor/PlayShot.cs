@@ -409,6 +409,28 @@ public static class PlayShot
         if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
         // The lineside he filmed: the track, the wide green field, the barrel roofed workshop and the
         // stadium masts behind it, from above the line looking across.
+        // The lineside frame carries a dashed white run standing in the sky over the left-hand
+        // mast. This lists everything within 400 m of that camera that starts above head height,
+        // so the owner of that run is named instead of guessed.
+        if (ticks == 431)
+        {
+            var near = new Bounds(new Vector3(40f, 20f, 636f), new Vector3(500f, 120f, 500f));
+            int m = 0;
+            foreach (var r in Resources.FindObjectsOfTypeAll<Renderer>())
+            {
+                if (r == null || r.gameObject == null) continue;
+                if (!r.gameObject.scene.IsValid()) continue;
+                if (!r.bounds.Intersects(near)) continue;
+                if (r.bounds.min.y < 5f) continue;
+                m++;
+                var mm = r.sharedMaterials.Length > 0 ? r.sharedMaterials[0] : null;
+                Debug.Log("[PROBE2] " + r.gameObject.name + " | y " + r.bounds.min.y.ToString("F1") + ".." + r.bounds.max.y.ToString("F1")
+                          + " | x " + r.bounds.min.x.ToString("F0") + ".." + r.bounds.max.x.ToString("F0")
+                          + " | z " + r.bounds.min.z.ToString("F0") + ".." + r.bounds.max.z.ToString("F0")
+                          + " | material " + (mm != null ? mm.name : "none"));
+            }
+            Debug.Log("[PROBE2] " + m + " renderers above 5 m within 400 m of the lineside camera");
+        }
         if (ticks == 432)
         {
             var cam = Camera.main;

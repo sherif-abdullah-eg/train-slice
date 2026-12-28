@@ -307,127 +307,16 @@ public static class AlexandriaScene
     }
 
     // His track, repeated along road 5 from the facade out past the throat into the distance.
+    // The track on road 5 is no longer an imported model. He said tonight: if the track is
+    // confusing you, delete it and use one of your own, a model with no problems. So the game
+    // builds every road itself at start (TrackGuard), in one mesh with three parts and three
+    // materials we author: black basalt, near black sleepers, bright rails. Nothing imported is
+    // placed here at all, so nothing imported can disagree with us about a surface.
     static void BuildTrackStub(Transform parent)
     {
-        var track = new GameObject("Road 5, his 1435 mm track");
-        track.transform.SetParent(parent, false);
-
-        if (!File.Exists(TrackChunk))
-        {
-            Debug.LogError("[ALEX] no track asset at " + TrackChunk);
-            return;
-        }
-        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(TrackChunk);
-        if (asset == null)
-        {
-            Debug.LogError("[ALEX] the track asset did not import: " + TrackChunk);
-            return;
-        }
-
-        // One template carries the materials; the rest of the chunks share them. His chunk is two
-        // renderers, one carrying the sleepers and one the rails. Reading only the first renderer
-        // and copying its single material onto the whole chunk painted the rails with the pale
-        // concrete sleeper photo, which is the white band he saw under the locomotive in the
-        // head-on frame. So the materials are taken per renderer and each chunk gets its own back
-        // by index.
-        var template = (GameObject)UnityEngine.Object.Instantiate(asset);
-        UserLoco.ApplyMaterials(template, "Assets/Models/track", "track_materials.json", "track");
-        var templateRenderers = template.GetComponentsInChildren<Renderer>(true);
-        var perRenderer = new Material[templateRenderers.Length][];
-        var materials = new List<Material>();
-        bool untextured = templateRenderers.Length == 0;
-        for (int r = 0; r < templateRenderers.Length; r++)
-        {
-            perRenderer[r] = templateRenderers[r].sharedMaterials;
-            foreach (var m in perRenderer[r])
-            {
-                if (m == null) continue;
-                if (m.GetTexture("_BaseMap") != null || m.GetTexture("_MainTex") != null) untextured = false;
-                if (!materials.Contains(m)) materials.Add(m);
-            }
-        }
-        UnityEngine.Object.DestroyImmediate(template);
-
-        // A chunk with no material renders as nothing at all on the device, which is how the
-        // track disappeared from his phone while the editor frame still showed it. If the
-        // manifest gave us no usable materials, fall back to plain steel and concrete so the
-        // rails are always there.
-        var steel = MaterialLibrary.Get("RailSteel");
-        if (steel == null)
-        {
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader != null)
-            {
-                steel = new Material(shader) { name = "track fallback steel" };
-                steel.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.44f));
-            }
-        }
-        if (untextured || materials.Count == 0)
-        {
-            if (steel != null)
-            {
-                materials = new List<Material> { steel };
-                perRenderer = new Material[1][] { new[] { steel } };
-            }
-            Debug.LogWarning("[ALEX] track came out untextured; using dark steel so the rails are visible instead of white");
-        }
-
-        // A null slot draws nothing, so a chunk whose manifest lookup failed would be invisible
-        // on the device. Fill any empty slot with steel before the chunks are placed.
-        for (int r = 0; r < perRenderer.Length; r++)
-        {
-            if (perRenderer[r] == null) perRenderer[r] = new Material[0];
-            for (int s = 0; s < perRenderer[r].Length; s++)
-                if (perRenderer[r][s] == null && steel != null) perRenderer[r][s] = steel;
-        }
-
-        // His track, exactly as he sent it. He said so by hand tonight: use his model as it is.
-        // The pale sleepers and the white bed were mine, not his: this pass used to force the
-        // rail material to pure white and the sleeper material to a grey of my choosing, and his
-        // "rails" group carries the ballast bed as well as the rails, so the bed went white. The
-        // textures are left as the asset ships them and nothing is tinted.
-        foreach (var m in materials)
-        {
-            if (m == null) continue;
-            var map = m.GetTexture("_BaseMap");
-            Debug.Log("[ALEX] his track material " + m.name + ", texture " + (map != null ? map.name : "none")
-                      + ", colour " + m.GetColor("_BaseColor").ToString("F3"));
-        }
-
-        int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
-        for (int i = 0; i < count; i++)
-        {
-            var chunk = (GameObject)UnityEngine.Object.Instantiate(asset);
-            chunk.name = "track " + i;
-            chunk.transform.SetParent(track.transform, false);
-            chunk.transform.localPosition = new Vector3(RoadX, RailTop, i * TrackChunkLength + TrackChunkLength * 0.5f);
-            chunk.transform.localRotation = Quaternion.identity;
-            var chunkRenderers = chunk.GetComponentsInChildren<Renderer>(true);
-            for (int r = 0; r < chunkRenderers.Length; r++)
-            {
-                var set = r < perRenderer.Length ? perRenderer[r] : materials.ToArray();
-                if (set.Length > 0) chunkRenderers[r].sharedMaterials = set;
-                // 155 chunks casting shadows is the most expensive thing in the scene and he
-                // has released us on graphics: the track stops casting and the platform keeps it.
-                chunkRenderers[r].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-        }
-
-
-        if (count > 0)
-        {
-            var lastChunk = track.transform.Find("track " + (count - 1));
-            if (lastChunk != null)
-                Debug.Log("[ALEX] track runs from z=0 to z=" + lastChunk.position.z.ToString("F1")
-                          + ", last chunk at " + lastChunk.position.ToString("F1")
-                          + ", rail head y=" + RailTop.ToString("F3") + ", his own ballast bed under all of it");
-        }
-        Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + materials.Count
-                  + ", first chunk at y=" + RailTop.ToString("F3"));
-        Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": his AB Track 1435 mm 3 chunk, "
-                  + count + " of them at " + TrackChunkLength.ToString("F0") + " m, from z=0 to z="
-                  + (count * TrackChunkLength).ToString("F0") + ", rail head " + RailTop.ToString("F3")
-                  + " m above the paving, so the platform is " + (PlatformTop - RailTop).ToString("F2") + " m above the rail head");
+        Debug.Log("[ALEX] road 5 carries the game's own track: " + RoadX.ToString("F2")
+                  + " m from the centreline, rail head at y=" + RailTop.ToString("F3")
+                  + ", laid by TrackGuard at start. No imported track is placed.");
     }
 
     // His coach model carries two bogie frames but only one axle under each: four wheels on the

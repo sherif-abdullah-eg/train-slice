@@ -197,15 +197,55 @@ public static class LinesideStructures
     }
 
     // Four floodlight masts at the stadium the map has 120 m off the line.
+    //
+    // They were a 42 m post with a slab on top, which read as a lamp post with a grey box, not as
+    // the floodlight array he filmed. These are open framed: four legs that taper from a wide base
+    // to a narrow head, tied every seven metres, with a bank of lamps in a grid on the head.
     static void Pylons(Transform parent)
     {
         var centre = new Vector3(-148.7f, 0f, 692.4f);
+        var lamp = Plain(new Color(0.96f, 0.97f, 0.93f), 0.60f);
+        lamp.name = "floodlight lamp";
+        lamp.EnableKeyword("_EMISSION");
+        lamp.SetColor("_EmissionColor", new Color(0.55f, 0.56f, 0.52f));
         for (int i = 0; i < 4; i++)
         {
             float a = i * Mathf.PI * 0.5f + 0.4f;
             var at = centre + new Vector3(Mathf.Cos(a) * 62f, 0f, Mathf.Sin(a) * 62f);
-            Box(parent, at + Vector3.up * 21f, new Vector3(1.4f, 42f, 1.4f), Quaternion.identity, pylonSteel);
-            Box(parent, at + Vector3.up * 43f, new Vector3(9f, 4f, 1.2f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f), pylonSteel);
+            var face = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+
+            // Four legs, wide at the base and close at the head.
+            for (int leg = 0; leg < 4; leg++)
+            {
+                float sx = (leg == 0 || leg == 3) ? -1f : 1f;
+                float sz = (leg < 2) ? -1f : 1f;
+                var from = at + new Vector3(sx * 2.4f, 0f, sz * 2.4f);
+                var to = at + new Vector3(sx * 0.8f, 38f, sz * 0.8f);
+                var dir = to - from;
+                Box(parent, (from + to) * 0.5f, new Vector3(0.32f, dir.magnitude, 0.32f),
+                    Quaternion.FromToRotation(Vector3.up, dir.normalized), pylonSteel);
+            }
+            // Ties across the legs, so it reads as an open frame rather than four poles.
+            for (float h = 6f; h < 38f; h += 8f)
+            {
+                float spread = Mathf.Lerp(2.4f, 0.8f, h / 38f);
+                Box(parent, at + Vector3.up * h + new Vector3(0f, 0f, -spread), new Vector3(spread * 2f, 0.22f, 0.22f), face, pylonSteel);
+                Box(parent, at + Vector3.up * h + new Vector3(0f, 0f, spread), new Vector3(spread * 2f, 0.22f, 0.22f), face, pylonSteel);
+                Box(parent, at + Vector3.up * h + new Vector3(-spread, 0f, 0f), new Vector3(0.22f, 0.22f, spread * 2f), face, pylonSteel);
+                Box(parent, at + Vector3.up * h + new Vector3(spread, 0f, 0f), new Vector3(0.22f, 0.22f, spread * 2f), face, pylonSteel);
+            }
+            // The head: a frame carrying a bank of lamps, angled at the pitch.
+            var head = at + Vector3.up * 41f;
+            Box(parent, head + new Vector3(0f, 3.4f, 0f), new Vector3(11f, 0.4f, 0.6f), face, pylonSteel);
+            Box(parent, head - new Vector3(0f, 3.4f, 0f), new Vector3(11f, 0.4f, 0.6f), face, pylonSteel);
+            for (int cx = 0; cx < 6; cx++)
+            {
+                var col = head + face * new Vector3(-4.5f + cx * 1.8f, 0f, 0f);
+                Box(parent, col + new Vector3(0f, 3.4f, 0f), new Vector3(0.3f, 6.8f, 0.4f), face, pylonSteel);
+                for (int cy = 0; cy < 3; cy++)
+                    Box(parent, col + face * new Vector3(0f, -2.2f + cy * 2.2f, -0.3f),
+                        new Vector3(1.5f, 1.3f, 0.35f), face, lamp);
+            }
         }
     }
 
