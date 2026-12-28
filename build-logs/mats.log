@@ -1,0 +1,1096 @@
+Unity Editor version:    6000.7.0f1 (ea2b73bb28cf)
+Branch:                  6000.7/respin/6000.7.0f1-b7846be941b4
+Build type:              Release
+IsHeadless:              NO
+Batch mode:              YES
+System name:             Linux
+Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
+Kernel version:          7.0.0-1024-azure
+Architecture:            x86_64
+Available memory:        15983 MB
+Date:                    2026-12-28T04:00:06Z
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 4526)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 4528)
+VBCSCompiler prewarm took 18.31 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-root doesn't exist
+Initialize udev device monitor.
+[Licensing::Module] Successfully launched the LicensingClient (PId: 4538)
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-quit
+-nographics
+-projectPath
+/tmp/TrainSlice
+-executeMethod
+MaterialLibrary.BuildAll
+-logFile
+/work/build-logs/mats.log
+Successfully changed project path to: /tmp/TrainSlice
+/tmp/TrainSlice
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-entities-archetype-allocator-budget=16777216"
+    "memorysetup-entities-query-allocator-budget=16777216"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [139650506914240]  Target information:
+
+Player connection [139650506914240]  * "[IP] 172.17.0.2 [Port] 55504 [Flags] 2 [Guid] 2411148465 [EditorId] 2411148465 [Version] 1048832 [Id] LinuxEditor(16,172.17.0.2) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+
+Player connection [139650506914240] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [139650506914240] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root" at "2026-12-28T04:00:06.501966Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              3a823da83d824e69bf32ceddcbc96f5e
+  Correlation Id:          2f37af2876f98b09193308f8f8351a86
+  External correlation Id: 9024101560403973735
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.11s, validation: 0.02s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root-notifications" at "2026-12-28T04:00:06.523592Z"
+[Licensing::Module] Connected to LicensingClient (PId: 4538, launch time: 0.00, total connection time: 0.13s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: F4-D6AF-UFA8-DZC6-FQR3-XXXX
+  Product: Unity Personal
+  Type: ULF
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.15s
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: c7c0d5258d090ca0a4d246da9e3b20ec
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052624
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+[Package Manager] Connected to IPC stream "Upm-4519" after 0.5 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - /opt/unity/Editor/Data/Tools/Unity.DataStore 
+Unity Data Store artifact dir = Library/DataStore, working dir = /tmp/TrainSliceUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /opt/unity/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /tmp/TrainSlice/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = '/opt/unity/Editor/Data/Managed'
+Mono path[1] = '/opt/unity/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = '/opt/unity/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
+Mono config path = '/opt/unity/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56519
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
+Registered in 0.004126 seconds.
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-TrainSlice
+Package Manager log level set to [2]
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+[Licensing::Client] Successfully resolved entitlement details
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.933 seconds
+Domain Reload Profiling: 2899ms
+	BeginReloadAssembly (123ms)
+	RebuildCommonClasses (6ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (112ms)
+	LoadAllAssembliesAndSetupDomain (709ms)
+		LoadAssemblies (121ms)
+		TypeCache.Refresh (454ms)
+			TypeCache.ScanAssembly (434ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1935ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (14ms)
+			BeforeProcessingInitializeOnLoad (394ms)
+			ProcessInitializeOnLoadAttributes (87ms)
+			ProcessInitializeOnLoadMethodAttributes (878ms)
+	Serialization: 84ms
+		Read: 84ms, 14424494 bytes
+		Write: 0ms, 0 bytes
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 56 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ide.rider@3.0.38 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ide.rider@1f60b3138684)
+    com.unity.ide.visualstudio@2.0.29 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ide.visualstudio@42af3a235209)
+    com.unity.searcher@4.9.5 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.searcher@a463122f2c00)
+    com.unity.nuget.mono-cecil@1.11.6 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.nuget.mono-cecil@ecb9724e46ff)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.universal@6c8d2aa8a6b9)
+    com.unity.modules.accessibility@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.jsonserialize)
+    com.unity.modules.localizationruntime@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.localizationruntime)
+    com.unity.modules.particlesystem@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.screencapture)
+    com.unity.modules.smartstrings@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.smartstrings)
+    com.unity.modules.spritemask@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.spritemask)
+    com.unity.modules.terrain@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.hierarchycore)
+    com.unity.render-pipelines.core@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.core@4a18a24fbb56)
+    com.unity.shadergraph@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.shadergraph@5a9ad9879e83)
+    com.unity.render-pipelines.universal-config@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.universal-config@b8074c4d6c48)
+    com.unity.ext.nunit@2.1.1 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ext.nunit@34629c509049)
+    com.unity.graph-authoring@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.graph-authoring@f8926ccf2c8f)
+    com.unity.burst@2.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.burst@c3ed5b778d56)
+    com.unity.collections@6.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.collections@ee2dd6563e4e)
+    com.unity.profiling.core@1.0.3 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.profiling.core@d5d9b57c3f5b)
+    com.unity.test-framework@1.9.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.test-framework@b7c73d0e2d13)
+    com.unity.test-framework.performance@6.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.test-framework.performance@8442aba91180)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+Starting: /opt/unity/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2400b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /tmp/TrainSlice
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s317ms
+[434/543    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.26 seconds), 1 items updated, 543 evaluated
+Total cache size 16099508
+Total cache size after purge 16099508, took 00:00:00.0220151
+AssetDatabase: script compilation time: 1.205226s
+Begin MonoManager ReloadAssembly
+Out-of-process importers: 'AudioImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ComputeShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'FBXImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'Mesh3DSImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'NativeFormatImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'PrefabImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'RayTracingShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextScriptImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextureImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TrueTypeFontImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VideoClipImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VisualEffectImporter' will import out-of-process when Parallel Import is enabled
+ADB: OOP importers: queue -1003 composition: TextureImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1001 composition: ComputeShaderImporter, RayTracingShaderImporter, ShaderImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1000 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 2 composition: TrueTypeFontImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 100 composition: FBXImporter, Mesh3DSImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 150 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 198 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 199 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 200 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1050 composition: TextScriptImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1100 composition: AudioImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1500 composition: PrefabImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1700 composition: VideoClipImporter (only the named importers above run OOP; the rest stay in-process)
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Importing 'GUID: 9026193bf9adf5ea2a268513b9c92b06 - Path: Assets/Textures/Gravel043' with importer (DefaultImporter)
+Imported 'GUID: 9026193bf9adf5ea2a268513b9c92b06' -> (Import Result ID: '7518007d83b332fd56fc051a30d1dca5') in 0.019 seconds [static dependencies only]. Details - ImportResultOutputID=f84851bf9341cf10c37b9de85fa5e832 DependenciesID=06c9c827c5b4d78c74c86f151de1db03 StaticDependenciesID=d09b0ee5790ba76456cc3ceaea6655ea 
+Importing 'GUID: 115fe50bfe1b54d8c8b3e99c8af5a4e9 - Path: Assets/Textures/PaintedMetal004' with importer (DefaultImporter)
+Imported 'GUID: 115fe50bfe1b54d8c8b3e99c8af5a4e9' -> (Import Result ID: '5e97511cec76523e5ed3a4839dda9cef') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=0b8b8089d6ddbd07d2e65cc46621eb31 DependenciesID=4ea0b332752a37ab8c97734e4d50ec4f StaticDependenciesID=74adffdba9dd472bff068195eee12425 
+Importing 'GUID: 224120101a889a6ec88ad938a620eb60 - Path: Assets/Textures/Rust004' with importer (DefaultImporter)
+Imported 'GUID: 224120101a889a6ec88ad938a620eb60' -> (Import Result ID: '5a1e08ae4bbe51df0f8f4a13301ba489') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=40bdfa8dd49dcb9b8010583af909458f DependenciesID=747d26f1cd2d664a960d6babba03ed0e StaticDependenciesID=6686a36a2029df5d75b17f44c778550a 
+Importing 'GUID: 6490fd6b9ce0022d183a5cc47d3692e7 - Path: Assets/Textures/Plaster001' with importer (DefaultImporter)
+Imported 'GUID: 6490fd6b9ce0022d183a5cc47d3692e7' -> (Import Result ID: 'ddfa1445f607d45cc57b08ed6bbabb13') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=89c0c185d82f52bb154bc22174894522 DependenciesID=54c65f35fcadff0ad0d416ad0ec0dc9c StaticDependenciesID=e303f30afd89720edb3c1156c5cee897 
+Importing 'GUID: 67512bdc1e3b126c1943d20e0edae7fb - Path: Assets/Textures/Planks009' with importer (DefaultImporter)
+Imported 'GUID: 67512bdc1e3b126c1943d20e0edae7fb' -> (Import Result ID: 'bb1cc0ddf45fff9c04521254065d3190') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=f9c394695e9f6d7bf36769b5c23afa9f DependenciesID=aadd8674bf5acdd2562a8ce07db3ba69 StaticDependenciesID=2a6405e79de93faab301237f8de180b1 
+Importing 'GUID: f9f6ce424727b978984cc019c75c8c05 - Path: Assets/Textures/Gravel023' with importer (DefaultImporter)
+Imported 'GUID: f9f6ce424727b978984cc019c75c8c05' -> (Import Result ID: 'a64a454abb56eb79541d6932dd87d118') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=8d021cfe87cfa0e28b31622d827b54d7 DependenciesID=e63155a5e40e2662707dc5c470261cd7 StaticDependenciesID=61160e073583def0a994d994cc81532e 
+Importing 'GUID: 4afa2582efc55729499bfc900e0f7d9e - Path: Assets/Textures/Sky' with importer (DefaultImporter)
+Imported 'GUID: 4afa2582efc55729499bfc900e0f7d9e' -> (Import Result ID: '41ab3b347049f9c26f94f5d9af69991e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=57dc72acfa34e547602b791fc2255658 DependenciesID=7efe8ce9d1fc3e7a46d3cf1c0dc8a4b3 StaticDependenciesID=0610d7185e9f72f04245e6f00e853949 
+Importing 'GUID: 9ac1dc6540e259d7799f85d257089b8e - Path: Assets/Textures/Ground037' with importer (DefaultImporter)
+Imported 'GUID: 9ac1dc6540e259d7799f85d257089b8e' -> (Import Result ID: '10702b67b8a4c0b187da6fbe580ff09e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a55501d07a130379414b08b8fd0b025c DependenciesID=f80e7bc4d5e47f2f2560e94285e6a106 StaticDependenciesID=6b15c21aedefb24acf3fe013cd4bdd7c 
+Importing 'GUID: cb4bb60eb381330199e1d86b528869b2 - Path: Assets/Textures/Metal027' with importer (DefaultImporter)
+Imported 'GUID: cb4bb60eb381330199e1d86b528869b2' -> (Import Result ID: 'cd18c55e3c35562d129c8594fe5da8db') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0ed0063d8a75ee0f23b1fb3c215b1ec8 DependenciesID=b7e37905781600c096cc04ae2b1c35fe StaticDependenciesID=3df77fcde927e2b2dd7b8e38cd62772f 
+Importing 'GUID: de40669cf63cd351ba7fc30a9a763b24 - Path: Assets/Textures/Concrete034' with importer (DefaultImporter)
+Imported 'GUID: de40669cf63cd351ba7fc30a9a763b24' -> (Import Result ID: '3ac9b7e933738b48d5cad1889e4baa49') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a66135d34c8c6a770d1902b4c85a85a5 DependenciesID=590129e3e72fd4c7bc4b180a09c99b55 StaticDependenciesID=0db4dd5a89901dbf6b67776f29cedf6d 
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.526 seconds
+Domain Reload Profiling: 2910ms
+	BeginReloadAssembly (329ms)
+		DisableScriptedObjects (16ms)
+		CreateAndSetChildDomain (82ms)
+	RebuildCommonClasses (16ms)
+	RebuildNativeTypeToScriptingClass (19ms)
+	initialDomainReloadingComplete (150ms)
+	LoadAllAssembliesAndSetupDomain (866ms)
+		LoadAssemblies (315ms)
+		TypeCache.Refresh (150ms)
+			TypeCache.ScanAssembly (136ms)
+		AnalyzeDomain (52ms)
+			BuildScriptInfoCaches (47ms)
+			ResolveRequiredComponents (4ms)
+	FinalizeReload (1528ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (4ms)
+			InitializePlatformSupportModulesInManaged (12ms)
+			BeforeProcessingInitializeOnLoad (212ms)
+			ProcessInitializeOnLoadAttributes (213ms)
+			ProcessInitializeOnLoadMethodAttributes (257ms)
+			AfterProcessingInitializeOnLoad (13ms)
+		AwakeInstancesAfterBackupRestoration (25ms)
+	Serialization: 325ms
+		Read: 271ms, 10354811 bytes
+		Write: 54ms, 218435 bytes
+Starting new worker id: 0 with log in /tmp/TrainSlice/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: d07cbf9d41fd19971bfcde14bbf669d8 - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: d07cbf9d41fd19971bfcde14bbf669d8' -> (Import Result ID: 'f377be1338d0f5810830aaa02ef26fb7') in 0.154 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=288f8f77feb21339cfb84bcf37c35397 DependenciesID=e5f5b0206343f5a09a9df6bc7e54bb7a StaticDependenciesID=69529f31ff3d25fc0124467c1758494c 
+Importing 'GUID: e0584d34c071d00549efa694266eec8e - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: e0584d34c071d00549efa694266eec8e' -> (Import Result ID: 'bfc253d64ed596b1aa3e0e359614e849') in 0.081 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2f1585a754259f60db2383ef0579edcf DependenciesID=dc3845245ea7f22fff20b8a7dc6b723a StaticDependenciesID=a2f45c27200ea8418e38a3b8069042a0 
+Importing 'GUID: 03cbb08df33baee74a560b3d1d0d2a3d - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: 03cbb08df33baee74a560b3d1d0d2a3d' -> (Import Result ID: '5f532ba599decf079664e18cfda4911c') in 0.049 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6cce3d88516124c861df4a61bea084b4 DependenciesID=7e8cf93259984c3d7d5ca0d408b455d1 StaticDependenciesID=ba4e9af4a2faf5d42ba437f516ecf190 
+Importing 'GUID: 53afabf399dfcd9c5b0ea39606434eda - Path: Assets/Textures/Concrete034/Concrete034_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 53afabf399dfcd9c5b0ea39606434eda' -> (Import Result ID: 'afd7b195d5a0e73c50e1ea6c2754048a') in 0.044 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=976ed481364fb23ea41e0a488590df2f DependenciesID=eb0b5f8c8faae7370d0b54adf45f5c3e StaticDependenciesID=491b394ff74278c102f351e50c13992e 
+Importing 'GUID: b3d97fec18c72ce2f8c7f7fb926b232c - Path: Assets/Textures/Metal027/Metal027_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: b3d97fec18c72ce2f8c7f7fb926b232c' -> (Import Result ID: '87b8fb249e64ad7e7dc4c81eb2990691') in 0.062 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b6f344849b4d3dfea0910c993d11dab0 DependenciesID=236c6aa47410e6e6928031f52b544dbb StaticDependenciesID=cd9c513fbdcd378c58dc94e58290507b 
+Importing 'GUID: 543b3ff9b33b40f92b640191d38593a2 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: 543b3ff9b33b40f92b640191d38593a2' -> (Import Result ID: '59ecb7312ae6ba2ce58211814b748e2f') in 0.070 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=18968daa541595542e21992c076e2f7d DependenciesID=79ae0fd711322e3a5ff1113451c1c45e StaticDependenciesID=1ef6e18ace66d962d574ec00bb10f81b 
+Importing 'GUID: c45517d42988ce498bcdff85b2e57772 - Path: Assets/Textures/Ground037/Ground037_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: c45517d42988ce498bcdff85b2e57772' -> (Import Result ID: 'fc0885eacdcbd4d9b3c131d208a14333') in 0.069 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=10ee71fde236cc94518934ac3d4c56a7 DependenciesID=aaee308247635b0ca28f3472191ff1cd StaticDependenciesID=227882fb1ab5917d004edd50ac205fbc 
+Importing 'GUID: d4fe27563bfec979ea8ecb941b798a74 - Path: Assets/Textures/Ground037/Ground037_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: d4fe27563bfec979ea8ecb941b798a74' -> (Import Result ID: 'cb265d0069421158967e374a936157d0') in 0.090 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1d0578efbcf9b25501682a3fab17b29f DependenciesID=f08a1780ca34dc20fbda2955dc73d4f8 StaticDependenciesID=d40393b48439afa835596a0fa31f38b6 
+Importing 'GUID: 6557665b9c97a1a4db26c2c0c768a401 - Path: Assets/Textures/Planks009/Planks009_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 6557665b9c97a1a4db26c2c0c768a401' -> (Import Result ID: 'd5617ab8e9be62c205dea6746612bca2') in 0.073 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8a65545b47cb60bf5d0d396fe7d62b9f DependenciesID=4baabc584a37d4e09b09a37b9b1214ea StaticDependenciesID=59ae94f70297b139c416d42ad1939101 
+Importing 'GUID: c57ecd15464c4d6ad9c96723a2753a92 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: c57ecd15464c4d6ad9c96723a2753a92' -> (Import Result ID: 'a60f1692c973df94820e331a62432a1a') in 0.079 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=595ff0ea4b2768eabb3ddb8dae4c54b9 DependenciesID=6f0e06fd2ee7677fe0ab4e99de5c5ceb StaticDependenciesID=5a3ea6af68b4bc13e5dd739018f5e8fc 
+Importing 'GUID: 36772f755de790cb992b4a1baf3d1559 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_Metalness.jpg' with importer (TextureImporter)
+Imported 'GUID: 36772f755de790cb992b4a1baf3d1559' -> (Import Result ID: '3d1f0a6ac6a176b62551f4870aa3e6f5') in 0.039 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e3f255cda4544823d0e391ca3cae3e75 DependenciesID=8220ec3b4c164146a9bb95e5aacc1f36 StaticDependenciesID=1ffdd138caa41725d2659e053ad04402 
+Importing 'GUID: a6e59561995bf70e38d20fe119bc7ef6 - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: a6e59561995bf70e38d20fe119bc7ef6' -> (Import Result ID: 'd7a1255c03a211744ea818f1c535ccff') in 0.058 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=36820391ce4d6e001bddd73de90d578c DependenciesID=c7bb25caed05cfd0d0c1cdf3ee99538e StaticDependenciesID=35fc2463d1ea603121fabd362e8f1160 
+Importing 'GUID: d60c2f03cf6d672e89abcc38da64ec6b - Path: Assets/Textures/Plaster001/Plaster001_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: d60c2f03cf6d672e89abcc38da64ec6b' -> (Import Result ID: '3a8365f8c5863d5d6da14d87aaff2bb0') in 0.074 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5f86f7d0eab73c1ad70347841cf186e0 DependenciesID=44211b6625c148cae3de4c5b4898da3c StaticDependenciesID=02cfbb2bec950b9ecbe355ce69a425e2 
+Importing 'GUID: d68cf1718201b4b448db49cbf8c616aa - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: d68cf1718201b4b448db49cbf8c616aa' -> (Import Result ID: 'ecc2da3d0b2c056d647b278774a931c3') in 0.058 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5e62c49ff768a07357b4305f57f5e7fe DependenciesID=1666add61a901652d824767f9eb35a46 StaticDependenciesID=ecde6c2616d1c502240c93c5cbebb316 
+Importing 'GUID: 27f1f767274320b66b5e3d78ce801fff - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 27f1f767274320b66b5e3d78ce801fff' -> (Import Result ID: '13b5f0e9b3f9a2a217a50719f4aca2ba') in 0.085 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ed9f601a626343633ad7f0621251e21c DependenciesID=87e106e3d5327c438c5a797a35796e93 StaticDependenciesID=2fedddfca349cc51779b093eac1e49f6 
+Importing 'GUID: 87a4491e5228056029bc4b2144bc8bad - Path: Assets/Textures/Metal027/Metal027_1K-JPG_Metalness.jpg' with importer (TextureImporter)
+Imported 'GUID: 87a4491e5228056029bc4b2144bc8bad' -> (Import Result ID: '63d89e6afcd436bdb37d655f638294a7') in 0.045 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=94d40d57ce1d7cbaf84967dc63b3e3e3 DependenciesID=ce6ad8121c44a0a218c16de5bd33187f StaticDependenciesID=cf699dc6135c5f22d95a4b95b052dd87 
+Importing 'GUID: 97075d98d5bbd9b48ae648e8ebd4f7af - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 97075d98d5bbd9b48ae648e8ebd4f7af' -> (Import Result ID: '2646fbb2f4baa113302a6d15ccdeb5b2') in 0.114 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6d2bd51cafc185983a4804b32539b1a0 DependenciesID=23e8f7b6ef3bffd26a62943a32ca4277 StaticDependenciesID=ff5fad7d30f7ab3e84f2c011866de27d 
+Importing 'GUID: 9747e28daa9cec9859ac6207b57404e1 - Path: Assets/Textures/Planks009/Planks009_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: 9747e28daa9cec9859ac6207b57404e1' -> (Import Result ID: '903655b4a634676c61d2d3b8e1ab95d8') in 0.090 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=193d1425c32a8cae924ab478b3f08968 DependenciesID=d2b9ac0fc58bd5a4fa375f43461a4cc6 StaticDependenciesID=035f529578866f19eaa3379f9a01b75e 
+Importing 'GUID: e724b0bbbc8c6d0459ae417013b434ed - Path: Assets/Textures/Concrete034/Concrete034_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: e724b0bbbc8c6d0459ae417013b434ed' -> (Import Result ID: 'e0f14fca96a3fcc92b6b4deb0e4f35e1') in 0.035 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4a1ccd7746d38750d61f0f3377f97c69 DependenciesID=a1747bca9e610d5759c9c099a52086aa StaticDependenciesID=d4970f65aa88a9fcc3d864406f328f66 
+Importing 'GUID: f7c03ceb3784f0d9595cb7bb9445407a - Path: Assets/Textures/Plaster001/Plaster001_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: f7c03ceb3784f0d9595cb7bb9445407a' -> (Import Result ID: '4b91978766db92a03b531d82de3f170f') in 0.053 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2f2a6950cee212e04bb56f969a0b376d DependenciesID=a09647683cd19001408dbadbc18f5ce4 StaticDependenciesID=8407e101f8ba47768534863605a883b0 
+Importing 'GUID: 082f5df0101385730a5fad92fcbf8b6b - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 082f5df0101385730a5fad92fcbf8b6b' -> (Import Result ID: 'c950f64b2b6bcd6e53d88c20aa1dcc79') in 0.079 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=caa1cd02f68b9190e6f9205b0131ff16 DependenciesID=765afdfd7403db9024b4506d2ff9c47e StaticDependenciesID=cf60c4fa0c3ae6b14df157943261dbe9 
+Importing 'GUID: e801255b0e093c5cea9e49b62bee2886 - Path: Assets/Textures/Ground037/Ground037_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: e801255b0e093c5cea9e49b62bee2886' -> (Import Result ID: 'd78ade4bfd193e95ab5c79417144e418') in 0.080 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=72d257a68e8738c044b94ffda6b94dd4 DependenciesID=577fb62409f86d35d05e6194f611055a StaticDependenciesID=3c406892a7fe272daea1611c8a196407 
+Importing 'GUID: b95ac071b5bca4db6bbcbf3d13e20a52 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: b95ac071b5bca4db6bbcbf3d13e20a52' -> (Import Result ID: '334c9526ddc7f9479b08fd705668ec43') in 0.099 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=29558671ed742594cb8b794b1b0bae68 DependenciesID=add4dc628cbf12c84260c375633d41fa StaticDependenciesID=4e66244e6c5a588f1fb810997c2b4274 
+Importing 'GUID: f91efa6d0401e920583c6e8e44c487cc - Path: Assets/Textures/Ground037/Ground037_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: f91efa6d0401e920583c6e8e44c487cc' -> (Import Result ID: '5a7ea43021c213420d922a0b588e71c8') in 0.060 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a74471a0c4938f78447ee1ff605e9706 DependenciesID=e62cc148e9c328128ea85c276a192f38 StaticDependenciesID=9b80a911a0eb683d9f2dfad724494194 
+Importing 'GUID: ba2125a8a851ccd7589c772570f92ac6 - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_Metalness.jpg' with importer (TextureImporter)
+Imported 'GUID: ba2125a8a851ccd7589c772570f92ac6' -> (Import Result ID: '5446d8c3aa0d64497e0f28f3c23593ef') in 0.047 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=78147585447f8bc7759c0f67a9b05aaf DependenciesID=40a9e65c3cc32cb479256ed7adeaacf0 StaticDependenciesID=93b5705f679e279d631dd8d65c79a559 
+Importing 'GUID: eab3b08521990d80891a96afa8cabce0 - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: eab3b08521990d80891a96afa8cabce0' -> (Import Result ID: '2cdf3723c402f6575235d161228d1a54') in 0.064 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3f4ad691a07296f8e404504c488ddc35 DependenciesID=ab8fd92520356c81e1392e26e31a085c StaticDependenciesID=0b776f343fa1302eca2945b0401f2d13 
+Importing 'GUID: 1b90990186cfc044b8490f2a6955fc66 - Path: Assets/Textures/Plaster001/Plaster001_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 1b90990186cfc044b8490f2a6955fc66' -> (Import Result ID: 'eca6197bcae3685a23120de946724871') in 0.085 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bf9aeb35a809815c5b503a4b58a569a6 DependenciesID=f3f0eda61d5ba57ab7e5b1a4a9f14c4f StaticDependenciesID=8dbdef51ab4cc182e910c9c9073a5e60 
+Importing 'GUID: 6b03c1f0e40288386803e543bb562a76 - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: 6b03c1f0e40288386803e543bb562a76' -> (Import Result ID: 'ea976409652c4646f1d0651171df5d01') in 0.129 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c909d934e9aa259d94e4a5fc11f51333 DependenciesID=4a63183ad5d5846927071ddfa90695ea StaticDependenciesID=b01bd85204056e8afacccf5d2d645d9f 
+Importing 'GUID: bb817654bb5197b69af68f5d2c603395 - Path: Assets/Textures/Concrete034/Concrete034_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: bb817654bb5197b69af68f5d2c603395' -> (Import Result ID: '0665c02b1130e90868021748bbc85e10') in 0.038 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b034613da2acaec3715a0c4f369cdc29 DependenciesID=59b89498db32eb304a901bdf5a7ae9e4 StaticDependenciesID=9cdaef96a2e75dbb59b7bea9ac4c2bbc 
+Importing 'GUID: fb715e698973f9e14899a30c6c6f27f5 - Path: Assets/Textures/Metal027/Metal027_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: fb715e698973f9e14899a30c6c6f27f5' -> (Import Result ID: '6a3d8069ef1c045d011895cbc33ee37f') in 0.076 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0e0bd0b601a5a02206249f98cb2ba335 DependenciesID=8a03c8345f551d106acffe4194c7e365 StaticDependenciesID=1e21d78f056a2ff5a42012bb1aa25ae6 
+Importing 'GUID: cd60a32e1cf1f49258b2b40a103801ae - Path: Assets/Textures/Planks009/Planks009_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: cd60a32e1cf1f49258b2b40a103801ae' -> (Import Result ID: '281011b1cc68ef43323b8ba8c372f383') in 0.071 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bec6c645814365a7f8b3996ce3b20552 DependenciesID=6e2b89ef892077a7fa90299341b15643 StaticDependenciesID=57e1b791216aaad7bfb1ffe5396f7fdc 
+Importing 'GUID: 1ed9c3999456ffb1fb1d7afa42dc953b - Path: Assets/Textures/Metal027/Metal027_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 1ed9c3999456ffb1fb1d7afa42dc953b' -> (Import Result ID: '298dd6c7246ed693e3f63d62d754d362') in 0.145 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=71651d099fc5c4879357ebb3b716f731 DependenciesID=f19dff564a5d086dbcbdad531bf8138b StaticDependenciesID=295d513aab38fd613dca3d5199d55c8d 
+Importing 'GUID: 6ed80069eda7d4f008ccf10699fd2242 - Path: Assets/Textures/Planks009/Planks009_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: 6ed80069eda7d4f008ccf10699fd2242' -> (Import Result ID: 'ba8a3ec9024171fa8e5809bf790abbd5') in 0.101 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=082fe5e38abb9fb6d3ba9e4c2e78c1a4 DependenciesID=c1580451fdc4cbb09e3174bfbf783b3b StaticDependenciesID=077238c169cafdc1e11ff632bc0a97f7 
+Importing 'GUID: fec1bf17607102b018db6c31d7167046 - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: fec1bf17607102b018db6c31d7167046' -> (Import Result ID: 'f34e259b9ea78820153cd24285103dbe') in 0.123 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2b059db040bf1ceb1d530a3209fb8275 DependenciesID=e717ffd146fd451836cb9164ed75ac79 StaticDependenciesID=fec3a24d5dd8e208ea70c14ba00f18d0 
+Importing 'GUID: 1fd45445b297fec6bb86e9818fbc89e4 - Path: Assets/Textures/Sky/kloofendal_43d_clear_puresky_1k.hdr' with importer (TextureImporter)
+Imported 'GUID: 1fd45445b297fec6bb86e9818fbc89e4' -> (Import Result ID: 'f7b0af3583af71cf47531ae7c7c94fc7') in 1.270 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=28a14b19624f568f6fe9df8bf10d5052 DependenciesID=2540508ffe9dc7c329850fa03dd7ee2b StaticDependenciesID=74f33d58381b7a6dbd0c9cf4dd635b12 
+Importing 'GUID: a2407126e3372f64cacb75ed466a5621 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/0_Lit Basic.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Worker ready: AssetImportWorkerHW0 0
+Launched and connected shader compiler UnityShaderCompiler after 0.05 seconds
+Imported 'GUID: a2407126e3372f64cacb75ed466a5621' -> (Import Result ID: '84efb9176b504f107c085e6287261610') in 2.119 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=266d356c07aa7196b6f339916a5846b8 DependenciesID=e96d24ac64262aa8101d12fb6e2381df StaticDependenciesID=516606145e03fdca613487b38263fabf 
+Importing 'GUID: 2476a2d151e824143af40dce1fc93a12 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/Unlit Simple.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 2476a2d151e824143af40dce1fc93a12' -> (Import Result ID: 'bedf2de38ed1480e7bfba770a402ef60') in 0.554 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3063bc826ad737adc2adf3d5bca05939 DependenciesID=53ee4dd2ee642e63c1be1f9bbb6319af StaticDependenciesID=f6a0b41aa6731c76397e76e4b886590b 
+Importing 'GUID: a680d9a9f8b66514abbfd3ae1c8f77f7 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/2_Particle Lit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: a680d9a9f8b66514abbfd3ae1c8f77f7' -> (Import Result ID: 'c7fd1722472b4b4bf5fcb361e8536439') in 1.016 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e4a4aad9586e6263c4c84930e11d8b82 DependenciesID=d2b4834b8ee7c55b80a97b71c068c5bb StaticDependenciesID=d4860369d20bb6ecdd3ebd263c0c3849 
+Importing 'GUID: 1716ff8c1e51af14280cc97fbcba3b11 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/1_Decal Material Volume.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 1716ff8c1e51af14280cc97fbcba3b11' -> (Import Result ID: '1586c208ddee290025bfbb7d01d8ea3c') in 0.260 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a2e02ecaf656c20fd4a7a120dc098b2 DependenciesID=e031cffcb48ebe677fd04952bd9eade9 StaticDependenciesID=930d87122a0df8142b806142e0ee0ff6 
+Importing 'GUID: 39144937a5efe954dac51acbbe54157e - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/0_Decal Simple.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 39144937a5efe954dac51acbbe54157e' -> (Import Result ID: 'fa4151aedc2083b60f53a75766b1f65b') in 0.175 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=47b7643c2ac8a9ee3bdfd947f428349a DependenciesID=08992b7308eff6533ea25a95851f7526 StaticDependenciesID=c96b39f9a3ba478b9af1953daa9aa6a4 
+Importing 'GUID: 5a4a765e921b8554eb959f7cf697b3be - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/UGUI Canvas Basic.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 5a4a765e921b8554eb959f7cf697b3be' -> (Import Result ID: '31edf7789462be2870c0d4961019fead') in 0.123 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=98ff5c14aafb93abfc578c48fc55fd8e DependenciesID=8dfb1e5a8b156fd67406ed0bd3223fbc StaticDependenciesID=2bef18172597557993cb9bde2b923a0f 
+Importing 'GUID: bc3def193b270c649b041063a70a1a1f - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/Terrain Standard 4 Layers URP.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: bc3def193b270c649b041063a70a1a1f' -> (Import Result ID: '92b7c46271a7139a3e5a4a0e5877f28f') in 0.691 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=468d0114e76c352da1283e55888c225e DependenciesID=7724831128da957620095ad18bd67704 StaticDependenciesID=5168ad2d3be23f6c39b2bfe831147686 
+Importing 'GUID: 9d4e8ca8c5046914c87ca6ccef140dac - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/UGUI Canvas Meter.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 9d4e8ca8c5046914c87ca6ccef140dac' -> (Import Result ID: '650381a8b87834240f04b1c7ac2c987d') in 0.062 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=66f4e6a34bccf1fbff189a77a3936cdf DependenciesID=44c35ffa3dbbcda30b9c1532a02ecb3e StaticDependenciesID=af455799dd18c0079d4bbb9fb1631202 
+Importing 'GUID: aee84ce0dab81b049bb88017d78a63cd - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/1_Lit Full.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: aee84ce0dab81b049bb88017d78a63cd' -> (Import Result ID: '47d1ac9bfaea1936ffd6275c3fa72ba6') in 0.468 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=114f2c47a2cfd9de5a702b09d5520a94 DependenciesID=65febf324b373814506d983138093b93 StaticDependenciesID=9a2f1842066965c533593cd3e05364cc 
+Importing 'GUID: def488a52add6574d9f295a507032cb8 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/Terrain Simple.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: def488a52add6574d9f295a507032cb8' -> (Import Result ID: '4968d074d7a2a58f9714420e179c21fa') in 0.278 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6cf7e044123b2859a6fa2bbb7f0e49c3 DependenciesID=3fb8912f01c46b70a186bf16c1008111 StaticDependenciesID=8110f8121a01853263b8f02ea64cfcc8 
+Importing 'GUID: af66091e0eca0c04a9c3584ae867418a - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/0_Particle Unlit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: af66091e0eca0c04a9c3584ae867418a' -> (Import Result ID: '298460ae8b32a3b1cef434e7be9198cf') in 0.326 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7b4ab49530f8da53c06e07edd33736e1 DependenciesID=3add875e771d613a6d7f6bd2dd9c7f4c StaticDependenciesID=1cf343532ff173a34ba261098f282da7 
+
+Asset Pipeline Refresh (id=5dad070c2e3c597f2a512d28db46bb48): Total: 15.442 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=56 (actual=56, local cache=0, cache server=0)
+		Asset DB Process Time: managed=20 ms, native=12588 ms
+		Asset DB Callback time: managed=128 ms, native=57 ms
+		Scripting: domain reloads=1, domain reload time=1438 ms, compile time=1208 ms, other=0 ms
+		Serialization: total=402.917 ms / 47720.3 KB (read=289.481 ms / 20200.5 KB, write=113.436 ms / 27519.8 KB)
+		Project Asset Count: scripts=758, non-scripts=1727
+		Asset File Changes: new=45, changed=45, moved=0, deleted=0
+		Scan Filter Count: 1
+	InvokePackagesCallback: 9.483ms
+	ApplyChangesToAssetFolders: 0.653ms
+	Scan: 541.851ms
+	Collect global state as custom dependencies: 27.748ms
+	OnSourceAssetsModified: 2.243ms
+	CategorizeScriptCompilationAssets: 31.035ms
+	ProcessAssetsWithTransientArtifactChanges: 64.374ms
+	CategorizeAssets: 74.726ms
+	CompileScripts: 1208.247ms
+	ImportOutOfDateAssets: 11727.330ms (1532.276ms without children)
+		ImportManagerImport: 10126.658ms (100.834ms without children)
+			UpdateCategorizedAssets: 3.015ms
+		UnloadImportedAssets: 2.198ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.654ms
+		ImportSchedulerStart: 65.465ms
+	PostProcessAllAssets: 173.928ms
+		ShaderAssetModifiedCallback 45.263ms
+		VersionControlSettings.HiddenFilePostprocess 0.365ms
+		ComputeShaderImportPostprocess 0.208ms
+		RaytracingShaderImportPostprocess 0.123ms
+		PostProcessCallbackCreateDeferredMaterials 0.118ms
+		SpeedTreeImporter.PostprocessAllAssets 0.114ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.082ms
+		MonoPostProcessAllAssets: 126.013ms
+			AssetPostprocessor.OnPostprocessAllAssets 37.416ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 22.909ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 13.169ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 9.296ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 6.619ms
+			AssetChangedListener.OnPostprocessAllAssets 2.926ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 2.865ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.343ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.171ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.814ms
+			MaterialPostprocessor.OnPostprocessAllAssets 1.251ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 1.065ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.986ms
+			PostProcessor.OnPostprocessAllAssets 0.892ms
+			ResourceTableCollectionPostprocessor.OnPostprocessAllAssets 0.879ms
+			RoslynAnalyzerAssetWatcher.OnPostprocessAllAssets 0.547ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.464ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.450ms
+			TextCoreAssetPostprocessor.OnPostprocessAllAssets 0.429ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.424ms
+			Postprocessor.OnPostprocessAllAssets 0.354ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.339ms
+			AssetEvents.OnPostprocessAllAssets 0.333ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.322ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.279ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.252ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.244ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.233ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.148ms
+			SyncVS.PostprocessSyncProject 0.115ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.113ms
+	PostAssetChangesProfiler: 1.770ms
+	UnloadStreamsBegin: 2.360ms
+	PersistCurrentRevisions: 0.372ms
+	GenerateScriptTypeHashes: 4.705ms
+	GenerateScriptTypeSerializationHashes: 6.625ms
+	Untracked: 1572.702ms
+
+Application.AssetDatabase Initial Refresh End
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 0.129ms
+Initializing Unity extensions:
+UpdateMenuTitleForLanguage: 10
+DisplayProgressbar: Material Upgrader re-import
+Importing 'GUID: 31d0dcc6f2dd4e4408d18036a2c93862 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Decal.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 31d0dcc6f2dd4e4408d18036a2c93862' -> (Import Result ID: '048c01562581ffb3b5fb05cef6104427') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=55c9d504f5921e280de5fa5df29d07e9 DependenciesID=d25930b168ef933178eb9c2b705beec4 StaticDependenciesID=8f43a262aa5615a3a06717abe40dfead 
+Importing 'GUID: 31321ba15b8f8eb4c954353edc038b1d - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 31321ba15b8f8eb4c954353edc038b1d' -> (Import Result ID: 'b17408bd357486d4ed4289bc2488a7ae') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3472a0c4419bdeb52aa45c9a11d6e2a1 DependenciesID=84d70a62abe79f1c86eb5050ed3acb60 StaticDependenciesID=5a03df63d3712e5e64ea65345cd55043 
+Importing 'GUID: 71942363c5608a64bb62421349d39c9c - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Mesh2D-Unlit-Default.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 71942363c5608a64bb62421349d39c9c' -> (Import Result ID: 'a12ff83b9526cce8e1f315a9f75c0cb6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4f9b4d95a185154bab0b59797227ad12 DependenciesID=e2e98b8af861200a676ba4235985b2a5 StaticDependenciesID=36da5088623b4dcf589e8a2b1b86542d 
+Importing 'GUID: 92f845725428c954b878da352f657fe5 - Path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Materials/Emissive.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 92f845725428c954b878da352f657fe5' -> (Import Result ID: '944b1bede8790919c0c0314e49170832') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0e01327e9639321fb794955d5fcfd11b DependenciesID=98fe5e9cf6b89d72358ce3be543fe7cb StaticDependenciesID=6b568abfc004243373bbd434a5b6d0cb 
+Importing 'GUID: c2e40fa84d53ccd428f640eac126b1fb - Path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Materials/Gold.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c2e40fa84d53ccd428f640eac126b1fb' -> (Import Result ID: 'c3e990d22f06a7d8fc81639f9fbfd0a3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=fe9dfe0a08df078ec85da702ed5daf2d DependenciesID=303c67fa7d8c03c2d9f5c052e75fac65 StaticDependenciesID=ffa91964ee646fdac783bc5a02fef4a4 
+Importing 'GUID: b34b07a45ba63ce47896c9e674f3a7a7 - Path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Materials/Metal_Black.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b34b07a45ba63ce47896c9e674f3a7a7' -> (Import Result ID: 'e7ad02d0bf2bf532ce2e38e16ba744eb') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8d777c21ffc86716fc0001ba1bc01097 DependenciesID=96e78538d5c54fa5d467919ab4656c44 StaticDependenciesID=dbc0b0bf48d40b528a3c755b4c8b94c0 
+Importing 'GUID: 9452ae1262a74094f8a68013fbcd1834 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Mesh2D-Lit-Default.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 9452ae1262a74094f8a68013fbcd1834' -> (Import Result ID: '04dee92aed87e12475e10a24d32e37be') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=712121327b3195643c30d3d31185e6bd DependenciesID=fe12c800306830328b79df67f5188289 StaticDependenciesID=325a461641d5b19545fff733af7b3ffb 
+Importing 'GUID: 15d0c3709176029428a0da2f8cecf0b5 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/SpriteMask-Default.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 15d0c3709176029428a0da2f8cecf0b5' -> (Import Result ID: '3d321698176be5494ad14530e678deb8') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=49a4fec88856461732501e0959a1730e DependenciesID=8fd6ac4cbb872771b7658b05cc68a535 StaticDependenciesID=b87b9fb1cb623cc8595d369f48c31b6f 
+Importing 'GUID: b51db210fe78df745a372851b3db949e - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/SpatialMappingOcclusion.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b51db210fe78df745a372851b3db949e' -> (Import Result ID: '4ac93441382386336905537faec0c53f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ebf7167eac69ae9f66d592458097b681 DependenciesID=823fe53680e5e18cc0da3003e4a7818b StaticDependenciesID=988d71a344fb576864158a45a2c20727 
+Importing 'GUID: 761d8e1f988ed2345a28312145c79c6e - Path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Materials/Ground.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 761d8e1f988ed2345a28312145c79c6e' -> (Import Result ID: 'eef6c7c708f2fe8004e76a8c9ee6cfc9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8051b07e2553ffd79e0170fd42575639 DependenciesID=385d8bd7357176e997abe3763a605a3d StaticDependenciesID=2ee4f3f605f6bdd82642d3cc228fa16c 
+Importing 'GUID: b697f6a938056384e968ccf6527dac83 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/RenderAs2D-Flattening.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b697f6a938056384e968ccf6527dac83' -> (Import Result ID: 'a7c3ffe4056d0a45491340b8568ebf0f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a7fe941b40a0ba500f0d5aca0d5b3192 DependenciesID=1cb511de00b0b455cab4108e061be918 StaticDependenciesID=1419c291fb95b38a9010fb3c4eb8f72a 
+Importing 'GUID: 78a08787ca30045abb69f6f7dd878e09 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/FullscreenInvertColors.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 78a08787ca30045abb69f6f7dd878e09' -> (Import Result ID: '5f268de1915d5324fe970c4f7da0d263') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=336619e2b2c0f2acfbb8488e8a9c4d16 DependenciesID=d2cea5690c8efda2465efe63f18b80d5 StaticDependenciesID=672bb3789b813167ef8f29b8db625dbf 
+Importing 'GUID: 9875a245ac49007498213638a307faa1 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/SpatialMappingWireframe.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 9875a245ac49007498213638a307faa1' -> (Import Result ID: 'c8c9611a098279862e99620080fbcec4') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5d0705db06cf656bb28661c0935a3cfa DependenciesID=dc90a34b017a378c5b1f2f72bd5123b0 StaticDependenciesID=1be3b0fd097e00e7ac0c7e7901013cb3 
+Importing 'GUID: e823cd5b5d27c0f4b8256e7c12ee3e6d - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/ParticlesUnlit.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e823cd5b5d27c0f4b8256e7c12ee3e6d' -> (Import Result ID: 'b477afbad1f63dd3b7e6fbc57f238561') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=aeb846122fd782504ee872ef071575e5 DependenciesID=a867bd33656a52d400f41237500c216e StaticDependenciesID=bf3228f6ffa8e24541fe6a82ab3d9af9 
+Importing 'GUID: 594ea882c5a793440b60ff72d896021e - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/TerrainLit.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 594ea882c5a793440b60ff72d896021e' -> (Import Result ID: '314fe2bf422bb24e1af85dcd92452fa1') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5bd6342e6d846bc66b38da94e4d85933 DependenciesID=fe17a8c81c7c2ca83068ad853fdc173f StaticDependenciesID=c41ecdd2ecaeb6f568f83046d8bf8461 
+Importing 'GUID: a97c105638bdf8b4a8650670310a4cd3 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a97c105638bdf8b4a8650670310a4cd3' -> (Import Result ID: 'eb5a9d6ad324c2ddc488bc503a6d0ff0') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=557da2472952b7beed4e9d8b7b8ff9ea DependenciesID=aee1565b21188e54ce1679cc1164c8a5 StaticDependenciesID=1a51a805c4ec5404fff785fb76b4cff8 
+Importing 'GUID: f96821bbefeea864b9b418af4b8615ac - Path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Materials/White.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f96821bbefeea864b9b418af4b8615ac' -> (Import Result ID: '19eb093e7b499d48bceb26b91a908b92') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3b711ac6017367df3766302d306038f4 DependenciesID=89bb19e10143314657a04f4b6d86e9b9 StaticDependenciesID=200b0eece1802fee84ca01380ee75c73 
+Importing 'GUID: 6a1143ee683302f4aa628c052723efc1 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/SimpleLit.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6a1143ee683302f4aa628c052723efc1' -> (Import Result ID: '12d76ce35b4836bcfc0bd242745c35d9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=56dfa65636463f9ccd866effbf85d657 DependenciesID=f60492ef8d18e43e416c24b3b4890005 StaticDependenciesID=7535c3d895871314ac0dd04d0c116135 
+Importing 'GUID: 8a239b3da89050c4e89ac06b168fc684 - Path: Packages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/SurfaceCacheGIRendererFeature/FallbackMaterial.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 8a239b3da89050c4e89ac06b168fc684' -> (Import Result ID: '16d2aeafa9d7c7ca99705c03a4b3de87') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8667c280df0f3a530bcbc9eeed410fd2 DependenciesID=a4e3f363b9b77cfafabd20837942e1b1 StaticDependenciesID=0c3e9801583839492b3bc145b513fe65 
+Importing 'GUID: 9dfc825aed78fcd4ba02077103263b40 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 9dfc825aed78fcd4ba02077103263b40' -> (Import Result ID: '2d3ab8413694b171f377f9839b88f149') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=95c4827299e5f498d379744cb2750df4 DependenciesID=eb42a54c65fd967b1810902b07098d69 StaticDependenciesID=c5bbf242fdbd52a59bfd1fc9ce947834 
+Importing 'GUID: 4f1ef37ae953c484bbc5d5e4049147e5 - Path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Materials/Black.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 4f1ef37ae953c484bbc5d5e4049147e5' -> (Import Result ID: '13266285f65991495af975086fe698ec') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=6a0491b15bc93ff8d8287cfcb9c3b748 DependenciesID=77dc9b9bcd8e50642bafdaa4f4de3635 StaticDependenciesID=15334319bdc675ef3ef4e1e20bd0006e 
+Importing 'GUID: 1062c701058745940ae5dca6219c64c8 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Black.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: 1062c701058745940ae5dca6219c64c8' -> (Import Result ID: '32d333c02f90648ef29d0d21cd3d7ac4') in 0.006 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=72f138c1aec4e4ebb026624d8889ad6e DependenciesID=2e76fa0f890c8635f330476835fcafa3 StaticDependenciesID=e2ee45bc9bda40848d894b5d925d8fb9 
+Importing 'GUID: 30dc370b164eefc43b95744fc796dad0 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Regular.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: 30dc370b164eefc43b95744fc796dad0' -> (Import Result ID: '80b439857672456716554f246b880d31') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=61479eae6e94d7e3f4a80fc484e20709 DependenciesID=6fa546ad9a1f90a11937652b3f925eff StaticDependenciesID=0fd19dd781a863feb1d43c38a03c03b7 
+Importing 'GUID: b2ea3b3f1765e544b9eb5bd1a93a91ce - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-ThinItalic.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: b2ea3b3f1765e544b9eb5bd1a93a91ce' -> (Import Result ID: '769c6ddea00c0e3f71ed611c2bda7ca0') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9599b2fa02462adf434bf2507f667241 DependenciesID=a01be764ed6b17df1a890a2834d083e6 StaticDependenciesID=6ac72b2ae289ee9d0cc264d84a9b476e 
+Importing 'GUID: a51a3aebb43ac044989270407476b208 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Medium.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: a51a3aebb43ac044989270407476b208' -> (Import Result ID: 'e467decb2d8ed64c5e0890c0afffbe9f') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5187c92e16cbba6e06e3a39ee75b0a0b DependenciesID=21b625a2aa524d3f2e3fb415464ba8b3 StaticDependenciesID=6957315c8c97bb873c907db8e06905d2 
+Importing 'GUID: 3750c318f40cab44a97d3a81beaefeb3 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Bold.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: 3750c318f40cab44a97d3a81beaefeb3' -> (Import Result ID: 'f3947c4373d0001152c8d2b6fb76a0c2') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b432c4d5cd70c08d6fb57c3f868fbf57 DependenciesID=465463d8ae9fc6d29a13270bfb7841f3 StaticDependenciesID=9bb3d539eef24e8b0dd3cbf283efc462 
+Importing 'GUID: c839255fc8f6b4b4d90bf8c1af9f9bd1 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Italic.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: c839255fc8f6b4b4d90bf8c1af9f9bd1' -> (Import Result ID: '12a7b2b1844d3bcdf1c551e4bd6b9fe2') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fee28a61d1e570b7a7e490100850fc56 DependenciesID=024a9e0ff51a8695c76e6d1c596e2440 StaticDependenciesID=7d0701264bdfa847d1c516a465d5e94b 
+Importing 'GUID: 19a9abb883540be48b75b951a927ae03 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Thin.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: 19a9abb883540be48b75b951a927ae03' -> (Import Result ID: 'ace988cca51e6bc17dfb47ab9521b8c1') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1b9dad0eecbc63dfd716fa1f2e2af480 DependenciesID=317a7ede5acd4500c4f88f425cce1ace StaticDependenciesID=120c69c735606fd062d8aabd1d87c7b1 
+Importing 'GUID: d93c1bc57fdf1ac4dad1bf04fac05464 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-MediumItalic.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: d93c1bc57fdf1ac4dad1bf04fac05464' -> (Import Result ID: '9ac9401462f17c9009a9e9263fb7810d') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a35d9e65f3d1ede813da81d6b442a43f DependenciesID=73cbd3328d64f0eb37ad54b9a7fbeb66 StaticDependenciesID=420044756eb173f6c2b4c23a6fefdeb5 
+Importing 'GUID: f95147a9bab9fe649b8070170fa7ebd2 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-BlackItalic.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: f95147a9bab9fe649b8070170fa7ebd2' -> (Import Result ID: '69efa1ea5264b4bb8d06c11c35e826fa') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f2e79493243a98c270c49ccd06129313 DependenciesID=3dc8604348b2a59dc623353ca384d030 StaticDependenciesID=ee088453025ff54ae6b73b4b49c3df68 
+Importing 'GUID: 2a29e27936eb547458f646f71125b264 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-Light.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: 2a29e27936eb547458f646f71125b264' -> (Import Result ID: 'ac7f2417c8f089f08f9f49c77bbea51f') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0b94ec1395874b5fcaf7053026a87c05 DependenciesID=2d6aa368f7ba2c787535d35a14255ed1 StaticDependenciesID=8161905d774a5baf9244ac79bcd2f861 
+Importing 'GUID: 5e63515167650a541b309ba3bfd4db3d - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-LightItalic.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: 5e63515167650a541b309ba3bfd4db3d' -> (Import Result ID: 'a83ad0730c4eb54b06108f360e64e469') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d8303736462135281de6940b7cb0a799 DependenciesID=634a6ac92707549b77a13eb93579bf8a StaticDependenciesID=0be1cea8d712457d76d80cde6276d8f1 
+Importing 'GUID: dfb97a9307a577a41bcacba34b9a7e32 - Path: Packages/com.unity.searcher/Editor/Resources/FlatSkin/Font/Roboto-BoldItalic.ttf' with importer (TrueTypeFontImporter)
+Imported 'GUID: dfb97a9307a577a41bcacba34b9a7e32' -> (Import Result ID: '4c0901611e692173d3ab2fb9c5d338b0') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b3e8f00f71265c7f75a0a23b7e04f1e6 DependenciesID=fc05272e6f2e9d32675858505183ce03 StaticDependenciesID=d222af8e5c5ca40e47a66fd9819b7ba0 
+Importing 'GUID: 2019d78ad3d1c5c4a8d309a857ca449f - Path: Packages/com.unity.shadergraph/GraphTemplates/BuiltIn/BuiltIn Lit Basic.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 2019d78ad3d1c5c4a8d309a857ca449f' -> (Import Result ID: '2f1f378d9fc0a3d01680fc0271eb602f') in 0.274 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=82630137fd5b4aff03282fec6999325e DependenciesID=e8959df51dcf9a84eca2027b231ed934 StaticDependenciesID=a4c7ebbe7e1902b82375d03023904544 
+Importing 'GUID: 30fa68ce467463643a86b839ca0eb195 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/ArnoldStandardSurface/ArnoldStandardSurfaceTransparent.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 30fa68ce467463643a86b839ca0eb195' -> (Import Result ID: '8c1300c55146bf7aa23835acb001fbb1') in 0.376 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3b1b1eeed4b6210490ad09228661e4a6 DependenciesID=4642e561ff13547b0e1fbb98ec9bc1d4 StaticDependenciesID=481be01ec8ea3b259a3067f221ec040a 
+Importing 'GUID: 80aa867ac363ac043847b06ad71604cd - Path: Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveMasked.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 80aa867ac363ac043847b06ad71604cd' -> (Import Result ID: '375bab4e15ee7bb940169e7091409ba0') in 0.367 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8e08af7352d3ad094107cc2c7ec50417 DependenciesID=8cb3b814d3c394c8b50ffc9cdcaf36a8 StaticDependenciesID=841eaa75a1d2faeb55fc6711f7bd503f 
+Importing 'GUID: a2407126e3372f64cacb75ed466a5621 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/0_Lit Basic.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: a2407126e3372f64cacb75ed466a5621' -> (Import Result ID: '84efb9176b504f107c085e6287261610') in 0.131 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=266d356c07aa7196b6f339916a5846b8 DependenciesID=e96d24ac64262aa8101d12fb6e2381df StaticDependenciesID=516606145e03fdca613487b38263fabf 
+Importing 'GUID: 2476a2d151e824143af40dce1fc93a12 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/Unlit Simple.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 2476a2d151e824143af40dce1fc93a12' -> (Import Result ID: 'bedf2de38ed1480e7bfba770a402ef60') in 0.099 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3063bc826ad737adc2adf3d5bca05939 DependenciesID=53ee4dd2ee642e63c1be1f9bbb6319af StaticDependenciesID=f6a0b41aa6731c76397e76e4b886590b 
+Importing 'GUID: 24a73dccd7b6fad4798be282f96a21f4 - Path: Packages/com.unity.render-pipelines.universal/Shaders/2D/VFXSpriteLit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 24a73dccd7b6fad4798be282f96a21f4' -> (Import Result ID: '4586a63c3f7b2d4cdddc9404eb43594b') in 0.100 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1c87a0716a64c1a09129495ee41e12a8 DependenciesID=655e3cd32c17439103d3aa9043981b6a StaticDependenciesID=a8470ebfaa5c3d064bb0b62efd81d1a3 
+Importing 'GUID: 44245ab89240f51459a5077d7145c452 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/PhysicalMaterial3DsMax/PhysicalMaterial3DsMax.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 44245ab89240f51459a5077d7145c452' -> (Import Result ID: 'b07a6fd2d1df3f4056c39d4db4bb0f1f') in 0.383 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2f5bf079f24cad797f8db7bcddd20a59 DependenciesID=e696061114b938cf1ce971ff2c956c60 StaticDependenciesID=c08d1e69ba14544aa2db4d1292e65378 
+Importing 'GUID: 25a0ebb4827f3cc47a1af2c79005f65b - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/2D/1_2D Sprite Unlit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 25a0ebb4827f3cc47a1af2c79005f65b' -> (Import Result ID: '3f70b4c929e619eb4b205022dda5894e') in 0.076 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fa6044254bb3873b4c2cc57d3faf4352 DependenciesID=c4b3df559f86eed320185ea68f319c13 StaticDependenciesID=30d521c9f8369d0a0b64199492d0759b 
+Importing 'GUID: 9618d41bb71f74048bb6cace8785b93d - Path: Packages/com.unity.shadergraph/GraphTemplates/BuiltIn/BuiltIn Unlit Basic.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 9618d41bb71f74048bb6cace8785b93d' -> (Import Result ID: '06b25a4de2e0465bc5daed5bb4e0fa3c') in 0.240 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d0ed45a3bbbf79d55e9d599df912579f DependenciesID=b1ddbcad5037815b51ec5930ad8bc861 StaticDependenciesID=e81826061dee306cdd815f938f266d83 
+Importing 'GUID: a680d9a9f8b66514abbfd3ae1c8f77f7 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/2_Particle Lit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: a680d9a9f8b66514abbfd3ae1c8f77f7' -> (Import Result ID: 'c7fd1722472b4b4bf5fcb361e8536439') in 0.150 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e4a4aad9586e6263c4c84930e11d8b82 DependenciesID=d2b4834b8ee7c55b80a97b71c068c5bb StaticDependenciesID=d4860369d20bb6ecdd3ebd263c0c3849 
+Importing 'GUID: 0738648e2f2f84b489a2f0076b69e30a - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/UITKBasicTemplate.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 0738648e2f2f84b489a2f0076b69e30a' -> (Import Result ID: '987b65098c49453bb2861abbef03abcf') in 0.069 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e6113f9b23475569f700577d7e1b5c7e DependenciesID=0b261af972e14898866b0f25c3195da0 StaticDependenciesID=bb8db02f25007104f85b45cf87cb267a 
+Importing 'GUID: 1716ff8c1e51af14280cc97fbcba3b11 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/1_Decal Material Volume.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 1716ff8c1e51af14280cc97fbcba3b11' -> (Import Result ID: '1586c208ddee290025bfbb7d01d8ea3c') in 0.118 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a2e02ecaf656c20fd4a7a120dc098b2 DependenciesID=e031cffcb48ebe677fd04952bd9eade9 StaticDependenciesID=930d87122a0df8142b806142e0ee0ff6 
+Importing 'GUID: 3739e562a03fc0b4982d8aa66cc50865 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/ArnoldStandardSurface/ArnoldStandardSurface.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 3739e562a03fc0b4982d8aa66cc50865' -> (Import Result ID: 'bf07d47d811952b4615118b8e4071201') in 0.381 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6e205b996e4658c89063a5ce7dd90495 DependenciesID=3fa6214fee6c21237f56614002b01e16 StaticDependenciesID=65acf951a4c12d3f5686a527724351f5 
+Importing 'GUID: d7288f66e4fb0634c9afef98c31b722a - Path: Packages/com.unity.render-pipelines.universal/Shaders/2D/VFXSpriteUnlit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: d7288f66e4fb0634c9afef98c31b722a' -> (Import Result ID: 'ca84d87ab5903b6d057605605452bc63') in 0.064 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=487e406e5fe41087cf1c15973d0b7a5e DependenciesID=57e00dca0b8710ebc206aeb71a7a5398 StaticDependenciesID=250b74bf3e49b563582b98a11fdbe2ce 
+Importing 'GUID: 39144937a5efe954dac51acbbe54157e - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/0_Decal Simple.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 39144937a5efe954dac51acbbe54157e' -> (Import Result ID: 'fa4151aedc2083b60f53a75766b1f65b') in 0.097 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=47b7643c2ac8a9ee3bdfd947f428349a DependenciesID=08992b7308eff6533ea25a95851f7526 StaticDependenciesID=c96b39f9a3ba478b9af1953daa9aa6a4 
+Importing 'GUID: 9920c1f1781549a46ba081a2a15a16ec - Path: Packages/com.unity.render-pipelines.universal/Shaders/Nature/SpeedTree8_PBRLit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 9920c1f1781549a46ba081a2a15a16ec' -> (Import Result ID: '85c6786d36bac9b7347fb5ddf117f26c') in 0.638 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ce212a27d6a4b20004ef1fc5ad799956 DependenciesID=a44f75d9279a69ee2427ecd5492d60b1 StaticDependenciesID=32b5fc1a54d32262a49140266a38712a 
+Importing 'GUID: 1a207e3bee00db44b940e6f362a8e148 - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/PhysicalMaterial3DsMax/PhysicalMaterial3DsMaxTransparent.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 1a207e3bee00db44b940e6f362a8e148' -> (Import Result ID: '7e6ccca327867bf2ed4d819952de2cb0') in 0.352 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=95f31fd5d2b3a3d8957abff476c1ba47 DependenciesID=56bcdce7aead2c3cd64206d5d64c6baf StaticDependenciesID=f9778047c11077126083d64fb91ddcaf 
+Importing 'GUID: 5a4a765e921b8554eb959f7cf697b3be - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/UGUI Canvas Basic.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 5a4a765e921b8554eb959f7cf697b3be' -> (Import Result ID: '31edf7789462be2870c0d4961019fead') in 0.057 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=98ff5c14aafb93abfc578c48fc55fd8e DependenciesID=8dfb1e5a8b156fd67406ed0bd3223fbc StaticDependenciesID=2bef18172597557993cb9bde2b923a0f 
+Importing 'GUID: 9b4e681081e2b4c469111bb649e2f7ee - Path: Packages/com.unity.render-pipelines.universal/Shaders/Decal.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 9b4e681081e2b4c469111bb649e2f7ee' -> (Import Result ID: 'e1ab6482280be6e8f57277838fee4034') in 0.094 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=509fe6d310a6dc02c6bf794ee74886e2 DependenciesID=c1ace4789293e9f59f4ac95461d4c15d StaticDependenciesID=ea96496fa3327d982be1c63a97686a0c 
+Importing 'GUID: cbd3e1cc4ae141c42a30e33b4d666a61 - Path: Packages/com.unity.render-pipelines.universal/Shaders/Nature/SpeedTree9_URP.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: cbd3e1cc4ae141c42a30e33b4d666a61' -> (Import Result ID: '60b16a2dcab649b397fb3fb689ad4dcb') in 0.571 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6e711c4be72197fde8ea073a2bdff958 DependenciesID=2bfe0abc935a60c55c29d95861e2c80e StaticDependenciesID=8f467e3579b749b3c1f09f7dfd9f77cf 
+Importing 'GUID: fb6390f650ca44a5ba3246d8dda47927 - Path: Packages/com.unity.render-pipelines.universal/Shaders/FullscreenInvertColors.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: fb6390f650ca44a5ba3246d8dda47927' -> (Import Result ID: '8eae8b2fb00d1615bda02e6117812a19') in 0.055 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9aea0f0fbc1f3c645f2e18086c754e01 DependenciesID=efae96d7bb584461746ccb0ecb61b69d StaticDependenciesID=788583c1aa4c3aee8542c1c255f1e099 
+Importing 'GUID: 5c81372d981403744adbdda4433c9c11 - Path: Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 5c81372d981403744adbdda4433c9c11' -> (Import Result ID: '95a38a2add9cb881a209cddbb0492dc5') in 0.365 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=45e77886f40188e5f3228ea2c89cab5a DependenciesID=271de86d9bdc7ab7a0acd0c8d9ad036d StaticDependenciesID=7b9028c81930d8d4931079a0a7af0cf6 
+Importing 'GUID: bc3def193b270c649b041063a70a1a1f - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/Terrain Standard 4 Layers URP.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: bc3def193b270c649b041063a70a1a1f' -> (Import Result ID: '92b7c46271a7139a3e5a4a0e5877f28f') in 0.379 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=468d0114e76c352da1283e55888c225e DependenciesID=7724831128da957620095ad18bd67704 StaticDependenciesID=5168ad2d3be23f6c39b2bfe831147686 
+Importing 'GUID: 9d4e8ca8c5046914c87ca6ccef140dac - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/UGUI Canvas Meter.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 9d4e8ca8c5046914c87ca6ccef140dac' -> (Import Result ID: '650381a8b87834240f04b1c7ac2c987d') in 0.056 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=66f4e6a34bccf1fbff189a77a3936cdf DependenciesID=44c35ffa3dbbcda30b9c1532a02ecb3e StaticDependenciesID=af455799dd18c0079d4bbb9fb1631202 
+Importing 'GUID: bde135b320597544b9ac325092409f8b - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/2D/0_2D Sprite Lit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: bde135b320597544b9ac325092409f8b' -> (Import Result ID: '2428731820c4945134461c4ad402415c') in 0.101 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=79cb5adbdcae1f4f14cb3cd591e47682 DependenciesID=5c19446e2ea093fa8888bfa8cf21e1df StaticDependenciesID=c81487825d128297c1d113414c96cd99 
+Importing 'GUID: 0e9d5a909a1f7e84882a534d0d11e49f - Path: Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractive.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 0e9d5a909a1f7e84882a534d0d11e49f' -> (Import Result ID: '8bd1a1967c8df06c18a7111c8d23d782') in 0.365 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4189173c124003bc41455394f4682105 DependenciesID=cae74001cb0147390afae160d4248ade StaticDependenciesID=a071603ca11623da4fff74ee5503f696 
+Importing 'GUID: 3e01bbae25716b24ea9da11102b44902 - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/UITKFullTemplate.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 3e01bbae25716b24ea9da11102b44902' -> (Import Result ID: '0e15ed3130821c6662658ba7844f5ec5') in 0.066 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6dc9a0fae14f2e0b6a512e28cd1c145c DependenciesID=2dbae174d5343e17a52c9763f437117b StaticDependenciesID=4dfe4d4dbf20aa6362626c771aee0c88 
+Importing 'GUID: 7ef2cf71ad164fe479662ae612dff99e - Path: Packages/com.unity.shadergraph/GraphTemplates/Custom Render Texture.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: 7ef2cf71ad164fe479662ae612dff99e' -> (Import Result ID: '0cc09667ae989516937b873b34d3b3a4') in 0.020 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f43f24a2425841ab3061c9003371f549 DependenciesID=3527c2184373a3c0b4a880f57bb290d1 StaticDependenciesID=1a860760728f72e49766a22ec5b28513 
+Importing 'GUID: aee84ce0dab81b049bb88017d78a63cd - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/1_Lit Full.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: aee84ce0dab81b049bb88017d78a63cd' -> (Import Result ID: '47d1ac9bfaea1936ffd6275c3fa72ba6') in 0.211 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=114f2c47a2cfd9de5a702b09d5520a94 DependenciesID=65febf324b373814506d983138093b93 StaticDependenciesID=9a2f1842066965c533593cd3e05364cc 
+Importing 'GUID: def488a52add6574d9f295a507032cb8 - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/Terrain Simple.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: def488a52add6574d9f295a507032cb8' -> (Import Result ID: '4968d074d7a2a58f9714420e179c21fa') in 0.269 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6cf7e044123b2859a6fa2bbb7f0e49c3 DependenciesID=3fb8912f01c46b70a186bf16c1008111 StaticDependenciesID=8110f8121a01853263b8f02ea64cfcc8 
+Importing 'GUID: af66091e0eca0c04a9c3584ae867418a - Path: Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/0_Particle Unlit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: af66091e0eca0c04a9c3584ae867418a' -> (Import Result ID: '298460ae8b32a3b1cef434e7be9198cf') in 0.111 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7b4ab49530f8da53c06e07edd33736e1 DependenciesID=3add875e771d613a6d7f6bd2dd9c7f4c StaticDependenciesID=1cf343532ff173a34ba261098f282da7 
+Importing 'GUID: bfad0aba0faa90547b68abd10bb6be86 - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/2D/2_2D Sprite Custom Lit.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: bfad0aba0faa90547b68abd10bb6be86' -> (Import Result ID: 'aff3196424373ab499c5053e937970d7') in 0.128 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d59ce723ae028955fcd26badf839ff2f DependenciesID=bc272af1e949cdec84b1836b5680d7df StaticDependenciesID=b0710dbeeb2d3e2ace578c555dbd61bc 
+Importing 'GUID: df41eefe8c13d444ca890dddbbc61f8d - Path: Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/Fullscreen Basic URP.shadergraph' with importer (ScriptedImporter : Unity.ShaderGraph.Editor:UnityEditor.ShaderGraph:ShaderGraphImporter)
+Imported 'GUID: df41eefe8c13d444ca890dddbbc61f8d' -> (Import Result ID: 'f909f25c3882b18595e0858ee52d4b3b') in 0.046 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=eb478fd41ece677c031e01888aec4fbd DependenciesID=92e919ae7f4ed6977b94f5258c2544ef StaticDependenciesID=3c6937ca2c4a298f1c667e7a74bcf90f 
+Importing 'GUID: 00cda02a31b350213b43981abf5ddd33 - Path: Assets/ThirdParty/RollingStock/ENRStyleDiesel.fbx' with importer (FBXImporter)
+WARNING: Couldn't open libxml2.so.16 (error=libxml2.so.16: cannot open shared object file: No such file or directory). Trying libxml2.so.2...
+Imported 'GUID: 00cda02a31b350213b43981abf5ddd33' -> (Import Result ID: '7054b490a967dea08b0f00610068d4b5') in 0.292 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f5e75b203d8243124d7ac0414bcf2f8e DependenciesID=8047b49e56436260141e1f9150d25249 StaticDependenciesID=ee28f533f845c8bcb5767ba620839726 
+Importing 'GUID: b28fa67a0ff82c5478f27368dc627683 - Path: Packages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/Mesh/SamplesFixture.fbx' with importer (FBXImporter)
+Imported 'GUID: b28fa67a0ff82c5478f27368dc627683' -> (Import Result ID: 'bdd9b84ab3e3b9724fd0a8593ababf21') in 0.016 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=18ec7fe408ff93613bcdde44e3bc36d1 DependenciesID=533b041785304e780929660702800768 StaticDependenciesID=b981368b28ef3bf58091dc546987a2cb 
+Importing 'GUID: 237195c5f8ddf4c73ab4a00a2ba50fd5 - Path: Assets/Models/rail_straight.fbx' with importer (FBXImporter)
+Imported 'GUID: 237195c5f8ddf4c73ab4a00a2ba50fd5' -> (Import Result ID: '2abe583d999c510c9fb51cf5d32fcd50') in 0.026 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=97e7bc7ba207e6d5e5fffa35a39eadd6 DependenciesID=2371c5b93baa8c2157fa4c865b9449d7 StaticDependenciesID=8f3932a03ac0b02aab5042d06312764f 
+Importing 'GUID: e555ae6fcf58e0c7d8de6d9f48e8deb6 - Path: Assets/Models/track/track_chunk.fbx' with importer (FBXImporter)
+Imported 'GUID: e555ae6fcf58e0c7d8de6d9f48e8deb6' -> (Import Result ID: '36fb82663048138deb43530dcd9af305') in 0.017 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=54791ef4d2aff2eb24bf181bf7c04e6e DependenciesID=dc0e07283b770675bdc3defad52aace9 StaticDependenciesID=01f5b4548d417180e4e0082f00a4eaf6 
+Importing 'GUID: 169c6f944c0de519f83d7f77613abf17 - Path: Assets/Models/ge/user_ge.fbx' with importer (FBXImporter)
+Imported 'GUID: 169c6f944c0de519f83d7f77613abf17' -> (Import Result ID: 'f96ae69a6fb5ab45440fde9b21485341') in 1.018 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=697f4141f6e5de60372b915eb224c279 DependenciesID=51136657f985dabbaaf746b2a59ba27c StaticDependenciesID=76b7a83bf6f5cd168aff64a99e9750e2 
+Importing 'GUID: 26f2b1c3fdc3ca555a89c39892f86657 - Path: Assets/Models/alexandria/alexandria_misr_station_open.obj' with importer (FBXImporter)
+Imported 'GUID: 26f2b1c3fdc3ca555a89c39892f86657' -> (Import Result ID: '4cc6430647521059b65d06333e6cb902') in 0.175 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5820b232e2ae158bcb69ccde08cbe59e DependenciesID=a3e027221b49a7e2f92fa3b9358bab34 StaticDependenciesID=f20f445bc36d022854746b6a2bac03ab 
+Importing 'GUID: 4623d0439fcb577fca1d7e4428e93c06 - Path: Assets/Models/props/TLW_SB_PLT_BS_SHED_SH.fbx' with importer (FBXImporter)
+Imported 'GUID: 4623d0439fcb577fca1d7e4428e93c06' -> (Import Result ID: '48a9b2f1c98e560d8f4eb544eb432c60') in 0.081 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e6195da651d29a6bf1dd6f60a612af77 DependenciesID=b91857e40d2c1054c72d0f72502d109d StaticDependenciesID=1bf45b0f6f2314ec3eda111e1336c443 
+Importing 'GUID: 56cb2c6ee1cbf5d4292ad2edac368d15 - Path: Assets/ThirdParty/RollingStock/ENRStyleCoach.fbx' with importer (FBXImporter)
+Imported 'GUID: 56cb2c6ee1cbf5d4292ad2edac368d15' -> (Import Result ID: 'f6a5f0490ebd1f98d02122841f14ab0d') in 0.169 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fafce8fcb43e67e8ff46fa084de3f629 DependenciesID=b952677de7460b217eeb9068bd43443c StaticDependenciesID=36d02f7a7d4c5776c52115e3c32cc7eb 
+Importing 'GUID: 3717d9ff1309fea4f9f83574c07bc11f - Path: Assets/Models/coach/user_coach.fbx' with importer (FBXImporter)
+Imported 'GUID: 3717d9ff1309fea4f9f83574c07bc11f' -> (Import Result ID: 'c813bcc05bb502df2bd971d6ec0c1a8d') in 0.284 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8d34573a5e51060ffa3c1159ddfdfc9c DependenciesID=67af939c5f61dbec4c0f332dc9a2726a StaticDependenciesID=1483fbfac8ef7a50889a07a91475af4c 
+Importing 'GUID: 981d9be8a68e609eea332a02fb7cdec8 - Path: Assets/Models/loco_final.fbx' with importer (FBXImporter)
+Imported 'GUID: 981d9be8a68e609eea332a02fb7cdec8' -> (Import Result ID: '31a106103a13397440ace6a36d89c441') in 0.095 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=52ea0ef5843ea0d296fb3cf811e08e07 DependenciesID=5e13cb125f0bc377ea72f68dccc73c43 StaticDependenciesID=2ddeaf3f6febe242f49c4f1b9b80f403 
+Importing 'GUID: b8a47c151d7722bd79a318f1bea9ff21 - Path: Assets/Models/alexandria/alexandria_misr_platform_4.obj' with importer (FBXImporter)
+Imported 'GUID: b8a47c151d7722bd79a318f1bea9ff21' -> (Import Result ID: 'da6753a6ca0f8eaaaef677ab05efd332') in 0.031 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8c5e75a10179f30b7ee8920b0faf0941 DependenciesID=a039038fab4a7592b16060081de24de0 StaticDependenciesID=8ac6858371e9c40ced00008be58d43d7 
+Importing 'GUID: c9a70576feee8f3f9a31ee763f32a934 - Path: Assets/ThirdParty/PolyHaven/painted_wooden_bench/painted_wooden_bench_1k.fbx' with importer (FBXImporter)
+Imported 'GUID: c9a70576feee8f3f9a31ee763f32a934' -> (Import Result ID: 'ff16eef919ef97ebc9bcca57abe7bc9f') in 0.022 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bdfc5413801fe65caec0e3fe2f80a7c2 DependenciesID=af544cf473619baf41443124c94faf12 StaticDependenciesID=77d6c2f2cc7fddc3e4e005db0fc2d0a8 
+Importing 'GUID: ba0849e8fb7934ac59e126594ffbab9f - Path: Assets/Models/tree_a.fbx' with importer (FBXImporter)
+Imported 'GUID: ba0849e8fb7934ac59e126594ffbab9f' -> (Import Result ID: '16fe48da7c65cc9f28c395369968568e') in 0.346 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a076ecd7c967ab10422c0b3163145aef DependenciesID=717c605d1a189ba095a8c02801ae77cf StaticDependenciesID=f22ce7fcb029a55f08b34e5b2d13b121 
+Importing 'GUID: 1bcf95804fa69822daa8b100bc8f06bf - Path: Assets/Models/alexandria/alexandria_misr_station.obj' with importer (FBXImporter)
+Imported 'GUID: 1bcf95804fa69822daa8b100bc8f06bf' -> (Import Result ID: '031ee03c7feed1997cf197a909c5bf79') in 0.209 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=72ad2965153e833df9478e99ce85d609 DependenciesID=def742bc5b8f2e1a6a4b2d200b463f0c StaticDependenciesID=54a9094066c6b623c2ee841c980be4fb 
+Importing 'GUID: 8b59783ea1d55b109bd1fbd838f4ffd5 - Path: Assets/Models/alexandria/alexandria_misr_building.obj' with importer (FBXImporter)
+Imported 'GUID: 8b59783ea1d55b109bd1fbd838f4ffd5' -> (Import Result ID: '952cab0602ad8b9ee30e87414d954512') in 0.162 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5c60343a931e5e2316bb720615baeae9 DependenciesID=56fa48d7c746aa29923a585f6fad404e StaticDependenciesID=ae319a7dca66879f81a75861d4090411 
+Importing 'GUID: 0c98da9ba388e2ef399af29bc5031f48 - Path: Assets/Models/alexandria/alexandria_misr_platform_3.obj' with importer (FBXImporter)
+Imported 'GUID: 0c98da9ba388e2ef399af29bc5031f48' -> (Import Result ID: '1a70a1b6e3febcb3765b7d889516490c') in 0.030 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5f8029d4ead6903f0e8f8536b00a7bb8 DependenciesID=985cd801c50a9cd26cfa8f20609383c8 StaticDependenciesID=fb50a226a9db47d6bdb6d82a6408951c 
+Importing 'GUID: 0c0b97eca7f5780c4ac50cc80f8df95b - Path: Assets/Models/loco_final.obj' with importer (FBXImporter)
+Imported 'GUID: 0c0b97eca7f5780c4ac50cc80f8df95b' -> (Import Result ID: '368aeae08d56ce76addccca84ca6a74f') in 0.156 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3c0316f1df1be402dff2345f7c441710 DependenciesID=f930ba695bb456877fc8381ba12f3c64 StaticDependenciesID=5ac5bb44394dd24a1cec05bf7b4c3ff9 
+Importing 'GUID: 6c8def82d1a3416e498d28157055b476 - Path: Assets/Models/alexandria/alexandria_misr_platform_2.obj' with importer (FBXImporter)
+Imported 'GUID: 6c8def82d1a3416e498d28157055b476' -> (Import Result ID: '6a217005ef2e60b723a3cddeaa91f23b') in 0.029 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e96a9a5f206c4cc9319ee0c8509e0675 DependenciesID=329950b646cb258017697d253f9f12a6 StaticDependenciesID=cc0ff3831b76c199a0a8810a71f6e2e0 
+Importing 'GUID: 1db3a02870bfcf9249f7ddc5bd0a9fbf - Path: Assets/Models/alexandria/alexandria_misr_platform_1.obj' with importer (FBXImporter)
+Imported 'GUID: 1db3a02870bfcf9249f7ddc5bd0a9fbf' -> (Import Result ID: '8a4446d19bafe935da30328f136a0622') in 0.025 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6af6d8e7fa17c7d76b3b198660845e59 DependenciesID=08dacce004b0cdef10041b97c211b3f5 StaticDependenciesID=1c7da9b6b7c8fabed2fd026542a65d22 
+Importing 'GUID: 1dbf28c1bb322474d981b2dc555e28b0 - Path: Packages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/Mesh/SamplesFloorSpotlight.fbx' with importer (FBXImporter)
+Imported 'GUID: 1dbf28c1bb322474d981b2dc555e28b0' -> (Import Result ID: '663f1cdc54b597bbd1e127981c00bff3') in 0.016 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7f048031615099a37841aebe70bfdfdb DependenciesID=35873ea75b90e46852c924feca0b61d8 StaticDependenciesID=86289bc53f109e42814cfa71dde1bc96 
+Importing 'GUID: 8ded3e09fd24d94a9991f09c658d1588 - Path: Assets/Models/alexandria/alexandria_misr_station_site.obj' with importer (FBXImporter)
+Imported 'GUID: 8ded3e09fd24d94a9991f09c658d1588' -> (Import Result ID: '45ff8b38f4291df496dc4dd4303ba450') in 0.156 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c63827b64d9b50012e1dabacdaab102f DependenciesID=c79601f885115372636b8d346b1db932 StaticDependenciesID=e96c0ee09f5a7fc586f855e7b1605d5c 
+Importing 'GUID: efe2d79735d09fc8c8e8e0b2a475e0e1 - Path: Assets/Models/trackkit/track_kit.obj' with importer (FBXImporter)
+Imported 'GUID: efe2d79735d09fc8c8e8e0b2a475e0e1' -> (Import Result ID: '8c4c02279a65929c47423e88eeaa581f') in 0.064 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=adec034a5cb78f63461ec9151c6ce8c9 DependenciesID=0ce42ce14fc2cb7a3bd3560335b968dd StaticDependenciesID=8165d10621f1e3cde4c2caf71e20b82b 
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+
+Asset Pipeline Refresh (id=5be43f4d601196add8f7f311a0fe0c5f): Total: 12.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=88 (actual=88, local cache=0, cache server=0)
+		Asset DB Process Time: managed=328 ms, native=10203 ms
+		Asset DB Callback time: managed=23 ms, native=1458 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=183.301 ms / 169129.7 KB (read=68.038 ms / 79002.3 KB, write=115.263 ms / 90127.4 KB)
+		Project Asset Count: scripts=758, non-scripts=1727
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 130
+	ApplyChangesToAssetFolders: 0.198ms
+	Scan: 24.871ms
+	Collect global state as custom dependencies: 0.143ms
+	CategorizeScriptCompilationAssets: 0.272ms
+	ProcessAssetsWithTransientArtifactChanges: 0.168ms
+	CategorizeAssets: 27.588ms
+	ImportOutOfDateAssets: 10468.626ms (0.160ms without children)
+		ImportManagerImport: 10463.954ms (128.773ms without children)
+			UpdateCategorizedAssets: 11.458ms
+		UnloadImportedAssets: 3.565ms
+		ReloadImportedAssets: 20.622ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.448ms
+		ImportSchedulerStart: 0.448ms
+	PostProcessAllAssets: 1481.780ms
+		ShaderAssetModifiedCallback 1374.564ms
+		ComputeShaderImportPostprocess 0.404ms
+		RaytracingShaderImportPostprocess 0.355ms
+		PostProcessCallbackCreateDeferredMaterials 0.228ms
+		SpeedTreeImporter.PostprocessAllAssets 0.111ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.089ms
+		AssemblyValidation.PostprocessAllAssets 0.063ms
+		MonoPostProcessAllAssets: 23.630ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 5.755ms
+			AssetPostprocessor.OnPostprocessAllAssets 4.328ms
+			MaterialPostprocessor.OnPostprocessAllAssets 3.466ms
+			PostProcessor.OnPostprocessAllAssets 0.590ms
+			AssetChangedListener.OnPostprocessAllAssets 0.369ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.331ms
+			TextCoreAssetPostprocessor.OnPostprocessAllAssets 0.269ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.132ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.096ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.092ms
+	PostAssetChangesProfiler: 0.325ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.108ms
+	UnloadStreamsBegin: 1.688ms
+	PersistCurrentRevisions: 0.246ms
+	UnloadStreamsEnd: 0.075ms
+	Untracked: 6.833ms
+
+Unloading 98 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3121 unused Assets / (14.2 MB). Loaded Objects now: 3999.
+Memory consumption went from 233.1 MB to 218.9 MB.
+Total: 30.402999 ms (FindLiveObjects: 0.509401 ms CreateObjectMapping: 0.147535 ms MarkObjects: 21.873059 ms  DeleteObjects: 7.641634 ms)
+
+Serialization during EditorStartup: 697.66 ms / 239890.8 KB (read 468.75 ms / 122224.5 KB, write 228.91 ms / 117666.3 KB)
+	DomainReload: 409.82 ms / 24411.9 KB (read 355.29 ms / 24198.5 KB, write 54.53 ms / 213.3 KB)
+Importing 'GUID: e724b0bbbc8c6d0459ae417013b434ed - Path: Assets/Textures/Concrete034/Concrete034_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: e724b0bbbc8c6d0459ae417013b434ed' -> (Import Result ID: '354ad86075ce589371dcc0b8f37bd014') in 0.022 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6af4bb756a1aab217b6e2012ccbbaf69 DependenciesID=6584c530bcde4a0fe49735b037ff0e2a StaticDependenciesID=b88b5d8a0fbdb9a339bf901634c54bc9 
+Asset Pipeline Refresh (id=d07448904e8fb37848455f2d7d962920): Total: 0.070 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 53afabf399dfcd9c5b0ea39606434eda - Path: Assets/Textures/Concrete034/Concrete034_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 53afabf399dfcd9c5b0ea39606434eda' -> (Import Result ID: 'bd9b78b7e2b0fc4fad648bca9e697ef3') in 0.032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9e573ae22bfa76782a8bae7f4f63057b DependenciesID=cab86357e897fef1dfb6a869dd713e8d StaticDependenciesID=b7eeadbdff173496edac84bf6161e136 
+Asset Pipeline Refresh (id=ebe4dba91cb5c13159feb3e997978231): Total: 0.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: bb817654bb5197b69af68f5d2c603395 - Path: Assets/Textures/Concrete034/Concrete034_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: bb817654bb5197b69af68f5d2c603395' -> (Import Result ID: 'a643793ac6052d93489668994b0d8bd4') in 0.022 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7f1423e371e8c7fbeda80b6d43bc5435 DependenciesID=c09b42b98975ce9a62f811f33336be3f StaticDependenciesID=6bb3c2eb85528f650d05def0cd951c5a 
+Asset Pipeline Refresh (id=b7bbd8d9b8d7bbb97b06f366cc28e649): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d68cf1718201b4b448db49cbf8c616aa - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: d68cf1718201b4b448db49cbf8c616aa' -> (Import Result ID: '65e22f05bb4d699b3b4c504ce5a70d2d') in 0.043 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a74496e0e42ef1b38fe57ef0a54136c5 DependenciesID=ecc12542ae7ecc29c298c447814d25b7 StaticDependenciesID=ecedd853aff6ad57b19cd732f394cf82 
+Asset Pipeline Refresh (id=ae70bf7c9e3dc4a6eb34d21da64e260f): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: e0584d34c071d00549efa694266eec8e - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: e0584d34c071d00549efa694266eec8e' -> (Import Result ID: '2fee11230a6b3cce2d038e8fd7d14d41') in 0.049 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dba7339ab6df247d6bc7a61dc51e2911 DependenciesID=cf73584514588a004bad306536b7eb90 StaticDependenciesID=8b92bb6ac669d7c67bda512b85e12375 
+Asset Pipeline Refresh (id=473f4338663ad92898b0c52d1df305f4): Total: 0.091 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 082f5df0101385730a5fad92fcbf8b6b - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 082f5df0101385730a5fad92fcbf8b6b' -> (Import Result ID: '4cbe5ea586eb6addbac462511ec4e252') in 0.051 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e80db63ca511e2b4ac2e312ea2228373 DependenciesID=104d4a557c06c9127b5e63a5f229eda4 StaticDependenciesID=f7b515ebc8a0d9ebb5d7b67706e1f4ac 
+Asset Pipeline Refresh (id=e9a091add51d09e048c3fc4f6865adc0): Total: 0.094 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a6e59561995bf70e38d20fe119bc7ef6 - Path: Assets/Textures/Gravel023/Gravel023_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: a6e59561995bf70e38d20fe119bc7ef6' -> (Import Result ID: '0e5523db7e34ddedb3189d4a8c5b1905') in 0.031 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4d7d02cf08d4e65ba2d6b44edceb6328 DependenciesID=b63ffb730975141ff0abc6b5dfa50bd2 StaticDependenciesID=38d875d21570314a3cb5222df8ea5318 
+Asset Pipeline Refresh (id=b48e1e27643bd72b2ac2131af3ff8475): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: eab3b08521990d80891a96afa8cabce0 - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: eab3b08521990d80891a96afa8cabce0' -> (Import Result ID: '31a2e4db7e837af4a2a48c4eba637bec') in 0.036 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bd20a21c7543527aeb30062c5d5d71e0 DependenciesID=679dc1fc6447db383a7e0ec3d7eeedec StaticDependenciesID=b4d88516cd78a2fcf0f4581b812e4aaa 
+Asset Pipeline Refresh (id=ea29aeca66fe2421aaedba40102a02f0): Total: 0.081 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6b03c1f0e40288386803e543bb562a76 - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: 6b03c1f0e40288386803e543bb562a76' -> (Import Result ID: 'a5987788cd2175ddd2a2beda56ddf353') in 0.050 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=085d2305aaf4411f216e305fa334cc71 DependenciesID=f5a6dae61711e8f16be43c86011ce0b1 StaticDependenciesID=a1f2feefa13074bf5237c27beb2afd0d 
+Asset Pipeline Refresh (id=dd12dfb782c535487bbfd3a0b03f3f5d): Total: 0.090 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 97075d98d5bbd9b48ae648e8ebd4f7af - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 97075d98d5bbd9b48ae648e8ebd4f7af' -> (Import Result ID: '55d230abdaf3cac26f7279ce14ce56da') in 0.050 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d1cfe7870c0a189f9f575e24d08b3aae DependenciesID=48a447533874c7a81cb622cd35d5bb24 StaticDependenciesID=b82d0773fbf38cbb7f85e49b2d0ece86 
+Asset Pipeline Refresh (id=84fd088d5ba9bca9cb6c8e143dd3986c): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 03cbb08df33baee74a560b3d1d0d2a3d - Path: Assets/Textures/Gravel043/Gravel043_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: 03cbb08df33baee74a560b3d1d0d2a3d' -> (Import Result ID: 'adc01b4c7737130614c0b8f8e6b38269') in 0.034 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dc7e46cb4f970626d77ddaf807ddbb60 DependenciesID=5e4a8218877ae101a5c47ad74da9c60b StaticDependenciesID=a3b53a08ab9db55d83e81b6a8bc1adec 
+Asset Pipeline Refresh (id=ec83ae6c82fed96cdbbc7975e0188dfa): Total: 0.078 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: f91efa6d0401e920583c6e8e44c487cc - Path: Assets/Textures/Ground037/Ground037_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: f91efa6d0401e920583c6e8e44c487cc' -> (Import Result ID: '021e7946167f04bdfee99c6ea1e3c813') in 0.034 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e3a0443bb9179ad32da06b0ee9db15bf DependenciesID=98b00bc4c7d7a1cdfa14552f29a57ee0 StaticDependenciesID=d42c846ccad1271d490014d1d954e6c7 
+Asset Pipeline Refresh (id=28ac4f05f9cf29171b19bc638c8827b6): Total: 0.075 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d4fe27563bfec979ea8ecb941b798a74 - Path: Assets/Textures/Ground037/Ground037_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: d4fe27563bfec979ea8ecb941b798a74' -> (Import Result ID: 'd8a80ba3bb404e8aa036057231044ec2') in 0.055 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b0e43190678f8e91d5590d61c34caafd DependenciesID=511a5e39c355b451efed27a19fcf2c70 StaticDependenciesID=83455006d2b67bd2c486b20949eb12ba 
+Asset Pipeline Refresh (id=ff7ca55b92a48c5619ac05fb04560d13): Total: 0.096 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: e801255b0e093c5cea9e49b62bee2886 - Path: Assets/Textures/Ground037/Ground037_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: e801255b0e093c5cea9e49b62bee2886' -> (Import Result ID: '7c4b1fbfc57fd716c3e16847f2a503ac') in 0.050 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9f7cf1e3f0936bbcd29345999075c2f8 DependenciesID=0aa0c9267f41dc50981f059574cdfb9d StaticDependenciesID=4d8e6490c8c48549fe06bfba16a664a1 
+Asset Pipeline Refresh (id=1ff810a982cf07bf487d350a0ee63d97): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c45517d42988ce498bcdff85b2e57772 - Path: Assets/Textures/Ground037/Ground037_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: c45517d42988ce498bcdff85b2e57772' -> (Import Result ID: 'b480043b0da177a085ad0dafa8cc91b6') in 0.032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=018c1e866868ece53d6a29c3d58352bc DependenciesID=49b2a8470ae35bfc38cebaa0aef65c3a StaticDependenciesID=abd921bb72c0288edebb3d80ddfa2742 
+Asset Pipeline Refresh (id=98abf87b39e89ce4895b379668a2b93f): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: fb715e698973f9e14899a30c6c6f27f5 - Path: Assets/Textures/Metal027/Metal027_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: fb715e698973f9e14899a30c6c6f27f5' -> (Import Result ID: 'f340eb6c4fefd9922e72e2bd2c101134') in 0.072 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=58e85b3a6ec25c45d7dc1246590dc575 DependenciesID=4ebde3317a33f1ef8fa947b48486b5e6 StaticDependenciesID=745534d7eeab7bf13df79badfcf5392c 
+Asset Pipeline Refresh (id=37bd94bc6fec658df9f882fb65bcdb2b): Total: 0.115 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 87a4491e5228056029bc4b2144bc8bad - Path: Assets/Textures/Metal027/Metal027_1K-JPG_Metalness.jpg' with importer (TextureImporter)
+Imported 'GUID: 87a4491e5228056029bc4b2144bc8bad' -> (Import Result ID: '8781354c51dcfa0a25409e73edeee57f') in 0.020 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a417c789bceb95fca5bb9d7abe0a4a32 DependenciesID=ff32b021cd94b651923986d7c639a7de StaticDependenciesID=f126ce36d6c35cd3e559937d130564e4 
+Asset Pipeline Refresh (id=497f76ff5070ed7f8b9a0d03729ed4a1): Total: 0.061 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 1ed9c3999456ffb1fb1d7afa42dc953b - Path: Assets/Textures/Metal027/Metal027_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 1ed9c3999456ffb1fb1d7afa42dc953b' -> (Import Result ID: '6be07f2325cfd7fcd57ffbd92dad2854') in 0.049 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ad670a11a54dd27bf6f9ec1844c57976 DependenciesID=457da84a9987e2ca64f6d666e9ac2861 StaticDependenciesID=63500ad69ec2c07135463b0249987744 
+Asset Pipeline Refresh (id=71ff0be32d650923e99e057ba206154b): Total: 0.089 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: b3d97fec18c72ce2f8c7f7fb926b232c - Path: Assets/Textures/Metal027/Metal027_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: b3d97fec18c72ce2f8c7f7fb926b232c' -> (Import Result ID: '0f666e6a395791264ea6c8714d5ba650') in 0.034 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ea7c3bd3c690eeb0aaad6cbc1dfb07f3 DependenciesID=317b16c9ea23d8250cf6e9e6bb36f666 StaticDependenciesID=6c4551910a1b8e873c7710fa90b8e32c 
+Asset Pipeline Refresh (id=54e5d917d3c549506b5cacfea3c9d7ca): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d07cbf9d41fd19971bfcde14bbf669d8 - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: d07cbf9d41fd19971bfcde14bbf669d8' -> (Import Result ID: '67cb14f810b390b0afc718e04c05651e') in 0.052 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f46b212e23439d82802e694028a8b423 DependenciesID=87c18eea55671771191b226f81c14823 StaticDependenciesID=8dc8dcf16ea2244c191201637b1ef937 
+Asset Pipeline Refresh (id=e7766b799a5176ee6845a8aabe65da61): Total: 0.092 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: ba2125a8a851ccd7589c772570f92ac6 - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_Metalness.jpg' with importer (TextureImporter)
+Imported 'GUID: ba2125a8a851ccd7589c772570f92ac6' -> (Import Result ID: '3b68f9c8e5f92bd9c0b20f6af8603008') in 0.028 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bd3301577a3173c0824c2d5870cb0703 DependenciesID=035e85ed91688ebd8c627bd96aa81103 StaticDependenciesID=ea865c425ac7125951d5f80cdd7cab1a 
+Asset Pipeline Refresh (id=36cd7055c0f0a7761a60dbc61c0f9cd1): Total: 0.067 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 27f1f767274320b66b5e3d78ce801fff - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 27f1f767274320b66b5e3d78ce801fff' -> (Import Result ID: 'bbe7308063916cabfb880f40965bf01e') in 0.048 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dc9403ba7012ef42c41c9f2b704a52cb DependenciesID=c7534d2f81e98072f8ab1241bbc28fae StaticDependenciesID=6860308e04f733c24ed297cea90d026c 
+Asset Pipeline Refresh (id=7358bb14e48cedf2eb7c9ca0b7ef97a5): Total: 0.091 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: fec1bf17607102b018db6c31d7167046 - Path: Assets/Textures/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: fec1bf17607102b018db6c31d7167046' -> (Import Result ID: 'ff4cd8fa4800edd5058de90538938c4f') in 0.031 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=47aa66340b25ccb990d2d95f708c936a DependenciesID=4fee3153eaacb654da6150e7c5cda9be StaticDependenciesID=608fc77456245458811f53271aef43f2 
+Asset Pipeline Refresh (id=caf01ad354b06b0249cd2ae89de32afe): Total: 0.070 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: cd60a32e1cf1f49258b2b40a103801ae - Path: Assets/Textures/Planks009/Planks009_1K-JPG_AmbientOcclusion.jpg' with importer (TextureImporter)
+Imported 'GUID: cd60a32e1cf1f49258b2b40a103801ae' -> (Import Result ID: '8d005387093d480df8c3b577c7f56d29') in 0.032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3003a4d7e1c2c7de9ad6aa26ee46dc0b DependenciesID=a06ea07543443fe2faf3ccca3ebd2431 StaticDependenciesID=060d5c42a134fbcae49df459343b07fd 
+Asset Pipeline Refresh (id=a49bfbb13709ed8519be86252f4664a0): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 9747e28daa9cec9859ac6207b57404e1 - Path: Assets/Textures/Planks009/Planks009_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: 9747e28daa9cec9859ac6207b57404e1' -> (Import Result ID: 'e26c82661230ef01e6103e3f463af7c5') in 0.048 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e6b7771322d573350fbf919af65aa1ce DependenciesID=d66bd4813a518fa251fb4dadc085cbb4 StaticDependenciesID=86f0c4acc0e12d2b9fb7f616e1651c2f 
+Asset Pipeline Refresh (id=507e3d0c373d9ab01b0cfc4eed855e5a): Total: 0.088 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6557665b9c97a1a4db26c2c0c768a401 - Path: Assets/Textures/Planks009/Planks009_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 6557665b9c97a1a4db26c2c0c768a401' -> (Import Result ID: 'a70a884217e20c95653a1e5bc6c3d73e') in 0.048 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8fd05038671856ce7e08fa70d5ade4fc DependenciesID=bdf1a294ff69a25f2ad0453bc3533f29 StaticDependenciesID=ba2f688e18ad4bc8117cb8eadf91f952 
+Asset Pipeline Refresh (id=b54e8c968a1da3b32bcc46bc3d10c2b2): Total: 0.089 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6ed80069eda7d4f008ccf10699fd2242 - Path: Assets/Textures/Planks009/Planks009_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: 6ed80069eda7d4f008ccf10699fd2242' -> (Import Result ID: 'd7c5e4108d946769e6b720c483cfc1ab') in 0.036 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2989b6339964493dfe56c79ab64adf8a DependenciesID=4acf96a1097e808adf9317bed9e7abb0 StaticDependenciesID=9a649cb6b78648c0891e135726f033de 
+Asset Pipeline Refresh (id=20162b5ff6fe1c9649f1b1cdc87fadb0): Total: 0.079 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d60c2f03cf6d672e89abcc38da64ec6b - Path: Assets/Textures/Plaster001/Plaster001_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: d60c2f03cf6d672e89abcc38da64ec6b' -> (Import Result ID: '32e897fe25beffeabc141d54c5ffe173') in 0.045 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1ba7d5c5fabd778059a09c418b8e61cf DependenciesID=2cdc5f3ef4b9654bc5cf0d81a949155f StaticDependenciesID=0fc3b99f2034e1d2d7471e34f327ceef 
+Asset Pipeline Refresh (id=9f31e6768f2926c1cace64ec5a5b3c9b): Total: 0.094 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 1b90990186cfc044b8490f2a6955fc66 - Path: Assets/Textures/Plaster001/Plaster001_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: 1b90990186cfc044b8490f2a6955fc66' -> (Import Result ID: 'c8060f32897432326acadafc58f0dbc7') in 0.057 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=41f068bb9e44da1fbf0e575f6caa12c3 DependenciesID=ca18f8ed4d9c6b4537c14a7fc30408a8 StaticDependenciesID=8b69689aebf2611208bc22632a1817df 
+Asset Pipeline Refresh (id=862fa6f923c55399e871ad74f47f12ff): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: f7c03ceb3784f0d9595cb7bb9445407a - Path: Assets/Textures/Plaster001/Plaster001_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: f7c03ceb3784f0d9595cb7bb9445407a' -> (Import Result ID: 'fe5eb638058a3de77efe8eb9612b0e5c') in 0.032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=905495a98aa1769992dd108ea66535da DependenciesID=8b73aac44dc1fa9a77d1ab5276eaee88 StaticDependenciesID=f0816d0b72a803b7ca27705be3d93733 
+Asset Pipeline Refresh (id=65ab5c7cf5f7af87d9c40c336f07b1d6): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: b95ac071b5bca4db6bbcbf3d13e20a52 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_Color.jpg' with importer (TextureImporter)
+Imported 'GUID: b95ac071b5bca4db6bbcbf3d13e20a52' -> (Import Result ID: '08efacf8087bfbbf6720225483bd2519') in 0.050 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b8c2d56165409759f7d41da628c25401 DependenciesID=913fe762987ef05f603bc71d39a53dc1 StaticDependenciesID=03768498624e407fce92c3e850838083 
+Asset Pipeline Refresh (id=3618c37a817c047d5b4d1dd304776e47): Total: 0.091 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 36772f755de790cb992b4a1baf3d1559 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_Metalness.jpg' with importer (TextureImporter)
+Imported 'GUID: 36772f755de790cb992b4a1baf3d1559' -> (Import Result ID: '06c0cb763e0f9ccd8ccd7c3f83edb8cc') in 0.030 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a7cb6dda644b334c605ff502d3988509 DependenciesID=2dbbbe23533a6171775fe4b0e283402e StaticDependenciesID=51da0ae313ef385447b51ffc5aa58e8b 
+Asset Pipeline Refresh (id=df858847b03e75854b760a44ded05cfa): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c57ecd15464c4d6ad9c96723a2753a92 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_NormalGL.jpg' with importer (TextureImporter)
+Imported 'GUID: c57ecd15464c4d6ad9c96723a2753a92' -> (Import Result ID: '11b7301cf9b664368095d7807078e4fa') in 0.049 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d25b5b1fe82517fdd590f4d05020538c DependenciesID=2308c334c8acc049f95b9e12333b8246 StaticDependenciesID=e871776bfaf06fb4359c6fa47da8e290 
+Asset Pipeline Refresh (id=a012f6d087f107db9bd7c25721ba21a2): Total: 0.089 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 543b3ff9b33b40f92b640191d38593a2 - Path: Assets/Textures/Rust004/Rust004_1K-JPG_Roughness.jpg' with importer (TextureImporter)
+Imported 'GUID: 543b3ff9b33b40f92b640191d38593a2' -> (Import Result ID: '87322945ea2e7d78d15ffe551e06cbdb') in 0.033 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2a2caa27a080cac689cc0fbdc1a36f1b DependenciesID=50aea2e08014340d61e20198924e6443 StaticDependenciesID=02944a68430c5b422535f5a397521bb6 
+Asset Pipeline Refresh (id=ae09d650ec08920bda719e818464cb0a): Total: 0.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 51c62cee5064cc62a8e492b3782c22b1 - Path: Assets/Materials' with importer (DefaultImporter)
+Imported 'GUID: 51c62cee5064cc62a8e492b3782c22b1' -> (Import Result ID: '8f4994928f9fff1cf7172da32067fe44') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=dffcb84255a301b3620f9ecce7f47fc3 DependenciesID=38170995bb1bb31a2ef280c2718e7b43 StaticDependenciesID=0f4a1e656f5b46bd0bd78a8d71b5e2b6 
+Importing 'GUID: 1cc7abac00ec34dfa901fd143543b63b - Path: Assets/Materials/Concrete_2x30.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 1cc7abac00ec34dfa901fd143543b63b' -> (Import Result ID: '8bb90f75994c62b66ec5fd3f682ab5df') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ec95ff7f423e5282040a4b1cc93ce3dd DependenciesID=3af800895b746dffd3d067fd51b28e0c StaticDependenciesID=714cc3d4f6924b210138f531755675cc 
+Asset Pipeline Refresh (id=7842b90c6703bce769cd74d406156cf8): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c10e2203fa46e063fb2b4136c148ad90 - Path: Assets/Materials/Ballast_1x1.6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c10e2203fa46e063fb2b4136c148ad90' -> (Import Result ID: 'ea5bdbe34e891564e53c1ad9c599fd5e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d261558505b7ea39bfa88eb9a19821d2 DependenciesID=50812377f8ee72b987896886a25d02ec StaticDependenciesID=47461955a2da04635cf98d5078f6dee5 
+Asset Pipeline Refresh (id=84f44e3aa6d48144aaeff6b59fc8085a): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 86789d61046429b3b86a1bb60e895c5b - Path: Assets/Materials/YellowSteel_1x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 86789d61046429b3b86a1bb60e895c5b' -> (Import Result ID: 'b876825c2665770e30a7678ca1f38671') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a248276db590f2e05ea8ba80bbec2fd7 DependenciesID=6cb5638a21cd80306e351d13255fcba2 StaticDependenciesID=1fc6e8792cb05f5da7b8ba89076ad5e8 
+Asset Pipeline Refresh (id=a8f182b31dcd8bf5c827ba6e75d659a1): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 51fd7d7224d8d75c6926563703d83c37 - Path: Assets/Materials/RailSteel_1x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 51fd7d7224d8d75c6926563703d83c37' -> (Import Result ID: 'aa31af90a628d98dbb5cdabfb5742a9c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3a6207956b2d3caeeeaff248c7d9a60f DependenciesID=96d048f37a4563635333fe81213c140e StaticDependenciesID=3e486b4aaf31574d450a4b30fa2eb857 
+Asset Pipeline Refresh (id=27e7b40b452dcf92eba6ea583bc99db6): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c35da98c8ba0b4c0fb894d614487939a - Path: Assets/Materials/Timber_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c35da98c8ba0b4c0fb894d614487939a' -> (Import Result ID: 'e36f49027760b0407292e4a7b6fc1fa3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5a388554a1e5b196228cd019568ea9ce DependenciesID=dd0706428932718e09600d756eefc7f3 StaticDependenciesID=58cf41cc89a32c696c0c211faac1192c 
+Asset Pipeline Refresh (id=01d1d3724717a313bae0a5e9a05054e9): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 14f361bcab390d6449b7103f35e7b12d - Path: Assets/Materials/CreamWall_6x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 14f361bcab390d6449b7103f35e7b12d' -> (Import Result ID: 'ba387d201d691a504510c12953f1d464') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ce4e0cea294d7c11b5e3b6fa0c4564ea DependenciesID=d2d633eea4085fb9dffd8bdfc3650b3c StaticDependenciesID=19ef284ade3264d5d12e556233ab79ce 
+Asset Pipeline Refresh (id=16c507e55f5a92122b97ddeaf6e2f282): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 7bf6beaf33fb12b09a058e81ec5732d9 - Path: Assets/Materials/Ground_90x90.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 7bf6beaf33fb12b09a058e81ec5732d9' -> (Import Result ID: 'a88a29b1eaf778c775778b8c46e9fc9a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=073085e87ecdf3fefa98d4f9a330916d DependenciesID=f3752614c7dedf2304a05fd5e502be21 StaticDependenciesID=da3fc241a9b062ced7a40b63c6729b3e 
+Asset Pipeline Refresh (id=3c8614b780e6b171491c00aab507cedc): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0209dfe28ba5c24beb325df15440de65 - Path: Assets/Materials/BareGround_26x26.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0209dfe28ba5c24beb325df15440de65' -> (Import Result ID: '80395591cf7ad19a682c633fcbb1ba61') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d2f9e550c84f273bcb29a9425cd23e5f DependenciesID=216cb1166933aad7de0668e2b23138dd StaticDependenciesID=2440fbefb36bb4ec280a035999b14218 
+Asset Pipeline Refresh (id=fd688b1cbfdeef764b469179bb85156d): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6541dfd3f473a51d08055b1e943c7fca - Path: Assets/Materials/TrainRed_2x8.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6541dfd3f473a51d08055b1e943c7fca' -> (Import Result ID: '209702d0c8b29b01b82b27bf44cdafde') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5729b659e0990ae66199e3238b40ba13 DependenciesID=93b0245fda2168d5702b115440abda45 StaticDependenciesID=c2831a44dc49237f379db5e7d8313182 
+Asset Pipeline Refresh (id=4149e90b0daaef52fafeb083062ccecc): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 2a6508acc202ed0888e1e7c0fd16b03c - Path: Assets/Materials/TrainSilver_2x8.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2a6508acc202ed0888e1e7c0fd16b03c' -> (Import Result ID: '53f50cdc0deb816ab2fdb94d4b5fc1c6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=621715eb3e9f1dc6137a7d34d70f1202 DependenciesID=b94bbd5cadb35b57367eeaf0d4e5b4d5 StaticDependenciesID=cc00b97039c8b6b3da9b10828cbbf16f 
+Asset Pipeline Refresh (id=08ab8a5a9a08ceb12a0184fca27f16f6): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 903d38325d3fc51fe883f70eb8875aee - Path: Assets/Materials/DarkGlass_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 903d38325d3fc51fe883f70eb8875aee' -> (Import Result ID: '35ed76b1f413c4115f3bc5da65b9e67a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=08b5337f0fa4c6347b3edf6051cbd79d DependenciesID=3f07421c4d00a9d110ded0777ac1af6c StaticDependenciesID=fb3a02f943c60666eec4247909cbe6b4 
+Asset Pipeline Refresh (id=004f035db66782ba4a987cbd1bffabc4): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: f022cc522543370cf999c67871de3b83 - Path: Assets/Materials/GableAmber_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f022cc522543370cf999c67871de3b83' -> (Import Result ID: 'c584a66dbce8e83cd97ccba01fa92e20') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=77723f35cc79edf143d7f08d69c905e4 DependenciesID=7d36668e6e372f2fe7ef79372e418cb1 StaticDependenciesID=ff76442ca795585bc1bbf1449f010854 
+Asset Pipeline Refresh (id=81ec0f64fcaffdb70a7246ba02e44583): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a7da653b32beb62b0a72ec183a400c60 - Path: Assets/Materials/GableBlue_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a7da653b32beb62b0a72ec183a400c60' -> (Import Result ID: '9e44b399e73b303b01fd78f2696e0d33') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0e56dd20f945ae2c5060c81cc5379764 DependenciesID=c5af1fd97b69ccdffc04022bdb787619 StaticDependenciesID=f48d919d1155c0e7269854a066560621 
+Asset Pipeline Refresh (id=b6bc4c1cdf7c40803ab506f3820de211): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 463f321f3e050145e992e9cf696b3563 - Path: Assets/Materials/GableDeepBlue_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 463f321f3e050145e992e9cf696b3563' -> (Import Result ID: '83ae105aa5c706aa12a487a9fdd3d58b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=057849fc9967b05e17eb6c7b6cdc83dd DependenciesID=2f3920547e61c22291e808f8770be16a StaticDependenciesID=79ddc69db9383b7edd5b06b77be59759 
+Asset Pipeline Refresh (id=e58bbfe5ed21b6071b4458ba9b3b4ecb): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 1f1e81cd17f856dc2a07d798e4af0e79 - Path: Assets/Materials/RoofGlass_4x30.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 1f1e81cd17f856dc2a07d798e4af0e79' -> (Import Result ID: '5a7d92af2db9e965bbcbb389879883c4') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=e0a14077531ba16ebb64f2f6c58316df DependenciesID=22525f9d603ef99d9e734472b06c36b1 StaticDependenciesID=183b3ae16ad6019c726c276d829bdd45 
+Asset Pipeline Refresh (id=d5c389779f14c868c80bf11ff2532630): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a07b25dc362158415ab87f3ffa4a4d02 - Path: Assets/Materials/LampGlow_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a07b25dc362158415ab87f3ffa4a4d02' -> (Import Result ID: '23377c1d2043539c94e5757620278a22') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5170c003cae081df43ceb77d25febe29 DependenciesID=0ec72be3bfa959a1376198d2987eb623 StaticDependenciesID=21e18c546315725bc9de7df5293bfb6b 
+Asset Pipeline Refresh (id=a95ea93c2861602e99744149a501636c): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: ad8f22f2082560a279ae60e17bc537c4 - Path: Assets/Materials/Skin_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ad8f22f2082560a279ae60e17bc537c4' -> (Import Result ID: 'c8d7b42ec89fe86ea5bba341f0f48c3c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=62968fda9689b19ad8d91c6fdb48b721 DependenciesID=41a7e1e759b6628bbef36d7af7dc0d94 StaticDependenciesID=46ef77bfc20d2405de1f44c4ca8b9934 
+Asset Pipeline Refresh (id=cd6937b990b2cadd78ea39a4ca41ee80): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 37f9e4194dae670fea274bae5ba0e7ef - Path: Assets/Materials/Trousers_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 37f9e4194dae670fea274bae5ba0e7ef' -> (Import Result ID: '1d0d617445172a85e82d39274ad1a38c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=84cc90baed6f16f94c247e2cfaeff505 DependenciesID=ac7118e39a447b5f2c7b07d55af93152 StaticDependenciesID=6c684eaacc0f0b853ca75ddb851c7133 
+Asset Pipeline Refresh (id=adfac7576e9f0576ab48d5d77019a054): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c71bf162414d70e83842a3c48bbd5e0e - Path: Assets/Materials/CoatNavy_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c71bf162414d70e83842a3c48bbd5e0e' -> (Import Result ID: '6e130a1140767e7621aa963ad59983e5') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=42e8bd900dafe60163450162df7cb984 DependenciesID=32aa338d6e116b123ca1e5fc788e403e StaticDependenciesID=22c05e83fb4b9195af732c14ce552ac1 
+Asset Pipeline Refresh (id=aeb2d13b3220176dcb944873872e3f9a): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 52041d8ecbe278454ab39da80cb3ef4e - Path: Assets/Materials/CoatGrey_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 52041d8ecbe278454ab39da80cb3ef4e' -> (Import Result ID: 'e7d060494bc26623ea98bb70eed0c58b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f1a524aa50390e443527f896f99e4bbc DependenciesID=4cfb3130b9966424a48d5f4636ef4291 StaticDependenciesID=2d949d81492a6a8af9afe50864938e08 
+Asset Pipeline Refresh (id=ca713ff5009abc9208649d40d08a4349): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a2d67dafeddbf5d44a45a3ec0b08a919 - Path: Assets/Materials/CoatWhite_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a2d67dafeddbf5d44a45a3ec0b08a919' -> (Import Result ID: '69538bee3bfe251d166e943387ab724e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d2a35b1d4dc54c22c5ea7bb56593d870 DependenciesID=937ea2362d59dadfe198aa72699c2060 StaticDependenciesID=30bdd667d95dbbbed8144d38f404830e 
+Asset Pipeline Refresh (id=9ffdc21c874b7b6819d6292c0271d771): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3085b8ac9e17902e0b3b56cb151a0d07 - Path: Assets/Materials/CoatOlive_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3085b8ac9e17902e0b3b56cb151a0d07' -> (Import Result ID: 'b67e1deb200669e53cbaf563ce996e55') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=7d2f8890de8729626802944b47b5686b DependenciesID=950d98a9e5112c6ed895e27ff73ae0ff StaticDependenciesID=f307e181f2e8371a2b66c33c2459f35d 
+Asset Pipeline Refresh (id=fc3e0f097c42389f8bc435f6c0a35637): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 9699580542ae92abdbdbe95f3e48321e - Path: Assets/Materials/Hazard_4x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 9699580542ae92abdbdbe95f3e48321e' -> (Import Result ID: '5dcf533315d1e876679d869ed16f19f8') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a2451947cec9d680abdb182e65ff6503 DependenciesID=ba39d92466567ce238caec2673f121a1 StaticDependenciesID=07286996228520416e16c9edd0d281c1 
+Asset Pipeline Refresh (id=8cddb2080ce5b0d06a10e9905b9886c3): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3a7fbd6707b3e7f139f352ac601d6b16 - Path: Assets/Materials/BlueEnamel_1x4.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3a7fbd6707b3e7f139f352ac601d6b16' -> (Import Result ID: 'd6732d7df2d9f724d2aae60c1d623899') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=b22ac98f1fc93733b3b03b4454b97986 DependenciesID=f6fad5ddb4f705b6398f6852134aea64 StaticDependenciesID=0ab97038aec1b3f9c3c4c7a34dfc0d2a 
+Asset Pipeline Refresh (id=892893014bcb224a38394e02d98886d3): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 8cb87ffb3cee4d64f822437c53db513a - Path: Assets/Materials/BrickWall_4x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 8cb87ffb3cee4d64f822437c53db513a' -> (Import Result ID: 'd2a70d21d36b77771c8520db49cb6672') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=a252094cf283849c0dce3d928ff08984 DependenciesID=cb6ded951eb1f707c941218e341b6aa6 StaticDependenciesID=7c0c27eb4e24c45721a1b24d752e5839 
+Asset Pipeline Refresh (id=d1d91f77eaf03f2d7b865723c3ad6fb4): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 18e82bf9515289ef7828ce897ad048de - Path: Assets/Materials/FenceGreen_3x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 18e82bf9515289ef7828ce897ad048de' -> (Import Result ID: 'fb4bdf42fa610afc086a3fad37c5785f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ed5ff24a511417b5ee8e430eb9c29c95 DependenciesID=a0b8f462ca5b349c891a8fd15b921cc1 StaticDependenciesID=0da51826e13c007a26e4e9cbae3b4ddf 
+Asset Pipeline Refresh (id=230f7844a9dc12ea694759abea2af254): Total: 0.045 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 968e42a0ed30de388a2ed69b8a81d941 - Path: Assets/Materials/RoofBlue_6x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 968e42a0ed30de388a2ed69b8a81d941' -> (Import Result ID: '23123bfdfed1f0f8ce9c8b3edf35934b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=1ef99ae63a431fffb2aee71e893f6452 DependenciesID=59f0606de3ff0c44ff9fa50bbe2cfa06 StaticDependenciesID=bf559fafff6780218a3c83c03dee4664 
+Asset Pipeline Refresh (id=d22787f75d79cc3d2b1847fced3d7bf0): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 36bc3933dc02caea5805c954193cab49 - Path: Assets/Materials/BrickPale_4x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 36bc3933dc02caea5805c954193cab49' -> (Import Result ID: '648b0dda9a96977652a2cfb33ff28f55') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a7c0b297ec00556c7abd99627047d459 DependenciesID=03d7acac5926b63312c1a087c8515dec StaticDependenciesID=e821e4f26a190ef7a225b17933acc2c5 
+Asset Pipeline Refresh (id=8e048a4da17fd43f4900ab8a9a013f69): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 14f6f20766d740664a1f3275d5175d0e - Path: Assets/Materials/BrickDark_4x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 14f6f20766d740664a1f3275d5175d0e' -> (Import Result ID: 'b6c8b5c0867f5a87e3860a4a3a0c4c39') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=cd427a672eea575fff5848f2d2c51fb1 DependenciesID=331b9d15eb4d40c588304e606a585727 StaticDependenciesID=790b63a9e6614c2a4cab93afc4371643 
+Asset Pipeline Refresh (id=a12621c1b99739db9b72ad764fc9ab05): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: f62699237d2c9adbd8f60cccdbaad21e - Path: Assets/Materials/TreeLeaf_3x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f62699237d2c9adbd8f60cccdbaad21e' -> (Import Result ID: 'bcd2a8da14538a0042e52f0d6cf4dadf') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=40726586b1fcd937a050924905e18869 DependenciesID=5efef2241f0a12292b62808ab50c6494 StaticDependenciesID=35eebabaacd640a45bf116d46220db1f 
+Asset Pipeline Refresh (id=1ac4311407cef7d34a7d5032a6e45501): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c26446d600f6fc926b33d6193c0dbdd2 - Path: Assets/Materials/BallastEdge_1x1.6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c26446d600f6fc926b33d6193c0dbdd2' -> (Import Result ID: '8b4c3b6b14fe6f727b3867d21dd0d632') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=068d3ac807703af0881c835ed4a0b218 DependenciesID=b63a4e783dd1888ac3e061b1eda3d74b StaticDependenciesID=fbe2b4456a23483d609afdfff4bb3912 
+Asset Pipeline Refresh (id=e8e49145218acb740b6230fd7f985f0c): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 139ffa06050469ee3b86515439dc3541 - Path: Assets/Materials/SleeperConcrete_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 139ffa06050469ee3b86515439dc3541' -> (Import Result ID: '8b6c4adbba0b6b3279e89a8df5e824fd') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a6edfccee83ba692a799472ad7fd2cef DependenciesID=cf4ed00adc40d909a9d45cde02ef7f49 StaticDependenciesID=250135ea379884860a28d3233eb8e5c8 
+Asset Pipeline Refresh (id=a86ae5e6009c29d2c950ea56fff89ec0): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: dfe64380731b4aaf1bb25eed1df7d8a4 - Path: Assets/Materials/RailRust_1x12.mat' with importer (NativeFormatImporter)
+Imported 'GUID: dfe64380731b4aaf1bb25eed1df7d8a4' -> (Import Result ID: '88c59f00a4fc6b4872da1742cda8c8b2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d6e176d2bbd6db1866972d6068a49c8f DependenciesID=34713bfebc9925c2062bd4ba06190dbd StaticDependenciesID=d836c34e3d09a5570f35e5f440ec62fa 
+Asset Pipeline Refresh (id=5708ab428cf80f6a6a31c9b9d074ff31): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 09cd2812e1c919410a7200c028b9fc31 - Path: Assets/Materials/PostGrey_1x4.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 09cd2812e1c919410a7200c028b9fc31' -> (Import Result ID: '21d4c3fa937d128f18932d4925493035') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=aa8f44a45c8e829cf5cca89355033464 DependenciesID=e03b3b9e4949fa3433c2958e5ef8b786 StaticDependenciesID=9bb72e8e8f609b8c70659f6da66782fe 
+Asset Pipeline Refresh (id=51ebd6f04241dce0da3a8b28d0e8b458): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 5661b0a4d80418238a4616373d2ddecf - Path: Assets/Materials/RailHead_1x60.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 5661b0a4d80418238a4616373d2ddecf' -> (Import Result ID: 'cd1fa2703646956e575cb95b5ccacf2b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=12c3fa38171bae1b34516b812ef51108 DependenciesID=f919f3fef2714274e4fba1bc0fdef064 StaticDependenciesID=92742a7533f9ca58f7b28b080176608b 
+Asset Pipeline Refresh (id=9d852e8e68f52c9ea82679341ada2d23): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6c9543d9cb70642b88d22aacaeaec7a1 - Path: Assets/Materials/SleeperTimber_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6c9543d9cb70642b88d22aacaeaec7a1' -> (Import Result ID: 'cee45ecabf68c1cb36f95a4275b40fb0') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c28a74b5d291cfc7971980aa2b794f3e DependenciesID=57805f9eece79af32239c7a7612609b9 StaticDependenciesID=4fc284601679cc483bd4a31d9be738ae 
+Asset Pipeline Refresh (id=1ac900f657417ffc9aedbd934246e968): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: de1f0230acefef1e39d250368e4c1cb0 - Path: Assets/Materials/Weed_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: de1f0230acefef1e39d250368e4c1cb0' -> (Import Result ID: 'e2d527096eed8e9f88a66e1df66db94a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3c08aee99b85802d2c664857ca125364 DependenciesID=43600950f0c3423920a49b18575b9b1a StaticDependenciesID=d8cae745cefd9b2fbfa6b8da82064266 
+Asset Pipeline Refresh (id=249cf1e00d32375bebca09a6273cecba): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 2d22f49058d91c494a99509483639b65 - Path: Assets/Materials/GableGlass_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2d22f49058d91c494a99509483639b65' -> (Import Result ID: 'fd901435e9934c3c629314824e759d0a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8ca5d73718172e67159926fc2779b3b5 DependenciesID=78f9ecdce25d90bb706977ebb5acde81 StaticDependenciesID=655da21e8d40202bbc9adce949f163af 
+Asset Pipeline Refresh (id=8a34394e47209707284660ae996b3e05): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: c4f2bb04073d00ce8824d16d3d94a58c - Path: Assets/Materials/Asphalt_3x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c4f2bb04073d00ce8824d16d3d94a58c' -> (Import Result ID: '0a651f33c1a9132ddba54f1f86225ab3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=e05fdf238f3ec91b4bfe4f6e21b03773 DependenciesID=7dca6641f4f942021057d0a2edd8f0c8 StaticDependenciesID=46c9fd6971a3141f047622546933a5c4 
+Asset Pipeline Refresh (id=2a43bfad9f66d49fc8eddbe486450859): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a5e00b7e89fe2172ab26efffb51be59e - Path: Assets/Materials/PlatformPaver_4x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a5e00b7e89fe2172ab26efffb51be59e' -> (Import Result ID: '40d60a99667b01ba65933930d28140a3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3a689a0acd8c2814e4765765472605e2 DependenciesID=54e0bf9b8fbc330c9ef183c4abb738f0 StaticDependenciesID=fb9a7257954468117f9bd055e517888b 
+Asset Pipeline Refresh (id=f98612d77a6411c6f81660b64cebb553): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: b7257b3b68d3f9b3dbd23171d659c0de - Path: Assets/Materials/EdgeStone_1x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b7257b3b68d3f9b3dbd23171d659c0de' -> (Import Result ID: 'e64b17985fca0777742bf25298cee568') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=03349968ddf3228dc09563bd79501097 DependenciesID=04b0f24c576edfa52ba054063cefa52a StaticDependenciesID=a51157f74b14d51ea3513cfb4912a9ce 
+Asset Pipeline Refresh (id=e1865bcce6410a86f98a3b7ffbaf9039): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 970a71613239562d5b6c4d1e4071a75c - Path: Assets/Materials/ShedSteel_1x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 970a71613239562d5b6c4d1e4071a75c' -> (Import Result ID: 'f93b28f42b7d3ad700564f8b655e5997') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=ad6149a0b4b0f9be893fbf1ed944783b DependenciesID=c4c7f4f9e8081665a633a27f6055e9d3 StaticDependenciesID=80a64724e920e558c42a0452b47be7f0 
+Asset Pipeline Refresh (id=95e9da78f3e5c8f2d907694c49dff858): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0186578c6f647a254a4df19ff78b65af - Path: Assets/Materials/PanelConcrete_2x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0186578c6f647a254a4df19ff78b65af' -> (Import Result ID: '5240817b9d2d091b3140bf97a91566f2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=840cc20f4b3e135fb616da9dd705cb90 DependenciesID=684ef7b088cc3eecf8a125c05124df32 StaticDependenciesID=1cf8ed81cd9fb3c6a8a1955d1e2eb496 
+Asset Pipeline Refresh (id=91347d329e7a1621ca7740ee1ee4d7b8): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3085b8ac9e17902e0b3b56cb151a0d07 - Path: Assets/Materials/CoatOlive_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3085b8ac9e17902e0b3b56cb151a0d07' -> (Import Result ID: '25d91a4b1ef081748b563569fecbf50a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=7d2f8890de8729626802944b47b5686b DependenciesID=061478b0f83b0553545f0903604c7676 StaticDependenciesID=eb65ea47f69485a06de20a855890854a 
+Importing 'GUID: 903d38325d3fc51fe883f70eb8875aee - Path: Assets/Materials/DarkGlass_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 903d38325d3fc51fe883f70eb8875aee' -> (Import Result ID: '80fc8588cb43b7c912fc3a88fd5827c6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=08b5337f0fa4c6347b3edf6051cbd79d DependenciesID=021ce3d852cc5ecb2ea766b1622a0ee0 StaticDependenciesID=83b935d3e655ef4710397ccfe07f755a 
+Importing 'GUID: a07b25dc362158415ab87f3ffa4a4d02 - Path: Assets/Materials/LampGlow_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a07b25dc362158415ab87f3ffa4a4d02' -> (Import Result ID: 'b945aed4aff7d0528951d8e750e84da9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5170c003cae081df43ceb77d25febe29 DependenciesID=67505a0edec1c80a32f0e1cb788f2693 StaticDependenciesID=2f6288d5e92af16ff4765d1efd05c47c 
+Importing 'GUID: f022cc522543370cf999c67871de3b83 - Path: Assets/Materials/GableAmber_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f022cc522543370cf999c67871de3b83' -> (Import Result ID: '695a02ca54ba654a4d6f32669de7c70f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=77723f35cc79edf143d7f08d69c905e4 DependenciesID=44e3b71388522221f4c21f6a4373daf6 StaticDependenciesID=ad41e158a93370e03412b84917d4b1f9 
+Importing 'GUID: 0186578c6f647a254a4df19ff78b65af - Path: Assets/Materials/PanelConcrete_2x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0186578c6f647a254a4df19ff78b65af' -> (Import Result ID: 'fdaf6cb64d09fdb9f445181025c097b2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=840cc20f4b3e135fb616da9dd705cb90 DependenciesID=384fdc21662157534b6eed55abc9226a StaticDependenciesID=05a2e473dcd13b8d9415451c8e239454 
+Importing 'GUID: 51fd7d7224d8d75c6926563703d83c37 - Path: Assets/Materials/RailSteel_1x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 51fd7d7224d8d75c6926563703d83c37' -> (Import Result ID: '14c17f5b7ac969af52d94af269d5d0bb') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3a6207956b2d3caeeeaff248c7d9a60f DependenciesID=c7ceec9652a5a44254287be2772260af StaticDependenciesID=eea2145519c551de0b38c3c458e1044e 
+Importing 'GUID: c10e2203fa46e063fb2b4136c148ad90 - Path: Assets/Materials/Ballast_1x1.6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c10e2203fa46e063fb2b4136c148ad90' -> (Import Result ID: '83b358d60cd9eff5ef76f5e31156f1db') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d261558505b7ea39bfa88eb9a19821d2 DependenciesID=24a1a8b0460967f45fb5dabf72b2a36e StaticDependenciesID=3bbe64375580aad556ed6e0fc6351ac1 
+Importing 'GUID: 0209dfe28ba5c24beb325df15440de65 - Path: Assets/Materials/BareGround_26x26.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0209dfe28ba5c24beb325df15440de65' -> (Import Result ID: 'db75d407c500b0d518950695b12c8819') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d2f9e550c84f273bcb29a9425cd23e5f DependenciesID=deb7310e49d213de7c059575dcd69d92 StaticDependenciesID=c8472cf1caf16f9efc29fb74e0a1d04d 
+Importing 'GUID: 52041d8ecbe278454ab39da80cb3ef4e - Path: Assets/Materials/CoatGrey_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 52041d8ecbe278454ab39da80cb3ef4e' -> (Import Result ID: '393cada7fefb2d722e9f9ae19fc57902') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f1a524aa50390e443527f896f99e4bbc DependenciesID=ac1d4c3fd728c8643f68339ff2ed2bbd StaticDependenciesID=8f3dc349ad73785e579bcf111013a64f 
+Importing 'GUID: a2d67dafeddbf5d44a45a3ec0b08a919 - Path: Assets/Materials/CoatWhite_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a2d67dafeddbf5d44a45a3ec0b08a919' -> (Import Result ID: '16d8e57b3b4ba1348252cc31de9be736') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d2a35b1d4dc54c22c5ea7bb56593d870 DependenciesID=dfe504f000c2ee204e675d8d6c3224ec StaticDependenciesID=edefdadb0bf012cafcbc51773b3fbdce 
+Importing 'GUID: c26446d600f6fc926b33d6193c0dbdd2 - Path: Assets/Materials/BallastEdge_1x1.6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c26446d600f6fc926b33d6193c0dbdd2' -> (Import Result ID: 'e46f3f0ae64d484241daecb285ad87c2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=068d3ac807703af0881c835ed4a0b218 DependenciesID=df6f38473959b7b40afef29b5996db1a StaticDependenciesID=3bd187a3780bb8a03e7ea9f319743c22 
+Importing 'GUID: 139ffa06050469ee3b86515439dc3541 - Path: Assets/Materials/SleeperConcrete_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 139ffa06050469ee3b86515439dc3541' -> (Import Result ID: '2fc080457611cacfdfdc41478d5619ad') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a6edfccee83ba692a799472ad7fd2cef DependenciesID=31622026968f1d00bcd8a8d376fa5991 StaticDependenciesID=2585fb89abc09a4f6957cd86b7b75cce 
+Importing 'GUID: c35da98c8ba0b4c0fb894d614487939a - Path: Assets/Materials/Timber_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c35da98c8ba0b4c0fb894d614487939a' -> (Import Result ID: '9c1ba607ae943554e5e1e448234ba7ec') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5a388554a1e5b196228cd019568ea9ce DependenciesID=b3f31ec70aeba7dd65d16696bb6c9661 StaticDependenciesID=b20b563ed4ab0207a7202b4e06bb9632 
+Importing 'GUID: 14f361bcab390d6449b7103f35e7b12d - Path: Assets/Materials/CreamWall_6x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 14f361bcab390d6449b7103f35e7b12d' -> (Import Result ID: '079ee00a9b82589269f4217d50bb157d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ce4e0cea294d7c11b5e3b6fa0c4564ea DependenciesID=7e065e3f0ef330bc5313429ebd72c0da StaticDependenciesID=6f46b6e028eaf800033b080605d74451 
+Importing 'GUID: 14f6f20766d740664a1f3275d5175d0e - Path: Assets/Materials/BrickDark_4x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 14f6f20766d740664a1f3275d5175d0e' -> (Import Result ID: 'e111beacb24c39e9c5a0e1caba842d23') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=cd427a672eea575fff5848f2d2c51fb1 DependenciesID=02a5b0a9fad5fcfd832a0272d03b21f2 StaticDependenciesID=f9eaea3a89b208b4d5db1aec5119c2e4 
+Importing 'GUID: c4f2bb04073d00ce8824d16d3d94a58c - Path: Assets/Materials/Asphalt_3x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c4f2bb04073d00ce8824d16d3d94a58c' -> (Import Result ID: '652e98991deaf28d42f2110ef8e27add') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=e05fdf238f3ec91b4bfe4f6e21b03773 DependenciesID=eabb70e5dc57ecc8ffe62fec4c968fb2 StaticDependenciesID=a5ed26464f0e43132ba9e41c7a86bad6 
+Importing 'GUID: 6541dfd3f473a51d08055b1e943c7fca - Path: Assets/Materials/TrainRed_2x8.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6541dfd3f473a51d08055b1e943c7fca' -> (Import Result ID: 'f2a537f74a6b04f8d52d0c214af2bf28') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5729b659e0990ae66199e3238b40ba13 DependenciesID=844a06ddb49564cb80e87d74ad99b79e StaticDependenciesID=6bac33747b342f6757e8b1a0d9bbc6ba 
+Importing 'GUID: a5e00b7e89fe2172ab26efffb51be59e - Path: Assets/Materials/PlatformPaver_4x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a5e00b7e89fe2172ab26efffb51be59e' -> (Import Result ID: '0bc1f82f1d2e640818515939fed02382') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3a689a0acd8c2814e4765765472605e2 DependenciesID=5ee29d528e778152b4c84ff2d248726b StaticDependenciesID=2307041597a2397322f740c34cac0554 
+Importing 'GUID: 36bc3933dc02caea5805c954193cab49 - Path: Assets/Materials/BrickPale_4x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 36bc3933dc02caea5805c954193cab49' -> (Import Result ID: 'a7cfe1857bcd3e0472fb4104b7e1220e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a7c0b297ec00556c7abd99627047d459 DependenciesID=5ec1c6116ad7701a63dd38ce86b94fed StaticDependenciesID=e44c4dd50967addf6f00561eee08a1f8 
+Importing 'GUID: 463f321f3e050145e992e9cf696b3563 - Path: Assets/Materials/GableDeepBlue_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 463f321f3e050145e992e9cf696b3563' -> (Import Result ID: 'd978d6650133365d7f22ffc837cfe965') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=057849fc9967b05e17eb6c7b6cdc83dd DependenciesID=cae5e16e9ec9c6cfd756b891c5965ae3 StaticDependenciesID=54e7c872f18e32a9ab39b47616f512eb 
+Importing 'GUID: 5661b0a4d80418238a4616373d2ddecf - Path: Assets/Materials/RailHead_1x60.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 5661b0a4d80418238a4616373d2ddecf' -> (Import Result ID: 'c67b7687e345a1b50b4c7e856e806d42') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=12c3fa38171bae1b34516b812ef51108 DependenciesID=4d50bf314a93626285286d3fe39114bf StaticDependenciesID=3646d22bb1a10f86d835c455ccc5d44d 
+Importing 'GUID: 86789d61046429b3b86a1bb60e895c5b - Path: Assets/Materials/YellowSteel_1x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 86789d61046429b3b86a1bb60e895c5b' -> (Import Result ID: 'cec5fcd7a99d807c0e917595e564ff8d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a248276db590f2e05ea8ba80bbec2fd7 DependenciesID=a9aea1df70979071cef0d18b96defba5 StaticDependenciesID=5ffc849ab010451010c792fb4a866797 
+Importing 'GUID: 9699580542ae92abdbdbe95f3e48321e - Path: Assets/Materials/Hazard_4x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 9699580542ae92abdbdbe95f3e48321e' -> (Import Result ID: '43b0745a302062aba6de00d54ddd9ee2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a2451947cec9d680abdb182e65ff6503 DependenciesID=b9c70175019755cefdebccf215e93b48 StaticDependenciesID=1a22a0509b3bc34bf6eba4814f8e4cde 
+Importing 'GUID: 968e42a0ed30de388a2ed69b8a81d941 - Path: Assets/Materials/RoofBlue_6x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 968e42a0ed30de388a2ed69b8a81d941' -> (Import Result ID: '39e173864656733af0712a045826477c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=1ef99ae63a431fffb2aee71e893f6452 DependenciesID=ffb67c9577172c80ddca6d9b9d996c86 StaticDependenciesID=4362c3a9b6dc6a57f1a818116c76f17c 
+Importing 'GUID: f62699237d2c9adbd8f60cccdbaad21e - Path: Assets/Materials/TreeLeaf_3x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f62699237d2c9adbd8f60cccdbaad21e' -> (Import Result ID: '1f5a9096a6fe8b100bc51aae6479aff1') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=40726586b1fcd937a050924905e18869 DependenciesID=6b65658cca78d2bcb9024850cdc941a4 StaticDependenciesID=bb4e7c29da25c86b1aae0c6d80648846 
+Importing 'GUID: 37f9e4194dae670fea274bae5ba0e7ef - Path: Assets/Materials/Trousers_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 37f9e4194dae670fea274bae5ba0e7ef' -> (Import Result ID: 'f792d973e8e463d82fc55dbb53e294ad') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=84cc90baed6f16f94c247e2cfaeff505 DependenciesID=62a1bf341db8e4549eba1f2e72040a15 StaticDependenciesID=0b00ab43de7fdaea088707b7f0f35594 
+Importing 'GUID: 970a71613239562d5b6c4d1e4071a75c - Path: Assets/Materials/ShedSteel_1x6.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 970a71613239562d5b6c4d1e4071a75c' -> (Import Result ID: '43727d199b7829d9f35c978ecba9d773') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ad6149a0b4b0f9be893fbf1ed944783b DependenciesID=560de53ed896ba2b1807b7e9454c33f5 StaticDependenciesID=b410cf3bb0ad00f53fc9a0e00f5a03f8 
+Importing 'GUID: a7da653b32beb62b0a72ec183a400c60 - Path: Assets/Materials/GableBlue_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a7da653b32beb62b0a72ec183a400c60' -> (Import Result ID: '9b28afbcf08164d7c338d4a8b17b754c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0e56dd20f945ae2c5060c81cc5379764 DependenciesID=bd8bce08795bd495dea5b5a50bc40107 StaticDependenciesID=ce28a7aa8f2638accfd25c4f389df2d1 
+Importing 'GUID: b7257b3b68d3f9b3dbd23171d659c0de - Path: Assets/Materials/EdgeStone_1x40.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b7257b3b68d3f9b3dbd23171d659c0de' -> (Import Result ID: '13baac029bf6c8a1a66f84f958abe182') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=03349968ddf3228dc09563bd79501097 DependenciesID=366a82bb7335c25c5e2c65e2c14d2b8f StaticDependenciesID=251ba8420195a9a815f2e9cc405afe9f 
+Importing 'GUID: c71bf162414d70e83842a3c48bbd5e0e - Path: Assets/Materials/CoatNavy_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c71bf162414d70e83842a3c48bbd5e0e' -> (Import Result ID: '28a21973d66e6a1d293cebdc296e4210') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=42e8bd900dafe60163450162df7cb984 DependenciesID=e23da5d236043e9eb2ec10462b99f751 StaticDependenciesID=491094376ea8fafa0338447689a019a5 
+Importing 'GUID: 18e82bf9515289ef7828ce897ad048de - Path: Assets/Materials/FenceGreen_3x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 18e82bf9515289ef7828ce897ad048de' -> (Import Result ID: 'ce95ad985c3b2ff8ab3b5bea84b10b0d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ed5ff24a511417b5ee8e430eb9c29c95 DependenciesID=b0ddded21028e1afc06b5b522b334bfc StaticDependenciesID=0792ef3a9eb81e3cf50fbb049603d441 
+Importing 'GUID: 09cd2812e1c919410a7200c028b9fc31 - Path: Assets/Materials/PostGrey_1x4.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 09cd2812e1c919410a7200c028b9fc31' -> (Import Result ID: '0fde96af4b5dd6c67b47d8a0f71f23ac') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=aa8f44a45c8e829cf5cca89355033464 DependenciesID=efc81f43967fcb147a31b53b78689d34 StaticDependenciesID=02e4e832fd89f7d6f7d2cb1085bfee05 
+Importing 'GUID: 2a6508acc202ed0888e1e7c0fd16b03c - Path: Assets/Materials/TrainSilver_2x8.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2a6508acc202ed0888e1e7c0fd16b03c' -> (Import Result ID: 'fd6f1b1b9cdaa3c15821a657a775163d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=621715eb3e9f1dc6137a7d34d70f1202 DependenciesID=62cdcf5e58297dbabb0c893d8f8343bf StaticDependenciesID=1d91f24d8e8f3430e67437862a7a70ef 
+Importing 'GUID: 3a7fbd6707b3e7f139f352ac601d6b16 - Path: Assets/Materials/BlueEnamel_1x4.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3a7fbd6707b3e7f139f352ac601d6b16' -> (Import Result ID: '6bceef8c6a9bdde91a838f0d0bc842df') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=b22ac98f1fc93733b3b03b4454b97986 DependenciesID=cd6eac1f3df8e9141f9a9178104a7518 StaticDependenciesID=a4c024f4c7faafffeb6b7e8b60e55ac3 
+Importing 'GUID: 7bf6beaf33fb12b09a058e81ec5732d9 - Path: Assets/Materials/Ground_90x90.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 7bf6beaf33fb12b09a058e81ec5732d9' -> (Import Result ID: '7612cb3a8c68ce8ca228b64d513edc79') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=073085e87ecdf3fefa98d4f9a330916d DependenciesID=d3c0fecaf67784961c7123fcd2ec5f03 StaticDependenciesID=c55deabfa36a302bfd6ae34579973870 
+Importing 'GUID: 1cc7abac00ec34dfa901fd143543b63b - Path: Assets/Materials/Concrete_2x30.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 1cc7abac00ec34dfa901fd143543b63b' -> (Import Result ID: 'badddf599cca8dfa47b79a6c6ba54aeb') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ec95ff7f423e5282040a4b1cc93ce3dd DependenciesID=1d50440da7d41fb8439d1d35acbf1ac4 StaticDependenciesID=1815d71d02449c6ec28f69ee37c70a31 
+Importing 'GUID: 6c9543d9cb70642b88d22aacaeaec7a1 - Path: Assets/Materials/SleeperTimber_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6c9543d9cb70642b88d22aacaeaec7a1' -> (Import Result ID: '6d039486ca5a5763aecc58264d5efbcf') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c28a74b5d291cfc7971980aa2b794f3e DependenciesID=95d6a0b3c91ba6ccf33586dff2e3c051 StaticDependenciesID=713c3389704064ffe0f0c33fc212b126 
+Importing 'GUID: 8cb87ffb3cee4d64f822437c53db513a - Path: Assets/Materials/BrickWall_4x3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 8cb87ffb3cee4d64f822437c53db513a' -> (Import Result ID: 'a7aafd330e122df6d2762528305908c1') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a252094cf283849c0dce3d928ff08984 DependenciesID=efcd3121f2218a7b45e09539e332ed24 StaticDependenciesID=15d74d6a57e675951f58ed1aa2066707 
+Importing 'GUID: 2d22f49058d91c494a99509483639b65 - Path: Assets/Materials/GableGlass_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2d22f49058d91c494a99509483639b65' -> (Import Result ID: '18cc5bc863ce85a9ca87aef87213c3e5') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8ca5d73718172e67159926fc2779b3b5 DependenciesID=51450d325a7b197c48371140de3b0ed9 StaticDependenciesID=2ac5cf05fd7032011be719da711b067a 
+Importing 'GUID: ad8f22f2082560a279ae60e17bc537c4 - Path: Assets/Materials/Skin_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ad8f22f2082560a279ae60e17bc537c4' -> (Import Result ID: '0efcd4452aa8d56fc1e9fd1f73bcc47e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=62968fda9689b19ad8d91c6fdb48b721 DependenciesID=c9f2add379b02866ecaf1681ed56c6fb StaticDependenciesID=fb41713c098275bcd9e19b927a8f626c 
+Importing 'GUID: de1f0230acefef1e39d250368e4c1cb0 - Path: Assets/Materials/Weed_1x1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: de1f0230acefef1e39d250368e4c1cb0' -> (Import Result ID: '65cba5ce8f98131cc5157218d891af6d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3c08aee99b85802d2c664857ca125364 DependenciesID=a8c275d9ca825b738ecf3767ddd72fae StaticDependenciesID=253870b2eab37511542a0ecf6695f5bb 
+Importing 'GUID: 1f1e81cd17f856dc2a07d798e4af0e79 - Path: Assets/Materials/RoofGlass_4x30.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 1f1e81cd17f856dc2a07d798e4af0e79' -> (Import Result ID: 'f2a3cc7e3cb9d7ca2177a7c0ccaf4245') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=e0a14077531ba16ebb64f2f6c58316df DependenciesID=5c182d0ef96f98ef9699348fa94614d2 StaticDependenciesID=0beec3f1ea2bfe28cf18c84a234a1c6f 
+Importing 'GUID: dfe64380731b4aaf1bb25eed1df7d8a4 - Path: Assets/Materials/RailRust_1x12.mat' with importer (NativeFormatImporter)
+Imported 'GUID: dfe64380731b4aaf1bb25eed1df7d8a4' -> (Import Result ID: '2e929fd5a2fc20dc139fdb31cfee394f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d6e176d2bbd6db1866972d6068a49c8f DependenciesID=b56c4e7203f074a3b272e5d53e21f88b StaticDependenciesID=201f8724baab16d781dd13b94f4ae826 
+Asset Pipeline Refresh (id=b273701d7fe85d521b429b1d3d2975d0): Total: 0.091 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[MATS] prepared 43 material variants from CC0 texture sets
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MaterialLibrary:BuildAll () (at Assets/Editor/MaterialLibrary.cs:81)
+
+(Filename: Assets/Editor/MaterialLibrary.cs Line: 81)
+
+Batchmode quit successfully invoked - shutting down!
+Killing ADB server in 0.071533 seconds.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+Shut down UDS service system complete
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+debugger-agent: Unable to listen on 35
+[Unity Package Manager (Upm)]
+Application terminated due to an uncaught exception:
+  Error: write EPIPE
+    at WriteWrap.onWriteComplete [as oncomplete] (node:internal/stream_base_commons:51:19)
