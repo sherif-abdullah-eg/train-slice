@@ -14,6 +14,13 @@ public class TrackGuard : MonoBehaviour
     public float fromZ = 0f;
     public float toZ = 620f;
 
+    // The station is a seven-road station, not a two-road one: its own readme puts the centrelines
+    // at -38.60, -23.35, -10.85, -6.25, +6.25, +10.85 and +23.35, and every platform has a road on
+    // both of its faces. These are laid at start with the same ballast, sleepers and rails as the
+    // running road, in the same mesh, so the station stops standing in open ground.
+    public float[] extraRailXs;
+    public float extraToZ = 300f;
+
     public static int Imported;
     public static int ImportedVisible;
     public static bool Rebuilt;
@@ -102,6 +109,23 @@ public class TrackGuard : MonoBehaviour
         }
     }
 
+    static void Lay(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers,
+                    List<int> rails, float x, float z0, float z1)
+    {
+        float length = z1 - z0;
+        float midZ = z0 + length * 0.5f;
+        Box(verts, norms, ballast, new Vector3(x, 0.04f, midZ), new Vector3(4.8f, 0.08f, length));
+        for (float z = z0; z < z1; z += 0.65f)
+            Box(verts, norms, sleepers, new Vector3(x, 0.11f, z), new Vector3(2.6f, 0.10f, 0.26f));
+        for (int side = -1; side <= 1; side += 2)
+            Box(verts, norms, rails, new Vector3(x + side * 0.7175f, railTopValue - 0.06f, midZ),
+                new Vector3(0.07f, 0.12f, length));
+    }
+
+    // Lay is static so the same construction lays every road; the rail height is passed through a
+    // static field because Box and the lists already are.
+    static float railTopValue = 0.257f;
+
     void BuildOwnTrack()
     {
         float length = toZ - fromZ;
@@ -110,18 +134,24 @@ public class TrackGuard : MonoBehaviour
         var root = new GameObject("Track (built by the game)");
         root.transform.SetParent(transform.parent, false);
 
+        railTopValue = railTop;
         var verts = new List<Vector3>();
         var norms = new List<Vector3>();
         var ballast = new List<int>();
         var sleepers = new List<int>();
         var rails = new List<int>();
 
-        Box(verts, norms, ballast, new Vector3(railX, 0.04f, midZ), new Vector3(4.8f, 0.08f, length));
-        for (float z = fromZ; z < toZ; z += 0.65f)
-            Box(verts, norms, sleepers, new Vector3(railX, 0.11f, z), new Vector3(2.6f, 0.10f, 0.26f));
-        for (int side = -1; side <= 1; side += 2)
-            Box(verts, norms, rails, new Vector3(railX + side * 0.7175f, railTop - 0.06f, midZ),
-                new Vector3(0.07f, 0.12f, length));
+        Lay(verts, norms, ballast, sleepers, rails, railX, fromZ, toZ);
+        if (extraRailXs != null)
+        {
+            foreach (var x in extraRailXs)
+            {
+                if (Mathf.Abs(x - railX) < 0.01f) continue;
+                Lay(verts, norms, ballast, sleepers, rails, x, 0f, extraToZ);
+            }
+            Debug.Log("[TRACK] laid " + extraRailXs.Length + " station roads at rail top " + railTop
+                      + " from z=0 to z=" + extraToZ);
+        }
 
         var mesh = new Mesh { name = "plain track" };
         mesh.SetVertices(verts);

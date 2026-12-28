@@ -639,6 +639,10 @@ public static class AlexandriaScene
         guard.railTop = RailTop;
         guard.fromZ = 0f;
         guard.toZ = TrackStubEnd;
+        // The station's own seven road centrelines, from its readme. The road the train stands on
+        // keeps its place; these are added beside it so every platform has rails on both faces.
+        guard.extraRailXs = new[] { -38.60f, -23.35f, -10.85f, -6.25f, 6.25f, 10.85f, 23.35f };
+        guard.extraToZ = 300f;
 
         // The camera rig sits on the camera object itself, which is how a Unity free camera is
         // normally built: the thing that decides where the camera goes is the thing the camera is
