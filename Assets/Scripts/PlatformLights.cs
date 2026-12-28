@@ -1,52 +1,67 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 // The fluorescent tubes under the station canopies.
 //
-// He sent a night video of Sidi Gaber from the platform, and the thing that lights that platform is
-// not the poles: it is continuous runs of tubes fixed along the soffit, following the platform for
-// its whole length, and they are the brightest thing at the station at night. So they are built as
-// one long lit strip per platform face, switched on with the night and off in daylight.
+// He sent a night video of Sidi Gaber from the platform, and what lights that platform is not the
+// poles: it is runs of tubes fixed along the soffit, following the platform for its whole length.
+// They are built as individual fittings with gaps between them, not one continuous bar, and only
+// where the canopy actually covers the platform: a run that continued past the canopy end stood in
+// the air as a bright white line with nothing over it, which is what the head-on frame caught.
 public static class PlatformLights
 {
-    static Material tubeMaterial;
+    static Material tubeMaterial;      // white, at Sidi Gaber
+    static Material tubeWarm;          // yellow, at Misr, as he asked
     static int strips;
+
+    const float Height = 4.45f;      // just under the soffit
+    const float Fitting = 3f;        // one tube fitting
+    const float Gap = 1.6f;          // the dark soffit between fittings
 
     public static void Build(Transform parent)
     {
         var root = new GameObject("Platform lights");
         root.transform.SetParent(parent, false);
 
-        tubeMaterial = Plain();
+        tubeMaterial = Plain(new Color(0.92f, 0.94f, 0.90f));
         tubeMaterial.EnableKeyword("_EMISSION");
         tubeMaterial.SetColor("_EmissionColor", Color.black);
+
+        // Misr's station lights are yellow: «وخلي أضواء محطة مصر صفراء».
+        tubeWarm = Plain(new Color(1f, 0.86f, 0.45f));
+        tubeWarm.name = "platform tube warm";
+        tubeWarm.EnableKeyword("_EMISSION");
+        tubeWarm.SetColor("_EmissionColor", Color.black);
 
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
         float offsetZ = 300f - origin.z;
 
-        // Alexandria Masr: the two island platforms the train uses, from the forecourt end to the
-        // end of the station roads.
+        // Alexandria Masr: over the two island platforms, from the forecourt end to where the
+        // station's own canopy ends at z 190.
         foreach (float x in new[] { -8.55f, 8.55f })
-            Strip(root.transform, new Vector3(x, 4.6f, 150f), new Vector3(0.85f, 0.10f, 286f), Quaternion.identity);
+            for (float z = 4f; z + Fitting < 184f; z += Fitting + Gap)
+                Strip(root.transform, new Vector3(x, Height, z + Fitting * 0.5f),
+                      new Vector3(0.42f, 0.09f, Fitting), Quaternion.identity, tubeWarm);
 
-        // Sidi Gaber: over each of its two platform pairs, following the alignment.
+        // Sidi Gaber: over both of its platform pairs, under its canopy.
         foreach (float side in new[] { 0f, 14.8f })
         {
-            const float from = 4360f, to = 4718f;
-            float mid = (from + to) * 0.5f;
-            var p = AlexandriaPath.At(mid, 0f, 0f);
-            float heading = AlexandriaPath.Heading(mid);
-            var rot = Quaternion.Euler(0f, heading, 0f);
-            var across = rot * Vector3.right;
-            var at = new Vector3(p.x + offsetX, 0f, p.z + offsetZ) + across * side + Vector3.up * 4.6f;
-            Strip(root.transform, at, new Vector3(0.85f, 0.10f, to - from), rot);
+            for (float s = 4400f; s + Fitting < 4660f; s += Fitting + Gap)
+            {
+                var p = AlexandriaPath.At(s + Fitting * 0.5f, 0f, 0f);
+                float heading = AlexandriaPath.Heading(s + Fitting * 0.5f);
+                var rot = Quaternion.Euler(0f, heading, 0f);
+                var across = rot * Vector3.right;
+                var at = new Vector3(p.x + offsetX, Height, p.z + offsetZ) + across * side;
+                Strip(root.transform, at, new Vector3(0.42f, 0.09f, Fitting), rot, tubeMaterial);
+            }
         }
 
-        Debug.Log("[TUBES] platform tube runs built: " + strips);
+        Debug.Log("[TUBES] platform tube fittings built: " + strips + ", each " + Fitting
+                  + " m with a " + Gap + " m gap, at " + Height + " m under the canopies");
     }
 
-    static void Strip(Transform parent, Vector3 centre, Vector3 size, Quaternion rot)
+    static void Strip(Transform parent, Vector3 centre, Vector3 size, Quaternion rot, Material material)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = "platform tube";
@@ -56,17 +71,17 @@ public static class PlatformLights
         go.transform.localScale = size;
         var collider = go.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
-        go.GetComponent<Renderer>().sharedMaterial = tubeMaterial;
+        go.GetComponent<Renderer>().sharedMaterial = material;
         strips++;
     }
 
-    static Material Plain()
+    static Material Plain(Color colour)
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var material = new Material(shader);
-        material.SetColor("_BaseColor", new Color(0.92f, 0.94f, 0.90f));
-        material.SetColor("_Color", new Color(0.92f, 0.94f, 0.90f));
+        material.SetColor("_BaseColor", colour);
+        material.SetColor("_Color", colour);
         material.SetFloat("_Smoothness", 0.2f);
         material.SetFloat("_Metallic", 0f);
         return material;

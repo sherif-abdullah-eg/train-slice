@@ -21,6 +21,8 @@ public class NightMode : MonoBehaviour
     Light[] poleLights = new Light[0];
     Material[] poleGlow = new Material[0];
     Material[] tubeGlow = new Material[0];
+    readonly System.Collections.Generic.Dictionary<Material, Color> tubeColour =
+        new System.Collections.Generic.Dictionary<Material, Color>();
     Material[] wetDeck = new Material[0];
     readonly System.Collections.Generic.Dictionary<Material, float> drySmoothness =
         new System.Collections.Generic.Dictionary<Material, float>();
@@ -81,6 +83,8 @@ public class NightMode : MonoBehaviour
             }
         }
         tubeGlow = tubes.ToArray();
+        foreach (var material in tubeGlow)
+            if (material.HasProperty("_BaseColor")) tubeColour[material] = material.GetColor("_BaseColor");
         wetDeck = decks.ToArray();
         foreach (var material in wetDeck)
             if (material.HasProperty("_Smoothness")) drySmoothness[material] = material.GetFloat("_Smoothness");
@@ -192,7 +196,7 @@ public class NightMode : MonoBehaviour
         for (int i = 0; i < headlights.Length; i++)
         {
             float side = i == 0 ? -1f : 1f;
-            headlights[i].transform.position = nose + right * (side * 0.78f) + Vector3.up * 2.35f;
+            headlights[i].transform.position = nose + right * (side * 0.9f) + Vector3.up * 2.7f;
             headlights[i].transform.rotation = aim;
         }
     }
@@ -257,13 +261,16 @@ public class NightMode : MonoBehaviour
         foreach (var material in tubeGlow)
         {
             if (material == null) continue;
+            // Each run keeps its own colour: Misr's tubes are yellow, Sidi Gaber's white.
+            Color tint;
+            if (!tubeColour.TryGetValue(material, out tint)) tint = new Color(1f, 1f, 0.94f);
             if (material.HasProperty("_EmissionColor"))
             {
                 material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", on ? new Color(1f, 1f, 0.94f) * 3.2f : Color.black);
+                material.SetColor("_EmissionColor", on ? tint * 1.15f : Color.black);
             }
             if (material.HasProperty("_BaseColor"))
-                material.SetColor("_BaseColor", on ? new Color(1f, 1f, 0.97f) : new Color(0.55f, 0.56f, 0.54f));
+                material.SetColor("_BaseColor", on ? tint : new Color(0.55f, 0.56f, 0.54f));
         }
 
         // Wet platform at night: the deck catches the tube light instead of sitting flat.

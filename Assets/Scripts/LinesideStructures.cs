@@ -145,6 +145,7 @@ public static class LinesideStructures
 
     static Material wallBeige, wallCream, roofGrey, pylonSteel, shedWall, shedRoof, signalBlack;
     static Material workshopBlue, workshopDark, fenceSteel;
+    static Texture2D wallWindows;
 
     public static void Build(Transform parent)
     {
@@ -162,13 +163,24 @@ public static class LinesideStructures
         workshopDark = Plain(new Color(0.05f, 0.06f, 0.08f), 0.05f);
         fenceSteel = Plain(new Color(0.30f, 0.31f, 0.32f), 0.30f);
 
+        // A window grid on the walls, so the blocks read as buildings rather than as bare slabs.
+        wallWindows = Resources.Load<Texture2D>("TrainUI/wall_windows");
+
         int built = 0;
         foreach (var b in Blocks)
         {
             var rot = Quaternion.Euler(0f, -b.angle, 0f);
             var centre = new Vector3(b.x, b.height * 0.5f, b.z);
-            Box(root.transform, centre, new Vector3(b.width, b.height, b.depth), rot,
-                (built % 2 == 0) ? wallBeige : wallCream);
+            var wall = new Material((built % 2 == 0) ? wallBeige : wallCream);
+            wall.name = "lineside wall";
+            if (wallWindows != null && wall.HasProperty("_BaseMap"))
+            {
+                wall.SetTexture("_BaseMap", wallWindows);
+                wall.SetTextureScale("_BaseMap", new Vector2(Mathf.Max(1f, Mathf.Round(b.width / 6f)),
+                                                            Mathf.Max(1f, Mathf.Round(b.height / 3f))));
+                wall.SetColor("_BaseColor", Color.white);
+            }
+            Box(root.transform, centre, new Vector3(b.width, b.height, b.depth), rot, wall);
             Box(root.transform, centre + Vector3.up * (b.height * 0.5f + 0.25f),
                 new Vector3(b.width + 0.6f, 0.5f, b.depth + 0.6f), rot, roofGrey);
             built++;

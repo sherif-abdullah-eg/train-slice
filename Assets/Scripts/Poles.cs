@@ -31,7 +31,7 @@ public static class Poles
         for (float z = 20f; z <= 290f; z += 27f)
         {
             for (int side = -1; side <= 1; side += 2)
-                Pole(root.transform, new Vector3(side * 27f, 0f, z), 0f, true);
+                Pole(root.transform, new Vector3(side * 27f, 0f, z), 0f, true, true);
         }
 
         // Al-Hadra's yard, 2,352 m to 2,552 m.
@@ -39,7 +39,7 @@ public static class Poles
         {
             var p = AlexandriaPath.At(s, 0f, 0f);
             var at = new Vector3(p.x + offsetX, 0f, p.z + offsetZ);
-            Pole(root.transform, at + Across(s) * 11f, AlexandriaPath.Heading(s), true);
+            Pole(root.transform, at + Across(s) * 11f, AlexandriaPath.Heading(s), true, false);
         }
 
         // Sidi Gaber's platforms, 4,354 m to 4,723 m along the line.
@@ -47,7 +47,7 @@ public static class Poles
         {
             var p = AlexandriaPath.At(s, 0f, 0f);
             var at = new Vector3(p.x + offsetX, 0f, p.z + offsetZ);
-            Pole(root.transform, at + Across(s) * 11f, AlexandriaPath.Heading(s), true);
+            Pole(root.transform, at + Across(s) * 11f, AlexandriaPath.Heading(s), true, false);
         }
 
         // The corridor itself: one side at a time, every 60 m, no real light on these.
@@ -58,7 +58,7 @@ public static class Poles
             var p = AlexandriaPath.At(s, 0f, 0f);
             var at = new Vector3(p.x + offsetX, 0f, p.z + offsetZ);
             int side = ((int)(s / 60f) % 2 == 0) ? 1 : -1;
-            Pole(root.transform, at + Across(s) * (7.5f * side), AlexandriaPath.Heading(s), false);
+            Pole(root.transform, at + Across(s) * (7.5f * side), AlexandriaPath.Heading(s), false, false);
         }
 
         Debug.Log("[POLES] lighting poles built: " + polesPlaced + " poles, " + lightsPlaced + " real lights");
@@ -70,7 +70,7 @@ public static class Poles
         return new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
     }
 
-    static void Pole(Transform parent, Vector3 at, float heading, bool withLight)
+    static void Pole(Transform parent, Vector3 at, float heading, bool withLight, bool warm)
     {
         var rot = Quaternion.Euler(0f, heading, 0f);
 
@@ -92,12 +92,15 @@ public static class Poles
 
         var lightGo = new GameObject("lamp light");
         lightGo.transform.SetParent(parent, false);
-        lightGo.transform.position = at + Vector3.up * 8.4f;
+        lightGo.transform.position = at + Vector3.up * 7.6f;
         var light = lightGo.AddComponent<Light>();
         light.type = LightType.Point;
-        light.range = 34f;
-        light.intensity = 14f;
-        light.color = new Color(1f, 0.88f, 0.62f);
+        light.range = 30f;
+        // 14 gave a head that glowed with no pool on the ground under it, which is what his frame
+        // showed. A pool needs a light strong enough to reach the deck.
+        light.intensity = 85f;
+        // Misr's station lights are yellow, as he asked; the corridor and the yards keep the warm white.
+        light.color = warm ? new Color(1f, 0.82f, 0.32f) : new Color(1f, 0.88f, 0.62f);
         light.shadows = LightShadows.None;
         light.enabled = false;          // night switches these on
         lightsPlaced++;

@@ -66,8 +66,10 @@ public static class Verges
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var material = new Material(shader);
-        material.SetColor("_BaseColor", new Color(0.24f, 0.34f, 0.16f));
-        material.SetColor("_Color", new Color(0.24f, 0.34f, 0.16f));
+        // Green enough to read as grass beside black ballast on a dark ground: at 0.24, 0.34, 0.16 it
+        // came out almost black in the corridor frame.
+        material.SetColor("_BaseColor", new Color(0.31f, 0.44f, 0.20f));
+        material.SetColor("_Color", new Color(0.31f, 0.44f, 0.20f));
         material.SetFloat("_Smoothness", 0.05f);
         material.SetFloat("_Metallic", 0f);
         return material;

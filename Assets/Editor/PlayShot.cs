@@ -348,13 +348,26 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(11.3f, 22f, 696.2f);
-                cam.transform.LookAt(new Vector3(-90f, 6f, 700f));
+                cam.transform.position = new Vector3(40f, 42f, 636f);
+                cam.transform.LookAt(new Vector3(-110f, 8f, 700f));
                 Debug.Log("[PLAY] lineside view at 692 m, looking across at the shed and the masts");
             }
         }
         if (ticks == 436) { Capture("play_lineside"); Debug.Log("[PLAY] captured the lineside, the shed and the stadium masts"); }
-        if (ticks == 445) Finish(0);
+        // The blue diesel workshop he named by hand, with its own siding and the fence between it and
+        // the main line, from across the track so the siding and the shed are both in the picture.
+        if (ticks == 440)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(-70f, 30f, 1988f);
+                cam.transform.LookAt(new Vector3(50f, 8f, 2078f));
+                Debug.Log("[PLAY] workshop view at 2075 m, across the line at the blue shed and its siding");
+            }
+        }
+        if (ticks == 444) { Capture("play_workshop"); Debug.Log("[PLAY] captured the blue workshop, its siding and its fence"); }
+        if (ticks == 455) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
