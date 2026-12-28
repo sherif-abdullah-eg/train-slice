@@ -25,13 +25,13 @@ public static class AlexandriaMaterials
     // The importer's material names are not something to rely on, so the material order is taken
     // from the OBJ itself: each object lists its usemtl groups in the same order the importer
     // builds submeshes, so the slots can be filled positionally.
-    static Dictionary<string, List<string>> ParseGroups()
+    static Dictionary<string, List<string>> ParseGroups(string objPath)
     {
         var result = new Dictionary<string, List<string>>();
-        if (!File.Exists(ObjPath)) return result;
+        if (!File.Exists(objPath)) return result;
         List<string> current = null;
         string last = null;
-        foreach (var raw in File.ReadAllLines(ObjPath))
+        foreach (var raw in File.ReadAllLines(objPath))
         {
             if (raw.StartsWith("o "))
             {
@@ -51,9 +51,17 @@ public static class AlexandriaMaterials
 
     public static void Apply(GameObject model)
     {
+        Apply(model, ObjPath, MtlPath);
+    }
+
+    // The station ships as five files now, one building and four platforms, all sharing the same
+    // material list and the same textures. Each file is applied on its own so its usemtl groups
+    // still line up with the submeshes the importer built for it.
+    public static void Apply(GameObject model, string objPath, string mtlPath)
+    {
         if (model == null) return;
-        var entries = ParseMtl();
-        var groups = ParseGroups();
+        var entries = ParseMtl(mtlPath);
+        var groups = ParseGroups(objPath);
         var built = new Dictionary<string, Material>();
         foreach (var pair in entries)
         {
@@ -67,7 +75,8 @@ public static class AlexandriaMaterials
             List<string> order = null;
             foreach (var pair in groups)
             {
-                if (renderer.gameObject.name.StartsWith(pair.Key)) { order = pair.Value; break; }
+                string node = renderer.gameObject.name;
+                if (node == pair.Key || node.EndsWith(pair.Key)) { order = pair.Value; break; }
             }
             for (int i = 0; i < materials.Length; i++)
             {
@@ -91,20 +100,20 @@ public static class AlexandriaMaterials
                       + (order != null ? string.Join(", ", order.ToArray()) : "no obj group") + ")");
         }
         Debug.Log("[ALEX] station materials: " + textured + " of " + slots + " slots textured, "
-                  + built.Count + " materials built from " + MtlPath);
+                  + built.Count + " materials built from " + mtlPath);
     }
 
-    static Dictionary<string, Entry> ParseMtl()
+    static Dictionary<string, Entry> ParseMtl(string mtlPath)
     {
         var result = new Dictionary<string, Entry>();
-        if (!File.Exists(MtlPath))
+        if (!File.Exists(mtlPath))
         {
-            Debug.LogError("[ALEX] no material list at " + MtlPath);
+            Debug.LogError("[ALEX] no material list at " + mtlPath);
             return result;
         }
 
         Entry current = null;
-        foreach (var raw in File.ReadAllLines(MtlPath))
+        foreach (var raw in File.ReadAllLines(mtlPath))
         {
             var line = raw.Trim();
             if (line.Length == 0 || line[0] == '#') continue;

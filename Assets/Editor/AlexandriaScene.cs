@@ -126,13 +126,92 @@ public static class AlexandriaScene
         if (collider != null) UnityEngine.Object.DestroyImmediate(collider);
     }
 
-    // He asked for the buildings out of the way until the game runs: keep the track and the
-    // station, the shed and the platforms, and leave the head building for later. The open file
-    // is his own station OBJ with the "building" object's faces dropped and nothing else touched,
-    // so the station hall, the platforms, the furniture and the forecourt are all still there.
-    const string StationObjOpen = "Assets/Models/alexandria/alexandria_misr_station_open.obj";
+    // The station arrives in pieces, which is what he asked for: one building carrying the shed,
+    // its columns, the entrance gate and the forecourt canopy, and four platforms as their own
+    // files, each with its own paving, edge stones, safety lines and furniture. Every piece is its
+    // own object, so a platform can be moved or shortened on its own the way he lays one in
+    // Trainz, and the 600 x 600 m apron that used to read as a black slab well past the station is
+    // not in the model any more.
+    //
+    // All five keep the monolith's own frame: metres, Y up, +Z along the tracks away from the
+    // forecourt, origin at the centre of the entrance facade at ground level. So they seat at the
+    // same transform the monolith sat at, with no rotation of our own and nothing to guess.
+    const string ModelDir = "Assets/Models/alexandria";
+    const string StationObjOpen = ModelDir + "/alexandria_misr_station_open.obj";
+    static readonly string[] StationPieces = { "building", "platform_1", "platform_2", "platform_3", "platform_4" };
 
     static void BuildStation(Transform parent)
+    {
+        var root = new GameObject("Alexandria Masr station");
+        root.transform.SetParent(parent, false);
+        root.transform.localPosition = Vector3.zero;
+        root.transform.localRotation = Quaternion.identity;
+
+        AssetDatabase.Refresh();
+
+        int pieces = 0;
+        foreach (var piece in StationPieces)
+        {
+            string path = ModelDir + "/alexandria_misr_" + piece + ".obj";
+            if (!File.Exists(path)) continue;
+            if (AddStationPiece(root.transform, piece, path)) pieces++;
+        }
+
+        if (pieces > 0)
+        {
+            Debug.Log("[ALEX] station: " + pieces + " separate pieces under " + root.name
+                      + ", each with its own transform, no apron");
+            return;
+        }
+
+        Debug.LogWarning("[ALEX] no split station pieces found, falling back to the monolith");
+        BuildStationMonolith(root.transform);
+    }
+
+    // One piece of the station: its own object, its own transform, its own materials, and its
+    // triangle and material count printed so the next cut to the frame rate is chosen from
+    // numbers instead of from a guess.
+    static bool AddStationPiece(Transform parent, string piece, string path)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null)
+        {
+            Debug.LogError("[ALEX] station piece did not import: " + path);
+            return false;
+        }
+
+        var go = (GameObject)UnityEngine.Object.Instantiate(asset);
+        go.name = "Alexandria Masr " + piece.Replace('_', ' ');
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = Vector3.zero;
+        go.transform.localRotation = Quaternion.identity;
+
+        AlexandriaMaterials.Apply(go, path, ModelDir + "/alexandria_misr_station.mtl");
+
+        int triangles = 0;
+        foreach (var filter in go.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (filter.sharedMesh != null) triangles += filter.sharedMesh.triangles.Length / 3;
+        }
+        var materials = new System.Collections.Generic.HashSet<Material>();
+        foreach (var renderer in go.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (var material in renderer.sharedMaterials) if (material != null) materials.Add(material);
+        }
+
+        var bounds = new Bounds();
+        bool first = true;
+        foreach (var renderer in go.GetComponentsInChildren<Renderer>(true))
+        {
+            if (first) { bounds = renderer.bounds; first = false; } else bounds.Encapsulate(renderer.bounds);
+        }
+        Debug.Log("[ALEX] station piece " + piece + ": " + triangles + " triangles, " + materials.Count
+                  + " materials, bounds " + (first ? "no renderer" : bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1")));
+        return true;
+    }
+
+    // Only used if the split pieces are missing, so the scene still builds from the old file.
+    static void BuildStationMonolith(Transform root)
     {
         string stationPath = File.Exists(StationObjOpen) ? StationObjOpen : StationObj;
         if (!File.Exists(stationPath))
@@ -147,36 +226,23 @@ public static class AlexandriaScene
             Debug.LogError("[ALEX] the station did not import: " + stationPath);
             return;
         }
-        Debug.Log("[ALEX] station source: " + stationPath + (stationPath == StationObjOpen ? " (head building removed as he asked)" : " (full model)"));
-        Debug.Log("[ALEX] station asset loaded: " + asset.name);
+        Debug.Log("[ALEX] station source: " + stationPath);
         var station = (GameObject)UnityEngine.Object.Instantiate(asset);
-        station.name = "Alexandria Masr station";
-        station.transform.SetParent(parent, false);
+        station.name = "Alexandria Masr station (monolith)";
+        station.transform.SetParent(root, false);
         station.transform.localPosition = Vector3.zero;
         station.transform.localRotation = Quaternion.identity;
 
         AlexandriaMaterials.Apply(station);
 
-        // The station's own forecourt paving is kept, not cut back: it is the only ground the
-        // station has, it is flat at y = 0.00 as the model intends, and cutting it to the
-        // footprint needs a mesh edit in Blender. Our own ground plane sits 0.6 m below it as a
-        // backdrop past the edge of the paving. Nothing is switched off by size, ever: a size
-        // test on this model matches the whole station when the importer merges the groups.
         var all = station.GetComponentsInChildren<Renderer>(true);
-        int renderers = all.Length;
-        foreach (var r in all)
-        {
-            Debug.Log("[ALEX]   " + r.gameObject.name + (r.gameObject.activeSelf ? "" : " (off)")
-                      + ": " + r.bounds.size.x.ToString("F0") + " x " + r.bounds.size.y.ToString("F0")
-                      + " x " + r.bounds.size.z.ToString("F0") + " m, " + r.sharedMaterials.Length + " slots");
-        }
         var bounds = new Bounds();
         bool first = true;
-        foreach (var r in station.GetComponentsInChildren<Renderer>())
+        foreach (var r in all)
         {
             if (first) { bounds = r.bounds; first = false; } else bounds.Encapsulate(r.bounds);
         }
-        Debug.Log("[ALEX] station: " + renderers + " renderers, bounds " + bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"));
+        Debug.Log("[ALEX] station: " + all.Length + " renderers, bounds " + bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"));
     }
 
     // His track, repeated along road 5 from the facade out past the throat into the distance.
