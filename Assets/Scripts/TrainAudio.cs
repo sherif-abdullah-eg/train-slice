@@ -142,7 +142,43 @@ public class TrainAudio : MonoBehaviour
     void Start()
     {
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
+        PlaceOnTheTrain();
         SetNotch(0);
+    }
+
+    // He wants the locomotive to be heard from the locomotive. Every source is moved onto the train
+    // itself and made 3D, with a linear rolloff from 5 m to 80 m: stand at the platform and the
+    // engine is loud, walk past the coaches and it fades out while the coach bed takes over. The
+    // listener is on the camera, so distance is real distance.
+    void PlaceOnTheTrain()
+    {
+        if (drive == null || drive.consist == null) return;
+
+        var loco = new GameObject("Loco sound").transform;
+        loco.SetParent(drive.consist, false);
+        loco.localPosition = new Vector3(0f, 2.5f, 5f);
+
+        var coaches = new GameObject("Coach sound").transform;
+        coaches.SetParent(drive.consist, false);
+        coaches.localPosition = new Vector3(0f, 2.5f, -140f);
+
+        engine.transform.SetParent(loco, false);
+        transition.transform.SetParent(loco, false);
+        hornStart.transform.SetParent(loco, false);
+        hornLoop.transform.SetParent(loco, false);
+        joints.transform.SetParent(loco, false);
+        rolling.transform.SetParent(coaches, false);
+
+        foreach (var source in new[] { engine, transition, hornStart, hornLoop, joints, rolling })
+        {
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 5f;
+            source.maxDistance = 80f;
+            source.dopplerLevel = 0f;
+        }
+        Debug.Log("[SOUND] sources placed on the train: engine, horn and joints on the locomotive, "
+                  + "coach bed on the coaches, 3D with a 5 to 80 m rolloff");
     }
 
     void Update()
@@ -154,9 +190,12 @@ public class TrainAudio : MonoBehaviour
         float speed = Mathf.Abs(drive.speed);
         float load = Mathf.Clamp01(speed / 18f);
 
+        // The coach bed belongs to motion: silent at a standstill, faded in over the first few
+        // metres of travel rather than cut in, and out again when the train stops.
         if (rolling != null && rolling.clip != null)
         {
-            rolling.volume = rollingVolume * (0.35f + 0.65f * load);
+            float moving = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(speed / 5f));
+            rolling.volume = rollingVolume * moving;
             rolling.pitch = 0.85f + 0.45f * load;
         }
 
