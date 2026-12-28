@@ -72,58 +72,12 @@ public class TrainHud : MonoBehaviour
         return texture;
     }
 
+    // Input comes from the IMGUI event stream, not from Input.*: the buttons in this HUD answer his
+    // finger while Input.mousePosition comes back as garbage on his phone, which is the signature
+    // of a project whose active input handling is not the legacy Input Manager. The event stream
+    // is the one path proven to work there, so the lever, the horn and the camera read it now.
     void Update()
     {
-        if (drive == null) return;
-        if (MainMenu.Blocking) { PointerCaptured = false; startedOnControl = false; return; }
-        float scale = Screen.height / VirtualHeight;
-        float offsetX = (Screen.width - VirtualWidth * scale) * 0.5f;
-        var mouse = Input.mousePosition;
-        pointer = new Vector2((mouse.x - offsetX) / scale, (Screen.height - mouse.y) / scale);
-        pressedThisFrame = Input.GetMouseButtonDown(0);
-        holding = Input.GetMouseButton(0);
-
-        // The camera turns whenever a finger is down and that finger is not working the lever or
-        // the horn. Nothing else can veto it: the earlier version asked whether the touch had
-        // started on a control, and if that question was ever answered wrongly the orbit could
-        // never begin. Only a drag that is actually moving the lever or holding the horn is
-        // excluded now, and both of those are states this script sets itself.
-        if (pressedThisFrame && cameras != null) cameras.BeginOrbit();
-        bool workingAControl = draggingLever || hornHeld;
-        if (holding && !workingAControl && cameras != null)
-        {
-            var delta = pointer - lastPointer;
-            if (delta.sqrMagnitude > 0.01f)
-            {
-                cameras.OrbitBy(delta);
-                orbiting = true;
-            }
-        }
-        if (!holding) orbiting = false;
-        lastPointer = pointer;
-
-        if (pressedThisFrame)
-        {
-            startedOnControl = HornRect.Contains(pointer) || ForwardRect.Contains(pointer)
-                || ReverseRect.Contains(pointer) || CameraRect.Contains(pointer)
-                || new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop).Contains(pointer);
-            if (HornRect.Contains(pointer)) hornHeld = true;
-            if (ForwardRect.Contains(pointer) && drive.reverser < 0) drive.CycleReverser();
-            if (ReverseRect.Contains(pointer) && drive.reverser > 0) drive.CycleReverser();
-            if (CameraRect.Contains(pointer) && cameras != null) cameras.Cycle();
-            var slot = new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop);
-            if (slot.Contains(pointer)) draggingLever = true;
-        }
-        if (!holding)
-        {
-            hornHeld = false;
-            draggingLever = false;
-            startedOnControl = false;
-        }
-        PointerCaptured = startedOnControl && holding;
-
-        // Frame cost, so the number can be seen moving instead of guessed at. cpu and gpu come
-        // from the frame timing manager, which is the only way to tell which side is the wall.
         ms = Mathf.Lerp(ms <= 0f ? 100f : ms, Time.unscaledDeltaTime * 1000f, 0.08f);
         FrameTimingManager.CaptureFrameTimings();
         var timings = new FrameTiming[1];
@@ -132,22 +86,13 @@ public class TrainHud : MonoBehaviour
             cpuMs = (float)timings[0].cpuFrameTime;
             gpuMs = (float)timings[0].gpuFrameTime;
         }
-        if (draggingLever)
-        {
-            float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, pointer.y);
-            drive.SetLever(t);
-        }
-        if (hornHeld != lastHornHeld)
-        {
-            drive.SetHorn(hornHeld);
-            lastHornHeld = hornHeld;
-        }
     }
 
     void OnGUI()
     {
         if (drive == null) return;
-        if (MainMenu.Blocking) { PointerCaptured = false; startedOnControl = false; return; }
+        if (MainMenu.Blocking) { PointerCaptured = false; return; }
+        HandleEvents();
         try
         {
             DrawHud();
@@ -159,6 +104,75 @@ public class TrainHud : MonoBehaviour
     }
 
     bool reportedFault;
+
+    bool orbitDrag;
+    int eventsSeen, dragsSeen;
+
+    float Scale { get { return Screen.height / VirtualHeight; } }
+    float OffsetX { get { return (Screen.width - VirtualWidth * Scale) * 0.5f; } }
+
+    Vector2 ToVirtual(Vector2 screen)
+    {
+        return new Vector2((screen.x - OffsetX) / Scale, (Screen.height - screen.y) / Scale);
+    }
+
+    Rect LeverSlot { get { return new Rect(LeverRect.x + 40f, LeverRect.y + SlotTop, 96f, SlotBottom - SlotTop); } }
+
+    bool OnAControl(Vector2 p)
+    {
+        return HornRect.Contains(p) || ForwardRect.Contains(p) || ReverseRect.Contains(p)
+               || CameraRect.Contains(p) || LeverSlot.Contains(p);
+    }
+
+    // The whole control set is driven from here. IMGUI delivers a touch as a mouse event, which is
+    // why his buttons have always worked while the Input class has not.
+    void HandleEvents()
+    {
+        var e = Event.current;
+        if (e == null) return;
+        pointer = ToVirtual(e.mousePosition);
+        eventsSeen++;
+
+        if (e.type == EventType.MouseDown)
+        {
+            if (OnAControl(pointer))
+            {
+                if (HornRect.Contains(pointer)) { hornHeld = true; drive.SetHorn(true); }
+                if (ForwardRect.Contains(pointer) && drive.reverser < 0) drive.CycleReverser();
+                if (ReverseRect.Contains(pointer) && drive.reverser > 0) drive.CycleReverser();
+                if (CameraRect.Contains(pointer) && cameras != null) cameras.Cycle();
+                if (LeverSlot.Contains(pointer)) draggingLever = true;
+            }
+            else if (cameras != null)
+            {
+                orbitDrag = true;
+                cameras.BeginOrbit();
+            }
+        }
+        else if (e.type == EventType.MouseDrag)
+        {
+            if (draggingLever)
+            {
+                float t = Mathf.InverseLerp(LeverRect.y + SlotBottom, LeverRect.y + SlotTop, pointer.y);
+                drive.SetLever(t);
+            }
+            else if (orbitDrag && cameras != null)
+            {
+                cameras.OrbitBy(new Vector2(e.delta.x, e.delta.y));
+                dragsSeen++;
+                orbiting = true;
+            }
+        }
+        else if (e.type == EventType.MouseUp)
+        {
+            if (hornHeld) { drive.SetHorn(false); hornHeld = false; }
+            draggingLever = false;
+            orbitDrag = false;
+            orbiting = false;
+        }
+
+        PointerCaptured = draggingLever || hornHeld;
+    }
 
     void DrawHud()
     {
@@ -222,7 +236,7 @@ public class TrainHud : MonoBehaviour
         var probe = new GUIStyle(GUI.skin.label) { fontSize = 22 };
         probe.normal.textColor = new Color(0.6f, 1f, 0.7f, 0.95f);
         GUI.Label(new Rect(24f, VirtualHeight - 112f, 1500f, 30f),
-                  "touch " + Input.touchCount + " press " + pressedThisFrame + " hold " + holding
+                  "ev " + eventsSeen + " drag " + dragsSeen
                   + " lever " + draggingLever + " horn " + hornHeld + " orbit " + orbiting
                   + " ptr " + pointer.x.ToString("F0") + "," + pointer.y.ToString("F0")
                   + " yaw " + TrainCameras.Yaw.ToString("F0")

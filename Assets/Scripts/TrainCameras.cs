@@ -81,84 +81,10 @@ public class TrainCameras : MonoBehaviour
 
     Vector3 Focus(Vector3 centre) { return centre + Vector3.up * 2.2f; }
 
-    void Update()
-    {
-        if (MainMenu.Blocking) return;
-        if (drive == null) drive = FindObjectOfType<TrainDrive>();
-        if (drive == null || drive.consist == null || cam == null) return;
-        var centre = drive.consist.position;
+    // No input here any more. Every Input.* call on his phone came back as garbage, and the yaw
+    // blew up to -168196800 from a touch delta that was never real, so the camera is driven only
+    // by the HUD's event stream, which is the path his buttons already prove works.
 
-        // Pinch: two fingers change the distance. Cheap here because it only reads touches.
-        if (Input.touchCount == 2)
-        {
-            var a = Input.GetTouch(0);
-            var b = Input.GetTouch(1);
-            float now = (a.position - b.position).magnitude;
-            if (lastPinch > 0f)
-            {
-                distance = Mathf.Clamp(distance - (now - lastPinch) * 0.06f, 10f, 70f);
-                freeLook = true;
-            }
-            lastPinch = now;
-            return;
-        }
-        lastPinch = 0f;
-
-        // A touch that starts on a HUD control belongs to that control, not to the camera. The
-        // orbit starts on the first movement rather than on the touch itself, so the HUD has a
-        // frame to claim the touch before the camera can take it.
-        if (Input.touchCount == 1)
-        {
-            var touch = Input.GetTouch(0);
-            TouchesSeen++;
-            LastDelta = touch.deltaPosition.magnitude;
-            if (touch.phase == TouchPhase.Began)
-            {
-                candidate = !TrainHud.PointerCaptured;
-                AdoptCurrentPose(centre);
-            }
-            else if (touch.phase == TouchPhase.Moved && candidate && !TrainHud.PointerCaptured)
-            {
-                dragging = true;
-                yaw += touch.deltaPosition.x * 0.22f;
-                pitch = Mathf.Clamp(pitch - touch.deltaPosition.y * 0.18f, 4f, 78f);
-                freeLook = true;
-                Yaw = yaw;
-            }
-            else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
-            {
-                candidate = false;
-                dragging = false;
-            }
-            return;
-        }
-
-        if (Input.GetMouseButtonDown(0) && !TrainHud.PointerCaptured)
-        {
-            dragging = true;
-            AdoptCurrentPose(centre);
-        }
-        if (Input.GetMouseButtonUp(0)) dragging = false;
-
-        if (dragging)
-        {
-            float dx = Input.GetAxis("Mouse X");
-            float dy = Input.GetAxis("Mouse Y");
-            if (Mathf.Abs(dx) + Mathf.Abs(dy) > 0.0005f)
-            {
-                yaw += dx * 4.0f;
-                pitch = Mathf.Clamp(pitch - dy * 3.0f, 4f, 78f);
-                freeLook = true;
-            }
-        }
-
-        float wheel = Input.GetAxis("Mouse ScrollWheel");
-        if (Mathf.Abs(wheel) > 0.001f)
-        {
-            distance = Mathf.Clamp(distance - wheel * 25f, 10f, 70f);
-            freeLook = true;
-        }
-    }
 
     float lastPinch;
 
