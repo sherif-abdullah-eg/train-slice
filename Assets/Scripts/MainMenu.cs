@@ -112,6 +112,16 @@ public class MainMenu : MonoBehaviour
                   + ", directional lights set " + lights + ", urp asset " + (pipeline != null));
     }
 
+    static Material SolidMaterial()
+    {
+        foreach (var r in FindObjectsOfType<Renderer>())
+        {
+            foreach (var m in r.sharedMaterials)
+                if (m != null && !m.name.ToLowerInvariant().Contains("glass")) return m;
+        }
+        return null;
+    }
+
     // He has given a standing green light to cut visuals for speed, so LOW is a real cut and not
     // only a resolution change: no shadows, no fog, a short far plane, and the glass switched off.
     // The glass is the most expensive thing in the scene — a 300 m transparent roof and every
@@ -123,16 +133,43 @@ public class MainMenu : MonoBehaviour
         foreach (var camera in FindObjectsOfType<Camera>())
             camera.farClipPlane = low ? 1500f : 4000f;
 
+        // The glass is the most expensive thing in the scene: a 300 m transparent roof and every
+        // window pane is overdraw, which a phone pays for in fill rate however few vertices there
+        // are. On LOW it is not switched off by disabling the renderer, because the station arrives
+        // as five pieces and each piece is ONE renderer whose submeshes include its glass: turning
+        // the renderer off to save the glass made the whole station disappear, which is why the
+        // station was missing from every frame and why he was told the game ran fine without it.
+        // The glass slot is swapped for an opaque stand-in instead, so the building stays and the
+        // overdraw goes.
         int glass = 0;
+        Material opaque = null;
         foreach (var r in FindObjectsOfType<Renderer>())
         {
             if (r == null) continue;
-            bool isGlass = false;
-            foreach (var m in r.sharedMaterials)
-                if (m != null && m.name.ToLowerInvariant().Contains("glass")) { isGlass = true; break; }
-            if (!isGlass) continue;
-            r.enabled = !low;
-            glass++;
+            var mats = r.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || !m.name.ToLowerInvariant().Contains("glass")) continue;
+                glass++;
+                if (!low) continue;
+                if (opaque == null)
+                {
+                    // Cloned from a solid material in the scene rather than built from Shader.Find,
+                    // which returns null in the player.
+                    var baseMat = SolidMaterial();
+                    if (baseMat == null) break;
+                    opaque = new Material(baseMat);
+                    opaque.name = "glass off (opaque)";
+                    opaque.color = new Color(0.16f, 0.20f, 0.26f, 1f);
+                    opaque.mainTexture = null;
+                    opaque.SetTexture("_BaseMap", null);
+                }
+                mats[i] = opaque;
+                changed = true;
+            }
+            if (changed) r.sharedMaterials = mats;
         }
         // The editor stills are tonemapped and the player is not, which is why every colour in
         // the player washes out to white. Post processing is switched on the camera's pipeline
@@ -164,7 +201,7 @@ public class MainMenu : MonoBehaviour
 
         Application.targetFrameRate = 60;
         Debug.Log("[MENU] visual budget " + QualityNames[level] + ": fog " + RenderSettings.fog
-                  + ", far plane " + (low ? 1500 : 4000) + ", glass renderers " + glass
+                  + ", far plane " + (low ? 1500 : 4000) + ", glass slots " + glass + (low ? " made opaque" : " left clear")
                   + (low ? " switched off" : " on"));
     }
 

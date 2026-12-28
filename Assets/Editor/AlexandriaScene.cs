@@ -674,6 +674,18 @@ public static class AlexandriaScene
             UnityEngine.Object.DestroyImmediate(listener);
             removed++;
         }
+        // Five directional lights were found in the running scene once, which is five times the sun
+        // the scene was lit for. Every light left in the scene is named here so the next build says
+        // where the extra ones come from instead of leaving it to be guessed.
+        int directional = 0;
+        foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+        {
+            if (light.type != LightType.Directional) continue;
+            directional++;
+            Debug.Log("[ALEX] directional light in the scene: " + NodePath(light.transform) + " intensity " + light.intensity);
+        }
+        Debug.Log("[ALEX] directional lights in the scene: " + directional);
+
         Debug.Log("[ALEX] scene cameras before the sweep: " + before);
         Debug.Log("[ALEX] scene cameras after the sweep: " + UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Length
                   + " (removed " + removed + " imported component" + (removed == 1 ? "" : "s") + ")");
