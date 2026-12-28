@@ -9,6 +9,11 @@ using UnityEngine;
 // three hundred, which is most of why the phone was running at nine frames a second.
 public class TrackGuard : MonoBehaviour
 {
+    // The station model carries its own paving over the track bed, a little above where our
+    // ballast sits, so our black bed is buried under their pale one. The station's roads are laid
+    // this much higher, and the train is raised with them, so ours is the surface on top.
+    public float stationLift = 0.22f;
+
     public float railX = 6.25f;
     public float railTop = 0.257f;
     public float fromZ = 0f;
@@ -181,11 +186,12 @@ public class TrackGuard : MonoBehaviour
     {
         float length = z1 - z0;
         float midZ = z0 + length * 0.5f;
-        Box(verts, norms, ballast, new Vector3(x, 0.04f, midZ), new Vector3(6.4f, 0.08f, length));
+        float lift = stationLift;
+        Box(verts, norms, ballast, new Vector3(x, 0.04f + lift, midZ), new Vector3(6.4f, 0.08f, length));
         for (float z = z0; z < z1; z += 0.65f)
-            Box(verts, norms, sleepers, new Vector3(x, 0.11f, z), new Vector3(2.6f, 0.10f, 0.26f));
+            Box(verts, norms, sleepers, new Vector3(x, 0.11f + lift, z), new Vector3(2.6f, 0.10f, 0.26f));
         for (int side = -1; side <= 1; side += 2)
-            Box(verts, norms, rails, new Vector3(x + side * 0.7175f, railTopValue - 0.06f, midZ),
+            Box(verts, norms, rails, new Vector3(x + side * 0.7175f, railTopValue - 0.06f + lift, midZ),
                 new Vector3(0.07f, 0.12f, length));
     }
 

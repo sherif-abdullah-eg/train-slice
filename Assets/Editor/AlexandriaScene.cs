@@ -50,6 +50,11 @@ public static class AlexandriaScene
     const string TrackChunk = "Assets/Models/track/track_chunk.fbx";
     const float TrackChunkLength = 4f;
     const float RailTop = 0.257f;
+    // The station model carries its own paving just above our ballast, so the station's roads are
+    // laid this much higher and the whole consist is raised with them. Both sides read this one
+    // number, so the wheels cannot end up off the rail.
+    const float StationLift = 0.22f;
+    const float RailTopStation = RailTop + StationLift;
     const float PlatformTop = 0.95f;
     const float ThroatEnd = 190f;
     const float TrackStubEnd = 620f;
@@ -395,10 +400,10 @@ public static class AlexandriaScene
         if (renderers.Length == 0) return;
         var bounds = renderers[0].bounds;
         foreach (var r in renderers) bounds.Encapsulate(r.bounds);
-        float lift = RailTop - bounds.min.y;
+        float lift = RailTopStation - bounds.min.y;
         vehicle.transform.position += new Vector3(0f, lift, 0f);
         Debug.Log("[ALEX] " + vehicle.name + " seated on the rail head: lowest point was y=" + bounds.min.y.ToString("F3")
-                  + ", lifted " + lift.ToString("F3") + " m, wheel contact now y=" + RailTop.ToString("F3")
+                  + ", lifted " + lift.ToString("F3") + " m, wheel contact now y=" + RailTopStation.ToString("F3")
                   + " (platform top y=" + PlatformTop.ToString("F2") + ")");
     }
 
@@ -410,17 +415,17 @@ public static class AlexandriaScene
         // way the train leaves the station; the coaches trail behind it at 26.48 m pitch.
         var consist = new GameObject("Consist");
         consist.transform.SetParent(parent, false);
-        consist.transform.position = new Vector3(RoadX, RailTop, ConsistZ);
+        consist.transform.position = new Vector3(RoadX, RailTopStation, ConsistZ);
 
         var loco = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/ge/user_ge.fbx", "ge_materials.json", "loco",
-            "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTop, 0f), 180f);
+            "Egyptian diesel", 22.89f, new Vector3(RoadX, RailTopStation, 0f), 180f);
         // Placed in world space, not as a local offset: the consist measured 827 m long and 19 m
         // wide because the vehicles' own placement and the root's offset were being applied on
         // top of each other. Setting the world position of each vehicle leaves nothing to
         // compound, and the log prints where each one ended up.
         if (loco != null)
         {
-            loco.transform.position = new Vector3(RoadX, RailTop, ConsistZ + LocoZ);
+            loco.transform.position = new Vector3(RoadX, RailTopStation, ConsistZ + LocoZ);
             loco.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
         }
         PinBody(loco);
@@ -430,10 +435,10 @@ public static class AlexandriaScene
         {
             float z = CoachZ + i * CoachPitch;
             var coach = UserLoco.PlaceVehicle(consist.transform, "Assets/Models/coach/user_coach.fbx", "coach_materials.json", "coach",
-                "Egyptian coach " + (i + 1), 25.88f, new Vector3(RoadX, RailTop, z), 0f);
+                "Egyptian coach " + (i + 1), 25.88f, new Vector3(RoadX, RailTopStation, z), 0f);
             if (coach != null)
             {
-                coach.transform.position = new Vector3(RoadX, RailTop, ConsistZ + z);
+                coach.transform.position = new Vector3(RoadX, RailTopStation, ConsistZ + z);
                 coach.transform.rotation = Quaternion.identity;
             }
             PinBody(coach);
@@ -494,7 +499,7 @@ public static class AlexandriaScene
 
         var drive = driver.AddComponent<TrainDrive>();
         drive.consist = consist.transform;
-        drive.railTop = RailTop;
+        drive.railTop = RailTopStation;
         // The stub runs from z = 0 to z = 620; the consist starts at 270, so it has the station
         // end behind it and about 330 m of line ahead of it.
         drive.forwardLimit = TrackStubEnd - ConsistZ - 16f;
@@ -503,6 +508,7 @@ public static class AlexandriaScene
         var guard = driver.AddComponent<TrackGuard>();
         guard.railX = RoadX;
         guard.railTop = RailTop;
+        guard.stationLift = StationLift;
         guard.fromZ = 0f;
         guard.toZ = TrackStubEnd;
         // The station's own seven road centrelines, from its readme. The road the train stands on
