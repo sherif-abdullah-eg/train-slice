@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -136,7 +137,9 @@ public static class AlexandriaScene
         if (source != null && source.GetTexture("_BaseMap") != null) material = new Material(source);
         else material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
         material.name = "site ground neutral";
-        material.SetColor("_BaseColor", new Color(0.29f, 0.28f, 0.25f));
+        // The delta around the corridor is field, not desert: a green grey ground, so the
+        // frames read as the green landscape he filmed rather than a bare grey plain.
+        material.SetColor("_BaseColor", new Color(0.24f, 0.30f, 0.18f));
         material.SetFloat("_Smoothness", 0.08f);
         material.SetFloat("_Metallic", 0f);
         if (renderer != null) renderer.sharedMaterial = material;
@@ -321,17 +324,27 @@ public static class AlexandriaScene
             return;
         }
 
-        // One template carries the materials; the rest of the chunks share them.
+        // One template carries the materials; the rest of the chunks share them. His chunk is two
+        // renderers, one carrying the sleepers and one the rails. Reading only the first renderer
+        // and copying its single material onto the whole chunk painted the rails with the pale
+        // concrete sleeper photo, which is the white band he saw under the locomotive in the
+        // head-on frame. So the materials are taken per renderer and each chunk gets its own back
+        // by index.
         var template = (GameObject)UnityEngine.Object.Instantiate(asset);
         UserLoco.ApplyMaterials(template, "Assets/Models/track", "track_materials.json", "track");
-        var templateRenderer = template.GetComponentInChildren<Renderer>();
-        var materials = templateRenderer != null ? templateRenderer.sharedMaterials : null;
-        bool untextured = templateRenderer == null;
-        if (templateRenderer != null)
+        var templateRenderers = template.GetComponentsInChildren<Renderer>(true);
+        var perRenderer = new Material[templateRenderers.Length][];
+        var materials = new List<Material>();
+        bool untextured = templateRenderers.Length == 0;
+        for (int r = 0; r < templateRenderers.Length; r++)
         {
-            untextured = true;
-            foreach (var m in materials)
-                if (m != null && (m.GetTexture("_BaseMap") != null || m.GetTexture("_MainTex") != null)) { untextured = false; break; }
+            perRenderer[r] = templateRenderers[r].sharedMaterials;
+            foreach (var m in perRenderer[r])
+            {
+                if (m == null) continue;
+                if (m.GetTexture("_BaseMap") != null || m.GetTexture("_MainTex") != null) untextured = false;
+                if (!materials.Contains(m)) materials.Add(m);
+            }
         }
         UnityEngine.Object.DestroyImmediate(template);
 
@@ -339,51 +352,45 @@ public static class AlexandriaScene
         // track disappeared from his phone while the editor frame still showed it. If the
         // manifest gave us no usable materials, fall back to plain steel and concrete so the
         // rails are always there.
-        if (materials == null || materials.Length == 0 || untextured)
+        var steel = MaterialLibrary.Get("RailSteel");
+        if (steel == null)
         {
-            var fallback = MaterialLibrary.Get("RailSteel");
-            if (fallback == null)
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader != null)
             {
-                var shader = Shader.Find("Universal Render Pipeline/Lit");
-                if (shader != null)
-                {
-                    fallback = new Material(shader) { name = "track fallback steel" };
-                    fallback.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.44f));
-                }
+                steel = new Material(shader) { name = "track fallback steel" };
+                steel.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.44f));
             }
-            if (fallback != null) materials = new[] { fallback, fallback };
+        }
+        if (untextured || materials.Count == 0)
+        {
+            if (steel != null)
+            {
+                materials = new List<Material> { steel };
+                perRenderer = new Material[1][] { new[] { steel } };
+            }
             Debug.LogWarning("[ALEX] track came out untextured; using dark steel so the rails are visible instead of white");
         }
 
         // A null slot draws nothing, so a chunk whose manifest lookup failed would be invisible
         // on the device. Fill any empty slot with steel before the chunks are placed.
-        if (materials != null && materials.Length > 0)
+        for (int r = 0; r < perRenderer.Length; r++)
         {
-            var steel = MaterialLibrary.Get("RailSteel");
-            if (steel == null)
-            {
-                var shader = Shader.Find("Universal Render Pipeline/Lit");
-                if (shader != null)
-                {
-                    steel = new Material(shader) { name = "track fallback steel" };
-                    steel.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.44f));
-                }
-            }
-            for (int i = 0; i < materials.Length; i++)
-                if (materials[i] == null && steel != null) materials[i] = steel;
+            if (perRenderer[r] == null) perRenderer[r] = new Material[0];
+            for (int s = 0; s < perRenderer[r].Length; s++)
+                if (perRenderer[r][s] == null && steel != null) perRenderer[r][s] = steel;
         }
 
-        // The colours in his reference frames: a bright steel rail head and pale sleepers.
-        if (materials != null)
+        // The colours in his reference frames: a bright steel rail head on a black bed. Both are
+        // one photo texture each, so the colour multiplies the photo: the sleeper photo goes dark
+        // so the bed reads black, the rail photo stays bright so the head still catches the sun.
         foreach (var m in materials)
         {
             if (m == null) continue;
             string n = m.name.ToLowerInvariant();
             if (n.Contains("sleep"))
             {
-                // Near black, as he asked: the pale concrete sleepers he photographed read as a
-                // bright band from a distance, and black sleepers are what he wants now.
-                m.SetColor("_BaseColor", new Color(0.115f, 0.110f, 0.105f));
+                m.SetColor("_BaseColor", new Color(0.16f, 0.155f, 0.15f));
                 m.SetFloat("_Smoothness", 0.18f);
             }
             else if (n.Contains("rail"))
@@ -392,6 +399,7 @@ public static class AlexandriaScene
                 m.SetFloat("_Smoothness", 0.78f);
                 m.SetFloat("_Metallic", 0.55f);
             }
+            Debug.Log("[ALEX] track material " + m.name + " colour " + m.GetColor("_BaseColor").ToString("F3"));
         }
 
         int count = Mathf.CeilToInt(TrackStubEnd / TrackChunkLength);
@@ -402,15 +410,14 @@ public static class AlexandriaScene
             chunk.transform.SetParent(track.transform, false);
             chunk.transform.localPosition = new Vector3(RoadX, RailTop, i * TrackChunkLength + TrackChunkLength * 0.5f);
             chunk.transform.localRotation = Quaternion.identity;
-            if (materials != null)
+            var chunkRenderers = chunk.GetComponentsInChildren<Renderer>(true);
+            for (int r = 0; r < chunkRenderers.Length; r++)
             {
-                foreach (var renderer in chunk.GetComponentsInChildren<Renderer>())
-                {
-                    renderer.sharedMaterials = materials;
-                    // 155 chunks casting shadows is the most expensive thing in the scene and he
-                    // has released us on graphics: the track stops casting and the platform keeps it.
-                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                }
+                var set = r < perRenderer.Length ? perRenderer[r] : materials.ToArray();
+                if (set.Length > 0) chunkRenderers[r].sharedMaterials = set;
+                // 155 chunks casting shadows is the most expensive thing in the scene and he
+                // has released us on graphics: the track stops casting and the platform keeps it.
+                chunkRenderers[r].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
@@ -464,7 +471,7 @@ public static class AlexandriaScene
                           + ", last chunk at " + lastChunk.position.ToString("F1")
                           + ", rail head y=" + RailTop.ToString("F3") + ", ballast shoulder under all of it");
         }
-        Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + (materials != null ? materials.Length : 0)
+        Debug.Log("[ALEX] track chunks placed: " + count + ", material slots " + materials.Count
                   + ", first chunk at y=" + RailTop.ToString("F3"));
         Debug.Log("[ALEX] track on road 5 at x=" + RoadX.ToString("F2") + ": his AB Track 1435 mm 3 chunk, "
                   + count + " of them at " + TrackChunkLength.ToString("F0") + " m, from z=0 to z="

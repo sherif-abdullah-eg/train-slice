@@ -182,6 +182,15 @@ public static class AlexandriaMaterials
             }
         }
 
+        // The station's own "white" slot is Kd 0.965 with no texture: that is the pale flat slab
+        // at the edge of the yard and the long low wall along the platform in his head-on frame.
+        // It is painted concrete, so it gets a concrete grey instead of glaring white.
+        if (name.ToLowerInvariant().Contains("white"))
+        {
+            material.color = new Color(0.62f, 0.61f, 0.58f);
+            material.SetColor("_BaseColor", new Color(0.62f, 0.61f, 0.58f));
+        }
+
         bool glass = name.Contains("glass");
         if (glass || entry.Alpha < 0.99f)
         {

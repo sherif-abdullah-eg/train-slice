@@ -361,9 +361,17 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-70f, 30f, 1988f);
-                cam.transform.LookAt(new Vector3(50f, 8f, 2078f));
-                Debug.Log("[PLAY] workshop view at 2075 m, across the line at the blue shed and its siding");
+                // From 30 m up the siding was a hairline on grey and the shed hid it. This stands
+                // beside the running line and looks down the siding itself at the shed, so the
+                // road he asked for, the fence and the blue shed are all in one picture.
+                float hs = 1968f;
+                float hh = LineExtension.Heading(hs);
+                var right = new Vector3(Mathf.Cos(hh), 0f, -Mathf.Sin(hh));
+                var onLine = LineExtension.PointOnLine(hs, 1, 0f);
+                cam.transform.position = onLine + right * 14f + Vector3.up * 6.5f;
+                var shed = LineExtension.PointOnLine(2078f, 1, 0f) + right * 40f + Vector3.up * 4f;
+                cam.transform.LookAt(shed);
+                Debug.Log("[PLAY] workshop view from 1968 m down the siding at the blue shed at " + shed.ToString("F1"));
             }
         }
         if (ticks == 444) { Capture("play_workshop"); Debug.Log("[PLAY] captured the blue workshop, its siding and its fence"); }
