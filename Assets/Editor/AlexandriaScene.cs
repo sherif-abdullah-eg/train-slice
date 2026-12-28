@@ -706,6 +706,15 @@ public static class AlexandriaScene
             changed++;
             Debug.Log("[ALEX] made readable for the mirror fix: " + path);
         }
+        foreach (var path in Directory.GetFiles(SidiDir, "*.obj"))
+        {
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (importer == null || importer.isReadable) continue;
+            importer.isReadable = true;
+            importer.SaveAndReimport();
+            changed++;
+            Debug.Log("[ALEX] made readable for the mirror fix: " + path);
+        }
         Debug.Log("[ALEX] model import pass: " + changed + " file(s) changed");
     }
 

@@ -191,6 +191,30 @@ public static class PlayShot
             Capture("play_orbit");
             Debug.Log("[PLAY] captured after the HUD-fed drag");
         }
+        // The corridor itself, from above the station looking down the line toward Sidi Gaber.
+        if (ticks == 340)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(45f, 85f, 30f);
+                cam.transform.LookAt(new Vector3(-60f, 5f, 1400f));
+                Debug.Log("[PLAY] corridor view: camera at 45,85,30 looking down the line");
+            }
+        }
+        if (ticks == 345) { Capture("play_corridor"); Debug.Log("[PLAY] captured the corridor"); }
+        // Sidi Gaber at the far end, from 300 m out and 70 m up.
+        if (ticks == 350)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(-1160f, 80f, 4990f);
+                cam.transform.LookAt(new Vector3(-1352f, 10f, 4711f));
+                Debug.Log("[PLAY] Sidi Gaber view: camera at -1160,80,4990 looking at -1352,10,4711");
+            }
+        }
+        if (ticks == 355) { Capture("play_sidigaber"); Debug.Log("[PLAY] captured Sidi Gaber"); }
         if (ticks == 400) Finish(0);
         if (ticks > 4000) Finish(1);
     }
