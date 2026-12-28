@@ -257,6 +257,41 @@ public class TrackGuard : MonoBehaviour
                   + offsetX.ToString("F2"));
     }
 
+    // A turnout: one road curving into another over a set length, laid with the same ballast,
+    // sleepers and rails as every other road. He asked for the lines to be joined with the points
+    // between them, so the geometry is built even though the routing between roads is not.
+    void LayJoin(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails,
+                 float fromX, float toX, float z0, float z1)
+    {
+        const int Steps = 10;
+        for (int i = 0; i < Steps; i++)
+        {
+            float t0 = (float)i / Steps;
+            float t1 = (float)(i + 1) / Steps;
+            float za = Mathf.Lerp(z0, z1, t0), zb = Mathf.Lerp(z0, z1, t1);
+            float xa = Mathf.Lerp(fromX, toX, t0 * t0 * (3f - 2f * t0));
+            float xb = Mathf.Lerp(fromX, toX, t1 * t1 * (3f - 2f * t1));
+            var a = new Vector3(xa, 0f, za);
+            var b = new Vector3(xb, 0f, zb);
+            var mid = (a + b) * 0.5f;
+            float seg = Vector3.Distance(a, b);
+            float heading = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+            var rot = Quaternion.Euler(0f, heading, 0f);
+            var across = rot * Vector3.right;
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
+                   new Vector3(6.4f, 0.08f + lift, seg + 0.3f), heading);
+            int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.65f));
+            for (int k = 0; k < n; k++)
+            {
+                var pt = Vector3.Lerp(a, b, (k + 0.5f) / n);
+                BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+            }
+            for (int r = -1; r <= 1; r += 2)
+                BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                       new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
+        }
+    }
+
     // The workshop siding: out of the running pair, away to the right, past the shed, and ended.
     void LayWorkshopSiding(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
     {
@@ -411,6 +446,13 @@ public class TrackGuard : MonoBehaviour
             }
             Debug.Log("[TRACK] laid " + extraRailXs.Length + " station roads at rail top " + railTop
                       + " from z=0 to z=" + extraToZ);
+            // The station's other roads join the running pair at the throat rather than stopping
+            // dead at the end of the platforms: four turnouts, each a curve of the same track.
+            LayJoin(verts, norms, ballast, sleepers, rails, -38.60f, -23.35f, 200f, 262f);
+            LayJoin(verts, norms, ballast, sleepers, rails, -23.35f, -10.85f, 236f, 292f);
+            LayJoin(verts, norms, ballast, sleepers, rails, -10.85f, -6.25f, 252f, 300f);
+            LayJoin(verts, norms, ballast, sleepers, rails, 23.35f, 10.85f, 208f, 292f);
+            Debug.Log("[TRACK] station throat: 4 turnouts joining the other roads into the running pair");
         }
 
         if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails);
