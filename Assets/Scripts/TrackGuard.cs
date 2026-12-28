@@ -42,6 +42,13 @@ public class TrackGuard : MonoBehaviour
     // 24 m, two main and a siding each side. The pair stays where it is and a siding fans off each
     // side and closes back, over the stretch OSM maps the sidings on. Moharram Bey has no yard here
     // because it is not on this line: its station node is 1,418 m off this alignment.
+    // The diesel workshop's own siding: a third road that branches off the running pair on the right
+    // and serves the blue shed at 2,070 m. Our train never goes into the shed; it passes beside it.
+    public bool workshopSiding = true;
+    public float workshopFrom = 1940f;
+    public float workshopTo = 2210f;
+    public float workshopOffset = 46f;
+
     public bool alHadraYard = true;
     public float alHadraFrom = 2352f;
     public float alHadraTo = 2552f;
@@ -226,12 +233,54 @@ public class TrackGuard : MonoBehaviour
             }
         }
 
+        if (workshopSiding) LayWorkshopSiding(verts, norms, ballast, sleepers, rails);
         if (alHadraYard) LayAlHadraYard(verts, norms, ballast, sleepers, rails);
         if (sidiRoads) LaySidiGaber(verts, norms, ballast, sleepers, rails);
 
         Debug.Log("[TRACK] corridor laid to Sidi Gaber: " + segments + " segments, " + sleeperCount
                   + " sleepers, " + AlexandriaPath.Length.ToString("F0") + " m of alignment, offset x "
                   + offsetX.ToString("F2"));
+    }
+
+    // The workshop siding: out of the running pair, away to the right, past the shed, and ended.
+    void LayWorkshopSiding(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    {
+        var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
+        float offsetX = corridorCentreX - origin.x;
+        float offsetZ = corridorFrom - origin.z;
+        int laid = 0;
+
+        for (float s = workshopFrom; s < workshopTo; s += 5f)
+        {
+            float heading = AlexandriaPath.Heading(s + 2.5f);
+            float rad = heading * Mathf.Deg2Rad;
+            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+
+            var a = AlexandriaPath.At(s, 0f, 0f);
+            var b = AlexandriaPath.At(s + 5f, 0f, 0f);
+            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
+            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
+            var mid = (pa + pb) * 0.5f;
+            float seg = Vector3.Distance(pa, pb);
+
+            float ramp = Mathf.InverseLerp(workshopFrom, workshopFrom + 110f, s);
+            float off = Mathf.Lerp(corridorEndHalfSpacing + 1.2f, workshopOffset, ramp);
+
+            var roadMid = mid + across * off;
+            for (int k = 0; k < 8; k++)
+            {
+                var p = Vector3.Lerp(pa, pb, (k + 0.5f) / 8f) + across * off;
+                BoxRot(verts, norms, sleepers, p + Vector3.up * 0.11f, new Vector3(2.6f, 0.10f, 0.26f), heading);
+            }
+            for (int r = -1; r <= 1; r += 2)
+                BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f),
+                       new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
+            BoxRot(verts, norms, ballast, roadMid + Vector3.up * 0.04f, new Vector3(4.8f, 0.08f, seg + 0.4f), heading);
+            laid++;
+        }
+
+        Debug.Log("[TRACK] workshop siding laid: " + laid + " segments out to " + workshopOffset.ToString("F0")
+                  + " m on the right, from " + workshopFrom.ToString("F0") + " m to " + workshopTo.ToString("F0") + " m");
     }
 
     // Al-Hadra's sidings: one each side of the pair, fanning out from the pair and closing back into
@@ -367,8 +416,10 @@ public class TrackGuard : MonoBehaviour
         {
             // The colours of his reference frames, and deliberately darker than they look on paper:
             // the device renders far brighter than the editor, and the first pass came out cream.
-            Plain(new Color(0.20f, 0.17f, 0.14f), 0.08f, 0f),
-            Plain(new Color(0.28f, 0.27f, 0.25f), 0.14f, 0f),
+            // Basalt ballast, black as he asked for it, and near black sleepers under the bright
+            // rails: the contrast the corridor video has.
+            Plain(new Color(0.075f, 0.075f, 0.085f), 0.06f, 0f),
+            Plain(new Color(0.115f, 0.110f, 0.105f), 0.10f, 0f),
             // The railheads. His corridor video: they read almost white against the dark ballast,
             // the most striking thing on the track. Bright, very smooth, and only lightly metallic,
             // because a metal with nothing to reflect renders grey however bright it is painted.

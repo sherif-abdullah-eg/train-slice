@@ -91,6 +91,7 @@ public static class AlexandriaScene
             Poles.Build(root.transform);
             PlatformLights.Build(root.transform);
             Verges.Build(root.transform);
+            LinesideStructures.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
@@ -135,7 +136,7 @@ public static class AlexandriaScene
         if (source != null && source.GetTexture("_BaseMap") != null) material = new Material(source);
         else material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
         material.name = "site ground neutral";
-        material.SetColor("_BaseColor", new Color(0.38f, 0.36f, 0.32f));
+        material.SetColor("_BaseColor", new Color(0.29f, 0.28f, 0.25f));
         material.SetFloat("_Smoothness", 0.08f);
         material.SetFloat("_Metallic", 0f);
         if (renderer != null) renderer.sharedMaterial = material;

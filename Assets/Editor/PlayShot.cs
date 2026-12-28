@@ -341,7 +341,20 @@ public static class PlayShot
             }
         }
         if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
-        if (ticks == 430) Finish(0);
+        // The lineside he filmed: the track, the wide green field, the barrel roofed workshop and the
+        // stadium masts behind it, from above the line looking across.
+        if (ticks == 432)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(11.3f, 22f, 696.2f);
+                cam.transform.LookAt(new Vector3(-90f, 6f, 700f));
+                Debug.Log("[PLAY] lineside view at 692 m, looking across at the shed and the masts");
+            }
+        }
+        if (ticks == 436) { Capture("play_lineside"); Debug.Log("[PLAY] captured the lineside, the shed and the stadium masts"); }
+        if (ticks == 445) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
