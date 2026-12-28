@@ -189,6 +189,7 @@ public static class AlexandriaScene
         go.transform.localPosition = Vector3.zero;
         go.transform.localRotation = Quaternion.identity;
 
+        Unmirror(go);
         AlexandriaMaterials.Apply(go, path, ModelDir + "/alexandria_misr_station.mtl");
 
         int triangles = 0;
@@ -208,8 +209,15 @@ public static class AlexandriaScene
         {
             if (first) { bounds = renderer.bounds; first = false; } else bounds.Encapsulate(renderer.bounds);
         }
+        var names = new System.Collections.Generic.List<string>();
+        foreach (var renderer in go.GetComponentsInChildren<Renderer>(true))
+            foreach (var material in renderer.sharedMaterials)
+                if (material != null) names.Add(material.name);
+        string xrange = ObjXRange(path);
         Debug.Log("[ALEX] station piece " + piece + ": " + triangles + " triangles, " + materials.Count
-                  + " materials, bounds " + (first ? "no renderer" : bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1")));
+                  + " materials, file x " + xrange
+                  + ", world " + (first ? "no renderer" : bounds.min.ToString("F1") + " .. " + bounds.max.ToString("F1"))
+                  + ", slots [" + string.Join(", ", names.ToArray()) + "]");
         return true;
     }
 
@@ -639,6 +647,17 @@ public static class AlexandriaScene
             changed++;
             Debug.Log("[ALEX] stopped importing cameras and lights from " + path);
         }
+        // The station OBJs are mirrored by the importer on the way in, and undoing that means
+        // reading and rewriting their vertices, which needs the meshes readable.
+        foreach (var path in Directory.GetFiles(ModelDir, "*.obj"))
+        {
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (importer == null || importer.isReadable) continue;
+            importer.isReadable = true;
+            importer.SaveAndReimport();
+            changed++;
+            Debug.Log("[ALEX] made readable for the mirror fix: " + path);
+        }
         Debug.Log("[ALEX] model import pass: " + changed + " file(s) changed");
     }
 
@@ -689,6 +708,72 @@ public static class AlexandriaScene
         Debug.Log("[ALEX] scene cameras before the sweep: " + before);
         Debug.Log("[ALEX] scene cameras after the sweep: " + UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Length
                   + " (removed " + removed + " imported component" + (removed == 1 ? "" : "s") + ")");
+    }
+
+    // Unity's OBJ importer mirrors the model across X on the way in: his file puts platform 1 at
+    // x -36.5..-25.9, the readme names that side, and it arrives in the scene at +25.9..+36.5. The
+    // mirror is undone in the mesh rather than with a negative scale on the transform, because a
+    // negative scale leaves the normals pointing the wrong way and lights the station from behind.
+    static void Unmirror(GameObject piece)
+    {
+        try
+        {
+            foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var source = filter.sharedMesh;
+                if (source == null || !source.isReadable) continue;
+                var mesh = UnityEngine.Object.Instantiate(source);
+                mesh.name = source.name + " (unmirrored)";
+                var vertices = mesh.vertices;
+                for (int i = 0; i < vertices.Length; i++) vertices[i].x = -vertices[i].x;
+                mesh.vertices = vertices;
+                var normals = mesh.normals;
+                if (normals != null && normals.Length == vertices.Length)
+                {
+                    for (int i = 0; i < normals.Length; i++) normals[i].x = -normals[i].x;
+                    mesh.normals = normals;
+                }
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    var triangles = mesh.GetTriangles(sub);
+                    for (int i = 0; i + 2 < triangles.Length; i += 3)
+                    {
+                        int swap = triangles[i + 1];
+                        triangles[i + 1] = triangles[i + 2];
+                        triangles[i + 2] = swap;
+                    }
+                    mesh.SetTriangles(triangles, sub);
+                }
+                mesh.RecalculateBounds();
+                filter.sharedMesh = mesh;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[ALEX] could not unmirror " + piece.name + ": " + e.Message);
+        }
+    }
+
+    static string ObjXRange(string path)
+    {
+        try
+        {
+            float min = float.MaxValue, max = float.MinValue;
+            foreach (var line in File.ReadLines(path))
+            {
+                if (line.Length < 3 || line[0] != 'v' || line[1] != ' ') continue;
+                var parts = line.Split(' ');
+                float x;
+                if (parts.Length < 2 || !float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x)) continue;
+                if (x < min) min = x;
+                if (x > max) max = x;
+            }
+            return min <= max ? min.ToString("F1") + " .. " + max.ToString("F1") : "none";
+        }
+        catch (Exception e)
+        {
+            return "unreadable: " + e.Message;
+        }
     }
 
     static string NodePath(Transform t)

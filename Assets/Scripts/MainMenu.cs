@@ -104,6 +104,12 @@ public class MainMenu : MonoBehaviour
             if (light.type != LightType.Directional) continue;
             light.shadows = shadows;
             lights++;
+            // Named and counted, because the scene was built with one sun and the running game was
+            // lit by five. A line per light says where the others come from instead of leaving it
+            // to be guessed from a total.
+            Debug.Log("[MENU] directional light " + lights + ": " + light.name + " intensity " + light.intensity
+                      + " parent " + (light.transform.parent != null ? light.transform.parent.name : "none")
+                      + " position " + light.transform.position.ToString("F0"));
         }
         ApplyVisualBudget(quality);
         PlayerPrefs.Save();

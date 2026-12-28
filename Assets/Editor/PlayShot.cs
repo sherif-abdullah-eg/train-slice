@@ -127,6 +127,36 @@ public static class PlayShot
         {
             Capture("play_station");
             Debug.Log("[PLAY] captured the station frame");
+        }
+        // Close-ups of the two outer platforms, from outside the shed at eye level, so a platform
+        // that is untextured, empty or on the wrong side is a picture and not a discussion.
+        if (ticks == 320)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(58f, 9f, 108f);
+                cam.transform.LookAt(new Vector3(18f, 1.5f, 100f));
+            }
+        }
+        if (ticks == 325)
+        {
+            Capture("play_outer_a");
+            Debug.Log("[PLAY] captured the outer platform on the plus side");
+        }
+        if (ticks == 330)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(-60f, 9f, 108f);
+                cam.transform.LookAt(new Vector3(-30f, 1.5f, 100f));
+            }
+        }
+        if (ticks == 335)
+        {
+            Capture("play_outer_b");
+            Debug.Log("[PLAY] captured the outer platform on the minus side");
             var cameras = Object.FindObjectOfType<TrainCameras>();
             if (cameras != null) cameras.enabled = true;
         }
@@ -159,7 +189,7 @@ public static class PlayShot
             Capture("play_orbit");
             Debug.Log("[PLAY] captured after the HUD-fed drag");
         }
-        if (ticks == 380) Finish(0);
+        if (ticks == 400) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

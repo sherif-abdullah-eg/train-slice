@@ -21,5 +21,19 @@ public class CameraGuard : MonoBehaviour
             removed++;
         }
         if (removed > 0) Debug.Log("[CAM] cameras removed on start: " + removed);
+
+        // One sun as well. The scene is lit by a single directional light at the root, and a model
+        // that carries a light brings its own: the running game was found lit by five of them,
+        // which is why the colours wash out to white. Anything that is not the root sun goes.
+        int extra = 0;
+        foreach (var light in FindObjectsOfType<Light>())
+        {
+            if (light.type != LightType.Directional) continue;
+            if (light.transform.parent == null || light.name == "Sun") continue;
+            Debug.Log("[CAM] removing a light that came in with a model: " + light.name);
+            Destroy(light.gameObject);
+            extra++;
+        }
+        if (extra > 0) Debug.Log("[CAM] lights removed on start: " + extra);
     }
 }
