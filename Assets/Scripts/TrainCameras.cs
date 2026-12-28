@@ -240,8 +240,11 @@ public class TrainCameras : MonoBehaviour
                 // the classic platform view, with the station behind the train.
                 // Backed off to a front three-quarter: at 14 m ahead of the nose the whole
                 // train sat outside the frame and the view read as an empty station.
-                var from = centre + new Vector3(15f, 5.2f, 44f * dir);
-                var at = centre + new Vector3(0f, 2.4f, 4f * dir);
+                // Further back and higher, looking down the train toward the station, so the
+                // platform frame shows the train AT the platform rather than empty track with
+                // the station out of shot behind the camera.
+                var from = centre + new Vector3(26f, 9f, 62f * dir);
+                var at = centre + new Vector3(0f, 2.2f, -70f * dir);
                 cam.transform.position = from;
                 cam.transform.rotation = Quaternion.LookRotation((at - from).normalized, Vector3.up);
                 break;

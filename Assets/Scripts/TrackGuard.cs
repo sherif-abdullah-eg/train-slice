@@ -116,9 +116,9 @@ public class TrackGuard : MonoBehaviour
         var sleepers = new List<int>();
         var rails = new List<int>();
 
-        Box(verts, norms, ballast, new Vector3(railX, 0.05f, midZ), new Vector3(4.8f, 0.10f, length));
+        Box(verts, norms, ballast, new Vector3(railX, 0.04f, midZ), new Vector3(4.8f, 0.08f, length));
         for (float z = fromZ; z < toZ; z += 0.65f)
-            Box(verts, norms, sleepers, new Vector3(railX, 0.19f, z), new Vector3(2.6f, 0.12f, 0.26f));
+            Box(verts, norms, sleepers, new Vector3(railX, 0.11f, z), new Vector3(2.6f, 0.10f, 0.26f));
         for (int side = -1; side <= 1; side += 2)
             Box(verts, norms, rails, new Vector3(railX + side * 0.7175f, railTop - 0.06f, midZ),
                 new Vector3(0.07f, 0.12f, length));
@@ -138,9 +138,11 @@ public class TrackGuard : MonoBehaviour
         var renderer = go.AddComponent<MeshRenderer>();
         renderer.sharedMaterials = new[]
         {
-            Plain(new Color(0.40f, 0.35f, 0.29f), 0.12f, 0f),
-            Plain(new Color(0.44f, 0.43f, 0.41f), 0.18f, 0f),
-            Plain(new Color(0.86f, 0.87f, 0.89f), 0.78f, 0.55f),
+            // The colours of his reference frames, and deliberately darker than they look on paper:
+            // the device renders far brighter than the editor, and the first pass came out cream.
+            Plain(new Color(0.26f, 0.22f, 0.18f), 0.10f, 0f),
+            Plain(new Color(0.30f, 0.29f, 0.27f), 0.16f, 0f),
+            Plain(new Color(0.62f, 0.63f, 0.66f), 0.80f, 0.60f),
         };
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Rebuilt = true;
