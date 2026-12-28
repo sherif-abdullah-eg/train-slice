@@ -195,8 +195,8 @@ public class TrackGuard : MonoBehaviour
             var mid = (pa + pb) * 0.5f;
             float seg = Vector3.Distance(pa, pb);
 
-            float t = Mathf.InverseLerp(corridorFrom, AlexandriaPath.Length, s);
-            float half = Mathf.Lerp(corridorHalfSpacing, corridorEndHalfSpacing, t);
+            float progress = Mathf.InverseLerp(corridorFrom, AlexandriaPath.Length, s);
+            float half = Mathf.Lerp(corridorHalfSpacing, corridorEndHalfSpacing, progress);
             BoxRot(verts, norms, ballast, mid + Vector3.up * 0.04f, new Vector3(half * 2f + 7f, 0.08f, seg + 0.4f), heading);
             segments++;
 
