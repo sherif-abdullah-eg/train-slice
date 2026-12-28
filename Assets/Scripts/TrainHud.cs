@@ -27,6 +27,10 @@ public class TrainHud : MonoBehaviour
     static readonly Rect HornRect = new Rect(88f, 700f, 128f, 128f);
     static readonly Rect CameraRect = new Rect(244f, 706f, 116f, 116f);
     static readonly Rect LeverRect = new Rect(1400f, 360f, 176f, 560f);
+    // Zoom in and out: a pinch needs two fingers and the event stream only carries one, so the same
+    // job is also on two buttons he can reach with the thumb that is already on the glass.
+    static readonly Rect ZoomInRect = new Rect(386f, 700f, 96f, 96f);
+    static readonly Rect ZoomOutRect = new Rect(386f, 584f, 96f, 96f);
 
     // Inside the lever sprite the slot runs from y 70 to y 478, and the knob is 76 px tall.
     const float SlotTop = 70f;
@@ -78,6 +82,7 @@ public class TrainHud : MonoBehaviour
     // is the one path proven to work there, so the lever, the horn and the camera read it now.
     void Update()
     {
+        ReadPinch();
         ms = Mathf.Lerp(ms <= 0f ? 100f : ms, Time.unscaledDeltaTime * 1000f, 0.08f);
         FrameTimingManager.CaptureFrameTimings();
         var timings = new FrameTiming[1];
@@ -124,7 +129,8 @@ public class TrainHud : MonoBehaviour
     bool OnAControl(Vector2 p)
     {
         return HornRect.Contains(p) || ForwardRect.Contains(p) || ReverseRect.Contains(p)
-               || CameraRect.Contains(p) || LeverSlot.Contains(p);
+               || CameraRect.Contains(p) || LeverSlot.Contains(p)
+               || ZoomInRect.Contains(p) || ZoomOutRect.Contains(p);
     }
 
     public enum PointerKind { Down, Drag, Up }
@@ -142,34 +148,35 @@ public class TrainHud : MonoBehaviour
         else if (e.type == EventType.KeyUp) drive.KeyReleased(e.keyCode);
         else pointer = ToVirtual(e.mousePosition);
 
-        // Pinch: two fingers on the glass, measured through the same event stream as everything
-        // else. The distance between the fingers is compared with the last frame's, so spreading
-        // them brings the train closer and closing them pushes it away.
-        if (cameras != null)
-        {
-            if (e.touchCount >= 2)
-            {
-                var first = e.GetTouch(0);
-                var second = e.GetTouch(1);
-                if (first.phase != TouchPhase.Ended && second.phase != TouchPhase.Ended)
-                {
-                    float spread = (first.position - second.position).magnitude;
-                    if (lastPinch > 1f && spread > 1f) cameras.ZoomBy(lastPinch / spread);
-                    lastPinch = spread;
-                    pinches++;
-                }
-                else lastPinch = 0f;
-            }
-            else lastPinch = 0f;
-
-            // The desktop editor has no second finger, so the wheel does the same job.
-            if (e.type == EventType.ScrollWheel)
-                cameras.ZoomBy(1f + Mathf.Clamp(e.delta.y, -3f, 3f) * 0.12f);
-        }
+        // The desktop editor has no second finger, so the wheel does the same job.
+        if (cameras != null && e.type == EventType.ScrollWheel)
+            cameras.ZoomBy(1f + Mathf.Clamp(e.delta.y, -3f, 3f) * 0.12f);
     }
 
+    // Pinch cannot come from the IMGUI event: an Event carries one pointer and has no touch list. It
+    // is read from the Input class instead, guarded, because that is the class that returned garbage
+    // on his phone. If it throws or reports nothing, the zoom buttons still work.
     float lastPinch;
     int pinches;
+
+    void ReadPinch()
+    {
+        if (cameras == null) return;
+        try
+        {
+            int count = Input.touchCount;
+            if (count < 2) { lastPinch = 0f; return; }
+            var first = Input.GetTouch(0);
+            var second = Input.GetTouch(1);
+            float spread = (first.position - second.position).magnitude;
+            if (lastPinch > 1f && spread > 1f) { cameras.ZoomBy(lastPinch / spread); pinches++; }
+            lastPinch = spread;
+        }
+        catch (System.Exception)
+        {
+            lastPinch = 0f;
+        }
+    }
 
     // One pointer event, from whichever stream delivered it. OnGUI passes what Event.current says;
     // the capture passes the same calls from a script, so a build can prove this path before it
@@ -190,6 +197,8 @@ public class TrainHud : MonoBehaviour
                 if (ForwardRect.Contains(p) && drive.reverser < 0) drive.CycleReverser();
                 if (ReverseRect.Contains(p) && drive.reverser > 0) drive.CycleReverser();
                 if (CameraRect.Contains(p) && cameras != null) cameras.Cycle();
+                if (ZoomInRect.Contains(p) && cameras != null) cameras.ZoomBy(0.78f);
+                if (ZoomOutRect.Contains(p) && cameras != null) cameras.ZoomBy(1.28f);
                 if (LeverSlot.Contains(p)) draggingLever = true;
             }
             else if (cameras != null)
@@ -234,11 +243,28 @@ public class TrainHud : MonoBehaviour
         Draw(ReverseRect, reverseTex);
         Draw(HornRect, hornTex);
         Draw(CameraRect, cameraTex);
+        DrawZoom(ZoomInRect, "+");
+        DrawZoom(ZoomOutRect, "-");
         DrawLever();
         DrawSpeed();
         DrawDiagnostics();
 
         GUI.matrix = previous;
+    }
+
+    void DrawZoom(Rect rect, string label)
+    {
+        GUI.color = new Color(0f, 0f, 0f, 0.45f);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 56,
+            fontStyle = FontStyle.Bold,
+        };
+        style.normal.textColor = new Color(1f, 0.95f, 0.85f, 0.95f);
+        GUI.Label(rect, label, style);
     }
 
     void DrawLever()
