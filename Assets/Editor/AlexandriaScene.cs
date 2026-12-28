@@ -115,9 +115,13 @@ public static class AlexandriaScene
         ground.name = "Station site ground";
         ground.transform.SetParent(parent, false);
         // The corridor runs 4.9 km east to Sidi Gaber, so the ground has to reach it: one plane,
-        // 5 km square, centred on the middle of the alignment rather than on the station.
-        ground.transform.localScale = new Vector3(500f, 1f, 500f);   // 5 km, 10 m per unit
-        ground.transform.position = new Vector3(-600f, -0.6f, 2300f);
+        // centred on the middle of the alignment rather than on the station. It has to reach past
+        // the far station too: the alignment ends at (-1333.7, 4570) and Sidi Gaber's building is
+        // placed 150 m beyond that and runs 187 m either side of its own centre, so its far end
+        // reaches z 4936. A 5 km plane stopped at z 4800 and left that end, and the camera that
+        // photographs it, hanging over the edge of the world.
+        ground.transform.localScale = new Vector3(700f, 1f, 700f);   // 7 km, 10 m per unit
+        ground.transform.position = new Vector3(-700f, -0.6f, 2400f);   // x -4200..2800, z -1100..5900
         // A plain neutral site: the first attempt came out almost black, which reads as a hole
         // in the world behind the station. The colour is set explicitly and printed, so the frame
         // can never surprise us about this surface again.

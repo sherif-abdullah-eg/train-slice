@@ -311,7 +311,11 @@ public class TrackGuard : MonoBehaviour
         };
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Rebuilt = true;
+        // The mesh bounds, not fromZ/toZ: those are the station roads' range and the corridor and
+        // Sidi Gaber's roads are laid into the same mesh beyond it, so the old line read "to z=620"
+        // while the mesh actually reached the far station.
         Debug.Log("[TRACK] built one mesh: " + verts.Count + " vertices, 3 submeshes, "
-                  + sleepers.Count / 6 + " sleepers, from z=" + fromZ + " to z=" + toZ);
+                  + sleepers.Count / 6 + " sleepers, bounds " + mesh.bounds.min.ToString("F1")
+                  + " .. " + mesh.bounds.max.ToString("F1"));
     }
 }

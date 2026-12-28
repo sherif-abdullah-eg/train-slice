@@ -194,6 +194,12 @@ public static class PlayShot
         // The corridor itself, from above the station looking down the line toward Sidi Gaber.
         if (ticks == 340)
         {
+            // The rig is a component on the camera and it rewrites the camera's transform every
+            // LateUpdate, so a position set here survives only until the next frame. The station
+            // frame switched it off for exactly this reason; without the same switch the corridor
+            // and Sidi Gaber frames came out as byte-identical copies of the orbit frame.
+            var rig = Object.FindObjectOfType<TrainCameras>();
+            if (rig != null) rig.enabled = false;
             var cam = Camera.main;
             if (cam != null)
             {
