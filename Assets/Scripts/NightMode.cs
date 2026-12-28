@@ -25,11 +25,13 @@ public class NightMode : MonoBehaviour
     float nightSunIntensity = 0.16f;
 
     bool fogAtStart = true;
+    Material daySkybox;
 
     void Awake()
     {
         Instance = this;
         fogAtStart = RenderSettings.fog;
+        daySkybox = RenderSettings.skybox;
         drive = FindObjectOfType<TrainDrive>();
 
         if (sun == null)
@@ -81,10 +83,13 @@ public class NightMode : MonoBehaviour
 
         headlight = go.AddComponent<Light>();
         headlight.type = LightType.Spot;
-        headlight.range = 180f;
-        headlight.spotAngle = 55f;
-        headlight.innerSpotAngle = 24f;
-        headlight.intensity = 9f;
+        headlight.range = 220f;
+        headlight.spotAngle = 62f;
+        headlight.innerSpotAngle = 30f;
+        // URP's spot lights are dim at this distance unless the intensity is large: at 9 the beam
+        // was invisible against the ground in the night frames, so it is 400 here and aimed down
+        // at the rails rather than out at the horizon.
+        headlight.intensity = 400f;
         headlight.color = new Color(1f, 0.95f, 0.84f);
         headlight.shadows = LightShadows.None;
         headlight.renderMode = LightRenderMode.ForcePixel;
@@ -111,7 +116,8 @@ public class NightMode : MonoBehaviour
         float heading = AlexandriaPath.Heading(bestS);
         var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
         headlight.transform.position = p + forward * 3.2f + Vector3.up * 2.6f;
-        headlight.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
+        var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(3.5f, 0f, 0f);
+        headlight.transform.rotation = aim;
     }
 
     public void ToggleNight() { SetNight(!night); }
@@ -153,9 +159,15 @@ public class NightMode : MonoBehaviour
             RenderSettings.fogDensity = 0.0007f;
         }
 
-        var sky = Camera.main;
-        if (sky != null)
-            sky.backgroundColor = on ? new Color(0.03f, 0.04f, 0.08f) : new Color(0.55f, 0.66f, 0.82f);
+        // The camera was rendering the skybox, so a dimmed sun still sat under a bright daytime
+        // sky and the frames read as daylight. At night the sky is switched off and the camera
+        // clears to a dark colour; in daylight the skybox comes back.
+        RenderSettings.skybox = on ? null : daySkybox;
+        foreach (var camera in FindObjectsOfType<Camera>())
+        {
+            camera.clearFlags = on ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
+            if (on) camera.backgroundColor = new Color(0.03f, 0.04f, 0.09f);
+        }
 
         foreach (var light in poleLights)
             if (light != null) light.enabled = on;

@@ -256,8 +256,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(40.7f, 15f, 961.8f);
-                cam.transform.LookAt(new Vector3(4.2f, 3f, 1016.3f));
+                cam.transform.position = new Vector3(22.3f, 9f, 956.0f);
+                cam.transform.LookAt(new Vector3(4.1f, 2f, 1014.3f));
                 Debug.Log("[PLAY] underpass side view at s=1015");
             }
         }
@@ -267,8 +267,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(83.8f, 15f, 1766.0f);
-                cam.transform.LookAt(new Vector3(41.4f, 3f, 1816.1f));
+                cam.transform.position = new Vector3(66.2f, 9f, 1758.2f);
+                cam.transform.LookAt(new Vector3(41.5f, 2f, 1814.1f));
                 Debug.Log("[PLAY] road bridge side view at s=1815.9");
             }
         }
@@ -278,8 +278,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-402.3f, 15f, 2939.0f);
-                cam.transform.LookAt(new Vector3(-464.4f, 3f, 2960.0f));
+                cam.transform.position = new Vector3(-413.4f, 9f, 2923.2f);
+                cam.transform.LookAt(new Vector3(-463.3f, 2f, 2958.4f));
                 Debug.Log("[PLAY] level crossing side view at s=3088");
             }
         }
@@ -296,8 +296,8 @@ public static class PlayShot
             if (cam != null && drive != null && drive.consist != null)
             {
                 var p = drive.consist.position;
-                cam.transform.position = p + new Vector3(11f, 6.5f, 34f);
-                cam.transform.LookAt(p + new Vector3(0f, 1.8f, 6f));
+                cam.transform.position = p + new Vector3(14f, 4.5f, 40f);
+                cam.transform.LookAt(p + new Vector3(0f, 2f, 0f));
                 Debug.Log("[PLAY] night view from beside the nose at " + p.ToString("F1"));
             }
             if (night != null)
