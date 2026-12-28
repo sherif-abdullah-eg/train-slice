@@ -221,6 +221,34 @@ public static class PlayShot
             }
         }
         if (ticks == 355) { Capture("play_sidigaber"); Debug.Log("[PLAY] captured Sidi Gaber"); }
+        // Close to the station's near end and low down, so its seat on the ground and whatever
+        // stands on its platforms are seen at an angle that can answer for them. The station root
+        // is at -1352.6, 4711.8 on heading -12.2 degrees, its long axis runs 150 m back down the
+        // line from there, so this camera stands 120 m short of that end at 25 m.
+        if (ticks == 360)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(-1295.5f, 25f, 4447.9f);
+                cam.transform.LookAt(new Vector3(-1320.9f, 10f, 4565.2f));
+                Debug.Log("[PLAY] Sidi Gaber near view: camera at -1295.5,25,4447.9 looking at the near end");
+            }
+        }
+        if (ticks == 365) { Capture("play_sidi_near"); Debug.Log("[PLAY] captured Sidi Gaber's near end"); }
+        // From high above the station looking down, which is the only view that shows whether the
+        // four roads sit between the platforms or beside them.
+        if (ticks == 370)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(-1304.7f, 500f, 4588.9f);
+                cam.transform.LookAt(new Vector3(-1344.7f, 0f, 4748.9f));
+                Debug.Log("[PLAY] Sidi Gaber air view: camera at -1304.7,500,4588.9 looking down at the station");
+            }
+        }
+        if (ticks == 375) { Capture("play_sidi_air"); Debug.Log("[PLAY] captured Sidi Gaber from above"); }
         if (ticks == 400) Finish(0);
         if (ticks > 4000) Finish(1);
     }

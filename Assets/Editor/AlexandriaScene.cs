@@ -999,6 +999,12 @@ public static class AlexandriaScene
             built++;
             Debug.Log("[ALEX] Sidi Gaber piece " + piece + " at local zero, world bounds now "
                       + BoundsOf(go).ToString("F1"));
+            // Each piece is one object per material, so a shape that stands where it should not is
+            // named here rather than guessed at from a picture.
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                Debug.Log("[ALEX]   sidi " + piece + " part " + r.name + " centre "
+                          + r.bounds.center.ToString("F1") + " size " + r.bounds.size.ToString("F1")
+                          + " material " + (r.sharedMaterial != null ? r.sharedMaterial.name : "none"));
         }
         Debug.Log("[ALEX] Sidi Gaber: " + built + " pieces placed at the end of the corridor");
     }
