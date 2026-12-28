@@ -20,6 +20,10 @@ public class NightMode : MonoBehaviour
     float locoFront;
     Light[] poleLights = new Light[0];
     Material[] poleGlow = new Material[0];
+    Material[] tubeGlow = new Material[0];
+    Material[] wetDeck = new Material[0];
+    readonly System.Collections.Generic.Dictionary<Material, float> drySmoothness =
+        new System.Collections.Generic.Dictionary<Material, float>();
 
     Color daySun = new Color(1f, 0.96f, 0.89f);
     Color nightSun = new Color(0.62f, 0.70f, 0.95f);
@@ -52,11 +56,41 @@ public class NightMode : MonoBehaviour
         }
         poleGlow = glows.ToArray();
 
+        var tubes = new System.Collections.Generic.List<Material>();
+        var decks = new System.Collections.Generic.List<Material>();
+        foreach (var renderer in FindObjectsOfType<Renderer>())
+        {
+            if (renderer.name == "platform tube")
+            {
+                foreach (var material in renderer.sharedMaterials)
+                    if (material != null && !tubes.Contains(material)) tubes.Add(material);
+                continue;
+            }
+            // The platform deck: the video's floor is wet and throws a long streak of the tube
+            // light. A smoothness raise is the cheap version of that, with no reflection probe.
+            var n = renderer.name.ToLowerInvariant();
+            if (n.Contains("platform") || n.Contains("paving"))
+            {
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (material == null || decks.Contains(material)) continue;
+                    var mn = material.name.ToLowerInvariant();
+                    if (mn.Contains("paving") || mn.Contains("platbrown") || mn.Contains("stone"))
+                        decks.Add(material);
+                }
+            }
+        }
+        tubeGlow = tubes.ToArray();
+        wetDeck = decks.ToArray();
+        foreach (var material in wetDeck)
+            if (material.HasProperty("_Smoothness")) drySmoothness[material] = material.GetFloat("_Smoothness");
+
         BuildHeadlights();
         SetNight(false);
         Debug.Log("[NIGHT] day and night ready: one sun " + (sun != null ? sun.name : "MISSING")
                   + ", " + poleLights.Length + " pole lights, " + poleGlow.Length
-                  + " lamp materials, " + headlights.Length + " headlights built");
+                  + " lamp materials, " + tubeGlow.Length + " tube materials, " + wetDeck.Length
+                  + " deck materials, " + headlights.Length + " headlights built");
     }
 
     // The first directional light in the scene was a fill light called "Fill across platforms", not
@@ -218,6 +252,28 @@ public class NightMode : MonoBehaviour
 
         foreach (var light in poleLights)
             if (light != null) light.enabled = on;
+
+        // The tubes are the dominant light at the station at night: bright white, and dark in day.
+        foreach (var material in tubeGlow)
+        {
+            if (material == null) continue;
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", on ? new Color(1f, 1f, 0.94f) * 3.2f : Color.black);
+            }
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", on ? new Color(1f, 1f, 0.97f) : new Color(0.55f, 0.56f, 0.54f));
+        }
+
+        // Wet platform at night: the deck catches the tube light instead of sitting flat.
+        foreach (var material in wetDeck)
+        {
+            if (material == null || !material.HasProperty("_Smoothness")) continue;
+            float dry;
+            if (drySmoothness.TryGetValue(material, out dry))
+                material.SetFloat("_Smoothness", on ? Mathf.Max(dry, 0.82f) : dry);
+        }
 
         foreach (var material in poleGlow)
         {
