@@ -256,9 +256,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-0.6f, 8f, 942.5f);
-                cam.transform.LookAt(new Vector3(4.0f, 3f, 1012.3f));
-                Debug.Log("[PLAY] underpass view at s=1015");
+                cam.transform.position = new Vector3(40.7f, 15f, 961.8f);
+                cam.transform.LookAt(new Vector3(4.2f, 3f, 1016.3f));
+                Debug.Log("[PLAY] underpass side view at s=1015");
             }
         }
         if (ticks == 385) { Capture("play_underpass"); Debug.Log("[PLAY] captured the motorway underpass"); }
@@ -267,9 +267,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(44.9f, 8f, 1742.1f);
-                cam.transform.LookAt(new Vector3(41.6f, 4f, 1812.1f));
-                Debug.Log("[PLAY] road bridge view at s=1815.9");
+                cam.transform.position = new Vector3(83.8f, 15f, 1766.0f);
+                cam.transform.LookAt(new Vector3(41.4f, 3f, 1816.1f));
+                Debug.Log("[PLAY] road bridge side view at s=1815.9");
             }
         }
         if (ticks == 395) { Capture("play_bridge"); Debug.Log("[PLAY] captured the road bridge over the line"); }
@@ -278,9 +278,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(-423.3f, 9f, 2898.5f);
-                cam.transform.LookAt(new Vector3(-462.2f, 2f, 2956.7f));
-                Debug.Log("[PLAY] level crossing view at s=3088");
+                cam.transform.position = new Vector3(-402.3f, 15f, 2939.0f);
+                cam.transform.LookAt(new Vector3(-464.4f, 3f, 2960.0f));
+                Debug.Log("[PLAY] level crossing side view at s=3088");
             }
         }
         if (ticks == 405) { Capture("play_level"); Debug.Log("[PLAY] captured the level crossing"); }
