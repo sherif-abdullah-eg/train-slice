@@ -444,6 +444,13 @@ public class TrackGuard : MonoBehaviour
             Plain(new Color(0.84f, 0.86f, 0.89f), 0.95f, 0.35f),
         };
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        // What is actually in the mesh, per submesh, so a truncation cannot hide behind a log line
+        // that only reports the bounds. The index format is printed with it: a 16-bit buffer caps
+        // at 65,535 vertices and a mesh past that draws nothing at all in a player.
+        Debug.Log("[TRACK] mesh index format " + mesh.indexFormat + ", vertices " + mesh.vertexCount
+                  + ", submesh 0 (ballast) " + mesh.GetIndexCount(0)
+                  + ", submesh 1 (sleepers) " + mesh.GetIndexCount(1)
+                  + ", submesh 2 (rails) " + mesh.GetIndexCount(2));
         Rebuilt = true;
         // The mesh bounds, not fromZ/toZ: those are the station roads' range and the corridor and
         // Sidi Gaber's roads are laid into the same mesh beyond it, so the old line read "to z=620"

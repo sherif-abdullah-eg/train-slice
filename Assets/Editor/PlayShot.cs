@@ -467,6 +467,25 @@ public static class PlayShot
             }
         }
         if (ticks == 444) { Capture("play_workshop"); Debug.Log("[PLAY] captured the blue workshop, its siding and its fence"); }
+        // The whole line has to be drawn in the player, not only near the station. These three
+        // frames stand on the alignment at 1,000 m, 2,500 m and 4,400 m and look along it, so a
+        // mesh that stops drawing part way is visible as rails that end in open ground.
+        if (ticks == 446 || ticks == 449 || ticks == 452)
+        {
+            var cam = Camera.main;
+            float s = ticks == 446 ? 1000f : (ticks == 449 ? 2500f : 4400f);
+            if (cam != null)
+            {
+                var p0 = AlexandriaPath.At(s, 0f, 0f);
+                var p1 = AlexandriaPath.At(Mathf.Min(s + 220f, AlexandriaPath.Length - 1f), 0f, 0f);
+                cam.transform.position = new Vector3(p0.x, 9f, p0.z);
+                cam.transform.LookAt(new Vector3(p1.x, 3f, p1.z));
+                Debug.Log("[PLAY] corridor check at " + s.ToString("F0") + " m, looking ahead 220 m");
+            }
+        }
+        if (ticks == 447) { Capture("play_check_1000"); Debug.Log("[PLAY] captured the corridor at 1,000 m"); }
+        if (ticks == 450) { Capture("play_check_2500"); Debug.Log("[PLAY] captured the corridor at 2,500 m"); }
+        if (ticks == 453) { Capture("play_check_4400"); Debug.Log("[PLAY] captured the corridor at 4,400 m"); }
         if (ticks == 455) Finish(0);
         if (ticks > 4000) Finish(1);
     }
