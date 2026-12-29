@@ -214,8 +214,8 @@ public class NightMode : MonoBehaviour
     // colour, switched with the lights.
     void BuildLampFaces()
     {
-        var upper = LampMaterial("headlight glass upper", new Color(1f, 0.99f, 0.96f));
-        var lower = LampMaterial("headlight glass lower", new Color(1f, 0.88f, 0.68f));
+        var upper = LampMaterial("headlight lens upper", new Color(1f, 0.99f, 0.96f));
+        var lower = LampMaterial("headlight lens lower", new Color(1f, 0.88f, 0.68f));
         var faces = new System.Collections.Generic.List<Transform>();
         var glasses = new System.Collections.Generic.List<Renderer>();
         // The quads were sized in the model's own scale and came out four metres wide, so the size
@@ -224,7 +224,7 @@ public class NightMode : MonoBehaviour
         for (int i = 0; i < lampLocal.Count; i++)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = i < 2 ? "headlight glass upper " + i : "headlight glass lower " + i;
+            go.name = i < 2 ? "headlight lamp upper " + i : "headlight lamp lower " + i;
             var collider = go.GetComponent<Collider>();
             if (collider != null) Object.DestroyImmediate(collider);
             go.transform.SetParent(loco, false);
@@ -250,6 +250,11 @@ public class NightMode : MonoBehaviour
     }
 
     // A lamp lens that is lit, rather than a light that has no body.
+    //
+    // The lens material is called "headlight lens", not "headlight glass", and that is not a
+    // preference: MainMenu's visual budget swaps every material whose name contains "glass" for an
+    // opaque dark stand-in on LOW quality, and it runs after these are built, so the lenses were
+    // being swapped for a dark material and came out as four dark balls on the face.
     //
     // The first attempt drew each lamp as a transparent quad and came out as an opaque grey square
     // four metres across: the particle shader took no texture and the quad took the model's own
