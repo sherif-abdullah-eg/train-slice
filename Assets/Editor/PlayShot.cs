@@ -644,9 +644,12 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(2410f, -2f, 0f);
-                var look = HadraPoint(2085f, 45f, 8f);
-                cam.transform.position = at + Vector3.up * 9f;
+                // Looking the way the train runs, so the bank is on the left and the shed ahead on
+                // the right, which is the video's framing. The first attempt looked back down the
+                // line and had the whole station behind the camera.
+                var at = HadraPoint(1955f, 0f, 0f);
+                var look = HadraPoint(2140f, 12f, 5f);
+                cam.transform.position = at + Vector3.up * 7f;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] Hadra approach from " + cam.transform.position.ToString("F1"));
             }
@@ -657,9 +660,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(2330f, -55f, 0f);
-                var look = HadraPoint(2120f, 40f, 6f);
-                cam.transform.position = at + Vector3.up * 34f;
+                var at = HadraPoint(2320f, -58f, 0f);
+                var look = HadraPoint(2100f, 35f, 7f);
+                cam.transform.position = at + Vector3.up * 42f;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] Hadra wide from " + cam.transform.position.ToString("F1"));
             }
@@ -670,9 +673,11 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(2452f, 3f, 0f);
-                var look = HadraPoint(2452f, -6f, 2f);
-                cam.transform.position = at + Vector3.up * 2.4f;
+                // Along the platform, not across at the bank: the first one filled the frame with
+                // the cut face.
+                var at = HadraPoint(2395f, 5.6f, 0f);
+                var look = HadraPoint(2505f, 4.6f, 1.2f);
+                cam.transform.position = at + Vector3.up * 2.6f;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] Hadra platforms from " + cam.transform.position.ToString("F1"));
             }

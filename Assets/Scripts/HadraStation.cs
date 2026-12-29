@@ -22,7 +22,7 @@ public static class HadraStation
     const float PlatformFrom = 2395f;
     const float PlatformTo = 2510f;
     const float WorkshopS = 2075f;
-    const float WorkshopLateral = 50f;
+    const float WorkshopLateral = 42f;
 
     static Material dirt, grass, grassDark, concrete, concreteDark, railingBlue, shedBlue, shedBlueDark,
         shedRoof, opening, steel, asphalt, cityBeige, cityGrey, white;
@@ -70,7 +70,9 @@ public static class HadraStation
     static void CuttingBank(Transform parent)
     {
         // lateral, height: out from the cess, up the cut face, then the flat grassy top.
-        float[,] profile = { { -7.5f, 0f }, { -11f, 4.2f }, { -16f, 7.2f }, { -24f, 8.2f }, { -36f, 8.4f } };
+        // Steep, and close to the cess: the video's bank is a cut face a few metres from the rails,
+        // not a gentle slope in a field.
+        float[,] profile = { { -6.5f, 0f }, { -9f, 4.5f }, { -13f, 7.5f }, { -20f, 8.6f }, { -30f, 8.8f } };
         int rows = profile.GetLength(0);
         const float step = 6f;
         int cols = Mathf.CeilToInt((To - From) / step) + 1;
@@ -118,8 +120,8 @@ public static class HadraStation
         {
             float s0 = Mathf.Lerp(From, To, c / (float)(cols - 1));
             float s1 = Mathf.Lerp(From, To, (c + 1) / (float)(cols - 1));
-            top.Quad(P(s0, -24f, 8.22f), P(s0, -36f, 8.42f), P(s1, -36f, 8.42f), P(s1, -24f, 8.22f));
-            top.Quad(P(s0, -11f, 4.24f), P(s0, -16f, 7.24f), P(s1, -16f, 7.24f), P(s1, -11f, 4.24f));
+            top.Quad(P(s0, -20f, 8.62f), P(s0, -30f, 8.82f), P(s1, -30f, 8.82f), P(s1, -20f, 8.62f));
+            top.Quad(P(s0, -9f, 4.54f), P(s0, -13f, 7.54f), P(s1, -13f, 7.54f), P(s1, -9f, 4.54f));
         }
         top.Build("Al-Hadra bank grass", parent, grass);
     }
@@ -128,8 +130,8 @@ public static class HadraStation
     static void CrestRail(Transform parent)
     {
         var rail = new MeshBuilder();
-        const float lateral = -25.2f;
-        const float height = 8.3f;
+        const float lateral = -21.2f;
+        const float height = 8.7f;
         for (float s = From; s < To; s += 4f)
         {
             rail.Box(P(s, lateral, height + 0.55f), new Vector3(0.08f, 1.1f, 0.08f), R(s));
@@ -156,14 +158,14 @@ public static class HadraStation
         for (float s = From; s < To; s += 6f)
         {
             float s1 = Mathf.Min(s + 6f, To);
-            road.Quad(P(s, -36.5f, 8.45f), P(s, -47f, 8.45f), P(s1, -47f, 8.45f), P(s1, -36.5f, 8.45f));
+            road.Quad(P(s, -30.5f, 8.85f), P(s, -41f, 8.85f), P(s1, -41f, 8.85f), P(s1, -30.5f, 8.85f));
         }
         road.Build("Al-Hadra road above", parent, asphalt);
 
         var kerb = new MeshBuilder();
         for (float s = From; s < To; s += 6f)
         {
-            kerb.Box(P(s + 3f, -36.2f, 8.6f), new Vector3(0.4f, 0.3f, 6f), R(s + 3f));
+            kerb.Box(P(s + 3f, -30.2f, 9.0f), new Vector3(0.4f, 0.3f, 6f), R(s + 3f));
         }
         kerb.Build("Al-Hadra road kerb", parent, concrete);
     }
@@ -176,7 +178,7 @@ public static class HadraStation
         for (float s = From; s < To; s += 6f)
         {
             float s1 = Mathf.Min(s + 6f, To);
-            ground.Quad(P(s, 11f, 0.02f), P(s1, 11f, 0.02f), P(s1, 96f, 0.02f), P(s, 96f, 0.02f));
+            ground.Quad(P(s, 10f, 0.02f), P(s1, 10f, 0.02f), P(s1, 72f, 0.02f), P(s, 72f, 0.02f));
         }
         ground.Build("Al-Hadra yard", parent, grass);
 
@@ -185,8 +187,8 @@ public static class HadraStation
         for (float s = 1990f; s < 2200f; s += 6f)
         {
             float s1 = Mathf.Min(s + 6f, 2200f);
-            paths.Quad(P(s, 30f, 0.05f), P(s1, 30f, 0.05f), P(s1, 32.2f, 0.05f), P(s, 32.2f, 0.05f));
-            paths.Quad(P(s, 46f, 0.05f), P(s1, 46f, 0.05f), P(s1, 47.6f, 0.05f), P(s, 47.6f, 0.05f));
+            paths.Quad(P(s, 26f, 0.05f), P(s1, 26f, 0.05f), P(s1, 28.2f, 0.05f), P(s, 28.2f, 0.05f));
+            paths.Quad(P(s, 38f, 0.05f), P(s1, 38f, 0.05f), P(s1, 39.6f, 0.05f), P(s, 39.6f, 0.05f));
         }
         paths.Build("Al-Hadra paths", parent, dirt);
     }
@@ -287,7 +289,7 @@ public static class HadraStation
     static void Annexe(Transform parent)
     {
         const float s = 2148f;
-        const float lateral = 58f;
+        const float lateral = 50f;
         var rot = R(s);
         var centre = P(s, lateral, 0f);
         var shell = new MeshBuilder();
@@ -361,14 +363,14 @@ public static class HadraStation
         var grey = new MeshBuilder();
         float[,] blocks =
         {
-            { 2190f, 150f, 26f, 22f, 34f }, { 2215f, 190f, 20f, 20f, 44f },
-            { 2240f, 240f, 30f, 26f, 52f }, { 2265f, 175f, 22f, 18f, 30f },
-            { 2290f, 300f, 34f, 30f, 58f }, { 2320f, 210f, 24f, 24f, 38f },
-            { 2350f, 265f, 28f, 22f, 46f }, { 2380f, 340f, 38f, 34f, 62f },
-            { 2410f, 195f, 20f, 18f, 28f }, { 2440f, 285f, 30f, 26f, 50f },
-            { 2470f, 360f, 40f, 36f, 64f }, { 2500f, 230f, 24f, 22f, 36f },
-            { 2530f, 310f, 32f, 28f, 54f }, { 2560f, 250f, 26f, 24f, 42f },
-            { 2590f, 330f, 34f, 30f, 58f }, { 2620f, 200f, 22f, 20f, 32f },
+            { 2190f, 190f, 26f, 22f, 34f }, { 2215f, 235f, 20f, 20f, 44f },
+            { 2240f, 285f, 30f, 26f, 52f }, { 2265f, 215f, 22f, 18f, 30f },
+            { 2290f, 340f, 34f, 30f, 58f }, { 2320f, 255f, 24f, 24f, 38f },
+            { 2350f, 305f, 28f, 22f, 46f }, { 2380f, 380f, 38f, 34f, 62f },
+            { 2410f, 240f, 20f, 18f, 28f }, { 2440f, 325f, 30f, 26f, 50f },
+            { 2470f, 400f, 40f, 36f, 64f }, { 2500f, 270f, 24f, 22f, 36f },
+            { 2530f, 350f, 32f, 28f, 54f }, { 2560f, 290f, 26f, 24f, 42f },
+            { 2590f, 370f, 34f, 30f, 58f }, { 2620f, 240f, 22f, 20f, 32f },
             { 2100f, -150f, 28f, 24f, 36f }, { 2180f, -210f, 32f, 28f, 46f },
             { 2260f, -175f, 24f, 22f, 34f }, { 2340f, -240f, 30f, 26f, 50f },
         };
