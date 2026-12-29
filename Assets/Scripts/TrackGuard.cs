@@ -295,17 +295,30 @@ public class TrackGuard : MonoBehaviour
     // A turnout: one road curving into another over a set length, laid with the same ballast,
     // sleepers and rails as every other road. He asked for the lines to be joined with the points
     // between them, so the geometry is built even though the routing between roads is not.
+    // A turnout, laid as a real one is: the diverging road leaves the running line TANGENTIALLY and
+    // curves away at a constant radius until it reaches its offset. He reported the kink in these:
+    // the old version eased the offset with a smoothstep, which starts and ends with a very tight
+    // radius and reads as a bend taken in one go. A circular arc is tangent to the main line at its
+    // first point, so there is no corner where the two roads meet, and the radius is worked out from
+    // the offset and the length rather than guessed.
     void LayJoin(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails,
                  float fromX, float toX, float z0, float z1)
     {
-        const int Steps = 10;
+        const int Steps = 14;
+        float length = z1 - z0;
+        float offset = toX - fromX;
+        if (length <= 0f || Mathf.Abs(offset) < 0.01f) return;
+
+        // R from the chord geometry: d = R - sqrt(R^2 - L^2)  =>  R = (d^2 + L^2) / (2 d)
+        float radius = (offset * offset + length * length) / (2f * Mathf.Abs(offset));
+        float sign = Mathf.Sign(offset);
+
         for (int i = 0; i < Steps; i++)
         {
-            float t0 = (float)i / Steps;
-            float t1 = (float)(i + 1) / Steps;
-            float za = Mathf.Lerp(z0, z1, t0), zb = Mathf.Lerp(z0, z1, t1);
-            float xa = Mathf.Lerp(fromX, toX, t0 * t0 * (3f - 2f * t0));
-            float xb = Mathf.Lerp(fromX, toX, t1 * t1 * (3f - 2f * t1));
+            float za = Mathf.Lerp(z0, z1, (float)i / Steps);
+            float zb = Mathf.Lerp(z0, z1, (float)(i + 1) / Steps);
+            float xa = fromX + sign * ArcOffset(radius, za - z0);
+            float xb = fromX + sign * ArcOffset(radius, zb - z0);
             var a = new Vector3(xa, 0f, za);
             var b = new Vector3(xb, 0f, zb);
             var mid = (a + b) * 0.5f;
@@ -325,9 +338,18 @@ public class TrackGuard : MonoBehaviour
                 BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
                        new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
         }
+
+        Debug.Log("[TRACK] turnout " + fromX.ToString("F1") + " -> " + toX.ToString("F1")
+                  + " over " + length.ToString("F0") + " m on a " + radius.ToString("F0") + " m radius");
     }
 
-    // The workshop siding: out of the running pair, away to the right, past the shed, and ended.
+    // How far a circle of this radius has moved sideways after running along its tangent for `along`.
+    static float ArcOffset(float radius, float along)
+    {
+        float clamped = Mathf.Min(Mathf.Abs(along), radius * 0.999f);
+        return radius - Mathf.Sqrt(Mathf.Max(0f, radius * radius - clamped * clamped));
+    }
+
     void LayWorkshopSiding(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
     {
         var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
