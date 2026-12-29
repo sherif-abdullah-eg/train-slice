@@ -104,6 +104,9 @@ public static class AlexandriaScene
             Verges.BallastTexture = TrackGuard.BallastTexture;
             Verges.GrassTexture = SurfaceAssets.Load("grass_color.jpg", false);
             TrackGuard.ConcreteTexture = SurfaceAssets.Load("concrete_color.jpg", false);
+            // His own tree photographs, unchanged, as crossed billboards.
+            Vegetation.PalmTexture = SurfaceAssets.Load("tree_palm.tga", false, true);
+            Vegetation.BroadleafTexture = SurfaceAssets.Load("tree_broadleaf.tga", false, true);
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
             Hills.Build(root.transform);

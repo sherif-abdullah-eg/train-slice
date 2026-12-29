@@ -217,25 +217,64 @@ public static class AlexandriaPath
 
     public static int Count { get { return XS.Length; } }
 
+    // The joint at 300 m, where the station's own track ends and this corridor begins.
+    //
+    // The station's roads run due north. The alignment arrives at 300 m already 5.9 degrees off that,
+    // and joining them straight gives a 5.9 degree step in the tangent at one point: a corner on the
+    // running line, which is the kink he keeps seeing. A real line does not do that, it eases. So the
+    // corridor is pushed sideways over the next 300 m by a curve that starts with exactly the slope
+    // needed to match the station's tangent, and comes back to the surveyed alignment with no slope
+    // and no displacement at the far end. Nothing downstream moves: the correction is zero again at
+    // 600 m, so the alignment past that is the real one, unchanged.
+    const float JointStart = 300f;
+    const float JointEnd = 600f;
+    // tan(5.898 degrees): the sideways slope the corridor arrives with, and so the slope the
+    // correction has to cancel at the joint.
+    const float JointSlope = 0.1033f;
+
+    static float Correction(float s)
+    {
+        if (s <= JointStart || s >= JointEnd) return 0f;
+        float t = (s - JointStart) / (JointEnd - JointStart);
+        // Cubic Hermite: c(0) = 0, c'(0) = slope * span, c(1) = 0, c'(1) = 0.
+        return (JointEnd - JointStart) * JointSlope * (t * t * t - 2f * t * t + t);
+    }
+
+    static float XAt(int i)
+    {
+        return XS[i] + Correction(i * Spacing);
+    }
+
     // s is metres along the corridor from the station end, lateral is metres to the right of it.
     public static Vector3 At(float s, float lateral, float height)
     {
         float index = Mathf.Clamp(s / Spacing, 0f, XS.Length - 1.001f);
         int i = Mathf.FloorToInt(index);
         float t = index - i;
-        float x = Mathf.Lerp(XS[i], XS[i + 1], t);
+        float x = Mathf.Lerp(XAt(i), XAt(i + 1), t);
         float z = Mathf.Lerp(ZS[i], ZS[i + 1], t);
         var heading = Heading(s) * Mathf.Deg2Rad;
         var across = new Vector3(Mathf.Cos(heading), 0f, -Mathf.Sin(heading));
         return new Vector3(x, height, z) + across * lateral;
     }
 
-    // Degrees, positive to the right of +z.
+    // Degrees, positive to the right of +z. Interpolated between the two segments either side of the
+    // sample instead of taken from the one segment it lands in: a piecewise constant heading steps at
+    // every five metres, and on an 87 m curve that is a three degree jump four times a second as the
+    // train runs through it, which reads as faceting in the rails and a jerk in the vehicles.
     public static float Heading(float s)
     {
         float index = Mathf.Clamp(s / Spacing, 0f, XS.Length - 1.001f);
         int i = Mathf.FloorToInt(index);
-        float dx = XS[i + 1] - XS[i];
+        float t = index - i;
+        float h0 = SegmentHeading(Mathf.Max(0, i - 1));
+        float h1 = SegmentHeading(Mathf.Min(XS.Length - 2, i));
+        return Mathf.LerpAngle(h0, h1, t);
+    }
+
+    static float SegmentHeading(int i)
+    {
+        float dx = XAt(i + 1) - XAt(i);
         float dz = ZS[i + 1] - ZS[i];
         return Mathf.Atan2(dx, dz) * Mathf.Rad2Deg;
     }

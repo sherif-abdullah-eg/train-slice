@@ -10,6 +10,11 @@ public static class SurfaceAssets
 
     public static Texture2D Load(string name, bool normalMap)
     {
+        return Load(name, normalMap, false);
+    }
+
+    public static Texture2D Load(string name, bool normalMap, bool alpha)
+    {
         string path = Folder + "/" + name;
         var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer != null)
@@ -21,6 +26,9 @@ public static class SurfaceAssets
             if (importer.filterMode != FilterMode.Trilinear) { importer.filterMode = FilterMode.Trilinear; changed = true; }
             if (importer.maxTextureSize != 1024) { importer.maxTextureSize = 1024; changed = true; }
             if (importer.anisoLevel < 4) { importer.anisoLevel = 4; changed = true; }
+            if (alpha && !importer.alphaIsTransparency) { importer.alphaIsTransparency = true; changed = true; }
+            if (alpha && importer.mipmapEnabled && importer.mipmapFilter != TextureImporterMipFilter.KaiserFilter)
+            { importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter; changed = true; }
             if (changed) importer.SaveAndReimport();
         }
         var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
