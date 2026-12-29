@@ -48,6 +48,12 @@ public class TrainHud : MonoBehaviour
     bool hornHeld;
     bool lastHornHeld;
 
+    // The diagnostic lines (speed, notch, camera state, frame rate, track counters) are for my own
+    // captures only. He asked for them out of the build: on his phone they read as an unfinished
+    // game. Everything they printed still goes to the log through Debug.Log, so a capture loses
+    // nothing. Flip this to true only while diagnosing a fault.
+    public static bool ShowDiagnostics = false;
+
     // True while a touch that began on a control is still down: the camera leaves it alone.
     public static bool PointerCaptured;
     bool startedOnControl;
@@ -266,7 +272,7 @@ public class TrainHud : MonoBehaviour
         GUI.color = previousColour;
         DrawLever();
         DrawSpeed();
-        DrawDiagnostics();
+        if (ShowDiagnostics) DrawDiagnostics();
 
         GUI.matrix = previous;
     }
