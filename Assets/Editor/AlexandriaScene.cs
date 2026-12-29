@@ -103,6 +103,7 @@ public static class AlexandriaScene
             TrackGuard.BallastNormal = SurfaceAssets.Load("ballast_normal.jpg", true);
             Verges.BallastTexture = TrackGuard.BallastTexture;
             Verges.GrassTexture = SurfaceAssets.Load("grass_color.jpg", false);
+            TrackGuard.ConcreteTexture = SurfaceAssets.Load("concrete_color.jpg", false);
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
             Hills.Build(root.transform);

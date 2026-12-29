@@ -22,6 +22,7 @@ public class TrackGuard : MonoBehaviour
     // survive into the build, which is why the ballast arrived on his phone as a flat grey road.
     public static Texture2D BallastTexture;
     public static Texture2D BallastNormal;
+    public static Texture2D ConcreteTexture;
 
     public float railX = 6.25f;
     public float railTop = 0.257f;
@@ -122,6 +123,43 @@ public class TrackGuard : MonoBehaviour
             material.EnableKeyword("_NORMALMAP");
             if (material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", 1f);
         }
+        return material;
+    }
+
+    // Dark grey concrete sleepers, photographed rather than painted.
+    static Material Concrete()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        material.name = "sleeper concrete";
+        var colour = new Color(0.42f, 0.41f, 0.40f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.10f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        if (ConcreteTexture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", ConcreteTexture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", ConcreteTexture);
+        }
+        return material;
+    }
+
+    // The railhead: steel with a real metallic reflection, so it catches the sun and the sky as a
+    // bright line the way it does in every frame of his videos. A metal with nothing to reflect
+    // renders grey however bright it is painted, which is why this needs the sky more than a colour.
+    static Material Steel()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        material.name = "rail steel";
+        var colour = new Color(0.70f, 0.72f, 0.75f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.92f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0.9f);
         return material;
     }
 
@@ -310,7 +348,7 @@ public class TrackGuard : MonoBehaviour
             var across = rot * Vector3.right;
             BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
                    new Vector3(6.4f, 0.08f + lift, piece + 0.3f), heading);
-            int n = Mathf.Max(1, Mathf.RoundToInt(piece / 0.65f));
+            int n = Mathf.Max(1, Mathf.RoundToInt(piece / 0.60f));
             for (int k = 0; k < n; k++)
             {
                 var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
@@ -358,7 +396,7 @@ public class TrackGuard : MonoBehaviour
             var across = rot * Vector3.right;
             BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
                    new Vector3(6.4f, 0.08f + lift, seg + 0.3f), heading);
-            int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.65f));
+            int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
             for (int k = 0; k < n; k++)
             {
                 var pt = Vector3.Lerp(a, b, (k + 0.5f) / n);
@@ -416,7 +454,7 @@ public class TrackGuard : MonoBehaviour
 
             BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
                    new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
-            int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.65f));
+            int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
             for (int k = 0; k < n; k++)
             {
                 var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
@@ -474,7 +512,7 @@ public class TrackGuard : MonoBehaviour
                 // platforms, which is what made the train look as if it ran over them.
                 BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
                        new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
-                int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.65f));
+                int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
                 for (int k = 0; k < n; k++)
                 {
                     var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
@@ -601,11 +639,11 @@ public class TrackGuard : MonoBehaviour
             // also what he told us to follow over tonight's black basalt. The shoulder under the track
             // is the same colour, so the two read as one formation.
             Ballast(),
-            Plain(new Color(0.22f, 0.20f, 0.19f), 0.10f, 0f),
+            Concrete(),
             // The railheads. His corridor video: they read almost white against the dark ballast,
             // the most striking thing on the track. Bright, very smooth, and only lightly metallic,
             // because a metal with nothing to reflect renders grey however bright it is painted.
-            Plain(new Color(0.84f, 0.86f, 0.89f), 0.95f, 0.35f),
+            Steel(),
         };
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         // What is actually in the mesh, per submesh, so a truncation cannot hide behind a log line
