@@ -35,8 +35,10 @@ public class Exhaust : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.6f);
         main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 2.2f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.22f, 0.22f, 0.23f, 0.55f),
-                                                           new Color(0.42f, 0.42f, 0.42f, 0.35f));
+        // Smoke between the locomotive's own grime and the sky: a warm grey, never a flat mid grey,
+        // and light enough that it thins into the air instead of reading as a solid shape.
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.50f, 0.50f, 0.52f, 0.42f),
+                                                           new Color(0.62f, 0.62f, 0.64f, 0.28f));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 140;
         main.gravityModifier = -0.06f;   // it rises, slowly
@@ -75,16 +77,63 @@ public class Exhaust : MonoBehaviour
             if (shader != null)
             {
                 var material = new Material(shader) { name = "diesel exhaust" };
+                // The default particle material has no texture, so every puff was a hard opaque
+                // square: a stack of flat grey quads over the locomotive, which is exactly the kind
+                // of thing that reads as cartoon. A soft round puff with a transparent blend turns
+                // the same particles into smoke.
+                var puff = SoftPuff();
+                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", puff);
+                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", puff);
                 if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
                 if (material.HasProperty("_Color")) material.SetColor("_Color", Color.white);
+                // URP's particle shader is opaque until it is told otherwise.
+                if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+                if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
+                if (material.HasProperty("_SrcBlend"))
+                    material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                if (material.HasProperty("_DstBlend"))
+                    material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.DisableKeyword("_ALPHATEST_ON");
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                 renderer.sharedMaterial = material;
             }
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.sortMode = ParticleSystemSortMode.Distance;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
         }
 
         system.Play();
         Debug.Log("[EXHAUST] diesel exhaust attached to the locomotive");
+    }
+
+    // One soft round puff, built here rather than loaded: white in the middle, gone at the rim,
+    // with a little lumpiness so a plume of them never reads as a row of circles.
+    static Texture2D SoftPuff()
+    {
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, true);
+        var pixels = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f;
+                float dy = (y + 0.5f) / n * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(1f - d);
+                a = a * a * (3f - 2f * a);                       // smooth shoulder, no hard rim
+                float lump = Mathf.PerlinNoise(x * 0.085f + 3.1f, y * 0.085f + 7.7f);
+                a = Mathf.Clamp01(a * (0.55f + 0.7f * lump));
+                pixels[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(true);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        return tex;
     }
 
     void Update()
