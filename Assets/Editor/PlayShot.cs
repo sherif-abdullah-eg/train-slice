@@ -508,8 +508,9 @@ public static class PlayShot
             }
         }
         // Close on the rail itself, where the picture in his section photograph is one sleeper pitch
-        // wide. Nothing else in the set can prove his texture is what the line is made of.
-        if (ticks == 440)
+        // wide. Nothing else in the set can prove his texture is what the line is made of. This aims
+        // on 437 and fires on 439, between the lineside frame and the workshop camera on 440.
+        if (ticks == 437)
         {
             var cam = Camera.main;
             if (cam != null)
@@ -523,7 +524,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] close on his track section at s=1500");
             }
         }
-        if (ticks == 442) { Capture("play_track_close"); Debug.Log("[PLAY] captured his track section close up"); }
+        if (ticks == 439) { Capture("play_track_close"); Debug.Log("[PLAY] captured his track section close up"); }
         // The blue diesel workshop he named by hand, with its own siding and the fence between it and
         // the main line, from across the track so the siding and the shed are both in the picture.
         if (ticks == 440)
