@@ -106,13 +106,16 @@ public static class Buildings
             c[i] = centre + rot * corner;
         }
 
-        // Four walls with the facade on them, plus a roof and a floor. The roof gets a tiny slice of
-        // the photograph rather than a second material.
-        Wall(v, n, uv, t, c[0], c[1], c[5], c[4], centre, FacadeTileWidth, FacadeTileHeight);
-        Wall(v, n, uv, t, c[2], c[3], c[7], c[6], centre, FacadeTileWidth, FacadeTileHeight);
-        Wall(v, n, uv, t, c[1], c[2], c[6], c[5], centre, FacadeTileWidth, FacadeTileHeight);
-        Wall(v, n, uv, t, c[3], c[0], c[4], c[7], centre, FacadeTileWidth, FacadeTileHeight);
-        Wall(v, n, uv, t, c[4], c[5], c[6], c[7], centre, 400f, 400f);
+        // Six faces, indexed by the same bit pattern the corners were built with: bit 0 is x, bit 1 is
+        // y, bit 2 is z. Getting these wrong is what made the first attempt look like tilted planks:
+        // two of the four walls were missing and the roof was drawn twice, so a block was an open
+        // shell seen through its own missing side.
+        Wall(v, n, uv, t, c[0], c[2], c[3], c[1], centre, FacadeTileWidth, FacadeTileHeight);   // -z
+        Wall(v, n, uv, t, c[4], c[5], c[7], c[6], centre, FacadeTileWidth, FacadeTileHeight);   // +z
+        Wall(v, n, uv, t, c[1], c[3], c[7], c[5], centre, FacadeTileWidth, FacadeTileHeight);   // +x
+        Wall(v, n, uv, t, c[0], c[4], c[6], c[2], centre, FacadeTileWidth, FacadeTileHeight);   // -x
+        Wall(v, n, uv, t, c[2], c[6], c[7], c[3], centre, 400f, 400f);                          // +y roof
+        Wall(v, n, uv, t, c[0], c[1], c[5], c[4], centre, 400f, 400f);                          // -y underside
     }
 
     static void Wall(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
