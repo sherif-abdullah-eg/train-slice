@@ -24,7 +24,12 @@ public static class SurfaceAssets
             if (importer.textureType != type) { importer.textureType = type; changed = true; }
             if (importer.wrapMode != TextureWrapMode.Repeat) { importer.wrapMode = TextureWrapMode.Repeat; changed = true; }
             if (importer.filterMode != FilterMode.Trilinear) { importer.filterMode = FilterMode.Trilinear; changed = true; }
-            if (importer.maxTextureSize != 1024) { importer.maxTextureSize = 1024; changed = true; }
+            // Nothing he sent is downscaled: his section photograph and his sky are 2048 square and
+            // they stay that way. High-quality compression and full mipmaps keep them right at
+            // distance without softening them.
+            if (importer.maxTextureSize < 2048) { importer.maxTextureSize = 2048; changed = true; }
+            if (importer.textureCompression != TextureImporterCompression.CompressedHQ)
+            { importer.textureCompression = TextureImporterCompression.CompressedHQ; changed = true; }
             if (importer.anisoLevel < 4) { importer.anisoLevel = 4; changed = true; }
             if (alpha && !importer.alphaIsTransparency) { importer.alphaIsTransparency = true; changed = true; }
             if (alpha && importer.mipmapEnabled && importer.mipmapFilter != TextureImporterMipFilter.KaiserFilter)
