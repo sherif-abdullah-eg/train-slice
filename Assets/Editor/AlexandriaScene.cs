@@ -88,16 +88,22 @@ public static class AlexandriaScene
 
             var root = new GameObject("Alexandria Masr");
 
+            // The minimal scene: ground, a length of track, the locomotive, the camera, the night.
+            // Everything the two head-on lamp frames need and nothing else. See MinimalRun.
+            bool minimal = MinimalRun.On;
             BuildGround(root.transform);
-            BuildStation(root.transform);
+            if (!minimal) BuildStation(root.transform);
             BuildTrackStub(root.transform);
             var consist = PlaceTrain(root.transform);
             var cameraGo = BuildCamera();
             BuildDriver(root.transform, consist, cameraGo);
-            BuildSidiGaber(root.transform);
-            CorridorDetails.Build(root.transform);
-            Poles.Build(root.transform);
-            PlatformLights.Build(root.transform);
+            if (!minimal)
+            {
+                BuildSidiGaber(root.transform);
+                CorridorDetails.Build(root.transform);
+                Poles.Build(root.transform);
+                PlatformLights.Build(root.transform);
+            }
             // The photographic surfaces, loaded as assets so they actually reach the build.
             TrackGuard.BallastTexture = SurfaceAssets.Load("ballast_color.jpg", false);
             TrackGuard.BallastNormal = SurfaceAssets.Load("ballast_normal.jpg", true);
@@ -120,17 +126,20 @@ public static class AlexandriaScene
             // mesh for this file and a hundred blocks came out as shards. See ApartmentMesh.
             Buildings.BlockMesh = ApartmentMesh.Load("Assets/Models/buildings/apartment_block.obj");
             Buildings.BlockMaterial = ApartmentMaterial();
-            Verges.Build(root.transform);
-            Vegetation.Build(root.transform);
-            Buildings.Build(root.transform);
-            HisTrack.Build(root.transform, 0f, AlexandriaPath.Length - 20f);
-            Hills.Build(root.transform);
-            LinesideStructures.Build(root.transform);
+            if (!minimal)
+            {
+                Verges.Build(root.transform);
+                Vegetation.Build(root.transform);
+                Buildings.Build(root.transform);
+                HisTrack.Build(root.transform, 0f, AlexandriaPath.Length - 20f);
+                Hills.Build(root.transform);
+                LinesideStructures.Build(root.transform);
+            }
             StripStrayCameras(root.transform, cameraGo);
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            Debug.Log("[ALEX] built " + ScenePath);
+            Debug.Log("[ALEX] built " + ScenePath + (minimal ? " as the minimal scene: ground, track stub, locomotive, camera" : ""));
             if (ManifestFailures > 0)
             {
                 Debug.LogError("[ALEX] station manifest check failed for " + ManifestFailures + " piece(s): the station is not where its own files say it is");

@@ -698,7 +698,7 @@ public static class PlayShot
             }
         }
         if (ticks == 466) { Capture("play_hadra_platform"); Debug.Log("[PLAY] captured the Hadra platforms"); }
-        if (ticks == 468) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 468)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
@@ -717,6 +717,13 @@ public static class PlayShot
 
     static void Capture(string name)
     {
+        // In the minimal scene only the two head-on lamp frames are wanted; every other capture is
+        // skipped rather than rendered, which is most of where the time goes.
+        if (MinimalRun.On && name != "play_night_head_on" && name != "play_night_head_on_upper")
+        {
+            Debug.Log("[PLAY] minimal run: skipped " + name);
+            return;
+        }
         var cam = Camera.main;
         if (cam == null) { Debug.LogError("[PLAY] no camera to capture with"); return; }
 
