@@ -164,6 +164,16 @@ fi
 
 fi   # end of the frames block
 
+# The capture stage above renders on the built-in pipeline and leaves
+# GraphicsSettings.defaultRenderPipeline and QualitySettings.renderPipeline as null in the project
+# settings, which the editor writes on quit. Every stage after it then draws URP materials with no
+# pipeline: the skybox, which is built in, still looks right and everything else is solid magenta.
+# Put the project's own pipeline back before the proof frame and the play capture run.
+echo "== restore the URP pipeline after the built-in capture =="
+"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod UrpSetup.Restore -logFile "$LOG_DIR/urp-restore.log" || {
+  echo "URP restore failed; tail:"; tail -20 "$LOG_DIR/urp-restore.log"; }
+grep -E "^\[SETUP\]" "$LOG_DIR/urp-restore.log" || true
+
 echo "== proof frame: the scene rendered with the game's own materials =="
 if ! command -v xvfb-run >/dev/null 2>&1; then
   apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa >/dev/null 2>&1 || echo "xvfb install failed"

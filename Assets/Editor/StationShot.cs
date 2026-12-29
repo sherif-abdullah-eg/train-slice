@@ -24,6 +24,22 @@ public static class StationShot
                 EditorApplication.Exit(1);
                 return;
             }
+            // The frame capture stage before this one renders on the built-in pipeline and writes
+            // the pipeline setting as null, which makes every URP material in this stage magenta.
+            // Put the project's own pipeline back before anything is drawn.
+            if (UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline == null)
+            {
+                var urp = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.RenderPipelineAsset>(
+                    "Assets/Settings/URP-Pipeline.asset");
+                if (urp != null)
+                {
+                    UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline = urp;
+                    QualitySettings.renderPipeline = urp;
+                    Debug.Log("[SHOT] URP pipeline was missing; restored " + urp.name);
+                }
+                else Debug.LogWarning("[SHOT] URP pipeline missing and no asset to restore it from");
+            }
+
             EditorSceneManager.OpenScene(ScenePath);
 
             var rig = Camera.main;

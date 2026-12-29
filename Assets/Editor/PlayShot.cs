@@ -18,6 +18,21 @@ public static class PlayShot
 
     public static void Run()
     {
+
+        // Every stage after the built-in frame capture has to put the project's URP pipeline back,
+        // or the game's own materials all render magenta.
+        if (UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline == null)
+        {
+            var urp = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.RenderPipelineAsset>(
+                "Assets/Settings/URP-Pipeline.asset");
+            if (urp != null)
+            {
+                UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline = urp;
+                QualitySettings.renderPipeline = urp;
+                Debug.Log("[PLAY] URP pipeline was missing; restored " + urp.name);
+            }
+            else Debug.LogWarning("[PLAY] URP pipeline missing and no asset to restore it from");
+        }
         if (!File.Exists(ScenePath))
         {
             Debug.LogError("[PLAY] no scene at " + ScenePath);
@@ -501,6 +516,10 @@ public static class PlayShot
                 var tex = mat != null && mat.HasProperty("_BaseMap") ? mat.GetTexture("_BaseMap") : null;
                 var mesh = trackGo.GetComponent<MeshFilter>() != null
                     ? trackGo.GetComponent<MeshFilter>().sharedMesh : null;
+                var urpLit = Shader.Find("Universal Render Pipeline/Lit");
+                var std = Shader.Find("Standard");
+                Debug.Log("[TRACKPROBE] Shader.Find URP/Lit " + (urpLit == null ? "NULL" : urpLit.name)
+                          + ", Standard " + (std == null ? "NULL" : std.name));
                 Debug.Log("[TRACKPROBE] shader " + (mat != null ? mat.shader.name : "none")
                           + ", texture " + (tex == null ? "NULL" : tex.name + " " + tex.width + "x" + tex.height)
                           + ", vertices " + (mesh != null ? mesh.vertexCount : 0)
