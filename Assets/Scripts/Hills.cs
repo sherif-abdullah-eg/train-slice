@@ -10,11 +10,15 @@ using System.Collections.Generic;
 // because the crest height varies smoothly it does not read as a row of the same hill.
 public static class Hills
 {
-    const float InnerOffset = 680f;    // where the ridge meets the ground, near side
-    const float CrestOffset = 980f;    // where the top of the ridge runs
-    const float OuterOffset = 1500f;   // where it meets the ground again, far side
-    const float BaseHeight = 46f;
-    const float CrestVariation = 30f;
+    // Close enough to be lit by the same sun as the field. At 680 to 1500 m they sat past the
+    // haze, so all the light was gone and they read as dark cut-outs pasted on the horizon, the
+    // same value as the sky at their base. At 380 to 900 m the near slope takes the sun, the far
+    // slope falls away into shade, and the fog only softens them instead of erasing them.
+    const float InnerOffset = 380f;    // where the ridge meets the ground, near side
+    const float CrestOffset = 560f;    // where the top of the ridge runs
+    const float OuterOffset = 900f;    // where it meets the ground again, far side
+    const float BaseHeight = 58f;
+    const float CrestVariation = 34f;
 
     public static void Build(Transform parent)
     {
@@ -77,7 +81,9 @@ public static class Hills
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = Colour(new Color(0.16f, 0.27f, 0.15f));
+                // The same dry delta as the ground, a shade deeper so the ridge reads as distance rather
+        // than as a green wall. A dark green here was what made them look like paper.
+        renderer.sharedMaterial = Colour(new Color(0.34f, 0.31f, 0.22f));
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         Debug.Log("[HILLS] one continuous ridge each side: ground at " + InnerOffset.ToString("F0")

@@ -247,8 +247,10 @@ public static class AlexandriaScene
         // placed 150 m beyond that and runs 187 m either side of its own centre, so its far end
         // reaches z 4936. A 5 km plane stopped at z 4800 and left that end, and the camera that
         // photographs it, hanging over the edge of the world.
-        ground.transform.localScale = new Vector3(700f, 1f, 700f);   // 7 km, 10 m per unit
-        ground.transform.position = new Vector3(-700f, -0.6f, 2400f);   // x -4200..2800, z -1100..5900
+        // 20 km, so the far edge is ten kilometres out and the haze eats it long before anyone can
+        // see a line where the world stops. At 7 km the edge was still a hard seam under the sky.
+        ground.transform.localScale = new Vector3(2000f, 1f, 2000f);   // 20 km, 10 m per unit
+        ground.transform.position = new Vector3(-2000f, -0.6f, 2400f);   // x -12000..8000, z -7600..12400
         // A plain neutral site: the first attempt came out almost black, which reads as a hole
         // in the world behind the station. The colour is set explicitly and printed, so the frame
         // can never surprise us about this surface again.
@@ -273,7 +275,7 @@ public static class AlexandriaScene
             material.SetTexture("_BaseMap", groundTexture);
             material.SetColor("_BaseColor", Color.white);
             // 40 m a tile: the patches are big enough to read as fields rather than as a pattern.
-            material.SetTextureScale("_BaseMap", new Vector2(175f, 175f));
+            material.SetTextureScale("_BaseMap", new Vector2(500f, 500f));   // still 40 m a tile
         }
         else
         {
