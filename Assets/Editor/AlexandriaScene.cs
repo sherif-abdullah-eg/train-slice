@@ -105,6 +105,8 @@ public static class AlexandriaScene
             Verges.GrassTexture = SurfaceAssets.Load("grass_color.jpg", false);
             TrackGuard.ConcreteTexture = SurfaceAssets.Load("concrete_color.jpg", false);
             // His own tree photographs, unchanged, as crossed billboards.
+            HisTrack.Section = SurfaceAssets.Load("track_his.tga", false);
+            HisTrack.RailTop = RailTopStation;
             Vegetation.PalmTexture = SurfaceAssets.Load("tree_palm.tga", false, true);
             Vegetation.BroadleafTexture = SurfaceAssets.Load("tree_broadleaf.tga", false, true);
             // His building photographs, unchanged, one box each.
@@ -117,6 +119,7 @@ public static class AlexandriaScene
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
             Buildings.Build(root.transform);
+            HisTrack.Build(root.transform, 300f, AlexandriaPath.Length - 20f);
             Hills.Build(root.transform);
             LinesideStructures.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);
