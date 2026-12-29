@@ -263,9 +263,22 @@ public static class AlexandriaScene
         // The verge is green and the ground under it was still the old dark olive, so the world read
         // as a green ribbon laid on a dark plain instead of the flat saturated green of his video.
         // The ground takes the verge's own green now, a shade deeper so it recedes with the fog.
-        material.SetColor("_BaseColor", new Color(0.26f, 0.50f, 0.16f));
-        if (material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") != null)
-            material.SetTextureScale("_BaseMap", new Vector2(350f, 350f));   // 7 km at 20 m a tile
+        // The ground itself: grass and gravel photographs baked into one dry, patchy tile, with a
+        // slight unevenness in it. The flat saturated green is gone; what is left is the delta he
+        // described, dry green-brown with bare dirt and stones showing through. The colour is left
+        // white so the tile supplies every bit of its own colour.
+        var groundTexture = GroundTexture.Ensure();
+        if (groundTexture != null && material.HasProperty("_BaseMap"))
+        {
+            material.SetTexture("_BaseMap", groundTexture);
+            material.SetColor("_BaseColor", Color.white);
+            // 40 m a tile: the patches are big enough to read as fields rather than as a pattern.
+            material.SetTextureScale("_BaseMap", new Vector2(175f, 175f));
+        }
+        else
+        {
+            material.SetColor("_BaseColor", new Color(0.34f, 0.34f, 0.24f));
+        }
         material.SetFloat("_Smoothness", 0.08f);
         material.SetFloat("_Metallic", 0f);
         if (renderer != null) renderer.sharedMaterial = material;
