@@ -17,6 +17,8 @@ public class NightMode : MonoBehaviour
     TrainDrive drive;
     Transform loco;
     Light[] headlights = new Light[0];
+    Transform[] lampFaces = new Transform[0];
+    Renderer[] lampGlasses = new Renderer[0];
     float locoFront;
     Light[] poleLights = new Light[0];
     Material[] poleGlow = new Material[0];
@@ -155,20 +157,23 @@ public class NightMode : MonoBehaviour
             {
                 // The upper pair, just under the windscreen: bright, white and long. In his
                 // photograph these are the ones that carry at distance.
-                light.range = 380f;
-                light.spotAngle = 38f;
-                light.innerSpotAngle = 10f;
-                light.intensity = 4600f;
+                // A long narrow wedge: it has to run away down the line and still be bright far
+                // out, so it is a tight cone with a long range rather than a wide wash.
+                light.range = 460f;
+                light.spotAngle = 26f;
+                light.innerSpotAngle = 8f;
+                light.intensity = 6500f;
                 light.color = new Color(1f, 0.98f, 0.94f);
             }
             else
             {
                 // The lower pair, wide apart at buffer beam height: warmer, dimmer, and spread wide,
-                // which is how they look on the real locomotive.
-                light.range = 150f;
-                light.spotAngle = 78f;
-                light.innerSpotAngle = 36f;
-                light.intensity = 1300f;
+                // which is how they look on the real locomotive. A wide short fan: the near ground and the platform edge, dying quickly so it
+                // never merges with the upper pair's wedge into one pool.
+                light.range = 55f;
+                light.spotAngle = 100f;
+                light.innerSpotAngle = 62f;
+                light.intensity = 1200f;
                 light.color = new Color(1f, 0.86f, 0.66f);
             }
             // Four shadow casting spots is too much for a phone; the shape of the beams does the
@@ -180,9 +185,11 @@ public class NightMode : MonoBehaviour
             lampLocal.Add(loco.InverseTransformPoint(p));
         }
         headlights = lights.ToArray();
+        BuildLampFaces();
         Debug.Log("[LIGHT] " + lights.Count + " headlights on the locomotive's own lamps: "
                   + (lampLocal.Count > 0 ? lampLocal[0].ToString("F2") : "-")
-                  + " and three more, in the locomotive's own frame");
+                  + " and three more, in the locomotive's own frame; upper pair 26 deg over 460 m at 6500,"
+                  + " lower pair 100 deg over 55 m at 1200, " + lampFaces.Length + " lamp glasses");
     }
 
     // The four emitters, on the locomotive's front face.
@@ -193,6 +200,112 @@ public class NightMode : MonoBehaviour
     // the roof. The model has no lamp meshes to find, so the face itself is found - the furthest
     // point forward on the locomotive - and the four emitters are placed on that plane at those
     // relative positions, taken from the face's own width and the body's own height.
+    // The lamps themselves, not only what they light.
+    //
+    // He judges the arrangement by looking at the front of the locomotive, and in his photograph the
+    // four lamps are the subject: four tight bright discs, each with a halo, readable as four
+    // separate lights from across a platform. Four spot lights alone put nothing at all on the face,
+    // because a spot light has no body. So every emitter gets a small billboard quad of its own,
+    // drawn additively: a hot white core and a soft halo in the lamp's own colour, turned to face the
+    // camera, so the face reads as four lamps from any angle the frame is taken.
+    void BuildLampFaces()
+    {
+        var halo = LampHalo();
+        var upper = LampMaterial(halo, "headlight glass upper", new Color(1f, 0.99f, 0.96f));
+        var lower = LampMaterial(halo, "headlight glass lower", new Color(1f, 0.90f, 0.72f));
+        var faces = new System.Collections.Generic.List<Transform>();
+        var glasses = new System.Collections.Generic.List<Renderer>();
+        for (int i = 0; i < lampLocal.Count; i++)
+        {
+            var go = new GameObject(i < 2 ? "headlight glass upper " + i : "headlight glass lower " + i);
+            go.transform.SetParent(loco, false);
+            go.transform.localPosition = lampLocal[i];
+            go.AddComponent<MeshFilter>().sharedMesh = Quad();
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = i < 2 ? upper : lower;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.enabled = false;
+            // The upper pair is the bright one, so its disc and halo are the larger.
+            go.transform.localScale = Vector3.one * (i < 2 ? 1.25f : 1.0f);
+            faces.Add(go.transform);
+            glasses.Add(renderer);
+        }
+        lampFaces = faces.ToArray();
+        lampGlasses = glasses.ToArray();
+    }
+
+    static Mesh Quad()
+    {
+        var mesh = new Mesh { name = "lamp glass" };
+        mesh.vertices = new[]
+        {
+            new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f),
+            new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f)
+        };
+        mesh.uv = new[]
+        {
+            new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f)
+        };
+        // Wound so the face looks back at the camera: the billboard is turned to the camera's own
+        // rotation, which points the quad's back at it otherwise.
+        mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    // A hot core and a soft halo, drawn additively. There is no bloom in this pipeline - the look is
+    // tonemapping and SMAA only - so the halo is painted rather than posted.
+    static Texture2D LampHalo()
+    {
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, true);
+        var pixels = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f;
+                float dy = (y + 0.5f) / n * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float core = Mathf.Clamp01(1f - d / 0.22f);
+                core *= core;
+                float halo = Mathf.Clamp01(1f - d);
+                halo = halo * halo * halo * 0.6f;
+                float a = Mathf.Clamp01(core + halo);
+                pixels[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(true);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        return tex;
+    }
+
+    static Material LampMaterial(Texture2D halo, string name, Color tint)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+        var material = new Material(shader) { name = name };
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", halo);
+        if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", halo);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", tint);
+        if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+        if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 1f);            // additive
+        if (material.HasProperty("_SrcBlend"))
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (material.HasProperty("_DstBlend"))
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+        if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+        if (material.HasProperty("_Cull")) material.SetFloat("_Cull", 0f);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.DisableKeyword("_ALPHATEST_ON");
+        material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        return material;
+    }
+
     readonly System.Collections.Generic.List<Vector3> lampLocal = new System.Collections.Generic.List<Vector3>();
 
     System.Collections.Generic.List<Vector3> LampPositions()
@@ -270,8 +383,14 @@ public class NightMode : MonoBehaviour
             // pair looks a little down the line, the face pair a little more, because it sits lower
             // and its job is the rail just ahead of the nose.
             light.transform.localPosition = i < lampLocal.Count ? lampLocal[i] : Vector3.zero;
-            light.transform.localRotation = Quaternion.Euler(i < 2 ? 4.5f : 8f, 0f, 0f);
+            light.transform.localRotation = Quaternion.Euler(i < 2 ? 2f : 14f, 0f, 0f);
         }
+        // The glasses face the camera, so the four lamps read as four discs from wherever the frame
+        // is taken rather than as four slivers at a glancing angle.
+        var cam = Camera.main;
+        if (cam == null) return;
+        for (int i = 0; i < lampFaces.Length; i++)
+            if (lampFaces[i] != null) lampFaces[i].rotation = cam.transform.rotation;
     }
 
     public void ToggleNight() { SetNight(!night); }
@@ -281,6 +400,7 @@ public class NightMode : MonoBehaviour
     {
         headlightOn = on;
         foreach (var light in headlights) if (light != null) light.enabled = on;
+        foreach (var glass in lampGlasses) if (glass != null) glass.enabled = on;
     }
 
     public void SetNight(bool on)

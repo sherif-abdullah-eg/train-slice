@@ -326,19 +326,35 @@ public static class PlayShot
             if (night != null) night.SetHeadlight(false);
         }
         if (ticks == 418) { Capture("play_night_light_off"); Debug.Log("[PLAY] captured night with the headlight off"); }
+        // The frame he will actually judge the lamps by: head on to the front face from platform
+        // distance, the way his photograph of 2675 is framed, once with the lamps lit and once dark.
+        // The camera for it is set at 420, so the lights are switched back on here and the two
+        // captures land either side of the switch.
+        if (ticks == 419)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetHeadlight(true);
+            Debug.Log("[PLAY] headlight back on for the head on night pair");
+        }
+        if (ticks == 421) { Capture("play_night_head_on"); Debug.Log("[PLAY] captured the face head on, lamps lit"); }
+        if (ticks == 422)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetHeadlight(false);
+        }
+        if (ticks == 423) { Capture("play_night_head_on_off"); Debug.Log("[PLAY] captured the face head on, lamps dark"); }
         // The locomotive's own lamps, close up in daylight, so where they are on the model is a
         // picture rather than a guess: the headlight has to come out of them, not out of a point
         // somebody picked.
         if (ticks == 420)
         {
-            var night = Object.FindObjectOfType<NightMode>();
-            if (night != null) night.SetNight(false);
             var drive = Object.FindObjectOfType<TrainDrive>();
             var cam = Camera.main;
             if (cam != null && drive != null && drive.consist != null)
             {
-                // Head on, from in front of the nose, so the two headlamps are the subject rather
-                // than the locomotive's flank.
+                // Head on, from in front of the nose, so the headlamps are the subject rather than
+                // the locomotive's flank. Night stays on here: the two head on night frames are
+                // captured at 421 and 423, and this is the camera they are taken from.
                 var p = drive.consist.position;
                 float bestS = 0f;
                 float bestD = float.MaxValue;
@@ -364,6 +380,9 @@ public static class PlayShot
         // turns black there is not a white material at all: nothing is drawn at those pixels.
         if (ticks == 424)
         {
+            // Night ends here, after the head on pair, so the nose frame at 425 is daylight again.
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetNight(false);
             var lines = new List<string>();
             var test = new Bounds(new Vector3(6.25f, 2f, 20f), new Vector3(60f, 60f, 400f));
             lines.Add("probe of the running road at the station, test bounds "
