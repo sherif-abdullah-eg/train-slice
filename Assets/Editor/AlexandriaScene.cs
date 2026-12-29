@@ -626,9 +626,15 @@ public static class AlexandriaScene
         {
             mohassan.name = "Mohassan car";
             mohassan.transform.SetParent(parent, false);
-            mohassan.transform.position = new Vector3(RoadX + 11f, RailTopStation, ConsistZ + 46f);
+            // On the rails, coupled on behind the last coach with a gap in front of it, because a
+            // coach standing on the grass beside the station reads as something dumped there rather
+            // than as his car in the train. It is a static vehicle, not part of the consist: the
+            // train only ever runs forward, away from it, so nothing can run into it.
+            mohassan.transform.position = new Vector3(RoadX, RailTopStation, ConsistZ + tail - 21f);
             mohassan.transform.rotation = Quaternion.identity;
-            Debug.Log("[IM] Mohassan car placed at " + mohassan.transform.position.ToString("F1"));
+            SeatOnRail(mohassan);
+            Debug.Log("[IM] Mohassan car placed at " + mohassan.transform.position.ToString("F1")
+                      + ", on the line behind the tail at z=" + (ConsistZ + tail).ToString("F1"));
         }
 
         return consist;

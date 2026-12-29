@@ -614,11 +614,16 @@ public static class PlayShot
         if (ticks == 456)
         {
             var cam = Camera.main;
-            if (cam != null)
+            // Framed from the car's own measured bounds, so the frame follows the car wherever it
+            // stands instead of pointing at a coordinate that was right in one build.
+            var car = GameObject.Find("Mohassan car");
+            if (cam != null && car != null)
             {
-                cam.transform.position = new Vector3(34f, 6.5f, 299f);
-                cam.transform.LookAt(new Vector3(17.25f, 2.6f, 316f));
-                Debug.Log("[PLAY] his car view");
+                var b = new Bounds(car.transform.position, Vector3.one);
+                foreach (var r in car.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                cam.transform.position = new Vector3(b.center.x + 19f, b.center.y + 5f, b.center.z - 17f);
+                cam.transform.LookAt(new Vector3(b.center.x, b.center.y, b.center.z));
+                Debug.Log("[PLAY] his car view, bounds " + b.min.ToString("F1") + " .. " + b.max.ToString("F1"));
             }
         }
         if (ticks == 457) { Capture("play_his_coach"); Debug.Log("[PLAY] captured his own car"); }
