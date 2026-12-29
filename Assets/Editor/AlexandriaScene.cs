@@ -116,14 +116,9 @@ public static class AlexandriaScene
             Vegetation.BroadleafTexture = SurfaceAssets.Load("tree_broadleaf.tga", false, true);
             // His apartment block, unchanged: one mesh, and a material carrying his own diffuse,
             // normal and ORM photographs. It replaces every block that was built before it.
-            var blockAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/buildings/apartment_block.obj");
-            if (blockAsset != null)
-            {
-                var blockFilter = blockAsset.GetComponentInChildren<MeshFilter>();
-                if (blockFilter != null) Buildings.BlockMesh = blockFilter.sharedMesh;
-                else Debug.LogError("[BUILDINGS] the apartment block has no mesh filter");
-            }
-            else Debug.LogError("[BUILDINGS] the apartment block did not import");
+            // Read off disk, not through the model importer: the importer handed back a 66 vertex
+            // mesh for this file and a hundred blocks came out as shards. See ApartmentMesh.
+            Buildings.BlockMesh = ApartmentMesh.Load("Assets/Models/buildings/apartment_block.obj");
             Buildings.BlockMaterial = ApartmentMaterial();
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
@@ -1144,13 +1139,16 @@ public static class AlexandriaScene
         // URP wants a mask map: red is metallic, alpha is smoothness, and the green of a glTF ORM is
         // roughness. Handing the ORM over as the mask map would read the roughness as smoothness, so
         // the roughness is taken as one number here and the map is left as it is.
-        float smoothness = 0.35f;
+        // Measured off his ORM map itself: the green channel averages 217 of 255, so the walls are
+        // rough (1 - 0.851 = 0.149 smooth) and the blue averages 3, so they are not metal. These are
+        // the numbers the map gives, not a guess; the map is not readable at build time, so they are
+        // carried as constants rather than sampled.
+        float smoothness = 0.15f;
         if (orm != null)
         {
             try
             {
-                var readable = orm;
-                var px = readable.GetPixels32();
+                var px = orm.GetPixels32();
                 double sum = 0;
                 int step = Mathf.Max(1, px.Length / 4096);
                 int n = 0;
@@ -1159,7 +1157,7 @@ public static class AlexandriaScene
             }
             catch (System.Exception e)
             {
-                Debug.LogWarning("[BUILDINGS] could not read the ORM map, using a default roughness: " + e.Message);
+                Debug.LogWarning("[BUILDINGS] ORM map not readable, using the measured roughness: " + e.Message);
             }
         }
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);

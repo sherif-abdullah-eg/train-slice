@@ -19,7 +19,8 @@ public static class Verges
     const float GrassHeight = -0.56f;   // just above the site ground plane
     const float TopHeight = 0.28f;      // a shade under the ballast top, so the ballast wins the depth test
     const float TopHalf = 3.2f;         // half the ballast top, where the shoulder starts to fall
-    const float ToeHalf = 4.5f;         // where the shoulder meets the grass
+    const float EdgeHalf = 3.5f;        // the last of the ballast, where the grass begins
+    const float ToeHalf = 4.5f;         // the bottom of the embankment slope
     const float OuterHalf = 20f;        // how far the green runs
 
     // Photographic surfaces, handed in by the scene builder.
@@ -61,40 +62,24 @@ public static class Verges
             var acrossA = new Vector3(Mathf.Cos(radA), 0f, -Mathf.Sin(radA));
             var acrossB = new Vector3(Mathf.Cos(radB), 0f, -Mathf.Sin(radB));
 
-            // The same six points at both ends of the piece, each on its own cross section, so the
-            // strip turns with the curve instead of stepping round it.
-            var left = new[]
-            {
-                pa - acrossA * OuterHalf + Vector3.up * GrassHeight,
-                pa - acrossA * ToeHalf + Vector3.up * GrassHeight,
-                pa - acrossA * TopHalf + Vector3.up * TopHeight,
-            };
-            var right = new[]
-            {
-                pb - acrossB * OuterHalf + Vector3.up * GrassHeight,
-                pb - acrossB * ToeHalf + Vector3.up * GrassHeight,
-                pb - acrossB * TopHalf + Vector3.up * TopHeight,
-            };
-            var leftF = new[]
-            {
-                pa + acrossA * TopHalf + Vector3.up * TopHeight,
-                pa + acrossA * ToeHalf + Vector3.up * GrassHeight,
-                pa + acrossA * OuterHalf + Vector3.up * GrassHeight,
-            };
-            var rightF = new[]
-            {
-                pb + acrossB * TopHalf + Vector3.up * TopHeight,
-                pb + acrossB * ToeHalf + Vector3.up * GrassHeight,
-                pb + acrossB * OuterHalf + Vector3.up * GrassHeight,
-            };
+            // Each end carries its own cross section, so the strip turns with the curve instead of
+            // stepping round it. Four points a side: the outer green, the toe of the embankment, the
+            // edge of the ballast, and the ballast top.
+            var left = Section(pa, acrossA, -1f);
+            var right = Section(pb, acrossB, -1f);
+            var leftF = Section(pa, acrossA, 1f);
+            var rightF = Section(pb, acrossB, 1f);
 
-            // Left grass, left shoulder, right shoulder, right grass. The ballast top between the two
-            // shoulders is left to the track mesh, which already lays a bed there.
             float v0 = s / 3f, v1 = s2 / 3f;
+            // The embankment the track stands on is grassed, up to the ballast edge: he asked for the
+            // raised part to carry grass, and a bare grey slab is what it looked like before.
             Quad(grassV, grassN, grassU, grassT, left[0], right[0], right[1], left[1], -OuterHalf / 3f, -ToeHalf / 3f, v0, v1);
-            Quad(skirtV, skirtN, skirtU, skirtT, left[1], right[1], right[2], left[2], -ToeHalf / 1.6f, -TopHalf / 1.6f, v0, v1);
-            Quad(skirtV, skirtN, skirtU, skirtT, leftF[0], rightF[0], rightF[1], leftF[1], TopHalf / 1.6f, ToeHalf / 1.6f, v0, v1);
-            Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], ToeHalf / 3f, OuterHalf / 3f, v0, v1);
+            Quad(grassV, grassN, grassU, grassT, left[1], right[1], right[2], left[2], -ToeHalf / 3f, -EdgeHalf / 3f, v0, v1);
+            // A narrow edge of ballast on the very top, so the gravel still has an edge of its own.
+            Quad(skirtV, skirtN, skirtU, skirtT, left[2], right[2], right[3], left[3], -EdgeHalf / 1.6f, -TopHalf / 1.6f, v0, v1);
+            Quad(skirtV, skirtN, skirtU, skirtT, leftF[0], rightF[0], rightF[1], leftF[1], TopHalf / 1.6f, EdgeHalf / 1.6f, v0, v1);
+            Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], EdgeHalf / 3f, ToeHalf / 3f, v0, v1);
+            Quad(grassV, grassN, grassU, grassT, leftF[2], rightF[2], rightF[3], leftF[3], ToeHalf / 3f, OuterHalf / 3f, v0, v1);
             samples++;
         }
 
@@ -106,6 +91,18 @@ public static class Verges
                   + " m across at " + (TopHeight - GrassHeight).ToString("F2")
                   + " m above the grass, green out to " + (OuterHalf * 2f).ToString("F0")
                   + " m, from 0 to " + AlexandriaPath.Length.ToString("F0") + " m");
+    }
+
+    // One side's cross section, from the outer green in to the ballast top.
+    static Vector3[] Section(Vector3 p, Vector3 across, float side)
+    {
+        return new[]
+        {
+            p + across * (side * OuterHalf) + Vector3.up * GrassHeight,
+            p + across * (side * ToeHalf) + Vector3.up * GrassHeight,
+            p + across * (side * EdgeHalf) + Vector3.up * (TopHeight - 0.02f),
+            p + across * (side * TopHalf) + Vector3.up * TopHeight,
+        };
     }
 
     // Two triangles for a quad given in order round its edge. The winding is the one the corridor
