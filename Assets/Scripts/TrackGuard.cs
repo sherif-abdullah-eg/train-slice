@@ -18,6 +18,11 @@ public class TrackGuard : MonoBehaviour
     // Static because Lay and the other mesh builders are static, like railTopValue.
     static float lift;
 
+    // Photographic ballast, handed in by the scene builder. A texture that is not an asset does not
+    // survive into the build, which is why the ballast arrived on his phone as a flat grey road.
+    public static Texture2D BallastTexture;
+    public static Texture2D BallastNormal;
+
     public float railX = 6.25f;
     public float railTop = 0.257f;
     public float fromZ = 0f;
@@ -95,6 +100,31 @@ public class TrackGuard : MonoBehaviour
     // exactly the fault that made the game's own track invisible on his phone. So the material is
     // cloned from a material that is already in the scene: whatever shader the station and the
     // coaches render with is guaranteed to be in the build, and this one uses the same.
+    static Material Ballast()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        material.name = "ballast gravel";
+        var colour = new Color(0.92f, 0.92f, 0.90f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.12f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        if (BallastTexture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", BallastTexture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", BallastTexture);
+        }
+        if (BallastNormal != null)
+        {
+            if (material.HasProperty("_BumpMap")) material.SetTexture("_BumpMap", BallastNormal);
+            material.EnableKeyword("_NORMALMAP");
+            if (material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", 1f);
+        }
+        return material;
+    }
+
     static Material Plain(Color colour, float smoothness, float metallic)
     {
         Material source = null;
@@ -570,7 +600,7 @@ public class TrackGuard : MonoBehaviour
             // His reference video: pale grey ballast with the rail heads catching the light, which is
             // also what he told us to follow over tonight's black basalt. The shoulder under the track
             // is the same colour, so the two read as one formation.
-            Plain(new Color(0.56f, 0.56f, 0.54f), 0.08f, 0f),
+            Ballast(),
             Plain(new Color(0.22f, 0.20f, 0.19f), 0.10f, 0f),
             // The railheads. His corridor video: they read almost white against the dark ballast,
             // the most striking thing on the track. Bright, very smooth, and only lightly metallic,

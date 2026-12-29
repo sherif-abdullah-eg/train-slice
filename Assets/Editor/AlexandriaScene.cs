@@ -98,6 +98,11 @@ public static class AlexandriaScene
             CorridorDetails.Build(root.transform);
             Poles.Build(root.transform);
             PlatformLights.Build(root.transform);
+            // The photographic surfaces, loaded as assets so they actually reach the build.
+            TrackGuard.BallastTexture = SurfaceAssets.Load("ballast_color.jpg", false);
+            TrackGuard.BallastNormal = SurfaceAssets.Load("ballast_normal.jpg", true);
+            Verges.BallastTexture = TrackGuard.BallastTexture;
+            Verges.GrassTexture = SurfaceAssets.Load("grass_color.jpg", false);
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
             Hills.Build(root.transform);
@@ -163,16 +168,32 @@ public static class AlexandriaScene
         }
         cube.Apply(false);
 
-        var shader = Shader.Find("Skybox/Cubemap");
-        if (shader != null)
+        // A real sky beats a gradient: a CC0 photograph of a bright blue sky with thin cloud, mapped
+        // as a panorama. The generated gradient stays as the fallback if the HDRI is missing.
+        var hdri = SurfaceAssets.Load("sky_1k.hdr", false);
+        var panoramic = Shader.Find("Skybox/Panoramic");
+        if (hdri != null && panoramic != null)
         {
-            var material = new Material(shader) { name = "Alexandria sky" };
-            material.SetTexture("_Tex", cube);
+            var material = new Material(panoramic) { name = "Alexandria sky" };
+            material.SetTexture("_MainTex", hdri);
+            material.SetFloat("_Mapping", 1f);      // latitude-longitude
+            material.SetFloat("_Exposure", 1.05f);
             RenderSettings.skybox = material;
+            Debug.Log("[SKY] photographic sky mapped: sky_1k.hdr");
         }
         else
         {
-            Debug.LogWarning("[SKY] no cubemap skybox shader in this project; leaving the sky as it was");
+            var shader = Shader.Find("Skybox/Cubemap");
+            if (shader != null)
+            {
+                var material = new Material(shader) { name = "Alexandria sky" };
+                material.SetTexture("_Tex", cube);
+                RenderSettings.skybox = material;
+            }
+            else
+            {
+                Debug.LogWarning("[SKY] no skybox shader in this project; leaving the sky as it was");
+            }
         }
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;

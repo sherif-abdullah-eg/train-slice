@@ -22,6 +22,10 @@ public static class Verges
     const float ToeHalf = 4.5f;         // where the shoulder meets the grass
     const float OuterHalf = 20f;        // how far the green runs
 
+    // Photographic surfaces, handed in by the scene builder.
+    public static Texture2D GrassTexture;
+    public static Texture2D BallastTexture;
+
     public static void Build(Transform parent)
     {
         var origin = AlexandriaPath.At(300f, 0f, 0f);
@@ -78,11 +82,11 @@ public static class Verges
 
             // Left grass, left shoulder, right shoulder, right grass. The ballast top between the two
             // shoulders is left to the track mesh, which already lays a bed there.
-            float v0 = s / 4f, v1 = s2 / 4f;
-            Quad(grassV, grassN, grassU, grassT, left[0], right[0], right[1], left[1], -OuterHalf / 4f, -ToeHalf / 4f, v0, v1);
-            Quad(skirtV, skirtN, skirtU, skirtT, left[1], right[1], right[2], left[2], -ToeHalf / 2f, -TopHalf / 2f, v0, v1);
-            Quad(skirtV, skirtN, skirtU, skirtT, leftF[0], rightF[0], rightF[1], leftF[1], TopHalf / 2f, ToeHalf / 2f, v0, v1);
-            Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], ToeHalf / 4f, OuterHalf / 4f, v0, v1);
+            float v0 = s / 3f, v1 = s2 / 3f;
+            Quad(grassV, grassN, grassU, grassT, left[0], right[0], right[1], left[1], -OuterHalf / 3f, -ToeHalf / 3f, v0, v1);
+            Quad(skirtV, skirtN, skirtU, skirtT, left[1], right[1], right[2], left[2], -ToeHalf / 1.6f, -TopHalf / 1.6f, v0, v1);
+            Quad(skirtV, skirtN, skirtU, skirtT, leftF[0], rightF[0], rightF[1], leftF[1], TopHalf / 1.6f, ToeHalf / 1.6f, v0, v1);
+            Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], ToeHalf / 3f, OuterHalf / 3f, v0, v1);
             samples++;
         }
 
@@ -140,14 +144,16 @@ public static class Verges
         // Pale grey, as his reference video has it. His earlier voice note asked for black basalt and
         // the video says otherwise; he has since said to do everything like the video, so the video
         // wins. Kept a little under the paper colour because the device renders brighter.
-        var colour = new Color(0.62f, 0.62f, 0.60f);
+        var colour = new Color(0.95f, 0.95f, 0.93f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.08f);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
-        var gravel = Speckle(11, 0.80f, 0.20f, 0.10f);
-        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", gravel);
-        if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", gravel);
+        if (BallastTexture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", BallastTexture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", BallastTexture);
+        }
         return material;
     }
 
@@ -185,14 +191,16 @@ public static class Verges
         // Green enough to read as grass beside pale ballast: at 0.24, 0.34, 0.16 it came out almost
         // black, and at 0.31, 0.44, 0.20 it still read olive grey in the corridor frame, which is the
         // one thing he asked for. The green is pushed and the red pulled down.
-        var colour = new Color(0.24f, 0.52f, 0.15f);
+        var colour = new Color(0.88f, 0.90f, 0.84f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.05f);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
-        var blades = Speckle(23, 0.82f, 0.26f, 0.16f);
-        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", blades);
-        if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", blades);
+        if (GrassTexture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", GrassTexture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", GrassTexture);
+        }
         return material;
     }
 }

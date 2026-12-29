@@ -856,3 +856,14 @@ Generated from the `config.txt` of every asset in the archives the user supplied
 | loco archive | <kuid:-2:211348963> | genral_Mostafa |  |  |
 
 850 assets in total; 476 carry a licence line and 374 do not.
+
+## Photographic surface textures (29 Dec 2026)
+
+All CC0, downloaded from ambientCG and Poly Haven, and kept at 1024 px for the phone build:
+
+- `Assets/Textures/ballast_color.jpg`, `ballast_normal.jpg` - ambientCG Gravel023 (CC0)
+- `Assets/Textures/grass_color.jpg` - ambientCG Grass004 (CC0)
+- `Assets/Textures/bark_color.jpg` - ambientCG Bark001 (CC0)
+- `Assets/Textures/concrete_color.jpg` - ambientCG Concrete034 (CC0)
+- `Assets/Textures/plaster_color.jpg` - ambientCG PaintedPlaster017 (CC0)
+- `Assets/Textures/sky_1k.hdr` - Poly Haven kloofendal_48d_partly_cloudy_puresky (CC0)
