@@ -107,8 +107,16 @@ public static class AlexandriaScene
             // His own tree photographs, unchanged, as crossed billboards.
             Vegetation.PalmTexture = SurfaceAssets.Load("tree_palm.tga", false, true);
             Vegetation.BroadleafTexture = SurfaceAssets.Load("tree_broadleaf.tga", false, true);
+            // His building photographs, unchanged, one box each.
+            Buildings.Facades = new[]
+            {
+                SurfaceAssets.Load("facade_01.tga", false),
+                SurfaceAssets.Load("facade_02.tga", false),
+                SurfaceAssets.Load("facade_03.bmp", false),
+            };
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
+            Buildings.Build(root.transform);
             Hills.Build(root.transform);
             LinesideStructures.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);
