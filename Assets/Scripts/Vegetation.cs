@@ -64,8 +64,8 @@ public static class Vegetation
             }
         }
 
-        Make(parent, "tree trunks", trunkV, trunkN, trunkT, Colour(new Color(0.26f, 0.19f, 0.13f), 0.05f));
-        Make(parent, "tree crowns", crownV, crownN, crownT, Colour(new Color(0.17f, 0.40f, 0.13f), 0.04f));
+        Make(parent, "tree trunks", trunkV, trunkN, trunkT, Colour(new Color(0.31f, 0.23f, 0.16f), 0.05f));
+        Make(parent, "tree crowns", crownV, crownN, crownT, Colour(new Color(0.21f, 0.48f, 0.15f), 0.04f));
 
         Debug.Log("[TREES] planted " + broadleaf + " broadleaf and " + palms + " palms, crowns "
                   + crownV.Count + " verts, trunks " + trunkV.Count + " verts");
@@ -108,7 +108,7 @@ public static class Vegetation
         Box(tv, tn, tt, at + axis * (h * 0.5f), new Vector3(0.26f * scale, h, 0.26f * scale), yaw);
 
         var crown = at + axis * h;
-        int fronds = 9;
+        int fronds = 11;
         for (int i = 0; i < fronds; i++)
         {
             float a = yaw + i * (360f / fronds) + (float)random.NextDouble() * 12f;
@@ -117,7 +117,7 @@ public static class Vegetation
             var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
             var mid = crown + dir * (len * 0.45f) + Vector3.up * (Mathf.Cos(droop * Mathf.Deg2Rad) * len * 0.2f);
             var rot = Quaternion.LookRotation(dir, Vector3.up) * Quaternion.Euler(droop, 0f, 0f);
-            BoxQuat(cv, cn, ct, mid, new Vector3(0.5f * scale, 0.06f * scale, len), rot);
+            BoxQuat(cv, cn, ct, mid, new Vector3(0.34f * scale, 0.05f * scale, len), rot);
         }
         Sphere(cv, cn, ct, crown, 0.35f * scale, 0.3f * scale, 0.35f * scale, 6, 3);
     }
