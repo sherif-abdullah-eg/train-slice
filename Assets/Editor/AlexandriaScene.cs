@@ -97,6 +97,7 @@ public static class AlexandriaScene
             Poles.Build(root.transform);
             PlatformLights.Build(root.transform);
             Verges.Build(root.transform);
+            Vegetation.Build(root.transform);
             LinesideStructures.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);
 

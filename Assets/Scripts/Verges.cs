@@ -30,10 +30,12 @@ public static class Verges
 
         var skirtV = new List<Vector3>();   // the ballast shoulder, grey
         var skirtN = new List<Vector3>();
+        var skirtU = new List<Vector2>();
         var skirtT = new List<int>();
 
         var grassV = new List<Vector3>();   // the verge, green
         var grassN = new List<Vector3>();
+        var grassU = new List<Vector2>();
         var grassT = new List<int>();
 
         int samples = 0;
@@ -76,15 +78,16 @@ public static class Verges
 
             // Left grass, left shoulder, right shoulder, right grass. The ballast top between the two
             // shoulders is left to the track mesh, which already lays a bed there.
-            Quad(grassV, grassN, grassT, left[0], right[0], right[1], left[1]);
-            Quad(skirtV, skirtN, skirtT, left[1], right[1], right[2], left[2]);
-            Quad(skirtV, skirtN, skirtT, leftF[0], rightF[0], rightF[1], leftF[1]);
-            Quad(grassV, grassN, grassT, leftF[1], rightF[1], rightF[2], leftF[2]);
+            float v0 = s / 4f, v1 = s2 / 4f;
+            Quad(grassV, grassN, grassU, grassT, left[0], right[0], right[1], left[1], -OuterHalf / 4f, -ToeHalf / 4f, v0, v1);
+            Quad(skirtV, skirtN, skirtU, skirtT, left[1], right[1], right[2], left[2], -ToeHalf / 2f, -TopHalf / 2f, v0, v1);
+            Quad(skirtV, skirtN, skirtU, skirtT, leftF[0], rightF[0], rightF[1], leftF[1], TopHalf / 2f, ToeHalf / 2f, v0, v1);
+            Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], ToeHalf / 4f, OuterHalf / 4f, v0, v1);
             samples++;
         }
 
-        Make(parent, "formation shoulder", skirtV, skirtN, skirtT, Ballast());
-        Make(parent, "corridor verges", grassV, grassN, grassT, Grass());
+        Make(parent, "formation shoulder", skirtV, skirtN, skirtU, skirtT, Ballast());
+        Make(parent, "corridor verges", grassV, grassN, grassU, grassT, Grass());
 
         Debug.Log("[VERGE] formation laid: " + samples + " sections, ballast shoulder from "
                   + (TopHalf * 2f).ToString("F1") + " m to " + (ToeHalf * 2f).ToString("F1")
@@ -95,25 +98,29 @@ public static class Verges
 
     // Two triangles for a quad given in order round its edge. The winding is the one the corridor
     // has always used, so the surface faces up.
-    static void Quad(List<Vector3> verts, List<Vector3> norms, List<int> tris,
-                     Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    static void Quad(List<Vector3> verts, List<Vector3> norms, List<Vector2> uvs, List<int> tris,
+                     Vector3 a, Vector3 b, Vector3 c, Vector3 d,
+                     float uA, float uB, float vA, float vB)
     {
         int i0 = verts.Count;
         verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
         var n = Vector3.Cross(b - a, d - a).normalized;
         if (n.y < 0f) n = -n;
         for (int k = 0; k < 4; k++) norms.Add(n);
+        uvs.Add(new Vector2(uA, vA)); uvs.Add(new Vector2(uA, vB));
+        uvs.Add(new Vector2(uB, vB)); uvs.Add(new Vector2(uB, vA));
         tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2);
         tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
     }
 
     static void Make(Transform parent, string name, List<Vector3> verts, List<Vector3> norms,
-                     List<int> tris, Material material)
+                     List<Vector2> uvs, List<int> tris, Material material)
     {
         var mesh = new Mesh { name = name };
         if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);
         mesh.SetNormals(norms);
+        mesh.SetUVs(0, uvs);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateBounds();
 
@@ -133,12 +140,41 @@ public static class Verges
         // Pale grey, as his reference video has it. His earlier voice note asked for black basalt and
         // the video says otherwise; he has since said to do everything like the video, so the video
         // wins. Kept a little under the paper colour because the device renders brighter.
-        var colour = new Color(0.56f, 0.56f, 0.54f);
+        var colour = new Color(0.62f, 0.62f, 0.60f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.08f);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        var gravel = Speckle(11, 0.80f, 0.20f, 0.10f);
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", gravel);
+        if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", gravel);
         return material;
+    }
+
+    // A tiled texture drawn here rather than loaded: fine per-pixel variation plus short darker
+    // strokes, which at four metres a tile reads as gravel or as grass depending on the tint. It is
+    // generated once at build time and lives in the scene, so the build carries no new art file.
+    static Texture2D Speckle(int seed, float baseLevel, float spread, float strokeChance)
+    {
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, true);
+        var random = new System.Random(seed);
+        var pixels = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                float level = baseLevel + (float)random.NextDouble() * spread;
+                if (random.NextDouble() < strokeChance) level *= 0.72f;
+                byte b = (byte)(Mathf.Clamp01(level) * 255f);
+                pixels[y * n + x] = new Color32(b, b, b, 255);
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Repeat;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(true);
+        return tex;
     }
 
     static Material Grass()
@@ -149,11 +185,14 @@ public static class Verges
         // Green enough to read as grass beside pale ballast: at 0.24, 0.34, 0.16 it came out almost
         // black, and at 0.31, 0.44, 0.20 it still read olive grey in the corridor frame, which is the
         // one thing he asked for. The green is pushed and the red pulled down.
-        var colour = new Color(0.20f, 0.46f, 0.13f);
+        var colour = new Color(0.24f, 0.52f, 0.15f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.05f);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        var blades = Speckle(23, 0.82f, 0.26f, 0.16f);
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", blades);
+        if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", blades);
         return material;
     }
 }
