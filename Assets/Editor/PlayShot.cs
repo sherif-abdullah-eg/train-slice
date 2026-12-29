@@ -343,13 +343,28 @@ public static class PlayShot
             if (night != null) night.SetHeadlight(true);
             Debug.Log("[PLAY] headlight back on for the head on night pair");
         }
-        if (ticks == 421) { Capture("play_night_head_on"); Debug.Log("[PLAY] captured the face head on, lamps lit"); }
+        if (ticks == 421) { Capture("play_night_head_on"); Debug.Log("[PLAY] captured the face head on, the model's two lamps lit"); }
         if (ticks == 422)
         {
             var night = Object.FindObjectOfType<NightMode>();
             if (night != null) night.SetHeadlight(false);
         }
         if (ticks == 423) { Capture("play_night_head_on_off"); Debug.Log("[PLAY] captured the face head on, lamps dark"); }
+        // The same camera again with the upper pair switched on, so he chooses by looking: one
+        // frame with only the lamps his mesh carries, one with the pair he says the real locomotive
+        // has above the windscreen. Nothing else changes between the two.
+        if (ticks == 424)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) { night.SetHeadlight(true); night.SetUpperLamps(true); }
+            Debug.Log("[PLAY] upper pair on for the second head on frame");
+        }
+        if (ticks == 425) { Capture("play_night_head_on_upper"); Debug.Log("[PLAY] captured the face head on with the upper pair"); }
+        if (ticks == 426)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetUpperLamps(false);
+        }
         // The locomotive's own lamps, close up in daylight, so where they are on the model is a
         // picture rather than a guess: the headlight has to come out of them, not out of a point
         // somebody picked.
@@ -387,9 +402,9 @@ public static class PlayShot
         // material slot on each, with the shader, the base map, the colour and any property
         // block. It also takes one capture with the camera cleared to black, because a strip that
         // turns black there is not a white material at all: nothing is drawn at those pixels.
-        if (ticks == 424)
+        if (ticks == 427)
         {
-            // Night ends here, after the head on pair, so the nose frame at 425 is daylight again.
+            // Night ends here, after the head on frames, so the nose frame at 428 is daylight again.
             var night = Object.FindObjectOfType<NightMode>();
             if (night != null) night.SetNight(false);
             var lines = new List<string>();
@@ -449,7 +464,7 @@ public static class PlayShot
             }
             Debug.Log("[PROBE] wrote renders/probe.txt with " + n + " renderers");
         }
-        if (ticks == 425) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
+        if (ticks == 428) { Capture("play_loco_nose"); Debug.Log("[PLAY] captured the locomotive's nose"); }
         // The lineside he filmed: the track, the wide green field, the barrel roofed workshop and the
         // stadium masts behind it, from above the line looking across.
         // The lineside frame carries a dashed white run standing in the sky over the left-hand

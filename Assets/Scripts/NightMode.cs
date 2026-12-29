@@ -116,22 +116,17 @@ public class NightMode : MonoBehaviour
         return best;
     }
 
-    // Two spot lights, one on each of the locomotive's own headlamps.
+    // Two spot lights on each of the locomotive's own two lamps.
     //
-    // The model does not name its lamps: it is one geometry mesh with five materials and no object,
-    // node or material called lamp, light, lens or headlight. So the lights are put on the nose
-    // where the night frame shows the two lamp lenses, symmetric about the centreline at two thirds
-    // of the body height, and their forward offset is taken from the model's own bounds rather than
-    // from a number picked by hand.
-    // Four lamps, where the model has them.
+    // The model is one geometry mesh with five materials and no object, node or material called
+    // lamp, light, lens or headlight. Read as geometry its nose carries exactly two lamps: two
+    // round recesses 0.27 m across, centred 0.97 m either side of the centre line and 3.03 m above
+    // rail, just under the windscreen at its outer ends. That is measured off the mesh, and there
+    // is no lamp above the windscreen, none on the roof line and none anywhere else on the nose.
     //
-    // He counted them: two on the roof above the cab and two in the front face, and he wants light
-    // out of all four rather than a pair of spots somewhere near the nose. The model names none of
-    // them, so they are found in its own geometry: the front of the locomotive is the furthest
-    // point forward, the roof lamps are the vertices at the front of the roof, and the face lamps
-    // are the vertices on the front plane at lamp height. Each side is then the mean of the
-    // vertices that fall in that region, so the emitters sit where the geometry is, not where we
-    // would have put them.
+    // So the emitters go in the two recesses the model already has, and nothing is added to it.
+    // Each lamp carries a long narrow wedge that runs away down the line, and a wide short fan for
+    // the ground just ahead of the nose.
     void BuildHeadlights()
     {
         if (drive == null || drive.consist == null) return;
@@ -144,95 +139,87 @@ public class NightMode : MonoBehaviour
         if (loco == null) loco = drive.consist;
 
         var lights = new System.Collections.Generic.List<Light>();
+        var pitches = new System.Collections.Generic.List<float>();
         var found = LampPositions();
         for (int i = 0; i < found.Count; i++)
         {
             var p = found[i];
-            bool roof = i < 2;
-            var go = new GameObject(roof ? (i == 0 ? "headlight upper left" : "headlight upper right")
-                                         : (i == 2 ? "headlight lower left" : "headlight lower right"));
-            go.transform.SetParent(loco, false);
-            var light = go.AddComponent<Light>();
-            light.type = LightType.Spot;
-            if (roof)
+            lampPoints.Add(loco.InverseTransformPoint(p));
+            for (int k = 0; k < 2; k++)
             {
-                // The upper pair, just under the windscreen: bright, white and long. In his
-                // photograph these are the ones that carry at distance.
-                // A long narrow wedge: it has to run away down the line and still be bright far
-                // out, so it is a tight cone with a long range rather than a wide wash.
-                light.range = 460f;
-                light.spotAngle = 26f;
-                light.innerSpotAngle = 8f;
-                light.intensity = 3000f;
-                light.color = new Color(1f, 0.98f, 0.94f);
+                var go = new GameObject("headlight " + (k == 0 ? "beam " : "near ")
+                                        + (i == 0 ? "left" : "right"));
+                go.transform.SetParent(loco, false);
+                var light = go.AddComponent<Light>();
+                light.type = LightType.Spot;
+                if (k == 0)
+                {
+                    // The wedge: a tight cone with a long range rather than a wide wash, so it is
+                    // still bright far down the line.
+                    light.range = 460f;
+                    light.spotAngle = 26f;
+                    light.innerSpotAngle = 8f;
+                    light.intensity = 3000f;
+                    light.color = new Color(1f, 0.98f, 0.94f);
+                    pitches.Add(2f);
+                }
+                else
+                {
+                    // The near fan: the ground and the platform edge just ahead, dying quickly so
+                    // it never merges with the wedge into one pool. Kept close to white, because
+                    // the warm tint it had is what turned the red face pink.
+                    light.range = 45f;
+                    light.spotAngle = 95f;
+                    light.innerSpotAngle = 58f;
+                    light.intensity = 55f;
+                    light.color = new Color(1f, 0.93f, 0.86f);
+                    pitches.Add(14f);
+                }
+                light.shadows = LightShadows.None;
+                light.renderMode = LightRenderMode.ForcePixel;
+                light.enabled = false;
+                lights.Add(light);
+                lampLocal.Add(loco.InverseTransformPoint(p));
             }
-            else
-            {
-                // The lower pair, wide apart at buffer beam height: warmer, dimmer, and spread wide,
-                // which is how they look on the real locomotive. A wide short fan: the near ground and the platform edge, dying quickly so it
-                // never merges with the upper pair's wedge into one pool.
-                light.range = 45f;
-                light.spotAngle = 95f;
-                light.innerSpotAngle = 58f;
-                light.intensity = 70f;
-                light.color = new Color(1f, 0.86f, 0.66f);
-            }
-            // Four shadow casting spots is too much for a phone; the shape of the beams does the
-            // work the shadows would have done.
-            light.shadows = LightShadows.None;
-            light.renderMode = LightRenderMode.ForcePixel;
-            light.enabled = false;
-            lights.Add(light);
-            lampLocal.Add(loco.InverseTransformPoint(p));
         }
         headlights = lights.ToArray();
+        lampPitch = pitches.ToArray();
         BuildLampFaces();
-        Debug.Log("[LIGHT] " + lights.Count + " headlights on the locomotive's own lamps: "
+        Debug.Log("[LIGHT] " + lights.Count + " headlights in the locomotive's own 2 lamp recesses: "
                   + (lampLocal.Count > 0 ? lampLocal[0].ToString("F2") : "-")
-                  + " and three more, in the locomotive's own frame; upper pair "
+                  + ", beam "
                   + (headlights.Length > 0 ? headlights[0].spotAngle.ToString("F0") + " deg over "
                      + headlights[0].range.ToString("F0") + " m at " + headlights[0].intensity.ToString("F0") : "-")
-                  + ", lower pair "
-                  + (headlights.Length > 2 ? headlights[2].spotAngle.ToString("F0") + " deg over "
-                     + headlights[2].range.ToString("F0") + " m at " + headlights[2].intensity.ToString("F0") : "-")
+                  + ", near fan "
+                  + (headlights.Length > 1 ? headlights[1].spotAngle.ToString("F0") + " deg over "
+                     + headlights[1].range.ToString("F0") + " m at " + headlights[1].intensity.ToString("F0") : "-")
                   + ", " + lampFaces.Length + " lit lamp lenses");
     }
 
-    // The four emitters, on the locomotive's front face.
-    //
-    // He sent the photograph of the real thing, WABTEC 2675: two bright lamps high on the face,
-    // close together either side of the centre line just under the windscreen, and two warmer ones
-    // lower down and much wider apart, near the outer edges. All four are in the face; none are on
-    // the roof. The model has no lamp meshes to find, so the face itself is found - the furthest
-    // point forward on the locomotive - and the four emitters are placed on that plane at those
-    // relative positions, taken from the face's own width and the body's own height.
     // The lamps themselves, not only what they light.
     //
-    // He judges the arrangement by looking at the front of the locomotive, and in his photograph the
-    // four lamps are the subject: four tight bright discs readable as four separate lights from
-    // across a platform. Four spot lights alone put nothing at all on the face, because a spot light
-    // has no body. So every emitter also carries a small bright lens of its own, in the lamp's own
-    // colour, switched with the lights.
+    // Two lamps, in the model's own two recesses, each a lens 0.27 m across - the size of the
+    // recess - so what lights up is the lamp the model carries. No painted glow: he looked at the
+    // halo sprites and said so plainly, two glowing circles on the nose, not lamps.
     void BuildLampFaces()
     {
-        var upper = LampMaterial("headlight lens upper", new Color(1f, 0.99f, 0.96f));
-        var lower = LampMaterial("headlight lens lower", new Color(1f, 0.88f, 0.68f));
+        var lens = LampMaterial("headlight lens", new Color(1f, 0.98f, 0.94f));
         var faces = new System.Collections.Generic.List<Transform>();
         var glasses = new System.Collections.Generic.List<Renderer>();
-        // The quads were sized in the model's own scale and came out four metres wide, so the size
-        // here is given in metres and divided by the model's scale before it is applied.
+        // Sizes are given in metres and divided by the model's own scale before they are applied:
+        // the model imports at its own scale, and a quad sized in its units came out metres wide.
         float modelScale = Mathf.Max(0.0001f, loco.lossyScale.x);
-        for (int i = 0; i < lampLocal.Count; i++)
+        for (int i = 0; i < lampPoints.Count; i++)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = i < 2 ? "headlight lamp upper " + i : "headlight lamp lower " + i;
+            go.name = i == 0 ? "headlight lamp left" : "headlight lamp right";
             var collider = go.GetComponent<Collider>();
             if (collider != null) Object.DestroyImmediate(collider);
             go.transform.SetParent(loco, false);
-            go.transform.localPosition = lampLocal[i];
-            go.transform.localScale = Vector3.one * ((i < 2 ? 0.22f : 0.12f) / modelScale);
+            go.transform.localPosition = lampPoints[i];
+            go.transform.localScale = Vector3.one * (FaceLampDiameter / modelScale);
             var renderer = go.GetComponent<Renderer>();
-            renderer.sharedMaterial = i < 2 ? upper : lower;
+            renderer.sharedMaterial = lens;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.enabled = false;
@@ -242,28 +229,28 @@ public class NightMode : MonoBehaviour
         lampFaces = faces.ToArray();
         lampGlasses = glasses.ToArray();
 
-        // No painted glow. He looked at the halo sprites and said so plainly: two glowing circles
-        // on the nose, not lamps. The locomotive carries its own lamp geometry, so the lens itself
-        // is what lights up - see LightTheLenses below - and the halo sprites are gone.
-
-        // A short range point light at each lamp, so the nose itself and the face around the lamps
-        // catch the light the way his reference shows.
+        // A short range point light at each lamp, in front of the lens and a little below it, so
+        // the face around the lamp catches the light. Short on purpose: the grey roof box sits
+        // 0.6 m behind the nose tip and 1.0 m above these lamps, and the long range spill it had
+        // lit that box up until it read as a third lamp on the nose.
         var spills = new System.Collections.Generic.List<Light>();
-        for (int i = 0; i < lampLocal.Count; i++)
+        var forward = loco.forward;
+        for (int i = 0; i < lampPoints.Count; i++)
         {
-            var go = new GameObject(i < 2 ? "headlight spill upper " + i : "headlight spill lower " + i);
+            var go = new GameObject("headlight spill " + (i == 0 ? "left" : "right"));
             go.transform.SetParent(loco, false);
-            go.transform.localPosition = lampLocal[i] + Vector3.forward * 0.25f;
+            go.transform.localPosition = lampPoints[i]
+                + loco.InverseTransformDirection(forward * 0.20f - Vector3.up * 0.08f);
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
-            light.range = i < 2 ? 9f : 5f;
-            light.intensity = i < 2 ? 5f : 2.5f;
-            light.color = i < 2 ? new Color(1f, 0.96f, 0.88f) : new Color(1f, 0.78f, 0.52f);
+            light.range = 1.3f;
+            light.intensity = 1.2f;
+            light.color = new Color(1f, 0.95f, 0.90f);
             light.shadows = LightShadows.None;
             light.enabled = false;
             spills.Add(light);
         }
-        lampSpill = spills.ToArray();        lampSpill = spills.ToArray();
+        lampSpill = spills.ToArray();
         for (int i = 0; i < faces.Count; i++)
             Debug.Log("[LIGHT] lens " + i + " at world " + faces[i].position.ToString("F2")
                       + " scale " + faces[i].lossyScale.ToString("F2")
@@ -303,17 +290,31 @@ public class NightMode : MonoBehaviour
     }
 
     readonly System.Collections.Generic.List<Vector3> lampLocal = new System.Collections.Generic.List<Vector3>();
+    readonly System.Collections.Generic.List<Vector3> lampPoints = new System.Collections.Generic.List<Vector3>();
+    float[] lampPitch = new float[0];
+    GameObject upperRoot;
+    Light[] upperSpill = new Light[0];
 
-    System.Collections.Generic.List<Vector3> LampPositions()
+    // The two lamps the locomotive actually carries, read off its own mesh.
+    //
+    // Measured off Assets/Models/loco_final.obj and checked against a head on render of the mesh:
+    // the nose carries exactly two lamps, as two round recesses 0.27 m across, centred 0.97 m
+    // either side of the centre line and 3.03 m above rail, just under the windscreen at its outer
+    // ends. There is no lamp above the windscreen, on the roof line, or anywhere else on the nose.
+    // Nothing is added to the model: the emitters go in the two recesses it already has.
+    const float FaceLampLateral = 0.97f;
+    const float FaceLampHeight = 3.03f;
+    const float FaceLampDiameter = 0.27f;
+
+    // How far forward the nose is at a given offset from the centre line and height above rail:
+    // the furthest forward vertex within a lamp's width of that point. A lens put on the nose's
+    // single furthest point would hang in the air, because at 0.97 m out the body has curved back.
+    float NoseForward(float lateral, float height)
     {
-        var result = new System.Collections.Generic.List<Vector3>();
         var forward = loco.forward;
         var right = Vector3.Cross(Vector3.up, forward).normalized;
         var origin = loco.position;
-
-        float maxForward = float.MinValue, maxUp = float.MinValue, minUp = float.MaxValue;
-        float faceHalfWidth = 0f;
-        var points = new System.Collections.Generic.List<Vector3>();   // forward, lateral, height
+        float best = float.MinValue;
         foreach (var filter in loco.GetComponentsInChildren<MeshFilter>())
         {
             var mesh = filter.sharedMesh;
@@ -324,31 +325,115 @@ public class NightMode : MonoBehaviour
             {
                 var d = m.MultiplyPoint3x4(verts[i]) - origin;
                 var p = new Vector3(Vector3.Dot(d, forward), Vector3.Dot(d, right), Vector3.Dot(d, Vector3.up));
-                points.Add(p);
-                if (p.x > maxForward) maxForward = p.x;
-                if (p.z > maxUp) maxUp = p.z;
-                if (p.z < minUp) minUp = p.z;
+                if (Mathf.Abs(p.y - lateral) > 0.14f || Mathf.Abs(p.z - height) > 0.14f) continue;
+                if (p.x > best) best = p.x;
             }
         }
-        if (points.Count == 0) return result;
+        return best;
+    }
 
-        foreach (var p in points)
-            if (p.x > maxForward - 0.6f && Mathf.Abs(p.y) > faceHalfWidth) faceHalfWidth = Mathf.Abs(p.y);
-        if (faceHalfWidth < 0.5f) faceHalfWidth = 1.5f;
-        float bodyHeight = Mathf.Max(0.5f, maxUp - minUp);
+    System.Collections.Generic.List<Vector3> LampPositions()
+    {
+        var result = new System.Collections.Generic.List<Vector3>();
+        var forward = loco.forward;
+        var right = Vector3.Cross(Vector3.up, forward).normalized;
+        var origin = loco.position;
 
-        Vector3 At(float lateral, float height) => origin + forward * (maxForward + 0.06f)
-                                                 + right * lateral + Vector3.up * (minUp + bodyHeight * height);
-
-        // The main pair sits at the top of the nose, above the screen band, close to the centre
-        // line: that is where his reference puts them, and where they stop reading as a pair of eyes.
-        result.Add(At(-0.26f * faceHalfWidth, 0.94f));
-        result.Add(At(0.26f * faceHalfWidth, 0.94f));
-        // The lower pair are small warm points at the outer corners of the face, well below and
-        // outboard of the main pair.
-        result.Add(At(-0.86f * faceHalfWidth, 0.28f));
-        result.Add(At(0.86f * faceHalfWidth, 0.28f));
+        foreach (float side in new[] { -1f, 1f })
+        {
+            float lateral = side * FaceLampLateral;
+            float front = NoseForward(lateral, FaceLampHeight);
+            if (front < -1000f) front = 4.5f;   // no vertex found: fall back to the nose, never NaN
+            result.Add(origin + forward * (front + 0.01f)
+                       + right * lateral + Vector3.up * FaceLampHeight);
+        }
         return result;
+    }
+
+    // The pair he says the locomotive carries above the windscreen.
+    //
+    // The model does not have them: read as geometry, its nose has two lamps and nothing above the
+    // windscreen. He says the real locomotive has four, two above and two on the face, and Main is
+    // asking him to choose between what his mesh has and what he remembers, so both are rendered
+    // and he picks. This pair is built only when it is switched on, it adds no beams - the beams
+    // stay in the model's own two recesses - and it is never left on by default.
+    const float UpperLampLateral = 0.36f;
+    const float UpperLampHeight = 4.05f;
+    const float UpperLampDiameter = 0.20f;
+
+    public void SetUpperLamps(bool on)
+    {
+        if (loco == null) return;
+        if (upperRoot == null)
+        {
+            if (!on) return;
+            BuildUpperLamps();
+            if (upperRoot == null) return;
+        }
+        upperRoot.SetActive(on);
+        foreach (var light in upperSpill) if (light != null) light.enabled = on && headlightOn;
+        Debug.Log("[LIGHT] upper pair " + (on ? "on" : "off"));
+    }
+
+    void BuildUpperLamps()
+    {
+        upperRoot = new GameObject("headlight upper pair");
+        upperRoot.transform.SetParent(loco, false);
+        float modelScale = Mathf.Max(0.0001f, loco.lossyScale.x);
+        var forward = loco.forward;
+        var right = Vector3.Cross(Vector3.up, forward).normalized;
+        var origin = loco.position;
+        var housing = LampMaterial("headlight housing", new Color(0.12f, 0.12f, 0.13f));
+        var lens = LampMaterial("headlight lens", new Color(1f, 0.98f, 0.94f));
+        var spills = new System.Collections.Generic.List<Light>();
+        for (int i = 0; i < 2; i++)
+        {
+            float lateral = (i == 0 ? -1f : 1f) * UpperLampLateral;
+            float front = NoseForward(lateral, UpperLampHeight);
+            if (front < -1000f) front = 4.35f;
+            var at = origin + forward * front + right * lateral + Vector3.up * UpperLampHeight;
+
+            // A short can on the roof front with the lens in its mouth, rather than a disc on the
+            // paint: at this size a bare disc reads as a sticker.
+            var can = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            can.name = "headlight upper can " + i;
+            var canCollider = can.GetComponent<Collider>();
+            if (canCollider != null) Object.DestroyImmediate(canCollider);
+            can.transform.SetParent(upperRoot.transform, true);
+            can.transform.position = at + forward * 0.05f;
+            can.transform.rotation = Quaternion.LookRotation(forward) * Quaternion.Euler(90f, 0f, 0f);
+            can.transform.localScale = new Vector3(0.28f, 0.05f, 0.28f) / modelScale;
+            var canRenderer = can.GetComponent<Renderer>();
+            canRenderer.sharedMaterial = housing;
+            canRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var face = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            face.name = "headlight upper lens " + i;
+            var faceCollider = face.GetComponent<Collider>();
+            if (faceCollider != null) Object.DestroyImmediate(faceCollider);
+            face.transform.SetParent(upperRoot.transform, true);
+            face.transform.position = at + forward * 0.11f;
+            face.transform.localScale = Vector3.one * (UpperLampDiameter / modelScale);
+            var faceRenderer = face.GetComponent<Renderer>();
+            faceRenderer.sharedMaterial = lens;
+            faceRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            faceRenderer.receiveShadows = false;
+
+            var spillGo = new GameObject("headlight upper spill " + i);
+            spillGo.transform.SetParent(upperRoot.transform, true);
+            spillGo.transform.position = at + forward * 0.25f - Vector3.up * 0.06f;
+            var spill = spillGo.AddComponent<Light>();
+            spill.type = LightType.Point;
+            spill.range = 1.2f;
+            spill.intensity = 1.0f;
+            spill.color = new Color(1f, 0.95f, 0.90f);
+            spill.shadows = LightShadows.None;
+            spill.enabled = false;
+            spills.Add(spill);
+        }
+        upperSpill = spills.ToArray();
+        Debug.Log("[LIGHT] upper pair built at " + UpperLampLateral.ToString("F2") + " m either side, "
+                  + UpperLampHeight.ToString("F2") + " m up, no beams");
     }
 
     // How far in front of the locomotive's centre its nose is, from the model's own bounds.
@@ -376,11 +461,11 @@ public class NightMode : MonoBehaviour
         {
             var light = headlights[i];
             if (light == null) continue;
-            // The lamps are children of the locomotive, so they travel and turn with it. The roof
-            // pair looks a little down the line, the face pair a little more, because it sits lower
-            // and its job is the rail just ahead of the nose.
+            // The lamps are children of the locomotive, so they travel and turn with it. The
+            // wedge looks a little down the line; the near fan a little more, because its job is
+            // the rail just ahead of the nose.
             light.transform.localPosition = i < lampLocal.Count ? lampLocal[i] : Vector3.zero;
-            light.transform.localRotation = Quaternion.Euler(i < 2 ? 2f : 14f, 0f, 0f);
+            light.transform.localRotation = Quaternion.Euler(i < lampPitch.Length ? lampPitch[i] : 2f, 0f, 0f);
         }
     }
 
@@ -393,6 +478,7 @@ public class NightMode : MonoBehaviour
         foreach (var light in headlights) if (light != null) light.enabled = on;
         foreach (var glass in lampGlasses) if (glass != null) glass.enabled = on;
         foreach (var spill in lampSpill) if (spill != null) spill.enabled = on;
+        foreach (var spill in upperSpill) if (spill != null) spill.enabled = on && upperRoot != null && upperRoot.activeSelf;
     }
 
     public void SetNight(bool on)
