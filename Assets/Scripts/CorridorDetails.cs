@@ -63,7 +63,9 @@ public static class CorridorDetails
         float offsetZ = 300f - origin.z;
 
         concrete = Plain(new Color(0.62f, 0.60f, 0.56f), 0.15f);
-        dark = Plain(new Color(0.10f, 0.10f, 0.11f), 0.05f);
+        // The soffit and deck shadows under a bridge. At 0.10 they read as pure black across the
+        // frame, which is what he saw as a black slab; a bridge in shade is dark grey, not black.
+        dark = Plain(new Color(0.30f, 0.29f, 0.28f), 0.06f);
         asphalt = Plain(new Color(0.22f, 0.22f, 0.23f), 0.08f);
         white = Plain(new Color(0.85f, 0.85f, 0.82f), 0.10f);
 
