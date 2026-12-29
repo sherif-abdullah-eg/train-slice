@@ -138,10 +138,13 @@ public class NightMode : MonoBehaviour
             go.transform.SetParent(loco, false);
             var light = go.AddComponent<Light>();
             light.type = LightType.Spot;
-            light.range = 220f;
-            light.spotAngle = 58f;
-            light.innerSpotAngle = 28f;
-            light.intensity = 480f;
+            // The beam is the light the line is seen by at night, so it has to carry: a long throw,
+            // a tight hot centre and a wide soft edge. At 480 it barely reached the rails; this is
+            // the same cone with the intensity the distance actually needs.
+            light.range = 320f;
+            light.spotAngle = 46f;
+            light.innerSpotAngle = 15f;
+            light.intensity = 4200f;
             light.color = new Color(1f, 0.95f, 0.84f);
             light.shadows = LightShadows.None;
             light.renderMode = LightRenderMode.ForcePixel;
@@ -191,7 +194,9 @@ public class NightMode : MonoBehaviour
         var right = Vector3.Cross(Vector3.up, forward);
         float front = FrontOffset(forward);
         var nose = p + forward * front;
-        var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(2f, 0f, 0f);
+        // A little down onto the railhead: the sleepers are what he wants to see lit, and a beam
+        // level with the lamps throws its light over them into the dark.
+        var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(4.5f, 0f, 0f);
 
         for (int i = 0; i < headlights.Length; i++)
         {
