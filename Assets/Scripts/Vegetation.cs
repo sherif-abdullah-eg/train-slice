@@ -84,7 +84,7 @@ public static class Vegetation
     static bool InStationArea(float s)
     {
         if (s < 340f) return true;
-        if (s > 2330f && s < 2560f) return true;
+        if (s > 1880f && s < 2620f) return true;   // the whole of Al-Hadra and its workshops
         if (s > 4250f) return true;
         return false;
     }

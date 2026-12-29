@@ -24,8 +24,14 @@ public static class HadraStation
     const float WorkshopS = 2075f;
     const float WorkshopLateral = 42f;
 
+    // His own photographs, handed in by the scene builder the same way the ballast and the grass are
+    // handed to the track and the verges. A colour alone is what made the first pass read as a lawn.
+    public static Texture2D BallastTexture;
+    public static Texture2D GrassTexture;
+    public static Texture2D ConcreteTexture;
+
     static Material dirt, grass, grassDark, concrete, concreteDark, railingBlue, shedBlue, shedBlueDark,
-        shedRoof, opening, steel, asphalt, cityBeige, cityGrey, white;
+        shedRoof, opening, steel, asphalt, cityBeige, cityGrey, white, earth, ballast, coping, paint;
 
     public static void Build(Transform parent)
     {
@@ -35,9 +41,14 @@ public static class HadraStation
         root.transform.SetParent(parent, false);
 
         CuttingBank(root.transform);
+        BallastShoulders(root.transform);
+        Cess(root.transform);
+        CableTrough(root.transform);
+        MarkerPosts(root.transform);
         CrestRail(root.transform);
         RoadAbove(root.transform);
         Yard(root.transform);
+        Platforms(root.transform);
         Workshop(root.transform);
         Annexe(root.transform);
         Gantry(root.transform);
@@ -84,9 +95,18 @@ public static class HadraStation
         for (int c = 0; c < cols; c++)
         {
             float s = Mathf.Lerp(From, To, c / (float)(cols - 1));
+            // The crest wanders: a straight edge was the giveaway that this was a sheet, not a cut.
+            float jitter = Mathf.PerlinNoise(c * 0.37f, 3.7f) - 0.5f;
             for (int r = 0; r < rows; r++)
             {
-                verts.Add(P(s, profile[r, 0], profile[r, 1]));
+                float lateral = profile[r, 0];
+                float height = profile[r, 1];
+                if (r >= rows - 2)
+                {
+                    lateral += jitter * 1.6f;
+                    height += jitter * 0.7f;
+                }
+                verts.Add(P(s, lateral, height));
                 uvs.Add(new Vector2(c * 0.25f, r * 0.5f));
                 norms.Add(Vector3.up);
             }
@@ -111,11 +131,11 @@ public static class HadraStation
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = dirt;
+        renderer.sharedMaterial = earth;
 
         // The grass along the top, laid just over the earth so the crest reads green the way the
         // video's does.
-        var top = new MeshBuilder();
+        var top = new MeshBuilder { tile = 6f };
         for (int c = 0; c < cols - 1; c++)
         {
             float s0 = Mathf.Lerp(From, To, c / (float)(cols - 1));
@@ -252,6 +272,48 @@ public static class HadraStation
         }
         roof.Build("Al-Hadra workshop roof", parent, shedRoof);
 
+        // Ribs across the roof, following its curve, because the video's roof is ribbed and a plain
+        // curved sheet reads as plastic.
+        var ribsMesh = new MeshBuilder { tile = 2f };
+        for (float along0 = -halfLength + 2f; along0 <= halfLength - 2f; along0 += 4f)
+        {
+            for (int i = 0; i < ribs - 1; i++)
+            {
+                float t0 = i / (float)ribs, t1 = (i + 1) / (float)ribs;
+                float x0 = Mathf.Lerp(-halfWidth - 0.6f, halfWidth + 0.6f, t0);
+                float x1 = Mathf.Lerp(-halfWidth - 0.6f, halfWidth + 0.6f, t1);
+                float y0 = height + 2.6f * Mathf.Sin(t0 * Mathf.PI) + 0.08f;
+                float y1 = height + 2.6f * Mathf.Sin(t1 * Mathf.PI) + 0.08f;
+                var a = centre + across * x0 + along * along0 + Vector3.up * y0;
+                var b = centre + across * x1 + along * along0 + Vector3.up * y1;
+                ribsMesh.Beam(a, b, 0.16f, 0.16f);
+            }
+        }
+        ribsMesh.Build("Al-Hadra workshop roof ribs", parent, shedBlueDark);
+
+        // The inside of the shed, so the openings show a floor and a back wall receding into the
+        // dark instead of a black panel pasted over the end.
+        var inside = new MeshBuilder { tile = 4f };
+        inside.Quad(centre + across * -halfWidth + Vector3.up * 0.02f + along * -halfLength,
+                    centre + across * -halfWidth + Vector3.up * 0.02f + along * halfLength,
+                    centre + across * halfWidth + Vector3.up * 0.02f + along * halfLength,
+                    centre + across * halfWidth + Vector3.up * 0.02f + along * -halfLength);
+        // The two inner faces, wound to look into the shed.
+        inside.Quad(centre + across * -halfWidth + along * -halfLength,
+                    centre + across * -halfWidth + along * -halfLength + Vector3.up * height,
+                    centre + across * -halfWidth + along * halfLength + Vector3.up * height,
+                    centre + across * -halfWidth + along * halfLength);
+        inside.Quad(centre + across * halfWidth + along * halfLength,
+                    centre + across * halfWidth + along * halfLength + Vector3.up * height,
+                    centre + across * halfWidth + along * -halfLength + Vector3.up * height,
+                    centre + across * halfWidth + along * -halfLength);
+        // A back wall twenty metres in from the far end, so the shed has depth rather than a tunnel.
+        var back = centre + along * (halfLength - 20f);
+        inside.Quad(back + across * -halfWidth, back + across * halfWidth,
+                    back + across * halfWidth + Vector3.up * height,
+                    back + across * -halfWidth + Vector3.up * height);
+        inside.Build("Al-Hadra workshop inside", parent, concreteDark);
+
         // The openings: a dark face with an arched head at each end, because the video's shed is a
         // through shed and a locomotive goes in one end and out the other. The arch is a fan of thin
         // panels so it reads as a curve rather than a step.
@@ -385,16 +447,122 @@ public static class HadraStation
         grey.Build("Al-Hadra city grey", parent, cityGrey);
     }
 
+    // The ballast each side of the running pair, in his own ballast photograph, tapering down into
+    // the cess instead of ending in a straight line on a lawn.
+    static void BallastShoulders(Transform parent)
+    {
+        var bed = new MeshBuilder { tile = 3f };
+        for (float s = From; s < To; s += 6f)
+        {
+            float s1 = Mathf.Min(s + 6f, To);
+            foreach (int side in new[] { -1, 1 })
+            {
+                bed.Quad(P(s, side * 1.6f, 0.20f), P(s1, side * 1.6f, 0.20f),
+                         P(s1, side * 5.2f, 0.15f), P(s, side * 5.2f, 0.15f));
+                bed.Quad(P(s, side * 5.2f, 0.15f), P(s1, side * 5.2f, 0.15f),
+                         P(s1, side * 6.6f, 0.02f), P(s, side * 6.6f, 0.02f));
+            }
+        }
+        bed.Build("Al-Hadra ballast shoulders", parent, ballast);
+    }
+
+    // The cess: the walkway beside the ballast, in concrete, which is what the video's line has
+    // between the ballast and the bank.
+    static void Cess(Transform parent)
+    {
+        var walk = new MeshBuilder { tile = 5f };
+        for (float s = From; s < To; s += 6f)
+        {
+            float s1 = Mathf.Min(s + 6f, To);
+            foreach (int side in new[] { -1, 1 })
+            {
+                walk.Quad(P(s, side * 6.6f, 0.03f), P(s1, side * 6.6f, 0.03f),
+                          P(s1, side * 7.6f, 0.03f), P(s, side * 7.6f, 0.03f));
+            }
+        }
+        walk.Build("Al-Hadra cess", parent, concrete);
+    }
+
+    // The cable trough along the cess, which is the long low concrete run every real line has.
+    static void CableTrough(Transform parent)
+    {
+        var trough = new MeshBuilder { tile = 3f };
+        for (float s = From; s < To; s += 6f)
+        {
+            trough.Box(P(s + 3f, -6.9f, 0.22f), new Vector3(0.55f, 0.36f, 6f), R(s + 3f));
+        }
+        trough.Build("Al-Hadra cable trough", parent, concreteDark);
+    }
+
+    // Marker posts down the cess, so the line reads as measured rather than empty.
+    static void MarkerPosts(Transform parent)
+    {
+        var posts = new MeshBuilder();
+        for (float s = From; s < To; s += 50f)
+        {
+            posts.Box(P(s, -7.2f, 0.6f), new Vector3(0.12f, 1.2f, 0.12f), R(s));
+            posts.Box(P(s, -7.2f, 1.05f), new Vector3(0.16f, 0.22f, 0.16f), R(s));
+        }
+        posts.Build("Al-Hadra marker posts", parent, paint);
+    }
+
+    // The two platforms: a deck with a coping stone along the face, the white line along the edge
+    // that every Egyptian platform has, and benches that are benches rather than boxes.
+    static void Platforms(Transform parent)
+    {
+        var deck = new MeshBuilder { tile = 3f };
+        var stone = new MeshBuilder { tile = 2f };
+        var line = new MeshBuilder();
+        var seats = new MeshBuilder();
+
+        foreach (int side in new[] { -1, 1 })
+        {
+            float centreLateral = side * 4.5f;
+            for (float s = PlatformFrom; s < PlatformTo; s += 4f)
+            {
+                float s1 = Mathf.Min(s + 4f, PlatformTo);
+                float mid = (s + s1) * 0.5f;
+                var rot = R(mid);
+                // The deck: a solid block, so it has a face as well as a top.
+                deck.Box(P(mid, centreLateral, 0.36f), new Vector3(3.0f, 0.72f, s1 - s), rot);
+                // Coping along the track face, a little proud and a little lighter.
+                stone.Box(P(mid, side * 3.25f, 0.76f), new Vector3(0.55f, 0.10f, s1 - s), rot);
+                // The white line, set back from the edge the way the real ones are.
+                line.Box(P(mid, side * 3.75f, 0.735f), new Vector3(0.12f, 0.03f, s1 - s), rot);
+            }
+
+            for (float s = PlatformFrom + 12f; s < PlatformTo - 8f; s += 34f)
+            {
+                var rot = R(s);
+                var at = P(s, centreLateral + side * 0.9f, 0f);
+                var along = rot * Vector3.forward;
+                var across = rot * Vector3.right;
+                seats.Box(at + Vector3.up * 0.45f, new Vector3(0.55f, 0.06f, 1.7f), rot);      // seat
+                seats.Box(at + Vector3.up * 0.75f - across * 0.24f * side, new Vector3(0.06f, 0.55f, 1.7f), rot); // back
+                foreach (float end in new[] { -0.7f, 0.7f })
+                    seats.Box(at + along * end + Vector3.up * 0.22f, new Vector3(0.45f, 0.44f, 0.08f), rot);
+            }
+        }
+        deck.Build("Al-Hadra platform deck", parent, concrete);
+        stone.Build("Al-Hadra platform coping", parent, coping);
+        line.Build("Al-Hadra platform edge line", parent, paint);
+        seats.Build("Al-Hadra platform seats", parent, dirt);
+        Debug.Log("[HADRA] platforms from " + PlatformFrom.ToString("F0") + " m to "
+                  + PlatformTo.ToString("F0") + " m, 3 m wide, coping and edge line along the face");
+    }
+
     static void Materials()
     {
         if (dirt != null) return;
-        dirt = Plain(new Color(0.44f, 0.34f, 0.24f), 0.05f);
-        dirt.name = "hadra earth";
-        grass = Plain(new Color(0.32f, 0.42f, 0.18f), 0.05f);
-        grass.name = "hadra grass";
+        dirt = Textured("hadra dirt path", new Color(0.62f, 0.50f, 0.36f), 0.05f, GrassTexture);
+        grass = Textured("hadra grass", new Color(0.78f, 0.82f, 0.70f), 0.05f, GrassTexture);
+        earth = Textured("hadra earth", new Color(0.72f, 0.56f, 0.40f), 0.04f, GrassTexture);
+        ballast = Textured("hadra ballast", new Color(0.85f, 0.85f, 0.85f), 0.08f, BallastTexture);
+        coping = Textured("hadra coping", new Color(0.92f, 0.91f, 0.88f), 0.20f, ConcreteTexture);
+        paint = Plain(new Color(0.93f, 0.93f, 0.90f), 0.30f);
+        paint.name = "hadra edge line";
         grassDark = Plain(new Color(0.24f, 0.33f, 0.14f), 0.05f);
-        concrete = Plain(new Color(0.66f, 0.65f, 0.61f), 0.10f);
-        concrete.name = "hadra concrete";
+        concrete = Textured("hadra concrete", new Color(0.80f, 0.79f, 0.75f), 0.10f, ConcreteTexture);
         concreteDark = Plain(new Color(0.48f, 0.47f, 0.44f), 0.10f);
         railingBlue = Plain(new Color(0.18f, 0.34f, 0.58f), 0.30f);
         railingBlue.name = "hadra railing";
@@ -406,10 +574,23 @@ public static class HadraStation
         opening = Plain(new Color(0.05f, 0.05f, 0.06f), 0.05f);
         opening.name = "hadra opening";
         steel = Plain(new Color(0.44f, 0.45f, 0.46f), 0.35f);
-        asphalt = Plain(new Color(0.20f, 0.20f, 0.21f), 0.10f);
+        asphalt = Textured("hadra asphalt", new Color(0.34f, 0.34f, 0.35f), 0.10f, ConcreteTexture);
         cityBeige = Plain(new Color(0.62f, 0.58f, 0.50f), 0.05f);
         cityGrey = Plain(new Color(0.52f, 0.53f, 0.54f), 0.05f);
         white = Plain(new Color(0.85f, 0.85f, 0.83f), 0.10f);
+    }
+
+    // A surface with his photograph on it, tiled by the mesh's own UVs in metres.
+    static Material Textured(string name, Color tint, float smoothness, Texture2D texture)
+    {
+        var material = Plain(tint, smoothness);
+        material.name = name;
+        if (texture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
+        }
+        return material;
     }
 
     static Material Plain(Color colour, float smoothness)
@@ -430,7 +611,9 @@ public static class HadraStation
     {
         readonly List<Vector3> verts = new List<Vector3>();
         readonly List<Vector3> norms = new List<Vector3>();
+        readonly List<Vector2> uvs = new List<Vector2>();
         readonly List<int> tris = new List<int>();
+        public float tile = 4f;
 
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
@@ -438,6 +621,12 @@ public static class HadraStation
             int i = verts.Count;
             verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
             for (int k = 0; k < 4; k++) norms.Add(normal);
+            // UVs in metres over the texture's own repeat, so a surface carries his photograph at a
+            // real scale instead of one stretched texel.
+            float u = Vector3.Distance(a, b) / tile;
+            float v = Vector3.Distance(a, d) / tile;
+            uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(u, 0f));
+            uvs.Add(new Vector2(u, v)); uvs.Add(new Vector2(0f, v));
             tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
             tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
         }
@@ -469,6 +658,10 @@ public static class HadraStation
             int i = verts.Count;
             verts.Add(c[a]); verts.Add(c[b]); verts.Add(c[d]); verts.Add(c[e]);
             for (int k = 0; k < 4; k++) norms.Add(normal);
+            float u = Vector3.Distance(c[a], c[b]) / tile;
+            float v = Vector3.Distance(c[a], c[e]) / tile;
+            uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(u, 0f));
+            uvs.Add(new Vector2(u, v)); uvs.Add(new Vector2(0f, v));
             tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
             tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
         }
@@ -487,6 +680,7 @@ public static class HadraStation
             var mesh = new Mesh { name = name };
             mesh.SetVertices(verts);
             mesh.SetNormals(norms);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
             var go = new GameObject(name);

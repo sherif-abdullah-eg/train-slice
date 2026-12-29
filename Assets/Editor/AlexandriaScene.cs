@@ -103,6 +103,11 @@ public static class AlexandriaScene
             TrackGuard.BallastNormal = SurfaceAssets.Load("ballast_normal.jpg", true);
             Verges.BallastTexture = TrackGuard.BallastTexture;
             Verges.GrassTexture = SurfaceAssets.Load("grass_color.jpg", false);
+            // Al-Hadra's surfaces are his own photographs too: the ballast, the grass and the
+            // concrete. A colour alone is what made the first pass read as a lawn.
+            HadraStation.BallastTexture = TrackGuard.BallastTexture;
+            HadraStation.GrassTexture = Verges.GrassTexture;
+            HadraStation.ConcreteTexture = TrackGuard.ConcreteTexture;
             TrackGuard.ConcreteTexture = SurfaceAssets.Load("concrete_color.jpg", false);
             // His own tree photographs, unchanged, as crossed billboards.
             HisTrack.Section = SurfaceAssets.Load("track_section.jpg", false);

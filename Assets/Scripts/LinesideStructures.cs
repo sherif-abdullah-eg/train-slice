@@ -195,7 +195,7 @@ public static class LinesideStructures
         Pylons(root.transform);
         Shed(root.transform);
         DieselWorkshop(root.transform);
-        AlHadraPlatforms(root.transform);
+        // The platforms are built by HadraStation, with their coping, edge line and furniture.
         Signals(root.transform);
         // The station and the workshops as the reference video has them: the cutting bank and the
         // road above it on the left, the weedy yard and the sidings on the right, the blue workshop
