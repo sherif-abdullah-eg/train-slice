@@ -188,10 +188,11 @@ public static class Verges
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var material = new Material(shader);
-        // Green enough to read as grass beside pale ballast: at 0.24, 0.34, 0.16 it came out almost
-        // black, and at 0.31, 0.44, 0.20 it still read olive grey in the corridor frame, which is the
-        // one thing he asked for. The green is pushed and the red pulled down.
-        var colour = new Color(0.88f, 0.90f, 0.84f);
+        // Dry, not lush. The ground around the corridor is now a baked dry grass-and-dirt tile, and
+        // against it a saturated green verge read as a painted ribbon laid across the landscape, the
+        // same cartoon signal he named. This tint pulls the blue out of his grass photograph and
+        // warms it, so the verge sits in the same dry delta as the field it runs through.
+        var colour = new Color(0.86f, 0.82f, 0.56f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.05f);
