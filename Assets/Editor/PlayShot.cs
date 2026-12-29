@@ -315,8 +315,12 @@ public static class PlayShot
                 // beam shapes are on the ground in front of the camera instead of running away
                 // from it: the wide short fan at the nose and the long narrow wedge beyond it.
                 var p = drive.consist.position;
-                cam.transform.position = p + new Vector3(26f, 13f, 18f);
-                cam.transform.LookAt(p + new Vector3(0f, 0.5f, 45f));
+                // Behind and to the side of the locomotive, looking down the line it is about to
+                // run: the locomotive sits in the near part of the frame and the two beam shapes
+                // are on the ground between it and the far end of the lit track. The first attempt
+                // put the camera ahead of the locomotive and the locomotive was out of frame.
+                cam.transform.position = p + new Vector3(16f, 10f, -22f);
+                cam.transform.LookAt(p + new Vector3(0f, 0.5f, 25f));
                 Debug.Log("[PLAY] night view from above the line at " + p.ToString("F1"));
             }
             if (night != null)
