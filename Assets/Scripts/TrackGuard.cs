@@ -20,6 +20,10 @@ public class TrackGuard : MonoBehaviour
 
     // Photographic ballast, handed in by the scene builder. A texture that is not an asset does not
     // survive into the build, which is why the ballast arrived on his phone as a flat grey road.
+    // Our own 3D rails and sleepers are switched off: his swept section is the only track under the
+    // train now, and anything of ours poking through it is what he kept seeing.
+    public static bool BuildOurMesh = false;
+
     public static Texture2D BallastTexture;
     public static Texture2D BallastNormal;
     public static Texture2D ConcreteTexture;
@@ -581,6 +585,11 @@ public class TrackGuard : MonoBehaviour
 
     void BuildOwnTrack()
     {
+        if (!BuildOurMesh)
+        {
+            Debug.Log("[TRACK] our own rails and sleepers are off: his swept section is the only track under the train");
+            return;
+        }
         float length = toZ - fromZ;
         float midZ = fromZ + length * 0.5f;
 

@@ -79,7 +79,7 @@ public static class AlexandriaScene
             var sun = new GameObject("Sun");
             var light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.15f;
+            light.intensity = 1.0f;   // his bed read lighter than his own photograph: the sun comes down, not the texture
             light.color = new Color(1f, 0.96f, 0.88f);
             light.shadows = LightShadows.Hard;   // soft shadows over a 600 m model stall a phone
             sun.transform.rotation = Quaternion.Euler(42f, 140f, 0f);
@@ -119,7 +119,7 @@ public static class AlexandriaScene
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
             Buildings.Build(root.transform);
-            HisTrack.Build(root.transform, 300f, AlexandriaPath.Length - 20f);
+            HisTrack.Build(root.transform, 0f, AlexandriaPath.Length - 20f);
             Hills.Build(root.transform);
             LinesideStructures.Build(root.transform);
             StripStrayCameras(root.transform, cameraGo);

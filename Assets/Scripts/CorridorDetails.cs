@@ -70,6 +70,7 @@ public static class CorridorDetails
         white = Plain(new Color(0.85f, 0.85f, 0.82f), 0.10f);
 
         int built = 0;
+        int skipped = 0;
         foreach (var f in Features)
         {
             var p = AlexandriaPath.At(f.s, 0f, 0f);
@@ -80,15 +81,20 @@ public static class CorridorDetails
             switch (f.kind)
             {
                 case "under": Underpass(root.transform, world, rot, f.width); break;
-                case "over": Bridge(root.transform, world, rot, f.width, 6.6f, false); break;
-                case "railbridge": Bridge(root.transform, world, rot, f.width, 6.9f, true); break;
-                case "footbridge": Footbridge(root.transform, world, rot, f.width); break;
+                // Anything that spans the running line is off until it is placed deliberately: he
+                // found a structure standing across the track and told us to take it out.
+                case "over":
+                case "railbridge":
+                case "footbridge":
+                    skipped++;
+                    continue;
                 case "footunder": FootUnderpass(root.transform, world, rot, f.width); break;
                 case "level": LevelCrossing(root.transform, world, rot, f.width); break;
             }
             built++;
         }
 
+        Debug.Log("[DETAIL] structures spanning the running line skipped: " + skipped);
         Debug.Log("[DETAIL] corridor features built: " + built + " of " + Features.Length
                   + " from OpenStreetMap (underpasses, road bridges, rail bridges, footbridge, "
                   + "foot underpass, level crossings)");
