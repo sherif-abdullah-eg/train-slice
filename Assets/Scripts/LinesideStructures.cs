@@ -196,7 +196,11 @@ public static class LinesideStructures
         Shed(root.transform);
         DieselWorkshop(root.transform);
         // The platforms are built by HadraStation, with their coping, edge line and furniture.
-        Signals(root.transform);
+        // The signal posts that used to stand here are gone: every signal on the line is now a head
+        // with three aspects, driven by the block the train is in. See Signals.cs.
+        var signalling = new GameObject("Signals");
+        signalling.transform.SetParent(root.transform, false);
+        signalling.AddComponent<Signals>();
         // The station and the workshops as the reference video has them: the cutting bank and the
         // road above it on the left, the weedy yard and the sidings on the right, the blue workshop
         // shed with its arched opening, the signal gantry, the concrete mast and the city behind.

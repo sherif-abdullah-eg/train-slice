@@ -253,7 +253,8 @@ public static class LineExtension
         BuildBoundaryWall(root.transform);
         BuildYardFan(root.transform);
         BuildBufferStops(root.transform);
-        BuildSignals(root.transform);
+        // Signals are built at runtime by Signals.cs, which drives the aspects from block occupancy.
+        // The static posts that stood here would be a second set of signals on the same line.
         BuildKilometrePosts(root.transform);
         BuildCrossings(root.transform);
         BuildOverbridges(root.transform);

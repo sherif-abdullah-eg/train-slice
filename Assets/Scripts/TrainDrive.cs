@@ -174,6 +174,10 @@ public class TrainDrive : MonoBehaviour
     // Moving the consist along a fixed forward vector took the train off the rails a few hundred
     // metres out, which is what he saw as the track ending. So the consist is placed on the
     // alignment itself, at the chainage it has run to, and turned to the heading there.
+    // Where the locomotive is on the alignment, in metres from the station end. The signals ask this
+    // to work out which block is occupied, so it is the same number the train itself is placed from.
+    public float Chainage { get { return startS + distance; } }
+
     void Apply()
     {
         float s = startS + distance;

@@ -411,11 +411,9 @@ public static class HadraStation
             var at = P(s, lateral, 0f) + Vector3.up * (beamHeight + 0.85f);
             headMesh.Box(at, new Vector3(0.7f, 1.7f, 0.45f), rot);
             steelMesh.Box(at - Vector3.up * 1.0f, new Vector3(0.16f, 1.4f, 0.16f), rot);
-            // The green, the same colour as the signal on the line already shows: he asked for it to
-            // read as the same kind of signal, so it is the same lens, lit, in the face of the head.
-            var lens = new MeshBuilder();
-            lens.Box(at + rot * Vector3.forward * 0.24f, new Vector3(0.30f, 0.30f, 0.05f), rot);
-            lens.Build("Al-Hadra signal lens " + lateral.ToString("F1"), parent, GreenLens());
+            // The lens in this head is built and driven by Signals.cs, which puts a three aspect head
+            // in the face of each of these two, so the gantry's green is the same green as the rest of
+            // the line and changes with the block like every other signal.
         }
         steelMesh.Build("Al-Hadra gantry", parent, steel);
         headMesh.Build("Al-Hadra signal heads", parent, opening);
