@@ -146,29 +146,31 @@ public class NightMode : MonoBehaviour
         {
             var p = found[i];
             bool roof = i < 2;
-            var go = new GameObject(roof ? (i == 0 ? "headlight roof left" : "headlight roof right")
-                                         : (i == 2 ? "headlight face left" : "headlight face right"));
+            var go = new GameObject(roof ? (i == 0 ? "headlight upper left" : "headlight upper right")
+                                         : (i == 2 ? "headlight lower left" : "headlight lower right"));
             go.transform.SetParent(loco, false);
             var light = go.AddComponent<Light>();
             light.type = LightType.Spot;
             if (roof)
             {
-                // The roof pair throws long and narrow: they are the lamps that carry down the line.
+                // The upper pair, just under the windscreen: bright, white and long. In his
+                // photograph these are the ones that carry at distance.
                 light.range = 380f;
-                light.spotAngle = 40f;
-                light.innerSpotAngle = 11f;
-                light.intensity = 4200f;
+                light.spotAngle = 38f;
+                light.innerSpotAngle = 10f;
+                light.intensity = 4600f;
+                light.color = new Color(1f, 0.98f, 0.94f);
             }
             else
             {
-                // The face pair is wide and short, which is how the real thing is set: it puts light
-                // on the rails just ahead of the nose instead of duplicating the long throw.
-                light.range = 170f;
-                light.spotAngle = 74f;
-                light.innerSpotAngle = 34f;
-                light.intensity = 1500f;
+                // The lower pair, wide apart at buffer beam height: warmer, dimmer, and spread wide,
+                // which is how they look on the real locomotive.
+                light.range = 150f;
+                light.spotAngle = 78f;
+                light.innerSpotAngle = 36f;
+                light.intensity = 1300f;
+                light.color = new Color(1f, 0.86f, 0.66f);
             }
-            light.color = new Color(1f, 0.95f, 0.84f);
             // Four shadow casting spots is too much for a phone; the shape of the beams does the
             // work the shadows would have done.
             light.shadows = LightShadows.None;
@@ -183,7 +185,14 @@ public class NightMode : MonoBehaviour
                   + " and three more, in the locomotive's own frame");
     }
 
-    // The four emitters, in world space, found in the locomotive's geometry.
+    // The four emitters, on the locomotive's front face.
+    //
+    // He sent the photograph of the real thing, WABTEC 2675: two bright lamps high on the face,
+    // close together either side of the centre line just under the windscreen, and two warmer ones
+    // lower down and much wider apart, near the outer edges. All four are in the face; none are on
+    // the roof. The model has no lamp meshes to find, so the face itself is found - the furthest
+    // point forward on the locomotive - and the four emitters are placed on that plane at those
+    // relative positions, taken from the face's own width and the body's own height.
     readonly System.Collections.Generic.List<Vector3> lampLocal = new System.Collections.Generic.List<Vector3>();
 
     System.Collections.Generic.List<Vector3> LampPositions()
@@ -191,11 +200,11 @@ public class NightMode : MonoBehaviour
         var result = new System.Collections.Generic.List<Vector3>();
         var forward = loco.forward;
         var right = Vector3.Cross(Vector3.up, forward).normalized;
-        var up = Vector3.up;
         var origin = loco.position;
 
         float maxForward = float.MinValue, maxUp = float.MinValue, minUp = float.MaxValue;
-        var points = new System.Collections.Generic.List<Vector4>();   // forward, right, up, unused
+        float faceHalfWidth = 0f;
+        var points = new System.Collections.Generic.List<Vector3>();   // forward, lateral, height
         foreach (var filter in loco.GetComponentsInChildren<MeshFilter>())
         {
             var mesh = filter.sharedMesh;
@@ -204,66 +213,31 @@ public class NightMode : MonoBehaviour
             var verts = mesh.vertices;
             for (int i = 0; i < verts.Length; i++)
             {
-                var w = m.MultiplyPoint3x4(verts[i]);
-                var d = w - origin;
-                float f = Vector3.Dot(d, forward);
-                float r = Vector3.Dot(d, right);
-                float u = Vector3.Dot(d, up);
-                points.Add(new Vector4(f, r, u, 0f));
-                if (f > maxForward) maxForward = f;
-                if (u > maxUp) maxUp = u;
-                if (u < minUp) minUp = u;
+                var d = m.MultiplyPoint3x4(verts[i]) - origin;
+                var p = new Vector3(Vector3.Dot(d, forward), Vector3.Dot(d, right), Vector3.Dot(d, Vector3.up));
+                points.Add(p);
+                if (p.x > maxForward) maxForward = p.x;
+                if (p.z > maxUp) maxUp = p.z;
+                if (p.z < minUp) minUp = p.z;
             }
         }
         if (points.Count == 0) return result;
 
-        // Roof pair: the front of the roof, a little in from the very top so the lamp bodies are
-        // included and the aerials are not.
-        Vector3 roofLeft = Vector3.zero, roofRight = Vector3.zero;
-        int roofL = 0, roofR = 0;
-        Vector3 faceLeft = Vector3.zero, faceRight = Vector3.zero;
-        int faceL = 0, faceR = 0;
-        float faceLow = Mathf.Lerp(minUp, maxUp, 0.30f);
-        float faceHigh = Mathf.Lerp(minUp, maxUp, 0.62f);
         foreach (var p in points)
-        {
-            if (p.x > maxForward - 2.5f && p.z > maxUp - 0.55f)
-            {
-                if (p.y < 0f) { roofLeft += new Vector3(p.x, p.z, p.y); roofL++; }
-                else { roofRight += new Vector3(p.x, p.z, p.y); roofR++; }
-            }
-            else if (p.x > maxForward - 0.25f && p.z > faceLow && p.z < faceHigh)
-            {
-                if (p.y < 0f) { faceLeft += new Vector3(p.x, p.z, p.y); faceL++; }
-                else { faceRight += new Vector3(p.x, p.z, p.y); faceR++; }
-            }
-        }
+            if (p.x > maxForward - 0.6f && Mathf.Abs(p.y) > faceHalfWidth) faceHalfWidth = Mathf.Abs(p.y);
+        if (faceHalfWidth < 0.5f) faceHalfWidth = 1.5f;
+        float bodyHeight = Mathf.Max(0.5f, maxUp - minUp);
 
-        Vector3 World(Vector3 f, Vector3 r, Vector3 u, float fw, float rt, float ht)
-            => origin + f * fw + r * rt + u * ht;
+        Vector3 At(float lateral, float height) => origin + forward * (maxForward + 0.06f)
+                                                 + right * lateral + Vector3.up * (minUp + bodyHeight * height);
 
-        if (roofL > 0 && roofR > 0)
-        {
-            var a = roofLeft / roofL; var b = roofRight / roofR;
-            result.Add(World(forward, right, up, a.x, a.z, a.y));
-            result.Add(World(forward, right, up, b.x, b.z, b.y));
-        }
-        else
-        {
-            result.Add(World(forward, right, up, maxForward - 1.2f, -0.75f, maxUp - 0.35f));
-            result.Add(World(forward, right, up, maxForward - 1.2f, 0.75f, maxUp - 0.35f));
-        }
-        if (faceL > 0 && faceR > 0)
-        {
-            var a = faceLeft / faceL; var b = faceRight / faceR;
-            result.Add(World(forward, right, up, a.x, a.z, a.y));
-            result.Add(World(forward, right, up, b.x, b.z, b.y));
-        }
-        else
-        {
-            result.Add(World(forward, right, up, maxForward - 0.1f, -0.95f, Mathf.Lerp(minUp, maxUp, 0.45f)));
-            result.Add(World(forward, right, up, maxForward - 0.1f, 0.95f, Mathf.Lerp(minUp, maxUp, 0.45f)));
-        }
+        // Upper pair: close to the centre line, just under the windscreen. These read at distance,
+        // so they get the long throw.
+        result.Add(At(-0.24f * faceHalfWidth, 0.70f));
+        result.Add(At(0.24f * faceHalfWidth, 0.70f));
+        // Lower pair: wide apart near the outer edges, at buffer beam height. Warmer and wider.
+        result.Add(At(-0.74f * faceHalfWidth, 0.42f));
+        result.Add(At(0.74f * faceHalfWidth, 0.42f));
         return result;
     }
 
