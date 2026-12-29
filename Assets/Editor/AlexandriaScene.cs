@@ -630,7 +630,9 @@ public static class AlexandriaScene
             // coach standing on the grass beside the station reads as something dumped there rather
             // than as his car in the train. It is a static vehicle, not part of the consist: the
             // train only ever runs forward, away from it, so nothing can run into it.
-            mohassan.transform.position = new Vector3(RoadX, RailTopStation, ConsistZ + tail - 21f);
+            // Close behind the tail, where the built track is: twenty metres back it stood in the
+            // yard with no rails under it at all.
+            mohassan.transform.position = new Vector3(RoadX, RailTopStation, ConsistZ + tail - 12.5f);
             mohassan.transform.rotation = Quaternion.identity;
             SeatOnRail(mohassan);
             Debug.Log("[IM] Mohassan car placed at " + mohassan.transform.position.ToString("F1")
