@@ -617,6 +617,20 @@ public static class AlexandriaScene
         Debug.Log("[ALEX] consist: loco at z=0 facing +z, " + CoachCount + " coaches from z="
                   + CoachZ.ToString("F1") + " to " + (CoachZ + (CoachCount - 1) * CoachPitch).ToString("F1")
                   + ", tail " + tail.ToString("F1") + ", total length " + (11.445f - tail).ToString("F1") + " m");
+        // The Mohassan car, out of the pack he sent: the one of the three that actually carries
+        // its pictures. Eight of its fifteen materials resolve to files in the pack, and the
+        // largest part of its body is one of them. The VIP cars resolve one of eighteen, so they
+        // are not built here: they would be a grey box in the frame.
+        var mohassan = ImMesh.Build("Assets/Models/coach_mohassan", "1.im", 1f);
+        if (mohassan != null)
+        {
+            mohassan.name = "Mohassan car";
+            mohassan.transform.SetParent(parent, false);
+            mohassan.transform.position = new Vector3(RoadX + 11f, RailTopStation, ConsistZ + 46f);
+            mohassan.transform.rotation = Quaternion.identity;
+            Debug.Log("[IM] Mohassan car placed at " + mohassan.transform.position.ToString("F1"));
+        }
+
         return consist;
 
     }

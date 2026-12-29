@@ -590,6 +590,19 @@ public static class PlayShot
         if (ticks == 447) { Capture("play_check_1000"); Debug.Log("[PLAY] captured the corridor at 1,000 m"); }
         if (ticks == 450) { Capture("play_check_2500"); Debug.Log("[PLAY] captured the corridor at 2,500 m"); }
         if (ticks == 453) { Capture("play_check_4400"); Debug.Log("[PLAY] captured the corridor at 4,400 m"); }
+        // His Mohassan car, standing beside the station: the proof that his own stock is in the
+        // game with his own pictures on it.
+        if (ticks == 456)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(34f, 6.5f, 299f);
+                cam.transform.LookAt(new Vector3(17.25f, 2.6f, 316f));
+                Debug.Log("[PLAY] his car view");
+            }
+        }
+        if (ticks == 457) { Capture("play_his_coach"); Debug.Log("[PLAY] captured his own car"); }
         if (ticks == 459) Finish(0);
         if (ticks > 4000) Finish(1);
     }

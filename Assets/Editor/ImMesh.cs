@@ -202,6 +202,19 @@ public static class ImMesh
             string path = folder + "/" + name + ext;
             if (File.Exists(path)) return path;
         }
+        // Trainz writes a second copy of a texture reference as the same name with a digit on the
+        // end - rtm_00101 is a copy of rtm_0010, rtm_00061 of rtm_0006 - so a name that ends in
+        // digits is retried without them rather than left as a plain panel.
+        for (int cut = 1; cut <= 2 && name.Length > cut; cut++)
+        {
+            if (!char.IsDigit(name[name.Length - cut])) break;
+            string baseName = name.Substring(0, name.Length - cut);
+            foreach (var ext in new[] { ".tga", ".png", ".jpg", ".bmp" })
+            {
+                string path = folder + "/" + baseName + ext;
+                if (File.Exists(path)) return path;
+            }
+        }
         return null;
     }
 
