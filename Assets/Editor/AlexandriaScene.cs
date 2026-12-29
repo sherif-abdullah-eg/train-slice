@@ -74,6 +74,8 @@ public static class AlexandriaScene
             RenderSettings.fogStartDistance = 300f;
             RenderSettings.fogEndDistance = 1400f;
 
+            BuildSky();
+
             var sun = new GameObject("Sun");
             var light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
@@ -116,6 +118,82 @@ public static class AlexandriaScene
             exitCode = 1;
         }
         EditorApplication.Exit(exitCode);
+    }
+
+    // A clean blue sky over a warm low sun, as his reference video has it: deep blue overhead, pale
+    // and slightly warm at the horizon, no clouds and no haze band. Generated here as a small cube
+    // map rather than loaded, so the build carries no skybox art and the gradient can be tuned in
+    // the same file as the fog it has to meet.
+    static void BuildSky()
+    {
+        const int size = 64;
+        var cube = new Cubemap(size, TextureFormat.RGBA32, false);
+        var zenith = new Color(0.13f, 0.34f, 0.72f);
+        var horizon = new Color(0.78f, 0.86f, 0.94f);
+        var below = new Color(0.52f, 0.58f, 0.55f);
+
+        var faces = new[] { CubemapFace.PositiveX, CubemapFace.NegativeX, CubemapFace.PositiveY,
+                            CubemapFace.NegativeY, CubemapFace.PositiveZ, CubemapFace.NegativeZ };
+        foreach (var face in faces)
+        {
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var dir = FaceDirection(face, (x + 0.5f) / size, (y + 0.5f) / size);
+                    float up = dir.y;
+                    Color c;
+                    if (up >= 0f)
+                    {
+                        // The gradient is compressed near the horizon, which is where the eye reads
+                        // it: a straight lerp from zenith to horizon washes out the lower sky.
+                        float t = Mathf.Pow(Mathf.Clamp01(up), 0.55f);
+                        c = Color.Lerp(horizon, zenith, t);
+                    }
+                    else
+                    {
+                        c = Color.Lerp(horizon, below, Mathf.Clamp01(-up * 2.2f));
+                    }
+                    pixels[y * size + x] = c;
+                }
+            }
+            cube.SetPixels(pixels, face);
+        }
+        cube.Apply(false);
+
+        var shader = Shader.Find("Skybox/Cubemap");
+        if (shader != null)
+        {
+            var material = new Material(shader) { name = "Alexandria sky" };
+            material.SetTexture("_Tex", cube);
+            RenderSettings.skybox = material;
+        }
+        else
+        {
+            Debug.LogWarning("[SKY] no cubemap skybox shader in this project; leaving the sky as it was");
+        }
+
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.55f, 0.66f, 0.85f);
+        RenderSettings.ambientEquatorColor = new Color(0.62f, 0.64f, 0.60f);
+        RenderSettings.ambientGroundColor = new Color(0.32f, 0.32f, 0.28f);
+        Debug.Log("[SKY] gradient skybox built and ambient set to the sky");
+    }
+
+    static Vector3 FaceDirection(CubemapFace face, float u, float v)
+    {
+        float a = u * 2f - 1f;
+        float b = v * 2f - 1f;
+        switch (face)
+        {
+            case CubemapFace.PositiveX: return new Vector3(1f, -b, -a).normalized;
+            case CubemapFace.NegativeX: return new Vector3(-1f, -b, a).normalized;
+            case CubemapFace.PositiveY: return new Vector3(a, 1f, b).normalized;
+            case CubemapFace.NegativeY: return new Vector3(a, -1f, -b).normalized;
+            case CubemapFace.PositiveZ: return new Vector3(a, -b, 1f).normalized;
+            default: return new Vector3(-a, -b, -1f).normalized;
+        }
     }
 
     // The station carries its own 600 x 600 m forecourt paving. It is cut back to the site in
