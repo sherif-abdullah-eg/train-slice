@@ -3,15 +3,18 @@ using System.Collections.Generic;
 
 // The horizon.
 //
-// His reference video has low dark green hills sitting against the sky a long way off, and they are
-// what stops the distance reading as a flat line where the ground meets the sky. They are cheap: a
-// handful of long low ridges on each side, well past the trees, dark green, no shadows, and the fog
-// that already runs to 1400 m does the rest of the work.
+// Twice these came out as separate tents floating over the ground with sky underneath, which is
+// worse than no hills at all. This is one continuous ridge per side instead: a band that starts at
+// the ground, rises to a crest that wanders up and down along the line, and comes back down to the
+// ground beyond. Because it is one surface with its edges on the ground, it cannot float, and
+// because the crest height varies smoothly it does not read as a row of the same hill.
 public static class Hills
 {
-    const float NearOffset = 620f;
-    const float FarOffset = 1250f;
-    const float Step = 260f;
+    const float InnerOffset = 680f;    // where the ridge meets the ground, near side
+    const float CrestOffset = 980f;    // where the top of the ridge runs
+    const float OuterOffset = 1500f;   // where it meets the ground again, far side
+    const float BaseHeight = 46f;
+    const float CrestVariation = 30f;
 
     public static void Build(Transform parent)
     {
@@ -23,88 +26,64 @@ public static class Hills
         float offsetX = 8.55f - origin.x;
         float offsetZ = 300f - origin.z;
 
-        var random = new System.Random(90210);
-        int ridges = 0;
-
+        int bands = 0;
         for (int side = -1; side <= 1; side += 2)
         {
-            for (float s = 0f; s < AlexandriaPath.Length + 200f; s += Step)
+            int start = verts.Count;
+            int stations = 0;
+            for (float s = -200f; s <= AlexandriaPath.Length + 400f; s += 40f)
             {
-                float offset = Mathf.Lerp(NearOffset, FarOffset, (float)random.NextDouble());
-                float width = Mathf.Lerp(420f, 780f, (float)random.NextDouble());
-                float height = Mathf.Lerp(38f, 85f, (float)random.NextDouble());
-                float length = Mathf.Lerp(420f, 800f, (float)random.NextDouble());
-
-                var p = AlexandriaPath.At(Mathf.Min(s, AlexandriaPath.Length - 1f), 0f, 0f);
-                float rad = AlexandriaPath.Heading(Mathf.Min(s, AlexandriaPath.Length - 1f)) * Mathf.Deg2Rad;
+                float clamped = Mathf.Clamp(s, 0f, AlexandriaPath.Length - 1f);
+                var p = AlexandriaPath.At(clamped, 0f, 0f);
+                float rad = AlexandriaPath.Heading(clamped) * Mathf.Deg2Rad;
                 var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
-                var at = new Vector3(p.x + offsetX, -0.56f, p.z + offsetZ) + across * (offset * side);
+                var at = new Vector3(p.x + offsetX, -0.56f, p.z + offsetZ);
 
-                Ridge(verts, norms, tris, at, width, height, length, AlexandriaPath.Heading(s));
-                ridges++;
+                // The crest wanders: two slow waves that do not divide into each other.
+                float crest = BaseHeight
+                              + CrestVariation * Mathf.Sin(s / 690f)
+                              + 0.5f * CrestVariation * Mathf.Sin(s / 233f + 1.3f);
+
+                verts.Add(at + across * (InnerOffset * side));
+                verts.Add(at + across * (CrestOffset * side) + Vector3.up * crest);
+                verts.Add(at + across * (OuterOffset * side));
+                for (int k = 0; k < 3; k++) norms.Add(Vector3.up);
+                stations++;
             }
+
+            for (int i = 0; i < stations - 1; i++)
+            {
+                int a = start + i * 3;
+                int b = a + 3;
+                // Near slope.
+                tris.Add(a); tris.Add(b); tris.Add(b + 1);
+                tris.Add(a); tris.Add(b + 1); tris.Add(a + 1);
+                // Far slope.
+                tris.Add(a + 1); tris.Add(b + 1); tris.Add(b + 2);
+                tris.Add(a + 1); tris.Add(b + 2); tris.Add(a + 2);
+            }
+            bands++;
         }
 
-        var mesh = new Mesh { name = "horizon hills" };
-        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        var mesh = new Mesh { name = "horizon ridge" };
+        if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);
         mesh.SetNormals(norms);
         mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
         mesh.RecalculateBounds();
 
-        var go = new GameObject("horizon hills");
+        var go = new GameObject("horizon ridge");
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = Colour(new Color(0.13f, 0.24f, 0.12f));
+        renderer.sharedMaterial = Colour(new Color(0.16f, 0.27f, 0.15f));
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        Debug.Log("[HILLS] horizon laid: " + ridges + " ridges between " + NearOffset.ToString("F0")
-                  + " and " + FarOffset.ToString("F0") + " m off the line");
-    }
-
-    // A long tent: four base corners and a ridge line along its length, so it reads as a hill rather
-    // than as a wall. Each face carries its own vertices and its winding is fixed up against the
-    // ridge line, so nothing is shaded or culled from the wrong side.
-    static void Ridge(List<Vector3> v, List<Vector3> n, List<int> t, Vector3 at,
-                      float width, float height, float length, float yaw)
-    {
-        var rot = Quaternion.Euler(0f, yaw, 0f);
-        float hw = width * 0.5f, hl = length * 0.5f;
-
-        var b0 = at + rot * new Vector3(-hw, 0f, -hl);
-        var b1 = at + rot * new Vector3(hw, 0f, -hl);
-        var b2 = at + rot * new Vector3(hw, 0f, hl);
-        var b3 = at + rot * new Vector3(-hw, 0f, hl);
-        var r0 = at + rot * new Vector3(0f, height, -hl);
-        var r1 = at + rot * new Vector3(0f, height, hl);
-        var inside = at + rot * new Vector3(0f, height * 0.3f, 0f);
-
-        Face(v, n, t, b0, r0, r1, b3, inside);   // left slope
-        Face(v, n, t, b1, b2, r1, r0, inside);   // right slope
-        Face(v, n, t, b0, b1, r0, r0, inside);   // near end
-        Face(v, n, t, b3, r1, b2, b2, inside);   // far end
-    }
-
-    // A quad as two triangles, or a triangle when c and d are the same point, with the winding
-    // turned so the face looks away from the middle of the ridge.
-    static void Face(List<Vector3> v, List<Vector3> n, List<int> t,
-                     Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 inside)
-    {
-        bool triangle = (c == d);
-        var normal = Vector3.Cross(b - a, c - a).normalized;
-        if (Vector3.Dot(normal, a - inside) < 0f)
-        {
-            var swap = b; b = d; d = swap;
-            normal = -normal;
-        }
-        int i0 = v.Count;
-        v.Add(a); v.Add(b); v.Add(c);
-        if (!triangle) v.Add(d);
-        int count = triangle ? 3 : 4;
-        for (int k = 0; k < count; k++) n.Add(normal);
-        t.Add(i0); t.Add(i0 + 1); t.Add(i0 + 2);
-        if (!triangle) { t.Add(i0); t.Add(i0 + 2); t.Add(i0 + 3); }
+        Debug.Log("[HILLS] one continuous ridge each side: ground at " + InnerOffset.ToString("F0")
+                  + " m, crest at " + CrestOffset.ToString("F0") + " m standing "
+                  + BaseHeight.ToString("F0") + " to " + (BaseHeight + CrestVariation * 1.5f).ToString("F0")
+                  + " m, back to ground at " + OuterOffset.ToString("F0") + " m");
     }
 
     static Material Colour(Color colour)
