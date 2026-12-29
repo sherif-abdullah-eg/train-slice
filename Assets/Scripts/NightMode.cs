@@ -162,7 +162,7 @@ public class NightMode : MonoBehaviour
                 light.range = 460f;
                 light.spotAngle = 26f;
                 light.innerSpotAngle = 8f;
-                light.intensity = 6500f;
+                light.intensity = 3000f;
                 light.color = new Color(1f, 0.98f, 0.94f);
             }
             else
@@ -170,10 +170,10 @@ public class NightMode : MonoBehaviour
                 // The lower pair, wide apart at buffer beam height: warmer, dimmer, and spread wide,
                 // which is how they look on the real locomotive. A wide short fan: the near ground and the platform edge, dying quickly so it
                 // never merges with the upper pair's wedge into one pool.
-                light.range = 50f;
+                light.range = 45f;
                 light.spotAngle = 95f;
                 light.innerSpotAngle = 58f;
-                light.intensity = 350f;
+                light.intensity = 70f;
                 light.color = new Color(1f, 0.86f, 0.66f);
             }
             // Four shadow casting spots is too much for a phone; the shape of the beams does the
@@ -189,7 +189,7 @@ public class NightMode : MonoBehaviour
         Debug.Log("[LIGHT] " + lights.Count + " headlights on the locomotive's own lamps: "
                   + (lampLocal.Count > 0 ? lampLocal[0].ToString("F2") : "-")
                   + " and three more, in the locomotive's own frame; upper pair 26 deg over 460 m at 6500,"
-                  + " lower pair 95 deg over 50 m at 350, " + lampFaces.Length + " lit lamp lenses");
+                  + " lower pair 95 deg over 45 m at 70, " + lampFaces.Length + " lit lamp lenses");
     }
 
     // The four emitters, on the locomotive's front face.
@@ -209,8 +209,8 @@ public class NightMode : MonoBehaviour
     // colour, switched with the lights.
     void BuildLampFaces()
     {
-        var upper = LampMaterial("headlight glass upper", new Color(1f, 0.99f, 0.96f), 3.4f);
-        var lower = LampMaterial("headlight glass lower", new Color(1f, 0.88f, 0.68f), 2.4f);
+        var upper = LampMaterial("headlight glass upper", new Color(1f, 0.99f, 0.96f));
+        var lower = LampMaterial("headlight glass lower", new Color(1f, 0.88f, 0.68f));
         var faces = new System.Collections.Generic.List<Transform>();
         var glasses = new System.Collections.Generic.List<Renderer>();
         // The quads were sized in the model's own scale and came out four metres wide, so the size
@@ -224,7 +224,7 @@ public class NightMode : MonoBehaviour
             if (collider != null) Object.DestroyImmediate(collider);
             go.transform.SetParent(loco, false);
             go.transform.localPosition = lampLocal[i];
-            go.transform.localScale = Vector3.one * ((i < 2 ? 0.34f : 0.30f) / modelScale);
+            go.transform.localScale = Vector3.one * ((i < 2 ? 0.40f : 0.34f) / modelScale);
             var renderer = go.GetComponent<Renderer>();
             renderer.sharedMaterial = i < 2 ? upper : lower;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -235,29 +235,34 @@ public class NightMode : MonoBehaviour
         }
         lampFaces = faces.ToArray();
         lampGlasses = glasses.ToArray();
+        for (int i = 0; i < faces.Count; i++)
+            Debug.Log("[LIGHT] lens " + i + " at world " + faces[i].position.ToString("F2")
+                      + " scale " + faces[i].lossyScale.ToString("F2")
+                      + " shader " + (glasses[i].sharedMaterial != null && glasses[i].sharedMaterial.shader != null
+                                      ? glasses[i].sharedMaterial.shader.name : "none")
+                      + " colour " + (glasses[i].sharedMaterial != null && glasses[i].sharedMaterial.HasProperty("_BaseColor")
+                                      ? glasses[i].sharedMaterial.GetColor("_BaseColor").ToString("F2") : "n/a"));
     }
 
     // A lamp lens that is lit, rather than a light that has no body.
     //
-    // The first attempt drew each lamp as a transparent quad; it came out as an opaque grey square
-    // four metres across, because the particle shader took no texture and the quad took the
-    // model's own scale. A small sphere with an emissive URP Lit material has neither problem: it
-    // is a body of a known size in metres, it is bright enough to clip to white, and it needs no
-    // transparency at all.
-    static Material LampMaterial(string name, Color tint, float strength)
+    // The first attempt drew each lamp as a transparent quad and came out as an opaque grey square
+    // four metres across: the particle shader took no texture and the quad took the model's own
+    // scale. The second attempt made the lens a small sphere with an emissive lit material, and the
+    // four spheres sat on the face as dark grey balls, because emission on a material made at run
+    // time did not light up. An unlit shader cannot fail that way: the lens shows its own colour
+    // whatever the light in the scene is doing, which is what a lit lamp looks like.
+    static Material LampMaterial(string name, Color tint)
     {
-        var shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
         var material = new Material(shader) { name = name };
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
         if (material.HasProperty("_Color")) material.SetColor("_Color", tint);
-        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.25f);
-        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
-        if (material.HasProperty("_EmissionColor"))
-        {
-            material.EnableKeyword("_EMISSION");
-            material.SetColor("_EmissionColor", tint * strength);
-        }
+        if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 0f);
+        if (material.HasProperty("_Cull")) material.SetFloat("_Cull", 2f);
+        material.renderQueue = 2000;
         return material;
     }
 
