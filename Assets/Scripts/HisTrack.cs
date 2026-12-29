@@ -14,8 +14,17 @@ public static class HisTrack
 {
     public static Texture2D Section;      // mstand_tex: rails, sleepers and bed in one photograph
     public static float RailTop;          // where the railhead is, so the ribbon can sit under it
-    const float HalfWidth = 2.0f;         // 4 m bed
-    const float RepeatLength = 2.4f;      // metres of line per repeat: one sleeper pitch of the picture
+    // Measured off his photograph rather than guessed: the two rails sit at 0.2402 and 0.5025 of the
+    // image width, so 1.435 m of gauge spans 0.2623 of the picture, which makes the picture 5.47 m
+    // across; one sleeper pitch is 288.5 px, which is 0.77 m. His pixels are not touched. The sweep
+    // is only placed at the scale they were photographed at, so the painted rails land under our
+    // wheels instead of somewhere beside them.
+    const float ImageWidth = 5.47f;
+    const float RailMidU = 0.3714f;              // halfway between the two rails in the picture
+    const float UFrom = 0.10f, UTo = 0.75f;      // the strip swept: both rails, the sleepers, the bed
+    const float RepeatLength = ImageWidth;       // one picture height of line per repeat
+    const float HalfWidth = (UTo - UFrom) * ImageWidth * 0.5f;              // 1.78 m
+    const float LateralShift = (0.5f - (RailMidU - UFrom) / (UTo - UFrom)) * (UTo - UFrom) * ImageWidth;
 
     static float offsetX, offsetZ;
 
@@ -62,8 +71,8 @@ public static class HisTrack
 
             // Through the station the road is the station's own straight pair; past 300 m it follows
             // the alignment. Both are expressed the same way here, so the sweep is continuous.
-            var pa = CentreAt(s) + acrossA * roadOffset;
-            var pb = CentreAt(s2) + acrossB * roadOffset;
+            var pa = CentreAt(s) + acrossA * (roadOffset + LateralShift);
+            var pb = CentreAt(s2) + acrossB * (roadOffset + LateralShift);
 
             int i0 = verts.Count;
             verts.Add(pa - acrossA * HalfWidth);
@@ -71,12 +80,16 @@ public static class HisTrack
             verts.Add(pb + acrossB * HalfWidth);
             verts.Add(pb - acrossB * HalfWidth);
             for (int k = 0; k < 4; k++) norms.Add(Vector3.up);
-            uvs.Add(new Vector2(0f, s / RepeatLength));
-            uvs.Add(new Vector2(1f, s / RepeatLength));
-            uvs.Add(new Vector2(1f, s2 / RepeatLength));
-            uvs.Add(new Vector2(0f, s2 / RepeatLength));
-            tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2);
-            tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
+            uvs.Add(new Vector2(UFrom, s / RepeatLength));
+            uvs.Add(new Vector2(UTo, s / RepeatLength));
+            uvs.Add(new Vector2(UTo, s2 / RepeatLength));
+            uvs.Add(new Vector2(UFrom, s2 / RepeatLength));
+            // Seen from above, 0-1-2 runs left to right to far right: counter-clockwise, which
+            // Unity culls. The whole sweep was facing the ground, which is why the line read as a
+            // smooth pale band with no rails on it: that band was the ballast shoulder underneath,
+            // and his photograph was never on screen. 0-2-1 is the same quad wound to face up.
+            tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 1);
+            tris.Add(i0); tris.Add(i0 + 3); tris.Add(i0 + 2);
             sections++;
         }
 
@@ -96,7 +109,7 @@ public static class HisTrack
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         Debug.Log("[HISTRACK] his section swept over " + sections + " sections, "
-                  + (HalfWidth * 2f).ToString("F1") + " m wide, from " + from.ToString("F0")
+                  + (HalfWidth * 2f).ToString("F2") + " m wide, from " + from.ToString("F0")
                   + " to " + to.ToString("F0") + " m, at rail height " + RailTop.ToString("F2"));
     }
 

@@ -486,6 +486,44 @@ public static class PlayShot
             }
         }
         if (ticks == 436) { Capture("play_lineside"); Debug.Log("[PLAY] captured the lineside, the shed and the stadium masts"); }
+        // What the line is actually made of, read back from the live renderer instead of assumed:
+        // the shader, whether his photograph reached the material, and whether the mesh is on screen
+        // at all. A band of colour where track should be is either a missing texture or a mesh facing
+        // the ground, and this says which.
+        if (ticks == 438)
+        {
+            var trackGo = GameObject.Find("his track");
+            if (trackGo == null) Debug.Log("[TRACKPROBE] no object named 'his track' in the scene");
+            else
+            {
+                var mr = trackGo.GetComponent<MeshRenderer>();
+                var mat = mr != null ? mr.sharedMaterial : null;
+                var tex = mat != null && mat.HasProperty("_BaseMap") ? mat.GetTexture("_BaseMap") : null;
+                var mesh = trackGo.GetComponent<MeshFilter>() != null
+                    ? trackGo.GetComponent<MeshFilter>().sharedMesh : null;
+                Debug.Log("[TRACKPROBE] shader " + (mat != null ? mat.shader.name : "none")
+                          + ", texture " + (tex == null ? "NULL" : tex.name + " " + tex.width + "x" + tex.height)
+                          + ", vertices " + (mesh != null ? mesh.vertexCount : 0)
+                          + ", visible " + (mr != null && mr.isVisible));
+            }
+        }
+        // Close on the rail itself, where the picture in his section photograph is one sleeper pitch
+        // wide. Nothing else in the set can prove his texture is what the line is made of.
+        if (ticks == 440)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var p = AlexandriaPath.At(1500f, 0f, 0f);
+                float h = AlexandriaPath.Heading(1500f) * Mathf.Deg2Rad;
+                var across = new Vector3(Mathf.Cos(h), 0f, -Mathf.Sin(h));
+                var along = new Vector3(Mathf.Sin(h), 0f, Mathf.Cos(h));
+                cam.transform.position = p + across * 7f + Vector3.up * 3.0f - along * 10f;
+                cam.transform.LookAt(p + across * 0.6f + Vector3.up * 0.3f + along * 16f);
+                Debug.Log("[PLAY] close on his track section at s=1500");
+            }
+        }
+        if (ticks == 442) { Capture("play_track_close"); Debug.Log("[PLAY] captured his track section close up"); }
         // The blue diesel workshop he named by hand, with its own siding and the fence between it and
         // the main line, from across the track so the siding and the shed are both in the picture.
         if (ticks == 440)

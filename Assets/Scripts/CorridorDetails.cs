@@ -100,34 +100,36 @@ public static class CorridorDetails
                   + "foot underpass, level crossings)");
     }
 
-    // A road passing under the railway. The ground in the scene is one flat plane and cannot be
-    // cut, so what is built is what a train sees of an underpass: the parapets either side of the
-    // track, the abutment walls carrying them, and a dark mouth on each side where the road goes
-    // down and under.
+    // A road passing under the line. The railway runs along local Z and the road crosses it along
+    // local X, so the opening the road makes in the formation has to run across the track. The first
+    // version of this had the road running along the track instead: the dark mouth came out as a
+    // wall three and a half metres tall standing square across the centreline, which is the slab he
+    // saw from the cab. Nothing here is drawn inside the running line.
     static void Underpass(Transform parent, Vector3 at, Quaternion rot, float roadWidth)
     {
-        float along = roadWidth + 14f;          // the opening is as long as the road is wide, plus walls
-        float across = 9.0f;                    // half the width of the bridge over the road
+        float half = 9.0f;                            // half the width of the formation the road cuts
+        float opening = Mathf.Max(roadWidth, 7f);     // the road's own width, measured along the line
+        float height = 5.2f;                          // clear of the tallest thing on the line
 
-        // The two parapets along the track, which is the part read from the cab.
+        // The parapets along the track, the part read from the cab. They stand clear of the running
+        // line on both sides and stop either side of the road opening.
         for (int side = -1; side <= 1; side += 2)
-            Box(parent, at + rot * new Vector3(side * across, 0.55f, 0f), new Vector3(0.45f, 1.1f, along), rot, concrete);
+        for (int half_ = -1; half_ <= 1; half_ += 2)
+            Box(parent, at + rot * new Vector3(side * half, 0.55f, half_ * (opening * 0.5f + 9f)),
+                new Vector3(0.45f, 1.1f, 18f), rot, concrete);
 
-        // The abutment walls, with the road's opening between them.
+        // The portal frames where the road goes in and comes out, one either side of the road.
         for (int side = -1; side <= 1; side += 2)
+        for (int half_ = -1; half_ <= 1; half_ += 2)
         {
-            for (int half = -1; half <= 1; half += 2)
-            {
-                float inner = roadWidth * 0.5f + 1.5f;
-                float outer = across + 5f;
-                float span = (outer - inner) * 0.5f;
-                var c = at + rot * new Vector3(half * (inner + span), 1.8f, side * (along * 0.5f - 0.4f));
-                Box(parent, c, new Vector3(span * 2f, 3.6f, 0.8f), rot, concrete);
-            }
-            // The dark mouth itself, under the track.
-            Box(parent, at + rot * new Vector3(0f, 1.7f, side * (along * 0.5f - 0.4f)),
-                new Vector3(roadWidth, 3.4f, 0.5f), rot, dark);
+            Box(parent, at + rot * new Vector3(side * (half - 0.2f), height * 0.5f,
+                    half_ * (opening * 0.5f + 0.5f)),
+                new Vector3(0.8f, height, 1.0f), rot, concrete);
         }
+
+        // The soffit under the formation, above everything that runs on the line.
+        Box(parent, at + rot * new Vector3(0f, height + 0.15f, 0f),
+            new Vector3(half * 2f, 0.3f, opening), rot, concrete);
     }
 
     // A bridge carrying a road, or another railway, over the line.
