@@ -120,6 +120,15 @@ public class NightMode : MonoBehaviour
     // where the night frame shows the two lamp lenses, symmetric about the centreline at two thirds
     // of the body height, and their forward offset is taken from the model's own bounds rather than
     // from a number picked by hand.
+    // Four lamps, where the model has them.
+    //
+    // He counted them: two on the roof above the cab and two in the front face, and he wants light
+    // out of all four rather than a pair of spots somewhere near the nose. The model names none of
+    // them, so they are found in its own geometry: the front of the locomotive is the furthest
+    // point forward, the roof lamps are the vertices at the front of the roof, and the face lamps
+    // are the vertices on the front plane at lamp height. Each side is then the mean of the
+    // vertices that fall in that region, so the emitters sit where the geometry is, not where we
+    // would have put them.
     void BuildHeadlights()
     {
         if (drive == null || drive.consist == null) return;
@@ -132,26 +141,130 @@ public class NightMode : MonoBehaviour
         if (loco == null) loco = drive.consist;
 
         var lights = new System.Collections.Generic.List<Light>();
-        for (int side = -1; side <= 1; side += 2)
+        var found = LampPositions();
+        for (int i = 0; i < found.Count; i++)
         {
-            var go = new GameObject(side < 0 ? "headlight left" : "headlight right");
+            var p = found[i];
+            bool roof = i < 2;
+            var go = new GameObject(roof ? (i == 0 ? "headlight roof left" : "headlight roof right")
+                                         : (i == 2 ? "headlight face left" : "headlight face right"));
             go.transform.SetParent(loco, false);
             var light = go.AddComponent<Light>();
             light.type = LightType.Spot;
-            // The beam is the light the line is seen by at night, so it has to carry: a long throw,
-            // a tight hot centre and a wide soft edge. At 480 it barely reached the rails; this is
-            // the same cone with the intensity the distance actually needs.
-            light.range = 320f;
-            light.spotAngle = 46f;
-            light.innerSpotAngle = 15f;
-            light.intensity = 4200f;
+            if (roof)
+            {
+                // The roof pair throws long and narrow: they are the lamps that carry down the line.
+                light.range = 380f;
+                light.spotAngle = 40f;
+                light.innerSpotAngle = 11f;
+                light.intensity = 4200f;
+            }
+            else
+            {
+                // The face pair is wide and short, which is how the real thing is set: it puts light
+                // on the rails just ahead of the nose instead of duplicating the long throw.
+                light.range = 170f;
+                light.spotAngle = 74f;
+                light.innerSpotAngle = 34f;
+                light.intensity = 1500f;
+            }
             light.color = new Color(1f, 0.95f, 0.84f);
+            // Four shadow casting spots is too much for a phone; the shape of the beams does the
+            // work the shadows would have done.
             light.shadows = LightShadows.None;
             light.renderMode = LightRenderMode.ForcePixel;
             light.enabled = false;
             lights.Add(light);
+            lampLocal.Add(loco.InverseTransformPoint(p));
         }
         headlights = lights.ToArray();
+        Debug.Log("[LIGHT] " + lights.Count + " headlights on the locomotive's own lamps: "
+                  + (lampLocal.Count > 0 ? lampLocal[0].ToString("F2") : "-")
+                  + " and three more, in the locomotive's own frame");
+    }
+
+    // The four emitters, in world space, found in the locomotive's geometry.
+    readonly System.Collections.Generic.List<Vector3> lampLocal = new System.Collections.Generic.List<Vector3>();
+
+    System.Collections.Generic.List<Vector3> LampPositions()
+    {
+        var result = new System.Collections.Generic.List<Vector3>();
+        var forward = loco.forward;
+        var right = Vector3.Cross(Vector3.up, forward).normalized;
+        var up = Vector3.up;
+        var origin = loco.position;
+
+        float maxForward = float.MinValue, maxUp = float.MinValue, minUp = float.MaxValue;
+        var points = new System.Collections.Generic.List<Vector4>();   // forward, right, up, unused
+        foreach (var filter in loco.GetComponentsInChildren<MeshFilter>())
+        {
+            var mesh = filter.sharedMesh;
+            if (mesh == null) continue;
+            var m = filter.transform.localToWorldMatrix;
+            var verts = mesh.vertices;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var w = m.MultiplyPoint3x4(verts[i]);
+                var d = w - origin;
+                float f = Vector3.Dot(d, forward);
+                float r = Vector3.Dot(d, right);
+                float u = Vector3.Dot(d, up);
+                points.Add(new Vector4(f, r, u, 0f));
+                if (f > maxForward) maxForward = f;
+                if (u > maxUp) maxUp = u;
+                if (u < minUp) minUp = u;
+            }
+        }
+        if (points.Count == 0) return result;
+
+        // Roof pair: the front of the roof, a little in from the very top so the lamp bodies are
+        // included and the aerials are not.
+        Vector3 roofLeft = Vector3.zero, roofRight = Vector3.zero;
+        int roofL = 0, roofR = 0;
+        Vector3 faceLeft = Vector3.zero, faceRight = Vector3.zero;
+        int faceL = 0, faceR = 0;
+        float faceLow = Mathf.Lerp(minUp, maxUp, 0.30f);
+        float faceHigh = Mathf.Lerp(minUp, maxUp, 0.62f);
+        foreach (var p in points)
+        {
+            if (p.x > maxForward - 2.5f && p.z > maxUp - 0.55f)
+            {
+                if (p.y < 0f) { roofLeft += new Vector3(p.x, p.z, p.y); roofL++; }
+                else { roofRight += new Vector3(p.x, p.z, p.y); roofR++; }
+            }
+            else if (p.x > maxForward - 0.25f && p.z > faceLow && p.z < faceHigh)
+            {
+                if (p.y < 0f) { faceLeft += new Vector3(p.x, p.z, p.y); faceL++; }
+                else { faceRight += new Vector3(p.x, p.z, p.y); faceR++; }
+            }
+        }
+
+        Vector3 World(Vector3 f, Vector3 r, Vector3 u, float fw, float rt, float ht)
+            => origin + f * fw + r * rt + u * ht;
+
+        if (roofL > 0 && roofR > 0)
+        {
+            var a = roofLeft / roofL; var b = roofRight / roofR;
+            result.Add(World(forward, right, up, a.x, a.z, a.y));
+            result.Add(World(forward, right, up, b.x, b.z, b.y));
+        }
+        else
+        {
+            result.Add(World(forward, right, up, maxForward - 1.2f, -0.75f, maxUp - 0.35f));
+            result.Add(World(forward, right, up, maxForward - 1.2f, 0.75f, maxUp - 0.35f));
+        }
+        if (faceL > 0 && faceR > 0)
+        {
+            var a = faceLeft / faceL; var b = faceRight / faceR;
+            result.Add(World(forward, right, up, a.x, a.z, a.y));
+            result.Add(World(forward, right, up, b.x, b.z, b.y));
+        }
+        else
+        {
+            result.Add(World(forward, right, up, maxForward - 0.1f, -0.95f, Mathf.Lerp(minUp, maxUp, 0.45f)));
+            result.Add(World(forward, right, up, maxForward - 0.1f, 0.95f, Mathf.Lerp(minUp, maxUp, 0.45f)));
+        }
+        return result;
     }
 
     // How far in front of the locomotive's centre its nose is, from the model's own bounds.
@@ -174,35 +287,16 @@ public class NightMode : MonoBehaviour
 
     void LateUpdate()
     {
-        if (headlights.Length == 0 || drive == null || drive.consist == null) return;
-
-        // Aim down the alignment at the train's own position, whichever way the model faces.
-        var p = drive.consist.position;
-        float bestS = 0f;
-        float bestDistance = float.MaxValue;
-        for (float s = 0f; s <= AlexandriaPath.Length; s += 20f)
-        {
-            var q = AlexandriaPath.At(s, 0f, 0f);
-            float dx = q.x - p.x;
-            float dz = q.z - p.z;
-            float d = dx * dx + dz * dz;
-            if (d < bestDistance) { bestDistance = d; bestS = s; }
-        }
-
-        float heading = AlexandriaPath.Heading(bestS);
-        var forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
-        var right = Vector3.Cross(Vector3.up, forward);
-        float front = FrontOffset(forward);
-        var nose = p + forward * front;
-        // A little down onto the railhead: the sleepers are what he wants to see lit, and a beam
-        // level with the lamps throws its light over them into the dark.
-        var aim = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(4.5f, 0f, 0f);
-
+        if (headlights.Length == 0) return;
         for (int i = 0; i < headlights.Length; i++)
         {
-            float side = i == 0 ? -1f : 1f;
-            headlights[i].transform.position = nose + right * (side * 0.9f) + Vector3.up * 2.7f;
-            headlights[i].transform.rotation = aim;
+            var light = headlights[i];
+            if (light == null) continue;
+            // The lamps are children of the locomotive, so they travel and turn with it. The roof
+            // pair looks a little down the line, the face pair a little more, because it sits lower
+            // and its job is the rail just ahead of the nose.
+            light.transform.localPosition = i < lampLocal.Count ? lampLocal[i] : Vector3.zero;
+            light.transform.localRotation = Quaternion.Euler(i < 2 ? 4.5f : 8f, 0f, 0f);
         }
     }
 
