@@ -264,11 +264,21 @@ public static class ImMesh
                 if (changed) importer.SaveAndReimport();
             }
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (texture == null)
+            {
+                // The pack's pictures are new to the project on the first build, so make sure the
+                // import has actually happened before asking for the texture.
+                AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            }
             if (texture != null)
             {
                 if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
                 if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
+                material.SetColor("_BaseColor", Color.white);
+                Debug.Log("[IM] texture " + materialName + " -> " + texturePath + " " + texture.width + "x" + texture.height);
             }
+            else Debug.LogWarning("[IM] no texture for " + materialName + " (looked for " + texturePath + ")");
         }
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.28f);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0.1f);
