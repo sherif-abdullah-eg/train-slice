@@ -18,27 +18,29 @@ public static class Buildings
     const float FacadeTileWidth = 24f;   // metres of wall per repeat of the photograph
     const float FacadeTileHeight = 16f;  // metres of height per repeat
 
-    public static Texture2D[] Facades;
+    // His apartment block, handed in by the scene builder: one mesh, one material carrying his own
+    // diffuse, normal and ORM photographs. He said to take it and remove everything we had, so the
+    // boxes built from the old facade photographs are gone: every block on the line is this model.
+    public static Mesh BlockMesh;
+    public static Material BlockMaterial;
 
     public static void Build(Transform parent)
     {
-        if (Facades == null || Facades.Length == 0)
+        if (BlockMesh == null || BlockMaterial == null)
         {
-            Debug.LogWarning("[BUILDINGS] no facade textures: nothing placed");
+            Debug.LogWarning("[BUILDINGS] no apartment block: nothing placed");
             return;
         }
 
-        var meshes = new List<List<Vector3>>();
-        var normals = new List<List<Vector3>>();
-        var uvs = new List<List<Vector2>>();
-        var tris = new List<List<int>>();
-        for (int i = 0; i < Facades.Length; i++)
-        {
-            meshes.Add(new List<Vector3>());
-            normals.Add(new List<Vector3>());
-            uvs.Add(new List<Vector2>());
-            tris.Add(new List<int>());
-        }
+        // The mesh arrives in its own units. It is 1.83 tall, so this is what turns it into a real
+        // block: about 21 m to the parapet, six or seven floors, and an 11 m footprint.
+        const float BaseHeight = 1.83f;
+        const float TargetHeight = 21f;
+
+        var verts = new List<Vector3>();
+        var norms = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var tris = new List<int>();
 
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
@@ -56,28 +58,95 @@ public static class Buildings
                 if (s >= AlexandriaPath.Length - 120f) break;
                 if (InStationArea(s)) continue;
 
-                int kind = random.Next(Facades.Length);
+                // One model repeated down a street looks like one model repeated, so nothing about
+                // the placement repeats: height, width, depth, spacing, setback, which way it faces
+                // and whether it is mirrored. His texture is never touched.
+                float heightScale = Mathf.Lerp(0.88f, 1.22f, (float)random.NextDouble());
+                float widthScale = Mathf.Lerp(0.92f, 1.18f, (float)random.NextDouble());
+                float depthScale = Mathf.Lerp(0.92f, 1.15f, (float)random.NextDouble());
+                float height = TargetHeight * heightScale;
+                float scale = height / BaseHeight;
+
                 float offset = Mathf.Lerp(MinOffset, MaxOffset, (float)random.NextDouble());
-                float width = Mathf.Lerp(16f, 30f, (float)random.NextDouble());
-                float depth = Mathf.Lerp(12f, 18f, (float)random.NextDouble());
-                float height = Mathf.Round(Mathf.Lerp(4f, 6.4f, (float)random.NextDouble())) * StoreyHeight;
+                bool mirror = random.NextDouble() < 0.5;
+                float extraYaw = random.Next(4) * 90f;
 
                 var p = AlexandriaPath.At(s, 0f, 0f);
                 float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
                 var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
-                var centre = new Vector3(p.x + offsetX, -0.56f + height * 0.5f, p.z + offsetZ)
-                             + across * ((offset + depth * 0.5f) * side);
+                var centre = new Vector3(p.x + offsetX, -0.56f, p.z + offsetZ)
+                             + across * (offset * side);
 
-                Block(meshes[kind], normals[kind], uvs[kind], tris[kind], centre, width, height, depth,
-                      AlexandriaPath.Heading(s));
+                var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s) + extraYaw, 0f);
+                var scaleVector = new Vector3(scale * widthScale * (mirror ? -1f : 1f),
+                                              scale,
+                                              scale * depthScale);
+                // The model is centred on its own origin, so its base has to be lifted by half its
+                // height to stand at grade rather than sink through it.
+                var lift = Vector3.up * (height * 0.5f);
+
+                var m = Matrix4x4.TRS(centre + lift, rot, scaleVector);
+                Append(BlockMesh, m, verts, norms, uvs, tris);
                 placed++;
             }
         }
 
-        for (int i = 0; i < Facades.Length; i++)
-            Make(parent, "buildings " + i, meshes[i], normals[i], uvs[i], tris[i], Facade(Facades[i], i));
+        var mesh = new Mesh { name = "Egyptian apartment blocks" };
+        mesh.indexFormat = verts.Count > 65000
+            ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.SetVertices(verts);
+        mesh.SetNormals(norms);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
 
-        Debug.Log("[BUILDINGS] placed " + placed + " blocks on " + Facades.Length + " facade photographs");
+        var go = new GameObject("apartment blocks");
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = BlockMaterial;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        Debug.Log("[BUILDINGS] " + placed + " of his apartment blocks placed, " + verts.Count
+                  + " vertices, " + (tris.Count / 3) + " triangles, one draw call");
+    }
+
+    // One instance of the block, transformed into the shared mesh. Mirroring flips the winding, so
+    // the triangle order is reversed with it or the walls face the wrong way.
+    static void Append(Mesh source, Matrix4x4 m, List<Vector3> verts, List<Vector3> norms,
+                       List<Vector2> uvs, List<int> tris)
+    {
+        int baseIndex = verts.Count;
+        var sv = source.vertices;
+        var sn = source.normals;
+        var su = source.uv;
+        var nm = m.inverse.transpose;
+        bool flipped = m.determinant < 0f;
+        for (int i = 0; i < sv.Length; i++)
+        {
+            verts.Add(m.MultiplyPoint3x4(sv[i]));
+            norms.Add(nm.MultiplyVector(sn.Length > i ? sn[i] : Vector3.up).normalized);
+            uvs.Add(su.Length > i ? su[i] : Vector2.zero);
+        }
+        for (int sub = 0; sub < source.subMeshCount; sub++)
+        {
+            var indices = source.GetTriangles(sub);
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                if (flipped)
+                {
+                    tris.Add(indices[i] + baseIndex);
+                    tris.Add(indices[i + 2] + baseIndex);
+                    tris.Add(indices[i + 1] + baseIndex);
+                }
+                else
+                {
+                    tris.Add(indices[i] + baseIndex);
+                    tris.Add(indices[i + 1] + baseIndex);
+                    tris.Add(indices[i + 2] + baseIndex);
+                }
+            }
+        }
     }
 
     static bool InStationArea(float s)

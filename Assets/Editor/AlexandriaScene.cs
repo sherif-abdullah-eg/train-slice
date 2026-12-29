@@ -107,20 +107,24 @@ public static class AlexandriaScene
             // concrete. A colour alone is what made the first pass read as a lawn.
             HadraStation.BallastTexture = TrackGuard.BallastTexture;
             HadraStation.GrassTexture = Verges.GrassTexture;
-            HadraStation.ConcreteTexture = TrackGuard.ConcreteTexture;
             TrackGuard.ConcreteTexture = SurfaceAssets.Load("concrete_color.jpg", false);
+            HadraStation.ConcreteTexture = TrackGuard.ConcreteTexture;
             // His own tree photographs, unchanged, as crossed billboards.
             HisTrack.Section = SurfaceAssets.Load("track_section.jpg", false);
             HisTrack.RailTop = RailTopStation;
             Vegetation.PalmTexture = SurfaceAssets.Load("tree_palm.tga", false, true);
             Vegetation.BroadleafTexture = SurfaceAssets.Load("tree_broadleaf.tga", false, true);
-            // His building photographs, unchanged, one box each.
-            Buildings.Facades = new[]
+            // His apartment block, unchanged: one mesh, and a material carrying his own diffuse,
+            // normal and ORM photographs. It replaces every block that was built before it.
+            var blockAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/buildings/apartment_block.obj");
+            if (blockAsset != null)
             {
-                SurfaceAssets.Load("facade_01.tga", false),
-                SurfaceAssets.Load("facade_02.tga", false),
-                SurfaceAssets.Load("facade_03.bmp", false),
-            };
+                var blockFilter = blockAsset.GetComponentInChildren<MeshFilter>();
+                if (blockFilter != null) Buildings.BlockMesh = blockFilter.sharedMesh;
+                else Debug.LogError("[BUILDINGS] the apartment block has no mesh filter");
+            }
+            else Debug.LogError("[BUILDINGS] the apartment block did not import");
+            Buildings.BlockMaterial = ApartmentMaterial();
             Verges.Build(root.transform);
             Vegetation.Build(root.transform);
             Buildings.Build(root.transform);
@@ -1110,6 +1114,61 @@ public static class AlexandriaScene
         if (ok) Debug.Log(report);
         else if (label.StartsWith("sidi")) Debug.LogError(report + " (warned only on first import)");
         else { ManifestFailures++; Debug.LogError(report); }
+    }
+
+    // His apartment block's material: his diffuse as the base map, his normal map as the normal, and
+    // the ORM map read for its roughness so the walls are lit the way the photographs expect rather
+    // than flat. Nothing in his textures is edited.
+    static Material ApartmentMaterial()
+    {
+        const string dir = "Assets/Models/buildings/";
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "apartment block" };
+
+        var diffuse = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "diffuse.jpg");
+        var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "normal.jpg");
+        var orm = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "orm.jpg");
+
+        if (diffuse != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", diffuse);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", diffuse);
+        }
+        if (normal != null && material.HasProperty("_BumpMap"))
+        {
+            material.SetTexture("_BumpMap", normal);
+            material.EnableKeyword("_NORMALMAP");
+            if (material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", 1f);
+        }
+        // URP wants a mask map: red is metallic, alpha is smoothness, and the green of a glTF ORM is
+        // roughness. Handing the ORM over as the mask map would read the roughness as smoothness, so
+        // the roughness is taken as one number here and the map is left as it is.
+        float smoothness = 0.35f;
+        if (orm != null)
+        {
+            try
+            {
+                var readable = orm;
+                var px = readable.GetPixels32();
+                double sum = 0;
+                int step = Mathf.Max(1, px.Length / 4096);
+                int n = 0;
+                for (int i = 0; i < px.Length; i += step) { sum += px[i].g / 255.0; n++; }
+                if (n > 0) smoothness = Mathf.Clamp01(1f - (float)(sum / n));
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[BUILDINGS] could not read the ORM map, using a default roughness: " + e.Message);
+            }
+        }
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", Color.white);
+        Debug.Log("[BUILDINGS] apartment material: diffuse " + (diffuse != null) + ", normal "
+                  + (normal != null) + ", orm " + (orm != null) + ", smoothness " + smoothness.ToString("F2"));
+        return material;
     }
 
     static GameObject BuildCamera()
