@@ -386,9 +386,15 @@ public static class HadraStation
         var rot = R(s);
         var steelMesh = new MeshBuilder();
         var headMesh = new MeshBuilder();
-        var left = P(s, -5.5f, 0f);
-        var right = P(s, 9.5f, 0f);
-        const float beamHeight = 7.6f;
+        // Both posts stand clear of every road, not in the six foot: the running pair is at +-2.3 m
+        // with its rails out to +-3.02 m, the yard sidings at +-7.1 m. The near post is 9.6 m out and
+        // the far one 11.4 m, so the nearest rail is 6.6 m away and nothing stands over the track but
+        // the beam itself, which the train passes under.
+        var left = P(s, -9.6f, 0f);
+        var right = P(s, 11.4f, 0f);
+        // The locomotive's highest point is 4.31 m above rail plus the 0.22 m station lift, so 4.53 m.
+        // The beam sits at 8.4 m and the walkway under it at 8.05 m: 3.5 m of clearance over the roof.
+        const float beamHeight = 8.4f;
 
         foreach (var foot in new[] { left, right })
         {
@@ -405,6 +411,11 @@ public static class HadraStation
             var at = P(s, lateral, 0f) + Vector3.up * (beamHeight + 0.85f);
             headMesh.Box(at, new Vector3(0.7f, 1.7f, 0.45f), rot);
             steelMesh.Box(at - Vector3.up * 1.0f, new Vector3(0.16f, 1.4f, 0.16f), rot);
+            // The green, the same colour as the signal on the line already shows: he asked for it to
+            // read as the same kind of signal, so it is the same lens, lit, in the face of the head.
+            var lens = new MeshBuilder();
+            lens.Box(at + rot * Vector3.forward * 0.24f, new Vector3(0.30f, 0.30f, 0.05f), rot);
+            lens.Build("Al-Hadra signal lens " + lateral.ToString("F1"), parent, GreenLens());
         }
         steelMesh.Build("Al-Hadra gantry", parent, steel);
         headMesh.Build("Al-Hadra signal heads", parent, opening);
@@ -523,7 +534,11 @@ public static class HadraStation
 
         foreach (int side in new[] { -1, 1 })
         {
-            float centreLateral = side * 4.5f;
+            // 5.5 m out, not 4.5: the deck is 3 m wide, so its face used to land at 3.0 m from the
+            // centre line, which is where the outer running rail is (3.02 m). The platform was built
+            // on top of the rail. A real platform face stands about 1.7 m from the running rail,
+            // which here is 4.0 m from the centre line, so the deck is centred at 5.5 m.
+            float centreLateral = side * 5.5f;
             for (float s = PlatformFrom; s < PlatformTo; s += 4f)
             {
                 float s1 = Mathf.Min(s + 4f, PlatformTo);
@@ -532,9 +547,9 @@ public static class HadraStation
                 // The deck: a solid block, so it has a face as well as a top.
                 deck.Box(P(mid, centreLateral, 0.36f), new Vector3(3.0f, 0.72f, s1 - s), rot);
                 // Coping along the track face, a little proud and a little lighter.
-                stone.Box(P(mid, side * 3.25f, 0.76f), new Vector3(0.55f, 0.10f, s1 - s), rot);
+                stone.Box(P(mid, side * 4.25f, 0.76f), new Vector3(0.55f, 0.10f, s1 - s), rot);
                 // The white line, set back from the edge the way the real ones are.
-                line.Box(P(mid, side * 3.75f, 0.735f), new Vector3(0.12f, 0.03f, s1 - s), rot);
+                line.Box(P(mid, side * 4.75f, 0.735f), new Vector3(0.12f, 0.03f, s1 - s), rot);
             }
 
             for (float s = PlatformFrom + 12f; s < PlatformTo - 8f; s += 34f)
@@ -584,6 +599,24 @@ public static class HadraStation
         cityBeige = Plain(new Color(0.62f, 0.58f, 0.50f), 0.05f);
         cityGrey = Plain(new Color(0.52f, 0.53f, 0.54f), 0.05f);
         white = Plain(new Color(0.85f, 0.85f, 0.83f), 0.10f);
+    }
+
+    // The green the line's own signals show, lit rather than painted: the same colour and the same
+    // brightness as the signal on the track, so the two read as the same kind of signal.
+    static Material GreenLens()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "hadra signal green" };
+        var green = new Color(0.18f, 0.92f, 0.38f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", green);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", green);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.60f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        material.EnableKeyword("_EMISSION");
+        if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", green * 2.4f);
+        material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+        return material;
     }
 
     // A surface with his photograph on it, tiled by the mesh's own UVs in metres.

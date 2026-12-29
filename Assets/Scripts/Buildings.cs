@@ -10,10 +10,13 @@ using System.Collections.Generic;
 // nothing casts a shadow.
 public static class Buildings
 {
-    const float MinOffset = 21f;      // he asked for 15 to 20 m back from the line, measured to the wall
-    const float MaxOffset = 32f;
-    const float MinGap = 38f;
-    const float MaxGap = 78f;
+    // The row stands back from the line far enough for the fence, the cess and a road between it and
+    // the railway, and runs over the stretch the camera actually looks down at Al-Hadra. It is a
+    // fixed setback with a little jitter rather than a scatter: a street wall, not blocks on a lawn.
+    const float RowSetback = 24f;
+    const float RowSetbackSpread = 3f;
+    const float RowFrom = 1400f;
+    const float RowTo = 3050f;
     const float StoreyHeight = 3.2f;
     const float FacadeTileWidth = 24f;   // metres of wall per repeat of the photograph
     const float FacadeTileHeight = 16f;  // metres of height per repeat
@@ -49,35 +52,41 @@ public static class Buildings
         var random = new System.Random(77123);
         int placed = 0;
 
+        // One row, side by side, along the line, as he asked at 01:52: "صف واحد جنب بعض". The blocks
+        // stand shoulder to shoulder in a continuous street wall on each side of the corridor, facing
+        // the track, with the fence that already runs along the line between them and the railway.
+        // What still varies is the block itself - height, width, depth, facing and mirroring - so the
+        // row is a street, not one model repeated.
         for (int side = -1; side <= 1; side += 2)
         {
-            float s = 360f;
-            while (s < AlexandriaPath.Length - 120f)
+            float s = RowFrom;
+            float setback = Mathf.Lerp(RowSetback, RowSetback + RowSetbackSpread, (float)random.NextDouble());
+            while (s < RowTo)
             {
-                s += Mathf.Lerp(MinGap, MaxGap, (float)random.NextDouble());
-                if (s >= AlexandriaPath.Length - 120f) break;
-                if (InStationArea(s)) continue;
-
-                // One model repeated down a street looks like one model repeated, so nothing about
-                // the placement repeats: height, width, depth, spacing, setback, which way it faces
-                // and whether it is mirrored. His texture is never touched.
-                float heightScale = Mathf.Lerp(0.88f, 1.22f, (float)random.NextDouble());
-                float widthScale = Mathf.Lerp(0.92f, 1.18f, (float)random.NextDouble());
-                float depthScale = Mathf.Lerp(0.92f, 1.15f, (float)random.NextDouble());
+                float heightScale = Mathf.Lerp(0.85f, 1.25f, (float)random.NextDouble());
+                float widthScale = Mathf.Lerp(0.90f, 1.20f, (float)random.NextDouble());
+                float depthScale = Mathf.Lerp(0.90f, 1.20f, (float)random.NextDouble());
                 float height = TargetHeight * heightScale;
                 float scale = height / BaseHeight;
 
-                float offset = Mathf.Lerp(MinOffset, MaxOffset, (float)random.NextDouble());
-                bool mirror = random.NextDouble() < 0.5;
-                float extraYaw = random.Next(4) * 90f;
+                // The model is 1.05 m deep and 1.07 m wide before scaling; with the block turned to
+                // face the track its depth runs along the line, so that is how much of the row it
+                // takes up. Blocks then start where the last one ended, with a hand's width between.
+                float along = 1.05f * scale * depthScale;
+                float mid = s + along * 0.5f;
+                if (mid > RowTo) break;
 
-                var p = AlexandriaPath.At(s, 0f, 0f);
-                float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+                bool mirror = random.NextDouble() < 0.5;
+                float extraYaw = random.NextDouble() < 0.5 ? 0f : 180f;
+                float offset = setback + Mathf.Lerp(-0.8f, 0.8f, (float)random.NextDouble());
+
+                var p = AlexandriaPath.At(mid, 0f, 0f);
+                float rad = AlexandriaPath.Heading(mid) * Mathf.Deg2Rad;
                 var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
                 var centre = new Vector3(p.x + offsetX, -0.56f, p.z + offsetZ)
                              + across * (offset * side);
 
-                var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s) + extraYaw, 0f);
+                var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(mid) + extraYaw, 0f);
                 var scaleVector = new Vector3(scale * widthScale * (mirror ? -1f : 1f),
                                               scale,
                                               scale * depthScale);
@@ -88,6 +97,8 @@ public static class Buildings
                 var m = Matrix4x4.TRS(centre + lift, rot, scaleVector);
                 Append(BlockMesh, m, verts, norms, uvs, tris);
                 placed++;
+
+                s = mid + along * 0.5f + Mathf.Lerp(0.25f, 1.2f, (float)random.NextDouble());
             }
         }
 
