@@ -10,10 +10,10 @@ using System.Collections.Generic;
 // nothing casts a shadow.
 public static class Buildings
 {
-    const float MinOffset = 17f;      // he asked for 15 to 20 m back from the line
-    const float MaxOffset = 26f;
-    const float MinGap = 26f;
-    const float MaxGap = 52f;
+    const float MinOffset = 21f;      // he asked for 15 to 20 m back from the line, measured to the wall
+    const float MaxOffset = 32f;
+    const float MinGap = 38f;
+    const float MaxGap = 78f;
     const float StoreyHeight = 3.2f;
     const float FacadeTileWidth = 24f;   // metres of wall per repeat of the photograph
     const float FacadeTileHeight = 16f;  // metres of height per repeat

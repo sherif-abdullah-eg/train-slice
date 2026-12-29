@@ -185,7 +185,7 @@ public static class AlexandriaScene
 
         // A real sky beats a gradient: a CC0 photograph of a bright blue sky with thin cloud, mapped
         // as a panorama. The generated gradient stays as the fallback if the HDRI is missing.
-        var hdri = SurfaceAssets.Load("sky_1k.hdr", false);
+        var hdri = SurfaceAssets.Load("sky_day.tga", false);
         var panoramic = Shader.Find("Skybox/Panoramic");
         if (hdri != null && panoramic != null)
         {
@@ -194,7 +194,7 @@ public static class AlexandriaScene
             material.SetFloat("_Mapping", 1f);      // latitude-longitude
             material.SetFloat("_Exposure", 1.05f);
             RenderSettings.skybox = material;
-            Debug.Log("[SKY] photographic sky mapped: sky_1k.hdr");
+            Debug.Log("[SKY] his own sky mapped: sky_day.tga");
         }
         else
         {
@@ -212,8 +212,8 @@ public static class AlexandriaScene
         }
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.55f, 0.66f, 0.85f);
-        RenderSettings.ambientEquatorColor = new Color(0.62f, 0.64f, 0.60f);
+        RenderSettings.ambientSkyColor = new Color(0.62f, 0.71f, 0.88f);
+        RenderSettings.ambientEquatorColor = new Color(0.68f, 0.68f, 0.62f);
         RenderSettings.ambientGroundColor = new Color(0.32f, 0.32f, 0.28f);
         Debug.Log("[SKY] gradient skybox built and ambient set to the sky");
     }
