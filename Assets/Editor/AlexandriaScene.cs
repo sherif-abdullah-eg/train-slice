@@ -105,7 +105,7 @@ public static class AlexandriaScene
             Verges.GrassTexture = SurfaceAssets.Load("grass_color.jpg", false);
             TrackGuard.ConcreteTexture = SurfaceAssets.Load("concrete_color.jpg", false);
             // His own tree photographs, unchanged, as crossed billboards.
-            HisTrack.Section = SurfaceAssets.Load("track_his.tga", false);
+            HisTrack.Section = SurfaceAssets.Load("track_section.jpg", false);
             HisTrack.RailTop = RailTopStation;
             Vegetation.PalmTexture = SurfaceAssets.Load("tree_palm.tga", false, true);
             Vegetation.BroadleafTexture = SurfaceAssets.Load("tree_broadleaf.tga", false, true);
