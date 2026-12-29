@@ -19,6 +19,9 @@ public class NightMode : MonoBehaviour
     Light[] headlights = new Light[0];
     Transform[] lampFaces = new Transform[0];
     Renderer[] lampGlasses = new Renderer[0];
+    Transform[] lampHalos = new Transform[0];
+    Renderer[] lampHaloRenderers = new Renderer[0];
+    Light[] lampSpill = new Light[0];
     float locoFront;
     Light[] poleLights = new Light[0];
     Material[] poleGlow = new Material[0];
@@ -229,7 +232,7 @@ public class NightMode : MonoBehaviour
             if (collider != null) Object.DestroyImmediate(collider);
             go.transform.SetParent(loco, false);
             go.transform.localPosition = lampLocal[i];
-            go.transform.localScale = Vector3.one * ((i < 2 ? 0.40f : 0.34f) / modelScale);
+            go.transform.localScale = Vector3.one * ((i < 2 ? 0.34f : 0.16f) / modelScale);
             var renderer = go.GetComponent<Renderer>();
             renderer.sharedMaterial = i < 2 ? upper : lower;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -240,6 +243,42 @@ public class NightMode : MonoBehaviour
         }
         lampFaces = faces.ToArray();
         lampGlasses = glasses.ToArray();
+
+        // His reference has a halo round each lamp that visibly lights the nose and the air around
+        // it. There is no bloom in this pipeline, so the halo is a painted sprite: a tight bright
+        // core and a wide faint one, both turned to the camera, which reads the same way on a phone
+        // and costs two transparent quads per lamp.
+        var halo = HaloTexture();
+        var haloTransforms = new System.Collections.Generic.List<Transform>();
+        var haloRenderers = new System.Collections.Generic.List<Renderer>();
+        for (int i = 0; i < lampLocal.Count; i++)
+        {
+            var colour = i < 2 ? new Color(1f, 0.97f, 0.90f) : new Color(1f, 0.80f, 0.55f);
+            float scale = Mathf.Max(0.0001f, loco.lossyScale.x);
+            Halo(loco, lampLocal[i], halo, colour, (i < 2 ? 1.5f : 0.7f) / scale, 1f, haloTransforms, haloRenderers);
+            Halo(loco, lampLocal[i], halo, colour, (i < 2 ? 4.2f : 1.8f) / scale, 0.42f, haloTransforms, haloRenderers);
+        }
+        lampHalos = haloTransforms.ToArray();
+        lampHaloRenderers = haloRenderers.ToArray();
+
+        // A short range point light at each lamp, so the nose itself and the face around the lamps
+        // catch the light the way his reference shows, instead of the lamps floating as flat discs.
+        var spills = new System.Collections.Generic.List<Light>();
+        for (int i = 0; i < lampLocal.Count; i++)
+        {
+            var go = new GameObject(i < 2 ? "headlight spill upper " + i : "headlight spill lower " + i);
+            go.transform.SetParent(loco, false);
+            go.transform.localPosition = lampLocal[i] + Vector3.forward * 0.25f;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = i < 2 ? 9f : 5f;
+            light.intensity = i < 2 ? 5f : 2.5f;
+            light.color = i < 2 ? new Color(1f, 0.96f, 0.88f) : new Color(1f, 0.78f, 0.52f);
+            light.shadows = LightShadows.None;
+            light.enabled = false;
+            spills.Add(light);
+        }
+        lampSpill = spills.ToArray();
         for (int i = 0; i < faces.Count; i++)
             Debug.Log("[LIGHT] lens " + i + " at world " + faces[i].position.ToString("F2")
                       + " scale " + faces[i].lossyScale.ToString("F2")
@@ -262,6 +301,55 @@ public class NightMode : MonoBehaviour
     // four spheres sat on the face as dark grey balls, because emission on a material made at run
     // time did not light up. An unlit shader cannot fail that way: the lens shows its own colour
     // whatever the light in the scene is doing, which is what a lit lamp looks like.
+    // One halo sprite: a soft round photograph of a lamp glow, drawn on a quad that faces the camera.
+    static void Halo(Transform loco, Vector3 localPosition, Texture2D texture, Color colour, float size,
+                     float strength, System.Collections.Generic.List<Transform> transforms,
+                     System.Collections.Generic.List<Renderer> renderers)
+    {
+        var go = new GameObject("headlight halo");
+        go.transform.SetParent(loco, false);
+        go.transform.localPosition = localPosition + Vector3.forward * 0.08f;
+        var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
+                                   new Vector2(0.5f, 0.5f), texture.width);
+        var renderer = go.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.color = new Color(colour.r, colour.g, colour.b, strength);
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        renderer.enabled = false;
+        go.transform.localScale = Vector3.one * size;
+        transforms.Add(go.transform);
+        renderers.Add(renderer);
+    }
+
+    // A soft round glow: white in the middle, gone at the rim, with a long shoulder so the halo has
+    // the size his reference has without a post processing bloom.
+    static Texture2D HaloTexture()
+    {
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, true);
+        var pixels = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f;
+                float dy = (y + 0.5f) / n * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float core = Mathf.Clamp01(1f - d / 0.18f);
+                core *= core;
+                float halo = Mathf.Clamp01(1f - d);
+                halo = halo * halo * halo * halo;
+                float a = Mathf.Clamp01(core + halo);
+                pixels[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(true);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        return tex;
+    }
+
     static Material LampMaterial(string name, Color tint)
     {
         // Unlit/Color is a flat colour with no texture in it at all, which is what a lit lens is.
@@ -316,13 +404,14 @@ public class NightMode : MonoBehaviour
         Vector3 At(float lateral, float height) => origin + forward * (maxForward + 0.06f)
                                                  + right * lateral + Vector3.up * (minUp + bodyHeight * height);
 
-        // Upper pair: close to the centre line, just under the windscreen. These read at distance,
-        // so they get the long throw.
-        result.Add(At(-0.24f * faceHalfWidth, 0.70f));
-        result.Add(At(0.24f * faceHalfWidth, 0.70f));
-        // Lower pair: wide apart near the outer edges, at buffer beam height. Warmer and wider.
-        result.Add(At(-0.74f * faceHalfWidth, 0.42f));
-        result.Add(At(0.74f * faceHalfWidth, 0.42f));
+        // The main pair sits at the top of the nose, above the screen band, close to the centre
+        // line: that is where his reference puts them, and where they stop reading as a pair of eyes.
+        result.Add(At(-0.26f * faceHalfWidth, 0.94f));
+        result.Add(At(0.26f * faceHalfWidth, 0.94f));
+        // The lower pair are small warm points at the outer corners of the face, well below and
+        // outboard of the main pair.
+        result.Add(At(-0.86f * faceHalfWidth, 0.28f));
+        result.Add(At(0.86f * faceHalfWidth, 0.28f));
         return result;
     }
 
@@ -357,6 +446,11 @@ public class NightMode : MonoBehaviour
             light.transform.localPosition = i < lampLocal.Count ? lampLocal[i] : Vector3.zero;
             light.transform.localRotation = Quaternion.Euler(i < 2 ? 2f : 14f, 0f, 0f);
         }
+        // The halos face the camera, so they read as round from wherever the frame is taken.
+        var cam = Camera.main;
+        if (cam != null)
+            for (int i = 0; i < lampHalos.Length; i++)
+                if (lampHalos[i] != null) lampHalos[i].rotation = cam.transform.rotation;
     }
 
     public void ToggleNight() { SetNight(!night); }
@@ -367,6 +461,8 @@ public class NightMode : MonoBehaviour
         headlightOn = on;
         foreach (var light in headlights) if (light != null) light.enabled = on;
         foreach (var glass in lampGlasses) if (glass != null) glass.enabled = on;
+        foreach (var halo in lampHaloRenderers) if (halo != null) halo.enabled = on;
+        foreach (var spill in lampSpill) if (spill != null) spill.enabled = on;
     }
 
     public void SetNight(bool on)
