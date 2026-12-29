@@ -9,8 +9,8 @@ using System.Collections.Generic;
 // that already runs to 1400 m does the rest of the work.
 public static class Hills
 {
-    const float NearOffset = 520f;
-    const float FarOffset = 1150f;
+    const float NearOffset = 620f;
+    const float FarOffset = 1250f;
     const float Step = 260f;
 
     public static void Build(Transform parent)
@@ -31,9 +31,9 @@ public static class Hills
             for (float s = 0f; s < AlexandriaPath.Length + 200f; s += Step)
             {
                 float offset = Mathf.Lerp(NearOffset, FarOffset, (float)random.NextDouble());
-                float width = Mathf.Lerp(240f, 420f, (float)random.NextDouble());
-                float height = Mathf.Lerp(22f, 62f, (float)random.NextDouble());
-                float length = Mathf.Lerp(280f, 520f, (float)random.NextDouble());
+                float width = Mathf.Lerp(420f, 780f, (float)random.NextDouble());
+                float height = Mathf.Lerp(38f, 85f, (float)random.NextDouble());
+                float length = Mathf.Lerp(420f, 800f, (float)random.NextDouble());
 
                 var p = AlexandriaPath.At(Mathf.Min(s, AlexandriaPath.Length - 1f), 0f, 0f);
                 float rad = AlexandriaPath.Heading(Mathf.Min(s, AlexandriaPath.Length - 1f)) * Mathf.Deg2Rad;

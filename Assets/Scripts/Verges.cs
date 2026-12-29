@@ -144,7 +144,7 @@ public static class Verges
         // Pale grey, as his reference video has it. His earlier voice note asked for black basalt and
         // the video says otherwise; he has since said to do everything like the video, so the video
         // wins. Kept a little under the paper colour because the device renders brighter.
-        var colour = new Color(0.95f, 0.95f, 0.93f);
+        var colour = new Color(0.62f, 0.59f, 0.54f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.08f);

@@ -107,7 +107,7 @@ public class TrackGuard : MonoBehaviour
         if (shader == null) shader = Shader.Find("Standard");
         var material = new Material(shader);
         material.name = "ballast gravel";
-        var colour = new Color(0.92f, 0.92f, 0.90f);
+        var colour = new Color(0.60f, 0.57f, 0.52f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.12f);
