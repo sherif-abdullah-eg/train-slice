@@ -156,19 +156,22 @@ public static class Vegetation
         BoxQuat(v, n, t, centre, size, Quaternion.Euler(0f, yaw, 0f));
     }
 
-    // One box, eight corners, twelve triangles, with the normals turned with it.
+    // One box as six flat faces, each with its own four vertices, so a box is shaded flat and its
+    // normals cannot leak into the next face. The winding is fixed up per face against the centre,
+    // which is cheaper to get right than remembering which order each face wants.
     static void BoxQuat(List<Vector3> v, List<Vector3> n, List<int> t, Vector3 centre, Vector3 size, Quaternion rot)
     {
         var h = size * 0.5f;
-        int start = v.Count;
+        var c = new Vector3[8];
         for (int i = 0; i < 8; i++)
         {
             var corner = new Vector3(
                 ((i & 1) == 0 ? -h.x : h.x),
                 ((i & 2) == 0 ? -h.y : h.y),
                 ((i & 4) == 0 ? -h.z : h.z));
-            v.Add(centre + rot * corner);
+            c[i] = centre + rot * corner;
         }
+
         var faces = new[]
         {
             new[] { 0, 2, 3, 1 },   // -z
@@ -178,16 +181,22 @@ public static class Vegetation
             new[] { 0, 4, 6, 2 },   // -x
             new[] { 1, 3, 7, 5 },   // +x
         };
+
         for (int f = 0; f < 6; f++)
         {
             var q = faces[f];
-            var a = v[start + q[0]];
-            var b = v[start + q[1]];
-            var c = v[start + q[2]];
-            var normal = Vector3.Cross(b - a, c - a).normalized;
+            var a = c[q[0]]; var b = c[q[1]]; var cc = c[q[2]]; var d = c[q[3]];
+            var normal = Vector3.Cross(b - a, cc - a).normalized;
+            if (Vector3.Dot(normal, a - centre) < 0f)
+            {
+                var swap = b; b = d; d = swap;
+                normal = -normal;
+            }
+            int i0 = v.Count;
+            v.Add(a); v.Add(b); v.Add(cc); v.Add(d);
             for (int k = 0; k < 4; k++) n.Add(normal);
-            t.Add(start + q[0]); t.Add(start + q[1]); t.Add(start + q[2]);
-            t.Add(start + q[0]); t.Add(start + q[2]); t.Add(start + q[3]);
+            t.Add(i0); t.Add(i0 + 1); t.Add(i0 + 2);
+            t.Add(i0); t.Add(i0 + 2); t.Add(i0 + 3);
         }
     }
 

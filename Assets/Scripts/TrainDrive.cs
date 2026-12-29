@@ -70,6 +70,14 @@ public class TrainDrive : MonoBehaviour
         ready = true;
         ApplyLever(0.5f);
         Debug.Log("[DRIVE] consist ready: " + vehicles.Count + " vehicles, start z=" + consistStart.z.ToString("F1"));
+
+        // The locomotive carries the exhaust. It is added here rather than in the scene builder so
+        // there is one place that knows which vehicle is the locomotive.
+        if (vehicles.Count > 0 && vehicles[0] != null)
+        {
+            var exhaust = vehicles[0].gameObject.AddComponent<Exhaust>();
+            exhaust.drive = this;
+        }
     }
 
     bool reportedFault;
@@ -194,8 +202,28 @@ public class TrainDrive : MonoBehaviour
                 var mid = (front + rear) * 0.5f;
                 var chord = front - rear;
                 float yawV = Mathf.Atan2(chord.x, chord.z) * Mathf.Rad2Deg;
-                vehicles[i].transform.position = new Vector3(mid.x, consistStart.y + vehicleOffset[i].y, mid.z);
-                vehicles[i].transform.rotation = Quaternion.Euler(0f, yawV, 0f);
+
+                // How much the line turns over one vehicle: the heading at the front bogie less the
+                // heading at the rear one, across the 14 m between them. The square of the speed is
+                // what a real vehicle leans by on that curve, so that is what drives the cant.
+                float curvature = Mathf.DeltaAngle(yr, yf) / (2f * HalfBogie);   // degrees per metre
+                float speed = Mathf.Abs(SpeedKmh);
+                float cant = Mathf.Clamp(curvature * speed * speed * 0.0006f, -2.2f, 2.2f);
+
+                // And a small bounce on top: two sine waves at frequencies that do not divide into
+                // each other, with a different phase per vehicle, so eleven coaches never move
+                // together and the eye does not find the loop. Amplitude grows with speed.
+                float t = Time.time;
+                float phase = i * 1.7f;
+                float fast = Mathf.Sin(t * (7.4f + i * 0.31f) + phase) * 0.010f;
+                float slow = Mathf.Sin(t * (3.1f + i * 0.17f) + phase * 2.3f) * 0.016f;
+                float speed01 = Mathf.Clamp01(speed / 100f);
+                float bob = (fast + slow) * speed01;
+                float rock = Mathf.Sin(t * (2.3f + i * 0.21f) + phase) * 0.35f * speed01;
+
+                vehicles[i].transform.position =
+                    new Vector3(mid.x, consistStart.y + vehicleOffset[i].y + bob, mid.z);
+                vehicles[i].transform.rotation = Quaternion.Euler(0f, yawV, cant + rock);
             }
         }
     }
