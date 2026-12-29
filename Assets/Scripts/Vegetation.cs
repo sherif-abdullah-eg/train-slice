@@ -57,14 +57,17 @@ public static class Vegetation
                 float yaw = (float)random.NextDouble() * 360f;
                 if (random.NextDouble() < 0.42)
                 {
-                    // The fan palm photograph is twice as wide as it is tall.
-                    float height = Mathf.Lerp(4.2f, 6.4f, (float)random.NextDouble());
+                    // The fan palm photograph is twice as wide as it is tall, and the tree fills only
+                    // about a third of its pixels, so the plane has to be larger than the tree he sees:
+                    // at these numbers the palm reads about 4 to 6 m tall and 9 to 12 m across.
+                    float height = Mathf.Lerp(6.5f, 9.0f, (float)random.NextDouble());
                     Billboard(palmV, palmN, palmU, palmT, at, height, height * 2f, yaw);
                     palms++;
                 }
                 else
                 {
-                    float height = Mathf.Lerp(6.5f, 10.5f, (float)random.NextDouble());
+                    // Same for the broadleaf: the photograph's tree fills about 45% of its height.
+                    float height = Mathf.Lerp(10f, 15f, (float)random.NextDouble());
                     Billboard(leafV, leafN, leafU, leafT, at, height, height * 0.95f, yaw);
                     broadleaf++;
                 }
