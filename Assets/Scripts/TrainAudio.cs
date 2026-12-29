@@ -20,10 +20,11 @@ public class TrainAudio : MonoBehaviour
 {
     public TrainDrive drive;
     public float railLengthMetres = 25f;
-    // He hears the engine and not the coach. The coach bed was a third of the engine's volume
-    // and sank to almost nothing at low speed, so the engine sat on top of it.
-    public float engineVolume = 0.45f;
-    public float rollingVolume = 0.85f;
+    // He hears the engine and not the coach, and he has said so: the wheels and the joints over
+    // the rails should carry the rhythm with the engine under them, not over them. The engine is
+    // down to a bed you can still hear the note of, and the coach is at full.
+    public float engineVolume = 0.26f;
+    public float rollingVolume = 1.0f;
 
     AudioSource engine;
     AudioSource transition;
@@ -162,13 +163,20 @@ public class TrainAudio : MonoBehaviour
         coaches.SetParent(drive.consist, false);
         coaches.localPosition = new Vector3(0f, 2.5f, -140f);
 
+        // The rail joints belong to the coaches: they are the coach wheels going over the joints,
+        // and he says the coach is making no rail sound at all. They were on the locomotive, which
+        // is where the engine already is.
+
         engine.transform.SetParent(loco, false);
         transition.transform.SetParent(loco, false);
         hornStart.transform.SetParent(loco, false);
         hornLoop.transform.SetParent(loco, false);
-        joints.transform.SetParent(loco, false);
+        joints.transform.SetParent(coaches, false);
         rolling.transform.SetParent(coaches, false);
 
+        // The horn stays a horn: it has to carry over everything when he sounds it.
+        hornStart.volume = 0.9f;
+        hornLoop.volume = 0.9f;
         foreach (var source in new[] { engine, transition, hornStart, hornLoop, joints, rolling })
         {
             source.spatialBlend = 1f;
@@ -177,8 +185,8 @@ public class TrainAudio : MonoBehaviour
             source.maxDistance = 80f;
             source.dopplerLevel = 0f;
         }
-        Debug.Log("[SOUND] sources placed on the train: engine, horn and joints on the locomotive, "
-                  + "coach bed on the coaches, 3D with a 5 to 80 m rolloff");
+        Debug.Log("[SOUND] sources placed on the train: engine and horn on the locomotive, coach bed "
+                  + "and rail joints on the coaches, 3D with a 5 to 80 m rolloff");
     }
 
     void Update()
@@ -194,7 +202,9 @@ public class TrainAudio : MonoBehaviour
         // metres of travel rather than cut in, and out again when the train stops.
         if (rolling != null && rolling.clip != null)
         {
-            float moving = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(speed / 5f));
+            // In over the first couple of metres rather than the first five: at walking pace the
+            // coach should already be the sound of the train.
+            float moving = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(speed / 2.5f));
             rolling.volume = rollingVolume * moving;
             rolling.pitch = 0.85f + 0.45f * load;
         }
@@ -208,7 +218,7 @@ public class TrainAudio : MonoBehaviour
         {
             jointDistance -= railLengthMetres;
             if (joints != null && joints.clip != null && speed > 0.3f)
-                joints.PlayOneShot(joints.clip, Mathf.Clamp01(0.55f + 0.45f * load));
+                joints.PlayOneShot(joints.clip, Mathf.Clamp01(0.85f + 0.15f * load));
         }
 
         UpdateHorn();
@@ -256,7 +266,7 @@ public class TrainAudio : MonoBehaviour
                 int slot = Mathf.Clamp(notch, 0, 6);
                 ramp = downRamp[slot];
             }
-            if (ramp != null) transition.PlayOneShot(ramp, 0.55f);
+            if (ramp != null) transition.PlayOneShot(ramp, 0.34f);
         }
 
         if (engine == null) return;
