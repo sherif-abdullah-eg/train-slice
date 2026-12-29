@@ -357,8 +357,11 @@ public class NightMode : MonoBehaviour
     // asking him to choose between what his mesh has and what he remembers, so both are rendered
     // and he picks. This pair is built only when it is switched on, it adds no beams - the beams
     // stay in the model's own two recesses - and it is never left on by default.
-    const float UpperLampLateral = 0.36f;
-    const float UpperLampHeight = 4.05f;
+    // Above the windscreen, on the red band under the roof, and proud of it. At 4.05 m the pair sat
+    // inside the model's own grey roof box, which is 0.78 m wide and reaches 4.44 m forward, so in
+    // the head on frame they were completely hidden and the two frames came out identical.
+    const float UpperLampLateral = 0.42f;
+    const float UpperLampHeight = 3.85f;
     const float UpperLampDiameter = 0.20f;
 
     public void SetUpperLamps(bool on)
@@ -400,7 +403,7 @@ public class NightMode : MonoBehaviour
             var canCollider = can.GetComponent<Collider>();
             if (canCollider != null) Object.DestroyImmediate(canCollider);
             can.transform.SetParent(upperRoot.transform, true);
-            can.transform.position = at + forward * 0.05f;
+            can.transform.position = at + forward * 0.12f;
             can.transform.rotation = Quaternion.LookRotation(forward) * Quaternion.Euler(90f, 0f, 0f);
             can.transform.localScale = new Vector3(0.28f, 0.05f, 0.28f) / modelScale;
             var canRenderer = can.GetComponent<Renderer>();
@@ -412,7 +415,7 @@ public class NightMode : MonoBehaviour
             var faceCollider = face.GetComponent<Collider>();
             if (faceCollider != null) Object.DestroyImmediate(faceCollider);
             face.transform.SetParent(upperRoot.transform, true);
-            face.transform.position = at + forward * 0.11f;
+            face.transform.position = at + forward * 0.20f;
             face.transform.localScale = Vector3.one * (UpperLampDiameter / modelScale);
             var faceRenderer = face.GetComponent<Renderer>();
             faceRenderer.sharedMaterial = lens;
@@ -421,7 +424,7 @@ public class NightMode : MonoBehaviour
 
             var spillGo = new GameObject("headlight upper spill " + i);
             spillGo.transform.SetParent(upperRoot.transform, true);
-            spillGo.transform.position = at + forward * 0.25f - Vector3.up * 0.06f;
+            spillGo.transform.position = at + forward * 0.34f - Vector3.up * 0.06f;
             var spill = spillGo.AddComponent<Light>();
             spill.type = LightType.Point;
             spill.range = 1.2f;
