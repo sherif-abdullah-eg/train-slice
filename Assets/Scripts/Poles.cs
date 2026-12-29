@@ -95,12 +95,16 @@ public static class Poles
         lightGo.transform.position = at + Vector3.up * 7.6f;
         var light = lightGo.AddComponent<Light>();
         light.type = LightType.Point;
-        light.range = 30f;
-        // 14 gave a head that glowed with no pool on the ground under it, which is what his frame
-        // showed. A pool needs a light strong enough to reach the deck.
-        light.intensity = 85f;
-        // Misr's station lights are yellow, as he asked; the corridor and the yards keep the warm white.
-        light.color = warm ? new Color(1f, 0.82f, 0.32f) : new Color(1f, 0.88f, 0.62f);
+        // He looked at the night frames and said the lighting was wrong: huge flat yellow pools
+        // across the grass and the platform with hard blotchy edges, and grass that read as
+        // luminous yellow-green instead of grass at night. Thirty metres of range at 85 candela from
+        // seven metres up is what made those pools. Sixteen metres at 40 keeps a pool under the lamp
+        // and leaves the ground dark between them, which is what a station at night is.
+        light.range = 16f;
+        light.intensity = 40f;
+        // Less yellow than before: the yellow was tinting the grass green-yellow across the frame.
+        // Misr keeps its warmer tone, the corridor a whiter one.
+        light.color = warm ? new Color(1f, 0.86f, 0.55f) : new Color(1f, 0.90f, 0.74f);
         light.shadows = LightShadows.None;
         light.enabled = false;          // night switches these on
         lightsPlaced++;

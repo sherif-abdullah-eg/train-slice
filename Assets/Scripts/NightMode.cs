@@ -522,7 +522,7 @@ public class NightMode : MonoBehaviour
             if (material.HasProperty("_EmissionColor"))
             {
                 material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", on ? tint * 1.15f : Color.black);
+                material.SetColor("_EmissionColor", on ? tint * 0.95f : Color.black);
             }
             if (material.HasProperty("_BaseColor"))
                 material.SetColor("_BaseColor", on ? tint : new Color(0.55f, 0.56f, 0.54f));
@@ -534,7 +534,7 @@ public class NightMode : MonoBehaviour
             if (material == null || !material.HasProperty("_Smoothness")) continue;
             float dry;
             if (drySmoothness.TryGetValue(material, out dry))
-                material.SetFloat("_Smoothness", on ? Mathf.Max(dry, 0.82f) : dry);
+                material.SetFloat("_Smoothness", on ? Mathf.Max(dry, 0.62f) : dry);
         }
 
         foreach (var material in poleGlow)
@@ -545,7 +545,7 @@ public class NightMode : MonoBehaviour
             if (material.HasProperty("_EmissionColor"))
             {
                 material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", on ? new Color(1f, 0.88f, 0.55f) * 2.2f : Color.black);
+                material.SetColor("_EmissionColor", on ? new Color(1f, 0.88f, 0.55f) * 1.6f : Color.black);
             }
         }
 
