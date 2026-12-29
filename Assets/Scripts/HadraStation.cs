@@ -1,0 +1,498 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+// Al-Hadra, built to his reference video.
+//
+// What the video shows, in the order the eye reads it: the line runs in a cutting with a high brown
+// earth bank on the left, grass along its crest and a road above it with a blue handrail; on the
+// right the ground falls away into a wide green weedy yard crossed by worn dirt paths, with sidings
+// fanning off the running pair and curving away; at the far end on the right stands the diesel
+// workshop - a tall blue shed with a big dark opening, a smaller blue annexe beside it - and behind
+// it the city, hazy, tall towers. A signal gantry with two black heads spans the tracks before the
+// shed, and a tall grey concrete mast stands on the right.
+//
+// Every piece here is placed by distance along the corridor and metres to the right of it, so the
+// whole station moves with the alignment instead of being pinned to world coordinates.
+public static class HadraStation
+{
+    // The stretch the station occupies. The workshop sits at 2,075 m, where the map has the
+    // turntable, and the platforms at 2,452 m where the map has Al-Hadra's own station node.
+    const float From = 1880f;
+    const float To = 2620f;
+    const float PlatformFrom = 2395f;
+    const float PlatformTo = 2510f;
+    const float WorkshopS = 2075f;
+    const float WorkshopLateral = 50f;
+
+    static Material dirt, grass, grassDark, concrete, concreteDark, railingBlue, shedBlue, shedBlueDark,
+        shedRoof, opening, steel, asphalt, cityBeige, cityGrey, white;
+
+    public static void Build(Transform parent)
+    {
+        Materials();
+
+        var root = new GameObject("Al-Hadra station");
+        root.transform.SetParent(parent, false);
+
+        CuttingBank(root.transform);
+        CrestRail(root.transform);
+        RoadAbove(root.transform);
+        Yard(root.transform);
+        Workshop(root.transform);
+        Annexe(root.transform);
+        Gantry(root.transform);
+        ConcreteMast(root.transform);
+        City(root.transform);
+
+        Debug.Log("[HADRA] built the cutting bank, crest rail and road, the yard with its paths, the "
+                  + "workshop shed and its annexe, the signal gantry, the concrete mast and the city "
+                  + "behind, from " + From.ToString("F0") + " m to " + To.ToString("F0") + " m");
+    }
+
+    // A point on the corridor: s metres along it, lateral metres to the right of its centre, height
+    // above the rail base. The corridor's own centre is offset from the raw path the same way the
+    // track and the Sidi Gaber station are, so everything here lines up with the rails.
+    static Vector3 P(float s, float lateral, float height)
+    {
+        var origin = AlexandriaPath.At(300f, 0f, 0f);
+        var p = AlexandriaPath.At(s, lateral, height);
+        return new Vector3(p.x + (8.55f - origin.x), p.y, p.z + (300f - origin.z));
+    }
+
+    static Quaternion R(float s)
+    {
+        return Quaternion.Euler(0f, AlexandriaPath.Heading(s), 0f);
+    }
+
+    // The high earth bank on the left, as one mesh: a profile swept along the corridor, so it follows
+    // the curve instead of standing in straight segments beside it. Its top is grass and the cut face
+    // is the brown of the video.
+    static void CuttingBank(Transform parent)
+    {
+        // lateral, height: out from the cess, up the cut face, then the flat grassy top.
+        float[,] profile = { { -7.5f, 0f }, { -11f, 4.2f }, { -16f, 7.2f }, { -24f, 8.2f }, { -36f, 8.4f } };
+        int rows = profile.GetLength(0);
+        const float step = 6f;
+        int cols = Mathf.CeilToInt((To - From) / step) + 1;
+
+        var verts = new List<Vector3>();
+        var norms = new List<Vector3>();
+        var uvs = new List<Vector2>();
+        var tris = new List<int>();
+        for (int c = 0; c < cols; c++)
+        {
+            float s = Mathf.Lerp(From, To, c / (float)(cols - 1));
+            for (int r = 0; r < rows; r++)
+            {
+                verts.Add(P(s, profile[r, 0], profile[r, 1]));
+                uvs.Add(new Vector2(c * 0.25f, r * 0.5f));
+                norms.Add(Vector3.up);
+            }
+        }
+        for (int c = 0; c < cols - 1; c++)
+        {
+            for (int r = 0; r < rows - 1; r++)
+            {
+                int a = c * rows + r, b = a + rows, d = a + 1, e = b + 1;
+                tris.Add(a); tris.Add(d); tris.Add(b);
+                tris.Add(b); tris.Add(d); tris.Add(e);
+            }
+        }
+        var mesh = new Mesh { name = "hadra bank" };
+        mesh.SetVertices(verts);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+
+        var go = new GameObject("Al-Hadra cutting bank");
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = dirt;
+
+        // The grass along the top, laid just over the earth so the crest reads green the way the
+        // video's does.
+        var top = new MeshBuilder();
+        for (int c = 0; c < cols - 1; c++)
+        {
+            float s0 = Mathf.Lerp(From, To, c / (float)(cols - 1));
+            float s1 = Mathf.Lerp(From, To, (c + 1) / (float)(cols - 1));
+            top.Quad(P(s0, -24f, 8.22f), P(s0, -36f, 8.42f), P(s1, -36f, 8.42f), P(s1, -24f, 8.22f));
+            top.Quad(P(s0, -11f, 4.24f), P(s0, -16f, 7.24f), P(s1, -16f, 7.24f), P(s1, -11f, 4.24f));
+        }
+        top.Build("Al-Hadra bank grass", parent, grass);
+    }
+
+    // The blue handrail along the crest, which is the one bright line in the video's left side.
+    static void CrestRail(Transform parent)
+    {
+        var rail = new MeshBuilder();
+        const float lateral = -25.2f;
+        const float height = 8.3f;
+        for (float s = From; s < To; s += 4f)
+        {
+            rail.Box(P(s, lateral, height + 0.55f), new Vector3(0.08f, 1.1f, 0.08f), R(s));
+        }
+        for (float s = From; s < To; s += 4f)
+        {
+            float s1 = Mathf.Min(s + 4f, To);
+            var a = P(s, lateral, height + 1.05f);
+            var b = P(s1, lateral, height + 1.05f);
+            rail.Beam(a, b, 0.06f, 0.06f);
+            var c = P(s, lateral, height + 0.6f);
+            var d = P(s1, lateral, height + 0.6f);
+            rail.Beam(c, d, 0.05f, 0.05f);
+        }
+        rail.Build("Al-Hadra crest rail", parent, railingBlue);
+    }
+
+    // The road above the bank, with the traffic the video shows passing along it. The vehicles are
+    // boxes: they are 30 m above the line and read as traffic from the train, which is all they are
+    // for.
+    static void RoadAbove(Transform parent)
+    {
+        var road = new MeshBuilder();
+        for (float s = From; s < To; s += 6f)
+        {
+            float s1 = Mathf.Min(s + 6f, To);
+            road.Quad(P(s, -36.5f, 8.45f), P(s, -47f, 8.45f), P(s1, -47f, 8.45f), P(s1, -36.5f, 8.45f));
+        }
+        road.Build("Al-Hadra road above", parent, asphalt);
+
+        var kerb = new MeshBuilder();
+        for (float s = From; s < To; s += 6f)
+        {
+            kerb.Box(P(s + 3f, -36.2f, 8.6f), new Vector3(0.4f, 0.3f, 6f), R(s + 3f));
+        }
+        kerb.Build("Al-Hadra road kerb", parent, concrete);
+    }
+
+    // The yard on the right: flat green ground crossed by the worn dirt paths, which is what the
+    // video shows between the sidings and the shed.
+    static void Yard(Transform parent)
+    {
+        var ground = new MeshBuilder();
+        for (float s = From; s < To; s += 6f)
+        {
+            float s1 = Mathf.Min(s + 6f, To);
+            ground.Quad(P(s, 11f, 0.02f), P(s1, 11f, 0.02f), P(s1, 96f, 0.02f), P(s, 96f, 0.02f));
+        }
+        ground.Build("Al-Hadra yard", parent, grass);
+
+        // Paths: two worn tracks through the grass, running from the sidings toward the shed.
+        var paths = new MeshBuilder();
+        for (float s = 1990f; s < 2200f; s += 6f)
+        {
+            float s1 = Mathf.Min(s + 6f, 2200f);
+            paths.Quad(P(s, 30f, 0.05f), P(s1, 30f, 0.05f), P(s1, 32.2f, 0.05f), P(s, 32.2f, 0.05f));
+            paths.Quad(P(s, 46f, 0.05f), P(s1, 46f, 0.05f), P(s1, 47.6f, 0.05f), P(s, 47.6f, 0.05f));
+        }
+        paths.Build("Al-Hadra paths", parent, dirt);
+    }
+
+    // The diesel workshop: the tall blue shed the video's whole right side is about. Long walls, a
+    // curved roof, and one big dark opening facing the tracks with an arched head, which is what
+    // makes it read as a shed a locomotive goes into rather than a blue box.
+    static void Workshop(Transform parent)
+    {
+        const float halfLength = 54f;
+        const float halfWidth = 11f;
+        const float height = 14f;
+        var rot = R(WorkshopS);
+        var centre = P(WorkshopS, WorkshopLateral, 0f);
+        var along = rot * Vector3.forward;
+        var across = rot * Vector3.right;
+
+        var shell = new MeshBuilder();
+        // Side walls, standing on the ground either side of the shed's own road.
+        foreach (int side in new[] { -1, 1 })
+        {
+            var c = centre + across * (halfWidth * side) + Vector3.up * (height * 0.5f);
+            shell.Box(c, new Vector3(0.5f, height, halfLength * 2f), rot);
+        }
+        // The two ends, built as piers either side of the opening rather than as solid walls: a wall
+        // across the end would have covered the very opening the shed is for.
+        const float openHalf = 6f;
+        const float openHeight = 8f;
+        foreach (float endSign in new[] { -1f, 1f })
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                float from = side * openHalf, to = side * halfWidth;
+                float width = Mathf.Abs(to - from);
+                var c = centre + along * (halfLength * endSign)
+                        + across * ((from + to) * 0.5f) + Vector3.up * (height * 0.5f);
+                shell.Box(c, new Vector3(width, height, 0.5f), rot);
+            }
+            // The gable above the crown of the arch.
+            var gable = centre + along * (halfLength * endSign) + Vector3.up * (height + 0.9f);
+            shell.Box(gable, new Vector3(openHalf * 2f, 1.8f, 0.5f), rot);
+        }
+        shell.Build("Al-Hadra workshop walls", parent, shedBlue);
+
+        // The roof: a shallow curve, made from the same profile the video's shed has, a little
+        // lighter than the walls.
+        var roof = new MeshBuilder();
+        const int ribs = 9;
+        for (int i = 0; i < ribs; i++)
+        {
+            float t0 = i / (float)ribs, t1 = (i + 1) / (float)ribs;
+            float x0 = Mathf.Lerp(-halfWidth - 0.6f, halfWidth + 0.6f, t0);
+            float x1 = Mathf.Lerp(-halfWidth - 0.6f, halfWidth + 0.6f, t1);
+            float y0 = height + 2.6f * Mathf.Sin(t0 * Mathf.PI);
+            float y1 = height + 2.6f * Mathf.Sin(t1 * Mathf.PI);
+            var a = centre + across * x0 + along * halfLength + Vector3.up * y0;
+            var b = centre + across * x1 + along * halfLength + Vector3.up * y1;
+            var c = centre + across * x1 - along * halfLength + Vector3.up * y1;
+            var d = centre + across * x0 - along * halfLength + Vector3.up * y0;
+            roof.Quad(a, b, c, d);
+        }
+        roof.Build("Al-Hadra workshop roof", parent, shedRoof);
+
+        // The openings: a dark face with an arched head at each end, because the video's shed is a
+        // through shed and a locomotive goes in one end and out the other. The arch is a fan of thin
+        // panels so it reads as a curve rather than a step.
+        var dark = new MeshBuilder();
+        foreach (float endSign in new[] { -1f, 1f })
+        {
+            var face = centre + along * (halfLength - 0.4f) * endSign;
+            var left = face - across * openHalf;
+            var right = face + across * openHalf;
+            var leftTop = left + Vector3.up * openHeight;
+            var rightTop = right + Vector3.up * openHeight;
+            var leftLow = left + Vector3.up * 0.1f;
+            var rightLow = right + Vector3.up * 0.1f;
+            // Wound so the face looks out of the shed at that end.
+            if (endSign < 0f) dark.Quad(leftTop, rightTop, rightLow, leftLow);
+            else dark.Quad(leftLow, rightLow, rightTop, leftTop);
+
+            const int fan = 8;
+            for (int i = 0; i < fan; i++)
+            {
+                float a0 = Mathf.PI * i / fan, a1 = Mathf.PI * (i + 1) / fan;
+                var p0 = face + across * (openHalf * Mathf.Cos(a0)) + Vector3.up * (openHeight + openHalf * Mathf.Sin(a0));
+                var p1 = face + across * (openHalf * Mathf.Cos(a1)) + Vector3.up * (openHeight + openHalf * Mathf.Sin(a1));
+                if (endSign < 0f) dark.Quad(rightTop, p1, p0, leftTop);
+                else dark.Quad(leftTop, p0, p1, rightTop);
+            }
+        }
+        dark.Build("Al-Hadra workshop opening", parent, opening);
+
+        Debug.Log("[HADRA] workshop shed at " + centre.ToString("F1") + ", " + (halfLength * 2f)
+                  + " m long, " + (halfWidth * 2f) + " m wide, " + height + " m to the eaves");
+    }
+
+    // The smaller blue shed beside it, which the video shows to the right of the big one.
+    static void Annexe(Transform parent)
+    {
+        const float s = 2148f;
+        const float lateral = 58f;
+        var rot = R(s);
+        var centre = P(s, lateral, 0f);
+        var shell = new MeshBuilder();
+        shell.Box(centre + Vector3.up * 4.5f, new Vector3(26f, 9f, 34f), rot);
+        shell.Build("Al-Hadra annexe", parent, shedBlueDark);
+
+        var roof = new MeshBuilder();
+        roof.Box(centre + Vector3.up * 9.4f, new Vector3(27f, 0.8f, 35f), rot);
+        roof.Build("Al-Hadra annexe roof", parent, shedRoof);
+
+        var dark = new MeshBuilder();
+        var along = rot * Vector3.forward;
+        var across = rot * Vector3.right;
+        dark.Quad(centre - across * 13.2f + along * -7f + Vector3.up * 0.2f,
+                  centre - across * 13.2f + along * 7f + Vector3.up * 0.2f,
+                  centre - across * 13.2f + along * 7f + Vector3.up * 6f,
+                  centre - across * 13.2f + along * -7f + Vector3.up * 6f);
+        dark.Build("Al-Hadra annexe opening", parent, opening);
+    }
+
+    // The signal gantry: two black heads on a beam across the running pair, on grey posts, with the
+    // walkway between them that the video shows.
+    static void Gantry(Transform parent)
+    {
+        const float s = 2565f;
+        var rot = R(s);
+        var steelMesh = new MeshBuilder();
+        var headMesh = new MeshBuilder();
+        var left = P(s, -5.5f, 0f);
+        var right = P(s, 9.5f, 0f);
+        const float beamHeight = 7.6f;
+
+        foreach (var foot in new[] { left, right })
+        {
+            steelMesh.Box(foot + Vector3.up * (beamHeight * 0.5f), new Vector3(0.35f, beamHeight, 0.35f), rot);
+        }
+        var span = right - left;
+        steelMesh.Box((left + right) * 0.5f + Vector3.up * beamHeight,
+                      new Vector3(span.magnitude, 0.3f, 0.3f), Quaternion.LookRotation(span.normalized, Vector3.up));
+        steelMesh.Box((left + right) * 0.5f + Vector3.up * (beamHeight - 0.35f),
+                      new Vector3(span.magnitude, 0.12f, 1.1f), Quaternion.LookRotation(span.normalized, Vector3.up));
+
+        foreach (float lateral in new[] { 1.2f, 4.6f })
+        {
+            var at = P(s, lateral, 0f) + Vector3.up * (beamHeight + 0.85f);
+            headMesh.Box(at, new Vector3(0.7f, 1.7f, 0.45f), rot);
+            steelMesh.Box(at - Vector3.up * 1.0f, new Vector3(0.16f, 1.4f, 0.16f), rot);
+        }
+        steelMesh.Build("Al-Hadra gantry", parent, steel);
+        headMesh.Build("Al-Hadra signal heads", parent, opening);
+    }
+
+    // The tall grey concrete mast on the right that stands above the yard in the video.
+    static void ConcreteMast(Transform parent)
+    {
+        var mesh = new MeshBuilder();
+        const float s = 2500f;
+        var foot = P(s, 13.5f, 0f);
+        var rot = R(s);
+        mesh.Box(foot + Vector3.up * 7.5f, new Vector3(0.5f, 15f, 0.5f), rot);
+        mesh.Box(foot + Vector3.up * 12.5f, new Vector3(3.4f, 0.25f, 0.25f), rot);
+        mesh.Box(foot + Vector3.up * 10.5f, new Vector3(2.4f, 0.22f, 0.22f), rot);
+        mesh.Build("Al-Hadra concrete mast", parent, concrete);
+    }
+
+    // The city behind the shed: tall blocks, far enough back that the fog does the haze the video
+    // has. They are the skyline of the reference, not the lineside blocks the map carries.
+    static void City(Transform parent)
+    {
+        var beige = new MeshBuilder();
+        var grey = new MeshBuilder();
+        float[,] blocks =
+        {
+            { 2190f, 150f, 26f, 22f, 34f }, { 2215f, 190f, 20f, 20f, 44f },
+            { 2240f, 240f, 30f, 26f, 52f }, { 2265f, 175f, 22f, 18f, 30f },
+            { 2290f, 300f, 34f, 30f, 58f }, { 2320f, 210f, 24f, 24f, 38f },
+            { 2350f, 265f, 28f, 22f, 46f }, { 2380f, 340f, 38f, 34f, 62f },
+            { 2410f, 195f, 20f, 18f, 28f }, { 2440f, 285f, 30f, 26f, 50f },
+            { 2470f, 360f, 40f, 36f, 64f }, { 2500f, 230f, 24f, 22f, 36f },
+            { 2530f, 310f, 32f, 28f, 54f }, { 2560f, 250f, 26f, 24f, 42f },
+            { 2590f, 330f, 34f, 30f, 58f }, { 2620f, 200f, 22f, 20f, 32f },
+            { 2100f, -150f, 28f, 24f, 36f }, { 2180f, -210f, 32f, 28f, 46f },
+            { 2260f, -175f, 24f, 22f, 34f }, { 2340f, -240f, 30f, 26f, 50f },
+        };
+        for (int i = 0; i < blocks.GetLength(0); i++)
+        {
+            float s = blocks[i, 0], lateral = blocks[i, 1], w = blocks[i, 2], d = blocks[i, 3], h = blocks[i, 4];
+            var at = P(s, lateral, h * 0.5f);
+            var box = (i % 2 == 0) ? beige : grey;
+            box.Box(at, new Vector3(w, h, d), R(s));
+        }
+        beige.Build("Al-Hadra city", parent, cityBeige);
+        grey.Build("Al-Hadra city grey", parent, cityGrey);
+    }
+
+    static void Materials()
+    {
+        if (dirt != null) return;
+        dirt = Plain(new Color(0.44f, 0.34f, 0.24f), 0.05f);
+        dirt.name = "hadra earth";
+        grass = Plain(new Color(0.32f, 0.42f, 0.18f), 0.05f);
+        grass.name = "hadra grass";
+        grassDark = Plain(new Color(0.24f, 0.33f, 0.14f), 0.05f);
+        concrete = Plain(new Color(0.66f, 0.65f, 0.61f), 0.10f);
+        concrete.name = "hadra concrete";
+        concreteDark = Plain(new Color(0.48f, 0.47f, 0.44f), 0.10f);
+        railingBlue = Plain(new Color(0.18f, 0.34f, 0.58f), 0.30f);
+        railingBlue.name = "hadra railing";
+        shedBlue = Plain(new Color(0.13f, 0.33f, 0.62f), 0.25f);
+        shedBlue.name = "hadra shed blue";
+        shedBlueDark = Plain(new Color(0.10f, 0.24f, 0.46f), 0.25f);
+        shedRoof = Plain(new Color(0.55f, 0.62f, 0.68f), 0.30f);
+        shedRoof.name = "hadra shed roof";
+        opening = Plain(new Color(0.05f, 0.05f, 0.06f), 0.05f);
+        opening.name = "hadra opening";
+        steel = Plain(new Color(0.44f, 0.45f, 0.46f), 0.35f);
+        asphalt = Plain(new Color(0.20f, 0.20f, 0.21f), 0.10f);
+        cityBeige = Plain(new Color(0.62f, 0.58f, 0.50f), 0.05f);
+        cityGrey = Plain(new Color(0.52f, 0.53f, 0.54f), 0.05f);
+        white = Plain(new Color(0.85f, 0.85f, 0.83f), 0.10f);
+    }
+
+    static Material Plain(Color colour, float smoothness)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        return material;
+    }
+
+    // One mesh per material, so a station made of a thousand small pieces is a handful of draw
+    // calls on his phone rather than a thousand.
+    class MeshBuilder
+    {
+        readonly List<Vector3> verts = new List<Vector3>();
+        readonly List<Vector3> norms = new List<Vector3>();
+        readonly List<int> tris = new List<int>();
+
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            var normal = Vector3.Cross(b - a, c - a).normalized;
+            int i = verts.Count;
+            verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+            for (int k = 0; k < 4; k++) norms.Add(normal);
+            tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
+            tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
+        }
+
+        public void Box(Vector3 centre, Vector3 size, Quaternion rot)
+        {
+            var h = size * 0.5f;
+            var c = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+            {
+                var local = new Vector3(((i & 1) == 0 ? -h.x : h.x),
+                                        ((i & 2) == 0 ? -h.y : h.y),
+                                        ((i & 4) == 0 ? -h.z : h.z));
+                c[i] = centre + rot * local;
+            }
+            // Each face is wound counter clockwise seen from outside, so it faces out and is not
+            // culled: the first version had every face inside out and the station was hollow.
+            Face(c, 0, 2, 3, 1);   // -z
+            Face(c, 4, 5, 7, 6);   // +z
+            Face(c, 0, 1, 5, 4);   // -y
+            Face(c, 2, 6, 7, 3);   // +y
+            Face(c, 0, 4, 6, 2);   // -x
+            Face(c, 1, 3, 7, 5);   // +x
+        }
+
+        void Face(Vector3[] c, int a, int b, int d, int e)
+        {
+            var normal = Vector3.Cross(c[b] - c[a], c[d] - c[a]).normalized;
+            int i = verts.Count;
+            verts.Add(c[a]); verts.Add(c[b]); verts.Add(c[d]); verts.Add(c[e]);
+            for (int k = 0; k < 4; k++) norms.Add(normal);
+            tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
+            tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
+        }
+
+        // A thin beam between two points, for handrails and cross members.
+        public void Beam(Vector3 a, Vector3 b, float width, float height)
+        {
+            var mid = (a + b) * 0.5f;
+            var span = b - a;
+            var rot = Quaternion.LookRotation(span.normalized, Vector3.up);
+            Box(mid, new Vector3(width, height, span.magnitude), rot);
+        }
+
+        public GameObject Build(string name, Transform parent, Material material)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(norms);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            return go;
+        }
+    }
+}

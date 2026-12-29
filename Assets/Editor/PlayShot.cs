@@ -636,7 +636,49 @@ public static class PlayShot
             }
         }
         if (ticks == 457) { Capture("play_his_coach"); Debug.Log("[PLAY] captured his own car"); }
-        if (ticks == 459) Finish(0);
+        // Al-Hadra, the station and the workshops from the reference video: the approach along the
+        // line toward the blue shed, the way the video is framed, then a wide view of the whole place
+        // from above the bank, and the platforms themselves.
+        if (ticks == 458)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(2410f, -2f, 0f);
+                var look = HadraPoint(2085f, 45f, 8f);
+                cam.transform.position = at + Vector3.up * 9f;
+                cam.transform.LookAt(look);
+                Debug.Log("[PLAY] Hadra approach from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 460) { Capture("play_hadra_approach"); Debug.Log("[PLAY] captured the Hadra approach"); }
+        if (ticks == 461)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(2330f, -55f, 0f);
+                var look = HadraPoint(2120f, 40f, 6f);
+                cam.transform.position = at + Vector3.up * 34f;
+                cam.transform.LookAt(look);
+                Debug.Log("[PLAY] Hadra wide from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 463) { Capture("play_hadra_wide"); Debug.Log("[PLAY] captured the Hadra wide view"); }
+        if (ticks == 464)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(2452f, 3f, 0f);
+                var look = HadraPoint(2452f, -6f, 2f);
+                cam.transform.position = at + Vector3.up * 2.4f;
+                cam.transform.LookAt(look);
+                Debug.Log("[PLAY] Hadra platforms from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 466) { Capture("play_hadra_platform"); Debug.Log("[PLAY] captured the Hadra platforms"); }
+        if (ticks == 468) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
@@ -644,6 +686,15 @@ public static class PlayShot
     // renderer takes its own: the game camera renders into a texture and the file is written
     // here. The screen capture is tried as well, because that one would carry the HUD strip with
     // the frame times on it.
+    // A point at Hadra: s metres along the corridor, lateral metres to the right of it, height above
+    // the rail base. The same frame the station builder uses.
+    static Vector3 HadraPoint(float s, float lateral, float height)
+    {
+        var origin = AlexandriaPath.At(300f, 0f, 0f);
+        var p = AlexandriaPath.At(s, lateral, height);
+        return new Vector3(p.x + (8.55f - origin.x), p.y, p.z + (300f - origin.z));
+    }
+
     static void Capture(string name)
     {
         var cam = Camera.main;

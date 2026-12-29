@@ -197,6 +197,10 @@ public static class LinesideStructures
         DieselWorkshop(root.transform);
         AlHadraPlatforms(root.transform);
         Signals(root.transform);
+        // The station and the workshops as the reference video has them: the cutting bank and the
+        // road above it on the left, the weedy yard and the sidings on the right, the blue workshop
+        // shed with its arched opening, the signal gantry, the concrete mast and the city behind.
+        HadraStation.Build(root.transform);
 
         Debug.Log("[LINESIDE] built " + built + " lineside blocks from the map, stadium pylons at "
                   + "692 m, the barrel roofed shed and the signal posts");
@@ -337,13 +341,9 @@ public static class LinesideStructures
         var at = new Vector3(53.3f, 0f, 2075.4f);
         var rot = Quaternion.Euler(0f, -30f, 0f);
 
-        // The shed itself: long, blue, with dark openings at both ends so it reads as something a
-        // train goes into rather than a sealed box.
-        Box(parent, at + Vector3.up * 6.5f, new Vector3(20f, 13f, 96f), rot, workshopBlue);
-        Box(parent, at + rot * new Vector3(0f, 5.2f, -48.2f), new Vector3(13f, 9.5f, 0.6f), rot, workshopDark);
-        Box(parent, at + rot * new Vector3(0f, 5.2f, 48.2f), new Vector3(13f, 9.5f, 0.6f), rot, workshopDark);
-        // A shallow ridge along the roof.
-        Box(parent, at + Vector3.up * 13.2f, new Vector3(21f, 0.8f, 97f), rot, workshopBlue);
+        // The shed itself is built by HadraStation, at this same mapped position, with the arched
+        // opening the reference video shows. What stays here is the fence along the main line, which
+        // is what he asked for by name: the shed between the yard and the passing train.
 
         // The fence between the workshop and the main line: posts and two rails, running the length
         // of the shed on the line side.
