@@ -42,42 +42,50 @@ public static class Verges
         var grassU = new List<Vector2>();
         var grassT = new List<int>();
 
+        // Two metres, and the cross section taken at each end of the piece rather than once for the
+        // piece. With one heading per five metre section every edge was a straight chord, so the
+        // wide formation came out as a chain of facets that ran straight under a curving track - the
+        // thing he pointed at: the raised bed has to follow the curve the way the rails do.
+        const float Step = 2f;
         int samples = 0;
-        for (float s = 0f; s < AlexandriaPath.Length; s += 5f)
+        for (float s = 0f; s < AlexandriaPath.Length; s += Step)
         {
-            float s2 = Mathf.Min(s + 5f, AlexandriaPath.Length);
+            float s2 = Mathf.Min(s + Step, AlexandriaPath.Length);
             var a = AlexandriaPath.At(s, 0f, 0f);
             var b = AlexandriaPath.At(s2, 0f, 0f);
             var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
             var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
 
-            float rad = AlexandriaPath.Heading(s + 2.5f) * Mathf.Deg2Rad;
-            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+            float radA = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+            float radB = AlexandriaPath.Heading(s2) * Mathf.Deg2Rad;
+            var acrossA = new Vector3(Mathf.Cos(radA), 0f, -Mathf.Sin(radA));
+            var acrossB = new Vector3(Mathf.Cos(radB), 0f, -Mathf.Sin(radB));
 
-            // The same six points at both ends of the segment, so the strip twists with the curve.
+            // The same six points at both ends of the piece, each on its own cross section, so the
+            // strip turns with the curve instead of stepping round it.
             var left = new[]
             {
-                pa - across * OuterHalf + Vector3.up * GrassHeight,
-                pa - across * ToeHalf + Vector3.up * GrassHeight,
-                pa - across * TopHalf + Vector3.up * TopHeight,
+                pa - acrossA * OuterHalf + Vector3.up * GrassHeight,
+                pa - acrossA * ToeHalf + Vector3.up * GrassHeight,
+                pa - acrossA * TopHalf + Vector3.up * TopHeight,
             };
             var right = new[]
             {
-                pb - across * OuterHalf + Vector3.up * GrassHeight,
-                pb - across * ToeHalf + Vector3.up * GrassHeight,
-                pb - across * TopHalf + Vector3.up * TopHeight,
+                pb - acrossB * OuterHalf + Vector3.up * GrassHeight,
+                pb - acrossB * ToeHalf + Vector3.up * GrassHeight,
+                pb - acrossB * TopHalf + Vector3.up * TopHeight,
             };
             var leftF = new[]
             {
-                pa + across * TopHalf + Vector3.up * TopHeight,
-                pa + across * ToeHalf + Vector3.up * GrassHeight,
-                pa + across * OuterHalf + Vector3.up * GrassHeight,
+                pa + acrossA * TopHalf + Vector3.up * TopHeight,
+                pa + acrossA * ToeHalf + Vector3.up * GrassHeight,
+                pa + acrossA * OuterHalf + Vector3.up * GrassHeight,
             };
             var rightF = new[]
             {
-                pb + across * TopHalf + Vector3.up * TopHeight,
-                pb + across * ToeHalf + Vector3.up * GrassHeight,
-                pb + across * OuterHalf + Vector3.up * GrassHeight,
+                pb + acrossB * TopHalf + Vector3.up * TopHeight,
+                pb + acrossB * ToeHalf + Vector3.up * GrassHeight,
+                pb + acrossB * OuterHalf + Vector3.up * GrassHeight,
             };
 
             // Left grass, left shoulder, right shoulder, right grass. The ballast top between the two
