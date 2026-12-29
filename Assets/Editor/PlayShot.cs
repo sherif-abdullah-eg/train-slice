@@ -538,8 +538,10 @@ public static class PlayShot
                 float h = AlexandriaPath.Heading(1500f) * Mathf.Deg2Rad;
                 var across = new Vector3(Mathf.Cos(h), 0f, -Mathf.Sin(h));
                 var along = new Vector3(Mathf.Sin(h), 0f, Mathf.Cos(h));
-                cam.transform.position = p + across * 7f + Vector3.up * 3.0f - along * 10f;
-                cam.transform.LookAt(p + across * 0.6f + Vector3.up * 0.3f + along * 16f);
+                // Standing in the palms at 7 m put the camera inside a leaf. From the verge, well
+                // above the billboards, the line itself is what fills the frame.
+                cam.transform.position = p + across * 20f + Vector3.up * 9.0f - along * 20f;
+                cam.transform.LookAt(p + across * 0.5f + Vector3.up * 0.4f + along * 25f);
                 Debug.Log("[PLAY] close on his track section at s=1500");
             }
         }

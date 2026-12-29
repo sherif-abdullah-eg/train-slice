@@ -100,36 +100,20 @@ public static class CorridorDetails
                   + "foot underpass, level crossings)");
     }
 
-    // A road passing under the line. The railway runs along local Z and the road crosses it along
-    // local X, so the opening the road makes in the formation has to run across the track. The first
-    // version of this had the road running along the track instead: the dark mouth came out as a
-    // wall three and a half metres tall standing square across the centreline, which is the slab he
-    // saw from the cab. Nothing here is drawn inside the running line.
+    // A road passing under the line. Only the parapets are built: from the cab that is what an
+    // underpass looks like, two walls flanking the track with the road gone under between them.
+    // An earlier version drew the opening itself, with a soffit and portal frames, and at this
+    // scale it read as a blank concrete slab standing beside the line rather than a bridge. Nothing
+    // here is inside the running line: the walls stand 9 m out on each side.
     static void Underpass(Transform parent, Vector3 at, Quaternion rot, float roadWidth)
     {
-        float half = 9.0f;                            // half the width of the formation the road cuts
+        float half = 9.0f;                            // how far the parapets stand from the centreline
         float opening = Mathf.Max(roadWidth, 7f);     // the road's own width, measured along the line
-        float height = 5.2f;                          // clear of the tallest thing on the line
 
-        // The parapets along the track, the part read from the cab. They stand clear of the running
-        // line on both sides and stop either side of the road opening.
         for (int side = -1; side <= 1; side += 2)
-        for (int half_ = -1; half_ <= 1; half_ += 2)
-            Box(parent, at + rot * new Vector3(side * half, 0.55f, half_ * (opening * 0.5f + 9f)),
+        for (int along_ = -1; along_ <= 1; along_ += 2)
+            Box(parent, at + rot * new Vector3(side * half, 0.55f, along_ * (opening * 0.5f + 9f)),
                 new Vector3(0.45f, 1.1f, 18f), rot, concrete);
-
-        // The portal frames where the road goes in and comes out, one either side of the road.
-        for (int side = -1; side <= 1; side += 2)
-        for (int half_ = -1; half_ <= 1; half_ += 2)
-        {
-            Box(parent, at + rot * new Vector3(side * (half - 0.2f), height * 0.5f,
-                    half_ * (opening * 0.5f + 0.5f)),
-                new Vector3(0.8f, height, 1.0f), rot, concrete);
-        }
-
-        // The soffit under the formation, above everything that runs on the line.
-        Box(parent, at + rot * new Vector3(0f, height + 0.15f, 0f),
-            new Vector3(half * 2f, 0.3f, opening), rot, concrete);
     }
 
     // A bridge carrying a road, or another railway, over the line.
