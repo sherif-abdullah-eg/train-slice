@@ -1,29 +1,40 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// The green either side of the line.
+// The formation the line stands on, and the green either side of it.
 //
-// His corridor video: the track is not a ballast strip through bare ground. There are wide green
-// verges between and outside the tracks, and from a train window the green is a large part of what
-// you see. So the corridor gets its own ribbon of grass, following the alignment, laid under the
-// ballast and running out to either side.
+// He said the track should stand above the ground the way it does in his reference video: a raised
+// ballast shoulder with a visible edge, grass falling away from it, not track laid flush into a flat
+// plane. That is a large part of why his reference reads as a railway from a low camera and ours read
+// as a strip painted on the ground, so the corridor gets a proper cross section instead of a ribbon:
+//
+//   grass ......... shoulder toe ..... ballast top ..... shoulder toe ..... grass
+//   -0.56 at 20 m    -0.56 at 4.5 m      +0.28 at 3.2 m
+//
+// Two meshes come out of it, one grey for the shoulder and one green for the verge, because a single
+// mesh with two materials would need a submesh split for no gain. Both follow the alignment, so the
+// shoulder curves with the line.
 public static class Verges
 {
-    const float HalfWidth = 15f;      // 30 m of green across
-    const float Height = -0.56f;      // just above the site ground plane
+    const float GrassHeight = -0.56f;   // just above the site ground plane
+    const float TopHeight = 0.28f;      // a shade under the ballast top, so the ballast wins the depth test
+    const float TopHalf = 3.2f;         // half the ballast top, where the shoulder starts to fall
+    const float ToeHalf = 4.5f;         // where the shoulder meets the grass
+    const float OuterHalf = 20f;        // how far the green runs
 
     public static void Build(Transform parent)
     {
-        var go = new GameObject("Corridor verges");
-        go.transform.SetParent(parent, false);
-
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
         float offsetZ = 300f - origin.z;
 
-        var verts = new List<Vector3>();
-        var norms = new List<Vector3>();
-        var tris = new List<int>();
+        var skirtV = new List<Vector3>();   // the ballast shoulder, grey
+        var skirtN = new List<Vector3>();
+        var skirtT = new List<int>();
+
+        var grassV = new List<Vector3>();   // the verge, green
+        var grassN = new List<Vector3>();
+        var grassT = new List<int>();
 
         int samples = 0;
         for (float s = 0f; s < AlexandriaPath.Length; s += 5f)
@@ -31,34 +42,103 @@ public static class Verges
             float s2 = Mathf.Min(s + 5f, AlexandriaPath.Length);
             var a = AlexandriaPath.At(s, 0f, 0f);
             var b = AlexandriaPath.At(s2, 0f, 0f);
-            var pa = new Vector3(a.x + offsetX, Height, a.z + offsetZ);
-            var pb = new Vector3(b.x + offsetX, Height, b.z + offsetZ);
+            var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ);
+            var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ);
 
             float rad = AlexandriaPath.Heading(s + 2.5f) * Mathf.Deg2Rad;
-            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad)) * HalfWidth;
+            var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
 
-            int i0 = verts.Count;
-            verts.Add(pa - across); verts.Add(pb - across);
-            verts.Add(pb + across); verts.Add(pa + across);
-            for (int k = 0; k < 4; k++) norms.Add(Vector3.up);
-            tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 1);
-            tris.Add(i0); tris.Add(i0 + 3); tris.Add(i0 + 2);
+            // The same six points at both ends of the segment, so the strip twists with the curve.
+            var left = new[]
+            {
+                pa - across * OuterHalf + Vector3.up * GrassHeight,
+                pa - across * ToeHalf + Vector3.up * GrassHeight,
+                pa - across * TopHalf + Vector3.up * TopHeight,
+            };
+            var right = new[]
+            {
+                pb - across * OuterHalf + Vector3.up * GrassHeight,
+                pb - across * ToeHalf + Vector3.up * GrassHeight,
+                pb - across * TopHalf + Vector3.up * TopHeight,
+            };
+            var leftF = new[]
+            {
+                pa + across * TopHalf + Vector3.up * TopHeight,
+                pa + across * ToeHalf + Vector3.up * GrassHeight,
+                pa + across * OuterHalf + Vector3.up * GrassHeight,
+            };
+            var rightF = new[]
+            {
+                pb + across * TopHalf + Vector3.up * TopHeight,
+                pb + across * ToeHalf + Vector3.up * GrassHeight,
+                pb + across * OuterHalf + Vector3.up * GrassHeight,
+            };
+
+            // Left grass, left shoulder, right shoulder, right grass. The ballast top between the two
+            // shoulders is left to the track mesh, which already lays a bed there.
+            Quad(grassV, grassN, grassT, left[0], right[0], right[1], left[1]);
+            Quad(skirtV, skirtN, skirtT, left[1], right[1], right[2], left[2]);
+            Quad(skirtV, skirtN, skirtT, leftF[0], rightF[0], rightF[1], leftF[1]);
+            Quad(grassV, grassN, grassT, leftF[1], rightF[1], rightF[2], leftF[2]);
             samples++;
         }
 
-        var mesh = new Mesh { name = "corridor verges" };
+        Make(parent, "formation shoulder", skirtV, skirtN, skirtT, Ballast());
+        Make(parent, "corridor verges", grassV, grassN, grassT, Grass());
+
+        Debug.Log("[VERGE] formation laid: " + samples + " sections, ballast shoulder from "
+                  + (TopHalf * 2f).ToString("F1") + " m to " + (ToeHalf * 2f).ToString("F1")
+                  + " m across at " + (TopHeight - GrassHeight).ToString("F2")
+                  + " m above the grass, green out to " + (OuterHalf * 2f).ToString("F0")
+                  + " m, from 0 to " + AlexandriaPath.Length.ToString("F0") + " m");
+    }
+
+    // Two triangles for a quad given in order round its edge. The winding is the one the corridor
+    // has always used, so the surface faces up.
+    static void Quad(List<Vector3> verts, List<Vector3> norms, List<int> tris,
+                     Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        int i0 = verts.Count;
+        verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+        var n = Vector3.Cross(b - a, d - a).normalized;
+        if (n.y < 0f) n = -n;
+        for (int k = 0; k < 4; k++) norms.Add(n);
+        tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2);
+        tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
+    }
+
+    static void Make(Transform parent, string name, List<Vector3> verts, List<Vector3> norms,
+                     List<int> tris, Material material)
+    {
+        var mesh = new Mesh { name = name };
+        if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);
         mesh.SetNormals(norms);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateBounds();
 
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = Grass();
+        renderer.sharedMaterial = material;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
 
-        Debug.Log("[VERGE] corridor grass laid: " + samples + " quads, " + (HalfWidth * 2f).ToString("F0")
-                  + " m across, from 0 to " + AlexandriaPath.Length.ToString("F0") + " m");
+    static Material Ballast()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader);
+        // Pale grey, as his reference video has it. His earlier voice note asked for black basalt and
+        // the video says otherwise; he has since said to do everything like the video, so the video
+        // wins. Kept a little under the paper colour because the device renders brighter.
+        var colour = new Color(0.56f, 0.56f, 0.54f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.08f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        return material;
     }
 
     static Material Grass()
@@ -66,13 +146,14 @@ public static class Verges
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var material = new Material(shader);
-        // Green enough to read as grass beside black ballast: at 0.24, 0.34, 0.16 it came out
-        // almost black, and at 0.31, 0.44, 0.20 it still read olive grey in the corridor frame,
-        // which is the one thing he asked for. The green is pushed and the red pulled down.
-        material.SetColor("_BaseColor", new Color(0.20f, 0.46f, 0.13f));
-        material.SetColor("_Color", new Color(0.20f, 0.46f, 0.13f));
-        material.SetFloat("_Smoothness", 0.05f);
-        material.SetFloat("_Metallic", 0f);
+        // Green enough to read as grass beside pale ballast: at 0.24, 0.34, 0.16 it came out almost
+        // black, and at 0.31, 0.44, 0.20 it still read olive grey in the corridor frame, which is the
+        // one thing he asked for. The green is pushed and the red pulled down.
+        var colour = new Color(0.20f, 0.46f, 0.13f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.05f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
         return material;
     }
 }

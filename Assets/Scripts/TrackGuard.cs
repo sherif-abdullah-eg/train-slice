@@ -545,12 +545,11 @@ public class TrackGuard : MonoBehaviour
         var renderer = go.AddComponent<MeshRenderer>();
         renderer.sharedMaterials = new[]
         {
-            // The colours of his reference frames, and deliberately darker than they look on paper:
-            // the device renders far brighter than the editor, and the first pass came out cream.
-            // Basalt ballast, black as he asked for it, and near black sleepers under the bright
-            // rails: the contrast the corridor video has.
-            Plain(new Color(0.075f, 0.075f, 0.085f), 0.06f, 0f),
-            Plain(new Color(0.115f, 0.110f, 0.105f), 0.10f, 0f),
+            // His reference video: pale grey ballast with the rail heads catching the light, which is
+            // also what he told us to follow over tonight's black basalt. The shoulder under the track
+            // is the same colour, so the two read as one formation.
+            Plain(new Color(0.56f, 0.56f, 0.54f), 0.08f, 0f),
+            Plain(new Color(0.22f, 0.20f, 0.19f), 0.10f, 0f),
             // The railheads. His corridor video: they read almost white against the dark ballast,
             // the most striking thing on the track. Bright, very smooth, and only lightly metallic,
             // because a metal with nothing to reflect renders grey however bright it is painted.
