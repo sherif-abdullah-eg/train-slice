@@ -10,15 +10,16 @@ using System.Collections.Generic;
 // because the crest height varies smoothly it does not read as a row of the same hill.
 public static class Hills
 {
-    // Close enough to be lit by the same sun as the field. At 680 to 1500 m they sat past the
-    // haze, so all the light was gone and they read as dark cut-outs pasted on the horizon, the
-    // same value as the sky at their base. At 380 to 900 m the near slope takes the sun, the far
-    // slope falls away into shade, and the fog only softens them instead of erasing them.
-    const float InnerOffset = 380f;    // where the ridge meets the ground, near side
-    const float CrestOffset = 560f;    // where the top of the ridge runs
-    const float OuterOffset = 900f;    // where it meets the ground again, far side
-    const float BaseHeight = 58f;
-    const float CrestVariation = 34f;
+    // Close enough to be lit, far enough to be haze. At 680 to 1500 m they sat past the fog and
+    // read as dark cut-outs; at 380 m they loomed over the aerial camera, and the slope facing away
+    // from the sun came out near black because there is no light on it but ambient. 560 to 1400 m
+    // puts the crest inside the haze where the fog lifts the shaded side on its own, and leaves the
+    // sunlit side to carry the shape.
+    const float InnerOffset = 560f;    // where the ridge meets the ground, near side
+    const float CrestOffset = 820f;    // where the top of the ridge runs
+    const float OuterOffset = 1400f;   // where it meets the ground again, far side
+    const float BaseHeight = 52f;
+    const float CrestVariation = 30f;
 
     public static void Build(Transform parent)
     {
@@ -83,7 +84,7 @@ public static class Hills
         var renderer = go.AddComponent<MeshRenderer>();
                 // The same dry delta as the ground, a shade deeper so the ridge reads as distance rather
         // than as a green wall. A dark green here was what made them look like paper.
-        renderer.sharedMaterial = Colour(new Color(0.34f, 0.31f, 0.22f));
+        renderer.sharedMaterial = Colour(new Color(0.40f, 0.37f, 0.29f));
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         Debug.Log("[HILLS] one continuous ridge each side: ground at " + InnerOffset.ToString("F0")
@@ -101,6 +102,10 @@ public static class Hills
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.03f);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        // A little of the colour comes from the surface itself, so the slope facing away from the
+        // sun is a shaded hill rather than a black wedge. Nothing else in the scene is emissive.
+        material.EnableKeyword("_EMISSION");
+        if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", colour * 0.22f);
         return material;
     }
 }
