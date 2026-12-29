@@ -140,8 +140,14 @@ public static class HadraStation
         {
             float s0 = Mathf.Lerp(From, To, c / (float)(cols - 1));
             float s1 = Mathf.Lerp(From, To, (c + 1) / (float)(cols - 1));
-            top.Quad(P(s0, -20f, 8.62f), P(s0, -30f, 8.82f), P(s1, -30f, 8.82f), P(s1, -20f, 8.62f));
-            top.Quad(P(s0, -9f, 4.54f), P(s0, -13f, 7.54f), P(s1, -13f, 7.54f), P(s1, -9f, 4.54f));
+            // The same jitter the earth below uses, so the grass follows the crest instead of lying
+            // on it like a lid.
+            float j0 = Mathf.PerlinNoise(c * 0.37f, 3.7f) - 0.5f;
+            float j1 = Mathf.PerlinNoise((c + 1) * 0.37f, 3.7f) - 0.5f;
+            top.Quad(P(s0, -20f + j0 * 1.6f, 8.62f + j0 * 0.7f), P(s0, -30f + j0 * 1.6f, 8.82f + j0 * 0.7f),
+                     P(s1, -30f + j1 * 1.6f, 8.82f + j1 * 0.7f), P(s1, -20f + j1 * 1.6f, 8.62f + j1 * 0.7f));
+            top.Quad(P(s0, -9f + j0 * 0.8f, 4.54f + j0 * 0.4f), P(s0, -13f + j0 * 1.2f, 7.54f + j0 * 0.5f),
+                     P(s1, -13f + j1 * 1.2f, 7.54f + j1 * 0.5f), P(s1, -9f + j1 * 0.8f, 4.54f + j1 * 0.4f));
         }
         top.Build("Al-Hadra bank grass", parent, grass);
     }
@@ -295,9 +301,9 @@ public static class HadraStation
         // dark instead of a black panel pasted over the end.
         var inside = new MeshBuilder { tile = 4f };
         inside.Quad(centre + across * -halfWidth + Vector3.up * 0.02f + along * -halfLength,
-                    centre + across * -halfWidth + Vector3.up * 0.02f + along * halfLength,
+                    centre + across * halfWidth + Vector3.up * 0.02f + along * -halfLength,
                     centre + across * halfWidth + Vector3.up * 0.02f + along * halfLength,
-                    centre + across * halfWidth + Vector3.up * 0.02f + along * -halfLength);
+                    centre + across * -halfWidth + Vector3.up * 0.02f + along * halfLength);
         // The two inner faces, wound to look into the shed.
         inside.Quad(centre + across * -halfWidth + along * -halfLength,
                     centre + across * -halfWidth + along * -halfLength + Vector3.up * height,
@@ -312,7 +318,7 @@ public static class HadraStation
         inside.Quad(back + across * -halfWidth, back + across * halfWidth,
                     back + across * halfWidth + Vector3.up * height,
                     back + across * -halfWidth + Vector3.up * height);
-        inside.Build("Al-Hadra workshop inside", parent, concreteDark);
+        inside.Build("Al-Hadra workshop inside", parent, concrete);
 
         // The openings: a dark face with an arched head at each end, because the video's shed is a
         // through shed and a locomotive goes in one end and out the other. The arch is a fan of thin
