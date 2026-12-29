@@ -367,8 +367,10 @@ public static class PlayShot
                     if (d < bestD) { bestD = d; bestS = q; }
                 }
                 var forward = Quaternion.Euler(0f, AlexandriaPath.Heading(bestS), 0f) * Vector3.forward;
-                cam.transform.position = p + forward * 22f + Vector3.up * 2.6f;
-                cam.transform.LookAt(p + forward * 4f + Vector3.up * 2.2f);
+                // Platform distance, high enough to see the whole nose and the ground in front of
+                // it, which is the framing of his photograph.
+                cam.transform.position = p + forward * 30f + Vector3.up * 3.4f;
+                cam.transform.LookAt(p + forward * 2f + Vector3.up * 2.4f);
                 Debug.Log("[PLAY] locomotive head on from " + p.ToString("F1"));
             }
         }
