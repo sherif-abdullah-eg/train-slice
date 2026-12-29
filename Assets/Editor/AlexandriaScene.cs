@@ -617,20 +617,6 @@ public static class AlexandriaScene
         Debug.Log("[ALEX] consist: loco at z=0 facing +z, " + CoachCount + " coaches from z="
                   + CoachZ.ToString("F1") + " to " + (CoachZ + (CoachCount - 1) * CoachPitch).ToString("F1")
                   + ", tail " + tail.ToString("F1") + ", total length " + (11.445f - tail).ToString("F1") + " m");
-        // His own coach, out of the pack he sent, standing on the road beside the station. This is
-        // the proof frame for the .im reader: the model comes straight out of his file, his own
-        // textures and all, and nothing here is a lookalike. Once it reads correctly in the frame
-        // it goes into the consist in place of the placeholder coach.
-        var hisCoach = ImMesh.Build("Assets/Models/coach_im", "sbinsa_gashma_by_youssef_eljo.im", 1f);
-        if (hisCoach != null)
-        {
-            hisCoach.name = "His coach";
-            hisCoach.transform.SetParent(parent, false);
-            hisCoach.transform.position = new Vector3(RoadX + 11f, RailTopStation, ConsistZ + 46f);
-            hisCoach.transform.rotation = Quaternion.identity;
-            Debug.Log("[IM] his coach placed at " + hisCoach.transform.position.ToString("F1"));
-        }
-
         return consist;
 
     }
