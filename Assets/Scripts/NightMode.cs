@@ -188,8 +188,13 @@ public class NightMode : MonoBehaviour
         BuildLampFaces();
         Debug.Log("[LIGHT] " + lights.Count + " headlights on the locomotive's own lamps: "
                   + (lampLocal.Count > 0 ? lampLocal[0].ToString("F2") : "-")
-                  + " and three more, in the locomotive's own frame; upper pair 26 deg over 460 m at 6500,"
-                  + " lower pair 95 deg over 45 m at 70, " + lampFaces.Length + " lit lamp lenses");
+                  + " and three more, in the locomotive's own frame; upper pair "
+                  + (headlights.Length > 0 ? headlights[0].spotAngle.ToString("F0") + " deg over "
+                     + headlights[0].range.ToString("F0") + " m at " + headlights[0].intensity.ToString("F0") : "-")
+                  + ", lower pair "
+                  + (headlights.Length > 2 ? headlights[2].spotAngle.ToString("F0") + " deg over "
+                     + headlights[2].range.ToString("F0") + " m at " + headlights[2].intensity.ToString("F0") : "-")
+                  + ", " + lampFaces.Length + " lit lamp lenses");
     }
 
     // The four emitters, on the locomotive's front face.
@@ -254,14 +259,16 @@ public class NightMode : MonoBehaviour
     // whatever the light in the scene is doing, which is what a lit lamp looks like.
     static Material LampMaterial(string name, Color tint)
     {
-        var shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Unlit/Color");
-        if (shader == null) shader = Shader.Find("Sprites/Default");
+        // Unlit/Color is a flat colour with no texture in it at all, which is what a lit lens is.
+        // URP's Unlit samples its base map, and a material made at run time has none, so the first
+        // unlit attempt came out dark: the sample was black however white the colour was.
+        var shader = Shader.Find("Unlit/Color");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
         var material = new Material(shader) { name = name };
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", Texture2D.whiteTexture);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
         if (material.HasProperty("_Color")) material.SetColor("_Color", tint);
         if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 0f);
-        if (material.HasProperty("_Cull")) material.SetFloat("_Cull", 2f);
         material.renderQueue = 2000;
         return material;
     }

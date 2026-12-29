@@ -311,10 +311,13 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null && drive != null && drive.consist != null)
             {
+                // Up and to the side, looking down the line the train is about to run, so the two
+                // beam shapes are on the ground in front of the camera instead of running away
+                // from it: the wide short fan at the nose and the long narrow wedge beyond it.
                 var p = drive.consist.position;
-                cam.transform.position = p + new Vector3(14f, 4.5f, 40f);
-                cam.transform.LookAt(p + new Vector3(0f, 2f, 0f));
-                Debug.Log("[PLAY] night view from beside the nose at " + p.ToString("F1"));
+                cam.transform.position = p + new Vector3(26f, 13f, 18f);
+                cam.transform.LookAt(p + new Vector3(0f, 0.5f, 45f));
+                Debug.Log("[PLAY] night view from above the line at " + p.ToString("F1"));
             }
             if (night != null)
                 Debug.Log("[PLAY] night mode on, headlight on, sun " + (night.sun != null ? night.sun.intensity.ToString("F2") : "-"));
