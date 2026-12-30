@@ -103,7 +103,10 @@ public static class Farmland
         int built = 0;
         for (int cluster = 0; cluster < 7; cluster++)
         {
-            float s = From + 90f + (float)rng.NextDouble() * (ScatterSpan - From - 200f);
+            // 6,435 is the length the line had when these villages were placed, written as a number
+            // on purpose: reading AlexandriaPath.Length would move every one of them the day the
+            // line grows past it.
+            float s = From + 90f + (float)rng.NextDouble() * (6435f - From - 200f);
             int side = cluster % 2 == 0 ? -1 : 1;
             float across = 230f + (float)rng.NextDouble() * 190f;
             int count = 2 + rng.Next(3);
