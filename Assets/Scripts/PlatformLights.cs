@@ -43,8 +43,10 @@ public static class PlatformLights
                 Strip(root.transform, new Vector3(x, Height, z + Fitting * 0.5f),
                       new Vector3(0.42f, 0.09f, Fitting), Quaternion.identity, tubeWarm);
 
-        // Sidi Gaber: over both of its platform pairs, under its canopy.
-        foreach (float side in new[] { 0f, 14.8f })
+        // Sidi Gaber: over both of its platform pairs, under its canopy. The inboard run sits a
+        // metre off the island's centre line: centred, the clearance audit measured the fittings
+        // 0.9 m from a road centre, and a fitting that close to the rail is inside the train.
+        foreach (float side in new[] { 1.2f, 14.8f })
         {
             for (float s = 4400f; s + Fitting < 4660f; s += Fitting + Gap)
             {

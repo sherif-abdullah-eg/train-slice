@@ -766,9 +766,12 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.transform.position = new Vector3(0f, 6.5f, -110f);
-                cam.transform.LookAt(new Vector3(0f, 2.5f, -300f));
-                Debug.Log("[PLAY] yard from the station end");
+                // Down the five roads from the station end, high enough to see the rails and the
+                // buffer stops in the same frame: the earlier shot was level with the road and
+                // caught only the stops.
+                cam.transform.position = new Vector3(0f, 17f, 40f);
+                cam.transform.LookAt(new Vector3(0f, 1.5f, -260f));
+                Debug.Log("[PLAY] yard down the five roads from the station end");
             }
         }
         if (ticks == 472) { Capture("play_station_yard"); Debug.Log("[PLAY] captured the yard behind the station"); }
@@ -870,12 +873,26 @@ public static class PlayShot
             // enough that a plane at y=0 answers it, and a dark pixel whose ground point is empty is
             // a shadow on the ground, not an object standing there.
             string ground = "off the ground";
+            // A ray that points at or above the horizon still passes over ground, so when the
+            // straight-down plane maths has no answer, drop a plumb line from a point out along the
+            // same bearing. Without this the probe reported "off the ground" for every pixel in a
+            // frame taken level, which is most of them.
+            var probePt = Vector3.zero;
+            bool haveProbe = false;
             if (ray.direction.y < -0.001f)
             {
                 float t2 = (0f - ray.origin.y) / ray.direction.y;
-                if (t2 > 0f && t2 < 3000f)
+                if (t2 > 0f && t2 < 3000f) { probePt = ray.origin + ray.direction * t2; haveProbe = true; }
+            }
+            else
+            {
+                var ahead = ray.origin + ray.direction * 40f + Vector3.up * 60f;
+                if (Physics.Raycast(ahead, Vector3.down, out var drop, 200f, ~0, QueryTriggerInteraction.Ignore))
+                { probePt = drop.point; haveProbe = true; }
+            }
+            if (haveProbe)
                 {
-                    var pt = ray.origin + ray.direction * t2;
+                    var pt = probePt;
                     var origin2 = AlexandriaPath.At(300f, 0f, 0f);
                     var local = new Vector3(pt.x - (8.55f - origin2.x), 0f, pt.z - (300f - origin2.z));
                     float bestS = 0f, bestLateral = 0f, bestD = float.MaxValue;
@@ -893,7 +910,6 @@ public static class PlayShot
                     bestLateral = Vector3.Dot(local - onLineW, across2);
                     ground = "ground at " + bestS.ToString("F0") + " m, " + bestLateral.ToString("F1") + " m to the right";
                 }
-            }
             Debug.Log("[GROUND] pixel " + pixels[i].x.ToString("F2") + "," + pixels[i].y.ToString("F2")
                       + " -> " + best + " at " + (bestDistance == float.MaxValue ? "no hit" : bestDistance.ToString("F1") + " m")
                       + " | " + ground);
