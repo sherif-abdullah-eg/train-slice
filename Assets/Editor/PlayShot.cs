@@ -836,6 +836,20 @@ public static class PlayShot
             Capture("play_station");
             Debug.Log("[PLAY] captured the station");
         }
+        // The same frame a moment later. The station's glazing lost twenty per cent of its
+        // brightness and its blue cast between two builds while the sky and the stone wall beside
+        // it did not move, and a specular sheen that sensitive is the sun's angle. If these two
+        // frames differ in the same build, that is what it is; if they are identical, it is not.
+        if (ticks == 486)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(0f, 7f, 210f);
+                cam.transform.LookAt(new Vector3(0f, 3f, -60f));
+            }
+        }
+        if (ticks == 487) { Capture("play_station_later"); Debug.Log("[PLAY] captured the station a moment later"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
