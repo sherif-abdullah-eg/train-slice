@@ -129,6 +129,9 @@ public static class AlexandriaScene
             if (!minimal)
             {
                 Verges.Build(root.transform);
+                // The open country past Sidi Gaber: fields either side of the line and the buildings
+                // standing back from it, which is what he asked for at 02:38.
+                Farmland.Build(root.transform);
                 Vegetation.Build(root.transform);
                 Buildings.Build(root.transform);
                 HisTrack.Build(root.transform, 0f, AlexandriaPath.Length - 20f);
