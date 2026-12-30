@@ -31,8 +31,8 @@ public class Signals : MonoBehaviour
     // the block runs from that signal to the next one. These are the boundaries: the station end at
     // Ramses, the corridor signals that were already there, the gantry at Al-Hadra, and Sidi Gaber's
     // platform end. The lengths are logged so the table can be read back.
-    static readonly float[] Boundaries = { 300f, 880f, 1040f, 1790f, 2560f, 3060f, 4320f, 4600f };
-    const float LineEnd = 4935f;
+    static readonly float[] Boundaries = { 300f, 880f, 1040f, 1790f, 2560f, 3060f, 4320f, 4600f, 5600f };
+    const float LineEnd = 6435f;
 
     // From the locomotive's origin to its nose, off the model: its own length is 10.08 m.
     const float NoseAhead = 5.04f;
