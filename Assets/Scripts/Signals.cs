@@ -122,11 +122,13 @@ public class Signals : MonoBehaviour
         float lateral = (onPlatform ? 4.2f : 4.6f) * side;
         var foot = new Vector3(p.x + offsetX, onPlatform ? 0.72f : 0f, p.z + offsetZ) + across * lateral;
 
-        var post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        // His own build, step one: a cylinder post five and a half metres long, a box on top as the
+        // head, and three lenses in a vertical line inside it.
+        var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         post.name = "signal post";
         post.transform.position = foot + Vector3.up * (headHeight * 0.5f);
         post.transform.rotation = rot;
-        post.transform.localScale = new Vector3(0.20f, headHeight, 0.20f);
+        post.transform.localScale = new Vector3(0.22f, headHeight * 0.5f, 0.22f);
         post.GetComponent<Renderer>().sharedMaterial = postGrey;
         Destroy(post.GetComponent<Collider>());
 
@@ -147,12 +149,13 @@ public class Signals : MonoBehaviour
 
     Renderer AddLens(Transform parent, Vector3 foot, Quaternion rot, float height, float size)
     {
-        var lens = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        // Spheres, as he builds them: a lens that is a ball of light rather than a flat square.
+        var lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         lens.name = "signal lens";
         lens.transform.SetParent(parent, true);
         lens.transform.position = foot + Vector3.up * height + rot * Vector3.forward * 0.09f;
         lens.transform.rotation = rot;
-        lens.transform.localScale = new Vector3(size, size, 0.06f);
+        lens.transform.localScale = new Vector3(size, size, size * 0.45f);
         Destroy(lens.GetComponent<Collider>());
         var renderer = lens.GetComponent<Renderer>();
         renderer.sharedMaterial = darkRed;
@@ -182,11 +185,11 @@ public class Signals : MonoBehaviour
 
     Renderer GantryLens(Vector3 centre, Quaternion rot, float drop)
     {
-        var lens = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        var lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         lens.name = "gantry signal lens";
         lens.transform.position = centre + Vector3.up * drop + rot * Vector3.forward * 0.24f;
         lens.transform.rotation = rot;
-        lens.transform.localScale = new Vector3(0.30f, 0.30f, 0.06f);
+        lens.transform.localScale = new Vector3(0.30f, 0.30f, 0.16f);
         Destroy(lens.GetComponent<Collider>());
         var renderer = lens.GetComponent<Renderer>();
         renderer.sharedMaterial = darkRed;
