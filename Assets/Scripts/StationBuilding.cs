@@ -72,13 +72,13 @@ public static class StationBuilding
             float roadCentre = 2.1f;
             float face = Mathf.Abs(lateral) - Depth * 0.5f - roadCentre;
             float corner = face - CornerProject;
-            float apron = Mathf.Abs(lateral) - (Depth * 0.5f + 4.4f) - roadCentre;
+            float apronGap = Mathf.Abs(lateral) - (Depth * 0.5f + 4.4f) - roadCentre;
             Debug.Log("[RELAY] " + st.name + " relay building at " + st.s.ToString("F0") + " m, lateral "
                       + lateral.ToString("F0") + " m, bank " + bank.ToString("F2")
                       + " m: wall " + face.ToString("F1") + " m from the nearest road centre, the "
-                      + "projecting corner " + corner.ToString("F1") + " m, the apron " + apron.ToString("F1") + " m");
-            if (apron < 12f)
-                Debug.LogWarning("[RELAY] " + st.name + " apron is only " + apron.ToString("F1")
+                      + "projecting corner " + corner.ToString("F1") + " m, the apron " + apronGap.ToString("F1") + " m");
+            if (apronGap < 12f)
+                Debug.LogWarning("[RELAY] " + st.name + " apron is only " + apronGap.ToString("F1")
                                  + " m from the road centre, inside the 12 m rule");
             built++;
         }
@@ -100,7 +100,7 @@ public static class StationBuilding
                     List<Vector3> pv, List<Vector3> pn, List<Vector2> pu, List<int> pt,
                     List<Vector3> mv, List<Vector3> mn, List<Vector2> mu, List<int> mt,
                     List<Vector3> gv, List<Vector3> gn, List<Vector2> gu, List<int> gt,
-                    List<Vector3> av, List<Vector3> an, List<Vector2> au, List<int> at)
+                    List<Vector3> av, List<Vector3> an, List<Vector2> au, List<int> apt)
     {
         var right = rot * Vector3.right;
         var fwd = rot * Vector3.forward;
@@ -158,7 +158,7 @@ public static class StationBuilding
         Box(mv, mn, mu, mt, sign, new Vector3(0.9f, 0.5f, 0.05f), rot);
 
         // The concrete apron between the building and the ballast.
-        Box(av, an, au, at, foot + fwd * (Depth * 0.5f + 2.2f) + Vector3.up * 0.06f,
+        Box(av, an, au, apt, foot + fwd * (Depth * 0.5f + 2.2f) + Vector3.up * 0.06f,
             new Vector3(Length + 2f, 0.12f, 4.4f), rot);
     }
 
