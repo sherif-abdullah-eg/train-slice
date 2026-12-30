@@ -875,10 +875,13 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(7900f, 55f, 0f);
-                var look = HadraPoint(8100f, 0f, 0f);
-                cam.transform.position = at + Vector3.up * 2.5f;
-                cam.transform.LookAt(look + Vector3.up * AlexandriaPath.EmbankmentTop * 0.6f);
+                // Close to the toe of the bank and low: from fifty metres out a 3.5 m bank is one
+                // degree of skyline and reads as nothing. The slope runs from 7 m half width at the
+                // crest to 14 m at the toe, so the camera stands just beyond the toe.
+                var at = HadraPoint(7900f, 19f, 0f);
+                var look = HadraPoint(7975f, 0f, 0f);
+                cam.transform.position = at + Vector3.up * 1.6f;
+                cam.transform.LookAt(look + Vector3.up * AlexandriaPath.EmbankmentTop * 0.75f);
                 Debug.Log("[PLAY] the bank from the field at 7,900 m");
             }
         }

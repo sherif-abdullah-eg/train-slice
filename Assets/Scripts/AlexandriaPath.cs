@@ -10,9 +10,10 @@ public static class AlexandriaPath
 {
     public const float Spacing = 5f;
     // The line the scene loads today: Misr to the end of the plain line past Sidi Gaber.
-    // Loaded length. Ten kilometres measured what a longer line costs the build; from here it steps
-    // on one sector boundary at a time, so every build adds real metres to the line.
-    public const float Length = 12450f;
+    // Loaded length. The stage timings settled it: the whole scene builds in sixteen seconds, so the
+    // length of the line is not what costs a build - the engine's start-up and the frames are. The
+    // line therefore loads whole, to Kafr El-Dauwar at 26,940 m.
+    public const float Length = 26940f;
     // The whole line to Kafr El-Dauwar, real OSM geometry to the station node, joined onto the end
     // of the built line at a 0.2 degree turn. Nothing reads this yet: the scene still loads Length,
     // and the sectors below are the plan for loading the rest in pieces.
