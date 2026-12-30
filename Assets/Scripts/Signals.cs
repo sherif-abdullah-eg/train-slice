@@ -68,9 +68,12 @@ public class Signals : MonoBehaviour
 
     void MakeMaterials()
     {
-        litRed = Lens("signal red lit", new Color(1f, 0.10f, 0.06f), 2.2f);
-        litAmber = Lens("signal amber lit", new Color(1f, 0.55f, 0.03f), 2.2f);
-        litGreen = Lens("signal green lit", new Color(0.16f, 0.92f, 0.34f), 2.2f);
+        // The multiplier is what made the green come out mint: a colour at 2.2x clips to white in
+        // every channel it is strong in. The colour is a deep railway green and the emission only
+        // lifts it enough to carry at night, so it still reads green at distance and after dark.
+        litRed = Lens("signal red lit", new Color(0.78f, 0.06f, 0.04f), 1.15f);
+        litAmber = Lens("signal amber lit", new Color(0.92f, 0.42f, 0.02f), 1.15f);
+        litGreen = Lens("signal green lit", new Color(0.05f, 0.55f, 0.19f), 1.25f);
         darkRed = Lens("signal red dark", new Color(0.20f, 0.03f, 0.02f), 0f);
         darkAmber = Lens("signal amber dark", new Color(0.22f, 0.13f, 0.02f), 0f);
         darkGreen = Lens("signal green dark", new Color(0.03f, 0.16f, 0.06f), 0f);
@@ -184,15 +187,26 @@ public class Signals : MonoBehaviour
                  new Vector3(0.05f, 0.46f, 0.36f), galvanised);
         }
 
-        // The ladder, on the line side where he can see it, running most of the pole.
-        float ladderFrom = 1.15f, ladderTo = headHeight - 0.30f;
-        const float ladderSide = -0.30f;
+        // The ladder, bolted to the pole and running up to the head: it stood away from the pole as
+        // a separate thing and stopped short. It now sits against it with a bracket every metre and
+        // a half, and reaches the underside of the head.
+        float ladderFrom = 0.85f, ladderTo = headHeight + 0.25f;
+        const float ladderSide = -0.20f;
         for (int i = 0; i < 2; i++)
         {
             float lx = ladderSide + (i == 0 ? -0.19f : 0.19f);
             Part(PrimitiveType.Cube, "signal ladder stile",
-                 foot + Vector3.up * ((ladderFrom + ladderTo) * 0.5f) + right * lx + fwd * 0.13f, faceRot,
+                 foot + Vector3.up * ((ladderFrom + ladderTo) * 0.5f) + right * lx + fwd * 0.15f, faceRot,
                  new Vector3(0.055f, ladderTo - ladderFrom, 0.055f), galvanised);
+        }
+        for (float y = ladderFrom + 0.6f; y < ladderTo - 0.4f; y += 1.5f)
+        {
+            Part(PrimitiveType.Cube, "signal ladder bracket",
+                 foot + Vector3.up * y + right * (ladderSide - 0.19f) + fwd * 0.07f, faceRot,
+                 new Vector3(0.05f, 0.05f, 0.20f), galvanised);
+            Part(PrimitiveType.Cube, "signal ladder bracket",
+                 foot + Vector3.up * y + right * (ladderSide + 0.19f) + fwd * 0.07f, faceRot,
+                 new Vector3(0.05f, 0.05f, 0.20f), galvanised);
         }
         int rungs = Mathf.FloorToInt((ladderTo - ladderFrom) / 0.32f);
         for (int i = 0; i <= rungs; i++)
@@ -232,7 +246,8 @@ public class Signals : MonoBehaviour
              Quaternion.Euler(0f, 0f, 0f), new Vector3(0.055f, 0.72f, 0.055f), postGrey);
 
         // The numbered plate, the figures in Arabic-Indic with the red band under them.
-        var plateAt = foot + Vector3.up * (headHeight - 1.68f) + fwd * 0.12f;
+        // Clear of the ladder, which stands on the other side of the pole and hid half the number.
+        var plateAt = foot + Vector3.up * (headHeight - 1.68f) + fwd * 0.14f + right * 0.30f;
         Part(PrimitiveType.Cube, "signal number plate", plateAt, faceRot, new Vector3(0.44f, 0.34f, 0.03f),
              PlateMaterial(PlateNumbers[plateIndex++ % PlateNumbers.Length]));
     }
@@ -268,11 +283,17 @@ public class Signals : MonoBehaviour
     Renderer LensUnit(Vector3 centre, Quaternion faceRot, float size)
     {
         var fwd = faceRot * Vector3.forward;
-        float depth = size * 0.85f;
+        // His photograph: each lens sits down inside a barrel with a lip, so the lens is a circle
+        // inside a black ring with real depth. The barrel is deeper than the lens is wide and wider
+        // than the lens, and the lens is a flat disc in its mouth rather than a ball on a plate.
+        float depth = size * 1.55f;
         Part(PrimitiveType.Cylinder, "signal hood", centre + fwd * (depth * 0.5f),
-             faceRot * Quaternion.Euler(90f, 0f, 0f), new Vector3(size * 1.22f, depth * 0.5f, size * 1.22f), headBlack);
-        var lens = Part(PrimitiveType.Sphere, "signal lens", centre + fwd * (depth + 0.01f), faceRot,
-                        new Vector3(size * 0.92f, size * 0.92f, size * 0.30f), darkRed);
+             faceRot * Quaternion.Euler(90f, 0f, 0f), new Vector3(size * 1.40f, depth * 0.5f, size * 1.40f), headBlack);
+        // The lip: a slightly wider ring at the mouth, so the hood has a rim and casts its own line.
+        Part(PrimitiveType.Cylinder, "signal hood lip", centre + fwd * (depth - 0.02f),
+             faceRot * Quaternion.Euler(90f, 0f, 0f), new Vector3(size * 1.52f, 0.02f, size * 1.52f), headBlack);
+        var lens = Part(PrimitiveType.Sphere, "signal lens", centre + fwd * (depth + 0.005f), faceRot,
+                        new Vector3(size * 0.86f, size * 0.86f, size * 0.10f), darkRed);
         return lens.GetComponent<Renderer>();
     }
 

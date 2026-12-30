@@ -17,6 +17,11 @@ public static class Vegetation
     const float MinGap = 9f;
     const float MaxGap = 32f;
 
+    // Past this the line runs through the fields he asked for at 02:38, and the planting there is
+    // kept to the broadleaf trees: the palms go out with the farmland build, not before it.
+    const float OpenCountryFrom = 4960f;
+    const float PalmClearance = 14f;
+
     public static Texture2D PalmTexture;
     public static Texture2D BroadleafTexture;
 
@@ -48,14 +53,19 @@ public static class Vegetation
                 if (s >= AlexandriaPath.Length - 20f) break;
                 if (InStationArea(s)) continue;
 
+                // The palms are the ones that read as floating fronds when they stand close to the
+                // line, so they are kept further out than the broadleaf trees.
                 float offset = Mathf.Lerp(MinOffset, MaxOffset, (float)random.NextDouble());
+                bool palmHere = random.NextDouble() < 0.42;
+                if (s > OpenCountryFrom) palmHere = false;
+                if (palmHere) offset = Mathf.Max(offset, PalmClearance);
                 var p = AlexandriaPath.At(s, 0f, 0f);
                 float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
                 var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
                 var at = new Vector3(p.x + offsetX, -0.56f, p.z + offsetZ) + across * (offset * side);
 
                 float yaw = (float)random.NextDouble() * 360f;
-                if (random.NextDouble() < 0.42)
+                if (palmHere)
                 {
                     // The fan palm photograph is twice as wide as it is tall, and the tree fills only
                     // about a third of its pixels, so the plane has to be larger than the tree he sees:

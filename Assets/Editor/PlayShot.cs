@@ -714,6 +714,11 @@ public static class PlayShot
                     var eye = HadraPoint(880f - 7.5f, -6.6f, 0f);
                     cam.transform.position = new Vector3(eye.x, c.y - 1.30f, eye.z);
                     cam.transform.LookAt(c);
+                    // Name what is lying on the ground either side of the line here. Two flat grey
+                    // slabs showed up in the head frames and they have to be named rather than
+                    // guessed at: a ray through the pixels they occupy, against every renderer's
+                    // bounds, prints the object and its material.
+                    ProbeGround(cam);
                     Debug.Log("[PLAY] signal head from " + cam.transform.position.ToString("F1")
                               + " looking at " + c.ToString("F1"));
                 }
@@ -752,6 +757,31 @@ public static class PlayShot
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         var p = AlexandriaPath.At(s, lateral, height);
         return new Vector3(p.x + (8.55f - origin.x), p.y, p.z + (300f - origin.z));
+    }
+
+    // What is on the ground under a few pixels: the object, its material and how far away it is.
+    static void ProbeGround(Camera cam)
+    {
+        var pixels = new[] { new Vector3(0.23f, 0.26f, 0f), new Vector3(0.30f, 0.24f, 0f), new Vector3(0.76f, 0.24f, 0f) };
+        var renderers = Object.FindObjectsOfType<Renderer>();
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            var ray = cam.ViewportPointToRay(pixels[i]);
+            string best = "nothing";
+            float bestDistance = float.MaxValue;
+            foreach (var r in renderers)
+            {
+                if (r == null || r.sharedMaterial == null) continue;
+                float distance;
+                if (!r.bounds.IntersectRay(ray, out distance)) continue;
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+                string parent = r.transform.parent != null ? r.transform.parent.name : "no parent";
+                best = r.name + " | " + r.sharedMaterial.name + " | under " + parent;
+            }
+            Debug.Log("[GROUND] pixel " + pixels[i].x.ToString("F2") + "," + pixels[i].y.ToString("F2")
+                      + " -> " + best + " at " + (bestDistance == float.MaxValue ? "no hit" : bestDistance.ToString("F1") + " m"));
+        }
     }
 
     static void Capture(string name)
