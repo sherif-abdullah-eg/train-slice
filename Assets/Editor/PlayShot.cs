@@ -884,7 +884,7 @@ public static class PlayShot
                 float t2 = (0f - ray.origin.y) / ray.direction.y;
                 if (t2 > 0f && t2 < 3000f) { probePt = ray.origin + ray.direction * t2; haveProbe = true; }
             }
-            else
+            if (!haveProbe)
             {
                 var ahead = ray.origin + ray.direction * 40f + Vector3.up * 60f;
                 if (Physics.Raycast(ahead, Vector3.down, out var drop, 200f, ~0, QueryTriggerInteraction.Ignore))
