@@ -47,23 +47,27 @@ public static class PlatformLights
         // +1.9 from the centre line and its second pair at 12.9 and 16.7, so the islands are at 0
         // and 14.8.
         //
-        // The yaw here is the path heading plus a right angle: AlexandriaPath.Heading turns local Z
-        // onto the normal, not onto the tangent, so a fitting built at the bare heading lay across
-        // the track. The clearance audit found them 0.9 m from a road centre, which is what a three
-        // metre bar lying across the rails measures.
+        // The fitting's yaw comes from the path itself, not from AlexandriaPath.Heading: a bar laid
+        // out with the heading came out at an angle to the rails (the audit measured it 0.85 to
+        // 1.36 m from a road centre, which is what a three metre bar lying diagonally measures), and
+        // turned a right angle from it the bar lay straight across the track. Taking the tangent
+        // from two points on the path cannot be off by a convention.
         foreach (float side in new[] { 0f, 14.8f })
         {
             for (float s = 4400f; s + Fitting < 4660f; s += Fitting + Gap)
             {
-                var p = AlexandriaPath.At(s + Fitting * 0.5f, 0f, 0f);
-                float heading = AlexandriaPath.Heading(s + Fitting * 0.5f);
-                var rot = Quaternion.Euler(0f, heading, 0f);
-                var across = Quaternion.Euler(0f, heading, 0f) * Vector3.right;
+                float mid = s + Fitting * 0.5f;
+                var p = AlexandriaPath.At(mid, 0f, 0f);
+                var behind = AlexandriaPath.At(mid - 3f, 0f, 0f);
+                var ahead = AlexandriaPath.At(mid + 3f, 0f, 0f);
+                var tangent = (ahead - behind).normalized;
+                var rot = Quaternion.LookRotation(tangent, Vector3.up);
+                var across = Vector3.Cross(Vector3.up, tangent).normalized;
                 var at = new Vector3(p.x + offsetX, Height, p.z + offsetZ) + across * side;
                 Strip(root.transform, at, new Vector3(0.42f, 0.09f, Fitting), rot, tubeMaterial);
                 if (s < 4401f)
                     Debug.Log("[TUBES] run at " + side + " m: first fitting at " + at.ToString("F2")
-                              + ", centre line there " + p.ToString("F2") + ", heading " + heading.ToString("F1"));
+                              + ", centre line there " + p.ToString("F2") + ", tangent " + tangent.ToString("F3"));
             }
         }
 
