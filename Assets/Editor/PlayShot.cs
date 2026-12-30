@@ -790,9 +790,11 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(4680f, -14f, 0f);
-                var look = HadraPoint(4980f, 12f, 0f);
-                cam.transform.position = at + Vector3.up * 9f;
+                // From outside the yard on its own side and well above it: the first attempt stood
+                // inside a building and the frame was a wall.
+                var at = HadraPoint(4560f, 90f, 0f);
+                var look = HadraPoint(5000f, 16f, 0f);
+                cam.transform.position = at + Vector3.up * 55f;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] the yard past Sidi Gaber from " + cam.transform.position.ToString("F1"));
             }
