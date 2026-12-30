@@ -117,12 +117,9 @@ public static class Embankment
         material.SetColor("_Color", colour);
         material.SetFloat("_Smoothness", 0.05f);
         material.SetFloat("_Metallic", 0f);
-        var grass = SurfaceAssets.Load("grass_color.jpg", false);
-        if (grass != null)
-        {
-            material.SetTexture("_BaseMap", grass);
-            material.SetTextureScale("_BaseMap", new Vector2(8f, 3f));
-        }
+        // No texture here: the loader for his photographs lives in the editor assembly, and a bank
+        // face with no texture reads better than one that failed to compile. The tufts along the
+        // verges are what carry the detail.
         return material;
     }
 }

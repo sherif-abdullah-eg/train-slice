@@ -127,7 +127,7 @@ public static class Verges
             }
         }
         if (tufts == 0) return;
-        Make(parent, "verge weeds", v, n, uv, t, Flat(new Color(0.50f, 0.47f, 0.30f), 0.02f));
+        Make(parent, "verge weeds", v, n, uv, t, WeedsMaterial());
         Debug.Log("[VERGE] " + tufts + " dry tufts along the verges, two blades each, " + (tufts * 4) + " triangles");
     }
 
@@ -239,6 +239,21 @@ public static class Verges
         tex.filterMode = FilterMode.Bilinear;
         tex.Apply(true);
         return tex;
+    }
+
+    // Dry straw colour, no texture: a tuft is four triangles and a photograph on it would cost more
+    // than it shows.
+    static Material WeedsMaterial()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "verge weeds dry" };
+        var colour = new Color(0.50f, 0.47f, 0.30f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.02f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        return material;
     }
 
     static Material Grass()
