@@ -85,12 +85,65 @@ public static class Verges
 
         Make(parent, "formation shoulder", skirtV, skirtN, skirtU, skirtT, Ballast());
         Make(parent, "corridor verges", grassV, grassN, grassU, grassT, Grass());
+        Weeds(parent);
 
         Debug.Log("[VERGE] formation laid: " + samples + " sections, ballast shoulder from "
                   + (TopHalf * 2f).ToString("F1") + " m to " + (ToeHalf * 2f).ToString("F1")
                   + " m across at " + (TopHeight - GrassHeight).ToString("F2")
                   + " m above the grass, green out to " + (OuterHalf * 2f).ToString("F0")
                   + " m, from 0 to " + AlexandriaPath.Length.ToString("F0") + " m");
+    }
+
+    // The dry tufts the photographs are full of: sparse, thin, standing out of the sand rather than
+    // a surface. Two crossed blades each, a hand's height, one every few metres along the verge and
+    // a few of them right on the ballast edge. About 5,700 of them over the loaded line, 23,000
+    // triangles, which is nothing beside the track mesh.
+    static void Weeds(Transform parent)
+    {
+        var v = new List<Vector3>();
+        var n = new List<Vector3>();
+        var uv = new List<Vector2>();
+        var t = new List<int>();
+        var rng = new System.Random(20261230);
+        int tufts = 0;
+        for (float s = 2f; s < AlexandriaPath.Length - 2f; s += 2.5f)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if (rng.NextDouble() > 0.55) continue;
+                float lateral = (float)(EdgeHalf - 0.4 + rng.NextDouble() * (OuterHalf - EdgeHalf + 0.6));
+                var p = AlexandriaPath.At(s + (float)(rng.NextDouble() * 2.4 - 1.2), lateral * side, 0f);
+                float height = 0.22f + (float)rng.NextDouble() * 0.30f;
+                float width = 0.16f + (float)rng.NextDouble() * 0.14f;
+                float yaw = (float)(rng.NextDouble() * 180.0);
+                for (int blade = 0; blade < 2; blade++)
+                {
+                    var rot = Quaternion.Euler(0f, yaw + blade * 90f, 0f);
+                    var a = rot * new Vector3(-width * 0.5f, 0f, 0f);
+                    var b = rot * new Vector3(width * 0.5f, 0f, 0f);
+                    Blade(v, n, uv, t, p + a, p + b, height);
+                }
+                tufts++;
+            }
+        }
+        if (tufts == 0) return;
+        Make(parent, "verge weeds", v, n, uv, t, Flat(new Color(0.50f, 0.47f, 0.30f), 0.02f));
+        Debug.Log("[VERGE] " + tufts + " dry tufts along the verges, two blades each, " + (tufts * 4) + " triangles");
+    }
+
+    static void Blade(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
+                      Vector3 a, Vector3 b, float height)
+    {
+        int i = v.Count;
+        var up = Vector3.up * height;
+        v.Add(a); v.Add(b); v.Add(b + up); v.Add(a + up);
+        for (int k = 0; k < 4; k++) n.Add(Vector3.up);
+        uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(1f, 0f));
+        uv.Add(new Vector2(1f, 1f)); uv.Add(new Vector2(0f, 1f));
+        t.Add(i); t.Add(i + 1); t.Add(i + 2);
+        t.Add(i); t.Add(i + 2); t.Add(i + 3);
+        t.Add(i + 2); t.Add(i + 1); t.Add(i);
+        t.Add(i + 3); t.Add(i + 2); t.Add(i);
     }
 
     // One side's cross section, from the outer green in to the ballast top.

@@ -13,7 +13,9 @@ public static class Buildings
     // The row stands back from the line far enough for the fence, the cess and a road between it and
     // the railway, and runs over the stretch the camera actually looks down at Al-Hadra. It is a
     // fixed setback with a little jitter rather than a scatter: a street wall, not blocks on a lawn.
-    const float RowSetback = 24f;
+    // His photographs of the Sidi Gaber to Kafr El-Dauwar line: the blocks stand immediately behind
+    // the concrete wall, close enough to fill the frame, not twenty four metres back across a field.
+    const float RowSetback = 11f;
     const float RowSetbackSpread = 3f;
     const float RowFrom = 1400f;
     const float RowTo = 3050f;

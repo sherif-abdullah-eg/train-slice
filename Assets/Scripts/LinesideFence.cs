@@ -23,7 +23,10 @@ public static class LinesideFence
     const float FootwayLateral = 19.5f;
     const float FootwayWidth = 2.4f;
     const float Spacing = 4f;
-    const float WallHeight = 0.55f;
+    // His photographs: the edge of the line here is a solid cream concrete wall above head height
+    // with gate openings in it, not a knee-high railing with steel bars. The bars are gone and the
+    // wall carries the height; the piers stay as pilasters standing proud of it.
+    const float WallHeight = 2.15f;
     const float PierHeight = 2.15f;
 
     public static void Build(Transform parent)
@@ -46,17 +49,20 @@ public static class LinesideFence
                 var heading = AlexandriaPath.Heading(s + Spacing * 0.5f);
                 var rot = Quaternion.Euler(0f, heading, 0f);
 
-                // The wall itself, knee high, between this pier and the next.
-                Wall(wallV, wallN, wallUv, wallT, a, b, 0.30f, WallHeight);
-                // The pier, standing proud of it.
+                // A gate opening every sixty metres, as the real wall has, so the line is not a
+                // sealed tube.
+                bool gate = Mathf.Repeat(s, 60f) < Spacing;
+                if (!gate)
+                    Wall(wallV, wallN, wallUv, wallT, a, b, 0.30f, WallHeight);
+                // The pier, standing proud of it, and carrying the gateposts.
                 Box(wallV, wallN, wallUv, wallT, a + Vector3.up * (PierHeight * 0.5f), rot,
                     new Vector3(0.38f, PierHeight, 0.38f));
-                // Three steel rails between the piers.
-                for (int r = 0; r < 3; r++)
+                if (!gate)
                 {
-                    float y = 0.95f + r * 0.45f;
+                    // The coping along the top of the wall.
+                    float y = WallHeight + 0.06f;
                     Box(railV, railN, railUv, railT, (a + b) * 0.5f + Vector3.up * y, rot,
-                        new Vector3(0.06f, 0.07f, (b - a).magnitude));
+                        new Vector3(0.44f, 0.12f, (b - a).magnitude));
                 }
                 piers++;
             }
