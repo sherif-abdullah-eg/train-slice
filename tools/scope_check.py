@@ -16,7 +16,7 @@ KEYWORDS = {'true', 'false', 'null', 'this', 'base', 'default', 'var', 'out', 'r
 LOCAL = [re.compile(r'\bvar\s+([A-Za-z_]\w*)\s*='),
          re.compile(r'\bforeach\s*\(\s*(?:var|[\w<>\[\],\s\.]+?)\s+([A-Za-z_]\w*)\s+in\b'),
          re.compile(r'\bfor\s*\(\s*(?:int|long|float)\s+([A-Za-z_]\w*)\s*='),
-         re.compile(r'\bout\s+(?:var\s+)?([A-Za-z_]\w*)'),
+         re.compile(r'\bout\s+var\s+([A-Za-z_]\w*)'),
          re.compile(r'\bcatch\s*\([^)]*?([A-Za-z_]\w*)\s*\)'),
          re.compile(r'\b(?:int|long|float|double|bool|string|char|byte)\s+([A-Za-z_]\w*)\s*[=;,)]'),
          re.compile(r'\b(?:List|Dictionary|HashSet|Queue|Stack)\s*<[^>]*>\s+([A-Za-z_]\w*)\s*[=;,)]'),
@@ -100,6 +100,41 @@ def main(paths):
             body = s[start:end]
             scope = set(re.findall(r'([A-Za-z_]\w*)\s*(?:,|$)', params.strip() or ''))
             scope |= set(re.findall(r'([A-Za-z_]\w*)\s*(?:=[^,]*)?(?:,|$)', params.strip() or ''))
+            # Two declarations of one name inside a single method is what stopped the build twice
+            # today: a parameter called `at` against a local `at`, and a list called `apron` against a
+            # distance called `apron`. C# forbids a name at the top of a method being declared again
+            # anywhere inside it, and a parameter being reused as a local at all, so both are reported.
+            # Sibling blocks that each open their own loop counter are not: that is legal and common.
+            declared = {}
+            seen_at = set()
+            for pm in re.finditer(r'([A-Za-z_]\w*)\s*(?:=[^,)]*)?(?:,|$)', params.strip() or ''):
+                declared.setdefault(pm.group(1), []).append(0)
+            for index, rx in enumerate(LOCAL):
+                for dm in rx.finditer(body):
+                    depth = body[:dm.start()].count('{') - body[:dm.start()].count('}')
+                    # A loop variable or a catch variable belongs to the block it opens, not to the
+                    # line its header sits on, or two sibling loops each with their own counter would
+                    # read as one name declared twice at the top of the method.
+                    if index in (1, 2, 4): depth += 1
+                    # Several patterns can match one declaration - a loop header is both a `for` and a
+                    # primitive - so the same start position counts once.
+                    line_start = body.rfind('\n', 0, dm.start()) + 1
+                    line_end = body.find('\n', dm.start())
+                    this_line = body[line_start:line_end if line_end != -1 else len(body)]
+                    # A local function or a lambda declares parameters on the same line as its arrow;
+                    # those belong to the function, not to the method around it.
+                    if '=>' in this_line: continue
+                    key = (dm.group(1), body[:dm.start()].count('\n'))
+                    if key in seen_at: continue
+                    seen_at.add(key)
+                    declared.setdefault(dm.group(1), []).append(depth)
+            for name2, depths in declared.items():
+                if 0 in depths and len(depths) > 1:
+                    line = s[:start + body.find(name2)].count('\n') + 1
+                    problems.append(f'{p}:{line}: {name2} is a parameter of {name}() and is declared again inside it')
+                elif depths.count(1) > 1 or (1 in depths and len(depths) > 1):
+                    line = s[:start + body.find(name2)].count('\n') + 1
+                    problems.append(f'{p}:{line}: {name2} is declared more than once in {name}(), once at the top of it')
             for rx in LOCAL:
                 scope |= set(rx.findall(body))
             # Anything the body assigns to is in reach there, whether it was declared here or is a
