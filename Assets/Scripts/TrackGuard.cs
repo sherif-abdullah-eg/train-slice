@@ -281,6 +281,9 @@ public class TrackGuard : MonoBehaviour
     // Lay is static so the same construction lays every road; the rail height is passed through a
     // static field because Box and the lists already are.
     static float railTopValue = 0.257f;
+    // True when his swept section is carrying the running pair, so the corridor's own two roads are
+    // not laid again on top of it. The rest of the corridor's furniture is laid either way.
+    static bool skipRunningPair;
 
     // The corridor is generated with its first sample at the station's own origin, so it is shifted
     // sideways to continue the running pair the station already has, and starts where the station's
@@ -293,7 +296,7 @@ public class TrackGuard : MonoBehaviour
         float offsetZ = corridorFrom - origin.z;
         int segments = 0, sleeperCount = 0;
 
-        for (float s = corridorFrom; s < AlexandriaPath.Length - 5f; s += 5f)
+        for (float s = corridorFrom; !skipRunningPair && s < AlexandriaPath.Length - 5f; s += 5f)
         {
             float heading = AlexandriaPath.Heading(s + 2.5f);
             float rad = heading * Mathf.Deg2Rad;
@@ -663,11 +666,15 @@ public class TrackGuard : MonoBehaviour
 
     void BuildOwnTrack()
     {
-        if (!BuildOurMesh)
-        {
-            Debug.Log("[TRACK] our own rails and sleepers are off: his swept section is the only track under the train");
-            return;
-        }
+        // His swept section is the running pair under the train, and nothing else: it carries no
+        // station roads, no yard and no sidings. Turning our own rails off used to return from here
+        // and take all of those with it, which is why the station's second road was grass and the
+        // yard had buffer stops standing on bare ground. Only the running pair is his.
+        bool hisRunningPair = !BuildOurMesh;
+        if (hisRunningPair)
+            Debug.Log("[TRACK] our own rails and sleepers are off: his swept section is the running pair; "
+                      + "the station roads, the yards and the sidings are still ours to lay");
+        skipRunningPair = hisRunningPair;
         float length = toZ - fromZ;
         float midZ = fromZ + length * 0.5f;
 
@@ -682,7 +689,7 @@ public class TrackGuard : MonoBehaviour
         var sleepers = new List<int>();
         var rails = new List<int>();
 
-        Lay(verts, norms, ballast, sleepers, rails, railX, fromZ, toZ);
+        if (!hisRunningPair) Lay(verts, norms, ballast, sleepers, rails, railX, fromZ, toZ);
         if (extraRailXs != null)
         {
             foreach (var x in extraRailXs)
