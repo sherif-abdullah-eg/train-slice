@@ -33,6 +33,9 @@ public class Signals : MonoBehaviour
     static readonly float[] Boundaries = { 300f, 880f, 1040f, 1790f, 2560f, 3060f, 4320f, 4600f };
     const float LineEnd = 4935f;
 
+    // From the locomotive's origin to its nose, off the model: its own length is 10.08 m.
+    const float NoseAhead = 5.04f;
+
     readonly List<Head> heads = new List<Head>();
     Material litRed, litAmber, litGreen, darkRed, darkAmber, darkGreen, headBlack, postGrey;
     TrainDrive drive;
@@ -216,7 +219,11 @@ public class Signals : MonoBehaviour
 
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
         if (drive == null) return;
-        float train = drive.Chainage;
+        // The locomotive's nose, not its centre. He was explicit: the signal goes red the moment the
+        // locomotive passes it, and the locomotive only, not the whole train. The nose is 5.04 m
+        // ahead of the consist origin, so that is the point tested against the block boundary. The
+        // pass trigger and the occupancy rule are the same test, so they cannot disagree.
+        float train = drive.Chainage + NoseAhead;
 
         // Which block the train is standing in, if any.
         int occupied = -1;
@@ -242,8 +249,8 @@ public class Signals : MonoBehaviour
         if (occupied != lastOccupied)
         {
             lastOccupied = occupied;
-            Debug.Log("[SIGNALS] train at " + train.ToString("F0") + " m, block " + occupied
-                      + "; aspects " + Aspects());
+            Debug.Log("[SIGNALS] locomotive nose at " + train.ToString("F0") + " m, block " + occupied
+                      + "; aspects " + Aspects() + "; " + CheckSequence());
         }
     }
 
