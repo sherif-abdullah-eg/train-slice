@@ -918,6 +918,22 @@ public static class PlayShot
             }
         }
         if (ticks == 490) { Capture("play_kafr_bank"); Debug.Log("[PLAY] captured the bank from the field"); }
+        // The relay building from far back and low, along the line rather than across it, so the
+        // ground between it and the ballast is the subject: he looked at the close frame and read the
+        // building as standing on the track, and a frame taken down in the gap is the one that answers
+        // that. Nothing is moved by this; it is a different viewpoint on the same geometry.
+        if (ticks == 491)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 55f;
+                cam.transform.position = HadraPoint(350f, -20f, 0f) + Vector3.up * 3.2f;
+                cam.transform.LookAt(HadraPoint(295f, -28f, 0f) + Vector3.up * 2f);
+                Debug.Log("[PLAY] the ground between the building and the track from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 492) { Capture("play_relay_ground"); Debug.Log("[PLAY] captured the gap between the building and the track"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -950,7 +966,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 490)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 492)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
