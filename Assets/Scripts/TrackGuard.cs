@@ -697,8 +697,17 @@ public class TrackGuard : MonoBehaviour
                 if (Mathf.Abs(x - railX) < 0.01f) continue;
                 Lay(verts, norms, ballast, sleepers, rails, x, 0f, extraToZ);
             }
+            // One bed under the whole station, not a strip per road: seven roads four and a half
+            // metres apart leave grass between them, and a station yard is ballast from platform to
+            // platform.
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var x in extraRailXs) { lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x); }
+            lo = Mathf.Min(lo, railX); hi = Mathf.Max(hi, railX);
+            BoxRot(verts, norms, ballast,
+                   new Vector3((lo + hi) * 0.5f, 0.04f + lift * 0.5f, extraToZ * 0.5f),
+                   new Vector3(hi - lo + 9f, 0.08f + lift, extraToZ), 0f);
             Debug.Log("[TRACK] laid " + extraRailXs.Length + " station roads at rail top " + railTop
-                      + " from z=0 to z=" + extraToZ);
+                      + " from z=0 to z=" + extraToZ + " on one bed " + (hi - lo + 9f).ToString("F1") + " m wide");
             // The station's other roads join the running pair at the throat rather than stopping
             // dead at the end of the platforms: four turnouts, each a curve of the same track.
             LayJoin(verts, norms, ballast, sleepers, rails, -38.60f, -23.35f, 200f, 262f);
@@ -710,6 +719,11 @@ public class TrackGuard : MonoBehaviour
         if (yardRailXs != null)
         {
             foreach (var x in yardRailXs) Lay(verts, norms, ballast, sleepers, rails, x, yardFromZ, yardToZ);
+            float ylo = float.MaxValue, yhi = float.MinValue;
+            foreach (var x in yardRailXs) { ylo = Mathf.Min(ylo, x); yhi = Mathf.Max(yhi, x); }
+            BoxRot(verts, norms, ballast,
+                   new Vector3((ylo + yhi) * 0.5f, 0.04f + lift * 0.5f, (yardFromZ + yardToZ) * 0.5f),
+                   new Vector3(yhi - ylo + 9f, 0.08f + lift, yardToZ - yardFromZ), 0f);
             Debug.Log("[TRACK] yard behind the station: " + yardRailXs.Length + " roads from z="
                       + yardFromZ.ToString("F0") + " to z=" + yardToZ.ToString("F0"));
         }

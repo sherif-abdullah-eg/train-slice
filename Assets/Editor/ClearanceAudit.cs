@@ -86,15 +86,23 @@ public static class ClearanceAudit
             // contains it: a three metre platform fitting lying along the line has a world box one
             // and a half metres wide, and measuring that reported a lamp over the platform as a
             // lamp over the rail.
-            var toLocal = r.transform.worldToLocalMatrix;
-            var localBounds = r.localBounds;
+            //
+            // The box is taken in the object's own frame but in world units. Measuring in the
+            // object's local units instead divides by its scale, and a deck built as a wide thin
+            // cube then reads as if it were standing on the rail.
+            var rotationOnly = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one).inverse;
+            var scale = r.transform.lossyScale;
+            var boxCentre = Vector3.Scale(r.localBounds.center,
+                                          new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            var boxHalf = Vector3.Scale(r.localBounds.extents,
+                                        new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
             float best = float.MaxValue;
             float bestS = 0f;
             for (int i = 0; i < roadPoints.Count; i++)
             {
-                var p = toLocal.MultiplyPoint3x4(roadPoints[i]);
-                float dx = Mathf.Max(localBounds.min.x - p.x, 0f, p.x - localBounds.max.x);
-                float dz = Mathf.Max(localBounds.min.z - p.z, 0f, p.z - localBounds.max.z);
+                var p = rotationOnly.MultiplyPoint3x4(roadPoints[i]);
+                float dx = Mathf.Max(Mathf.Abs(p.x - boxCentre.x) - boxHalf.x, 0f);
+                float dz = Mathf.Max(Mathf.Abs(p.z - boxCentre.z) - boxHalf.z, 0f);
                 float d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d < best) { best = d; bestS = chainages[i]; }
             }
