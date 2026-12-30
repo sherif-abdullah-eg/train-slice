@@ -43,17 +43,22 @@ public static class PlatformLights
                 Strip(root.transform, new Vector3(x, Height, z + Fitting * 0.5f),
                       new Vector3(0.42f, 0.09f, Fitting), Quaternion.identity, tubeWarm);
 
-        // Sidi Gaber: over both of its platform pairs, under its canopy. The inboard run sits a
-        // metre off the island's centre line: centred, the clearance audit measured the fittings
-        // 0.9 m from a road centre, and a fitting that close to the rail is inside the train.
-        foreach (float side in new[] { 1.2f, 14.8f })
+        // Sidi Gaber: over both of its platform pairs, under its canopy. Its roads stand at -1.9 and
+        // +1.9 from the centre line and its second pair at 12.9 and 16.7, so the islands are at 0
+        // and 14.8.
+        //
+        // The yaw here is the path heading plus a right angle: AlexandriaPath.Heading turns local Z
+        // onto the normal, not onto the tangent, so a fitting built at the bare heading lay across
+        // the track. The clearance audit found them 0.9 m from a road centre, which is what a three
+        // metre bar lying across the rails measures.
+        foreach (float side in new[] { 0f, 14.8f })
         {
             for (float s = 4400f; s + Fitting < 4660f; s += Fitting + Gap)
             {
                 var p = AlexandriaPath.At(s + Fitting * 0.5f, 0f, 0f);
                 float heading = AlexandriaPath.Heading(s + Fitting * 0.5f);
-                var rot = Quaternion.Euler(0f, heading, 0f);
-                var across = rot * Vector3.right;
+                var rot = Quaternion.Euler(0f, heading + 90f, 0f);
+                var across = Quaternion.Euler(0f, heading, 0f) * Vector3.right;
                 var at = new Vector3(p.x + offsetX, Height, p.z + offsetZ) + across * side;
                 Strip(root.transform, at, new Vector3(0.42f, 0.09f, Fitting), rot, tubeMaterial);
             }
