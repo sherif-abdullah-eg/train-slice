@@ -90,15 +90,43 @@ public static class ClearanceAudit
             // The box is taken in the object's own frame but in world units. Measuring in the
             // object's local units instead divides by its scale, and a deck built as a wide thin
             // cube then reads as if it were standing on the rail.
+            // A platform, a canopy or a cut face is one mesh two hundred metres long, and its box
+            // covers the whole corridor even though the thing itself stands well clear of the rails.
+            // Those are measured vertex by vertex instead, which is the only honest answer for a
+            // shape that follows the curve.
+            float best = float.MaxValue;
+            float bestS = 0f;
+            if (b.size.x > 40f || b.size.z > 40f)
+            {
+                var filter = r.GetComponent<MeshFilter>();
+                var mesh = filter != null ? filter.sharedMesh : null;
+                if (mesh != null && mesh.isReadable && mesh.vertexCount > 0)
+                {
+                    var vs = mesh.vertices;
+                    var mtx = r.transform.localToWorldMatrix;
+                    int vstep = Mathf.Max(1, vs.Length / 2000);
+                    int pstep = Mathf.Max(1, roadPoints.Count / 400);
+                    for (int vi = 0; vi < vs.Length; vi += vstep)
+                    {
+                        var w = mtx.MultiplyPoint3x4(vs[vi]);
+                        if (w.y < LowY - 0.5f || w.y > HighY + 0.5f) continue;
+                        for (int i = 0; i < roadPoints.Count; i += pstep)
+                        {
+                            var p = roadPoints[i];
+                            float dx = p.x - w.x, dz = p.z - w.z;
+                            float d = Mathf.Sqrt(dx * dx + dz * dz);
+                            if (d < best) { best = d; bestS = chainages[i]; }
+                        }
+                    }
+                }
+            }
             var rotationOnly = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one).inverse;
             var scale = r.transform.lossyScale;
             var boxCentre = Vector3.Scale(r.localBounds.center,
                                           new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
             var boxHalf = Vector3.Scale(r.localBounds.extents,
                                         new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
-            float best = float.MaxValue;
-            float bestS = 0f;
-            for (int i = 0; i < roadPoints.Count; i++)
+            for (int i = 0; best == float.MaxValue && i < roadPoints.Count; i++)
             {
                 var p = rotationOnly.MultiplyPoint3x4(roadPoints[i]);
                 float dx = Mathf.Max(Mathf.Abs(p.x - boxCentre.x) - boxHalf.x, 0f);
