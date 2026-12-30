@@ -112,7 +112,8 @@ public static class ClearanceAudit
                 nearestAt = bestS;
             }
             if (best < HalfWidth + Margin)
-                flagged.Add(name + " at " + bestS.ToString("F0") + " m, " + best.ToString("F2") + " m from the road centre");
+                flagged.Add(name + " at " + bestS.ToString("F0") + " m, " + best.ToString("F2")
+                            + " m from the road centre, its centre " + b.center.ToString("F1"));
             if (closest.Count < 12) closest.Add(best.ToString("F2") + " m  " + name + "  at " + bestS.ToString("F0") + " m");
         }
         closest.Sort((x, y) => string.CompareOrdinal(x, y));

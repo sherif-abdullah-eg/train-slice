@@ -57,10 +57,13 @@ public static class PlatformLights
             {
                 var p = AlexandriaPath.At(s + Fitting * 0.5f, 0f, 0f);
                 float heading = AlexandriaPath.Heading(s + Fitting * 0.5f);
-                var rot = Quaternion.Euler(0f, heading + 90f, 0f);
+                var rot = Quaternion.Euler(0f, heading, 0f);
                 var across = Quaternion.Euler(0f, heading, 0f) * Vector3.right;
                 var at = new Vector3(p.x + offsetX, Height, p.z + offsetZ) + across * side;
                 Strip(root.transform, at, new Vector3(0.42f, 0.09f, Fitting), rot, tubeMaterial);
+                if (s < 4401f)
+                    Debug.Log("[TUBES] run at " + side + " m: first fitting at " + at.ToString("F2")
+                              + ", centre line there " + p.ToString("F2") + ", heading " + heading.ToString("F1"));
             }
         }
 
