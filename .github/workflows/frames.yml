@@ -3,6 +3,9 @@
 # shows up in renders/build-log.txt on the frames-ci branch instead of in a notification.
 name: frames
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -86,8 +89,8 @@ jobs:
           mkdir -p /tmp/logs
           cp -r build-logs /tmp/logs/ 2>/dev/null || true
           cp -r renders /tmp/logs/ 2>/dev/null || true
-          mkdir -p /tmp/logs/build
-          cp build/TrainSlice.apk /tmp/logs/build/ 2>/dev/null || echo "no apk to publish"
+          # The APK travels on its own branch: carried here as well it made this push too large and
+          # the push failed without failing the step, which is how the 0.3.1 build nearly got lost.
           cd /tmp/logs
           git init -q
           git config user.email "build@instinct.local"
@@ -117,6 +120,32 @@ jobs:
           name: TrainSlice-apk
           path: build/TrainSlice.apk
           if-no-files-found: warn
+
+      - name: Publish the APK to its version branch
+        continue-on-error: true
+        if: always()
+        env:
+          APK_VERSION: "0.3.1"
+        run: |
+          if [ ! -f build/TrainSlice.apk ]; then echo "no APK to publish"; exit 0; fi
+          mkdir -p /tmp/apkpub
+          cp build/TrainSlice.apk "/tmp/apkpub/TrainSlice-v${APK_VERSION}.apk"
+          ls -l /tmp/apkpub
+          cd /tmp/apkpub
+          git init -q
+          git config user.email "ci@instinct.local"
+          git config user.name "build"
+          git config --global http.postBuffer 524288000
+          git checkout -q -b "apk-v${APK_VERSION}"
+          git add -A
+          git commit -q -m "TrainSlice v${APK_VERSION}, 64-bit IL2CPP ARM64, from ${{ github.sha }}"
+          for attempt in 1 2 3; do
+            if git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "apk-v${APK_VERSION}"; then
+              echo "APK published to apk-v${APK_VERSION}"; exit 0
+            fi
+            echo "push attempt $attempt failed; retrying in 10 s"; sleep 10
+          done
+          echo "APK publish failed after three attempts"; exit 1
 
       - name: Publish rendered frames to the frames-ci branch
         continue-on-error: true
