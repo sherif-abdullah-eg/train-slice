@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+// What is standing in the train's path.
+//
+// He asked at 03:22 for anything in the way of the train to come out, and for the check to stay: it
+// is the same check that would have caught the platform standing on the rail head, so it runs on
+// every build and prints its numbers whether or not anybody asked.
+//
+// Every renderer in the scene is measured against both running roads: the horizontal distance from
+// the nearest point of the object's own box to the nearest road centre line, sampled every two metres
+// along the whole line. Anything that comes inside the structure gauge, and stands between the rail
+// and the height of the train, is flagged with its name, its distance and where along the line it is.
+// The nearest object on the line is printed either way, so the answer to "what is the closest thing
+// to a running rail, and what is it" is in the log of every build.
+public static class ClearanceAudit
+{
+    // The train's own half width, and the margin that has to stay clear either side of it. A platform
+    // edge stands 1.7 m from the track centre and is supposed to be there, so the flag is set at the
+    // train's own width plus a hand's breadth: anything inside that is in the train's way.
+    const float HalfWidth = 1.5f;
+    const float Margin = 0.1f;
+    // Below the rail head nothing can be hit, and above the locomotive's roof nothing can be either.
+    const float LowY = 0.30f;
+    const float HighY = 5.0f;
+
+    // Parts of the railway that are supposed to be there.
+    static readonly string[] Allowed =
+    {
+        "Track (built by the game)", "ballast", "sleeper", "rail", "Consist", "Mohassan",
+        "site ground", "verge", "Sky", "Sun", "Farmland", "field ", "signal lens", "signal hood"
+    };
+
+    public static void Run(Transform root)
+    {
+        // The two road centre lines, every two metres, with the chainage each point belongs to.
+        var roadPoints = new List<Vector3>();
+        var chainages = new List<float>();
+        var origin = AlexandriaPath.At(300f, 0f, 0f);
+        float offsetX = 8.55f - origin.x;
+        float offsetZ = 300f - origin.z;
+        for (float s = 0f; s <= AlexandriaPath.Length; s += 2f)
+        {
+            for (int road = 0; road < 2; road++)
+            {
+                var p = AlexandriaPath.At(s, road == 0 ? -2.3f : 2.3f, 0f);
+                roadPoints.Add(new Vector3(p.x + offsetX, 0f, p.z + offsetZ));
+                chainages.Add(s);
+            }
+        }
+
+        var renderers = root.GetComponentsInChildren<Renderer>(true);
+        var flagged = new List<string>();
+        var closest = new List<string>();
+        float nearest = float.MaxValue;
+        string nearestName = "nothing";
+        float nearestAt = 0f;
+        int measured = 0;
+
+        foreach (var r in renderers)
+        {
+            if (r == null) continue;
+            string name = r.name;
+            bool allowed = false;
+            foreach (var a in Allowed) if (name.IndexOf(a, System.StringComparison.OrdinalIgnoreCase) >= 0) { allowed = true; break; }
+            if (allowed) continue;
+
+            var b = r.bounds;
+            if (b.max.y < LowY || b.min.y > HighY) continue;
+            measured++;
+
+            float best = float.MaxValue;
+            float bestS = 0f;
+            for (int i = 0; i < roadPoints.Count; i++)
+            {
+                var p = roadPoints[i];
+                // The horizontal distance from the road point to the object's box.
+                float dx = Mathf.Max(b.min.x - p.x, 0f, p.x - b.max.x);
+                float dz = Mathf.Max(b.min.z - p.z, 0f, p.z - b.max.z);
+                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d < best) { best = d; bestS = chainages[i]; }
+            }
+
+            if (best < nearest)
+            {
+                nearest = best;
+                nearestName = name;
+                nearestAt = bestS;
+            }
+            if (best < HalfWidth + Margin)
+                flagged.Add(name + " at " + bestS.ToString("F0") + " m, " + best.ToString("F2") + " m from the road centre");
+            if (closest.Count < 12) closest.Add(best.ToString("F2") + " m  " + name + "  at " + bestS.ToString("F0") + " m");
+        }
+        closest.Sort((x, y) => string.CompareOrdinal(x, y));
+
+        Debug.Log("[CLEAR] measured " + measured + " objects over the whole line against both roads; "
+                  + flagged.Count + " inside the gauge (under " + (HalfWidth + Margin).ToString("F1") + " m from a road centre)");
+        for (int i = 0; i < flagged.Count && i < 20; i++) Debug.Log("[CLEAR] in the way: " + flagged[i]);
+        Debug.Log("[CLEAR] closest object to a running rail: " + nearestName + " at " + nearestAt.ToString("F0")
+                  + " m, " + nearest.ToString("F2") + " m from the road centre");
+        for (int i = 0; i < closest.Count && i < 8; i++) Debug.Log("[CLEAR] nearest " + closest[i]);
+    }
+}

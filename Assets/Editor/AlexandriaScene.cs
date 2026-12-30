@@ -139,6 +139,13 @@ public static class AlexandriaScene
                 LinesideStructures.Build(root.transform);
             }
             StripStrayCameras(root.transform, cameraGo);
+            if (!minimal)
+            {
+                // What is standing in the train's path: run on every build, with its numbers in the
+                // log, so a platform on the rail head or a lamp post in the four foot is caught by
+                // the check rather than by him.
+                ClearanceAudit.Run(root.transform);
+            }
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
