@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Catch the bug that stopped four builds: a name passed to a call that is not in scope.
+
+The old check compared called names against defined names, which says nothing about the
+arguments. This one walks every method body, collects the names that method can see (its
+parameters, its locals, the class's fields and constants) and checks every bare identifier
+passed to an internal call against that set. A local from another method is exactly what
+error CS0103 was, so this reports it before the push instead of after the build.
+"""
+import re, sys, os, glob
+
+DECL = re.compile(r'(?:^|[;{}\n])\s*(?:\[[^\]]*\]\s*)*(?:(?:public|private|protected|internal|static|readonly|const|volatile|new|extern|unsafe|override|virtual|abstract|sealed|partial)\s+)*'
+                  r'(?:[A-Za-z_][\w.]*(?:\s*<[^;{}()]*>)?(?:\s*\[\s*\])*)\s+([A-Za-z_]\w*)\s*(?:=[^;{}]*)?[;{]')
+LOCAL = [re.compile(r'\bvar\s+([A-Za-z_]\w*)\s*='),
+         re.compile(r'\bforeach\s*\(\s*(?:var|[\w<>\[\],\s\.]+?)\s+([A-Za-z_]\w*)\s+in\b'),
+         re.compile(r'\bfor\s*\(\s*(?:int|long|float)\s+([A-Za-z_]\w*)\s*='),
+         re.compile(r'\bout\s+(?:var\s+)?([A-Za-z_]\w*)'),
+         re.compile(r'\bcatch\s*\([^)]*?([A-Za-z_]\w*)\s*\)'),
+         re.compile(r'\b(?:int|long|float|double|bool|string|char|byte)\s+([A-Za-z_]\w*)\s*[=;,)]'),
+         re.compile(r'\b(?:List|Dictionary|HashSet|Queue|Stack)\s*<[^>]*>\s+([A-Za-z_]\w*)\s*[=;,)]'),
+         re.compile(r'\b(?:Vector2|Vector3|Vector4|Quaternion|Color|Mesh|Material|GameObject|Transform|MeshFilter|MeshRenderer|Bounds|Rect)\s+([A-Za-z_]\w*)\s*[=;,)]')]
+
+def strip(src):
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == '/' and i + 1 < n and src[i+1] == '/':
+            while i < n and src[i] != '\n': i += 1
+        elif c == '/' and i + 1 < n and src[i+1] == '*':
+            i += 2
+            while i + 1 < n and not (src[i] == '*' and src[i+1] == '/'): i += 1
+            i += 2
+        elif c == '"':
+            i += 1
+            while i < n:
+                if src[i] == '\\': i += 2; continue
+                if src[i] == '"': i += 1; break
+                i += 1
+        elif c == "'":
+            i += 1
+            while i < n:
+                if src[i] == '\\': i += 2; continue
+                if src[i] == "'": i += 1; break
+                i += 1
+        else:
+            out.append(c); i += 1
+    return ''.join(out)
+
+def match_brace(s, i):
+    depth = 0
+    while i < len(s):
+        if s[i] == '{': depth += 1
+        elif s[i] == '}':
+            depth -= 1
+            if depth == 0: return i
+        i += 1
+    return len(s) - 1
+
+def methods(s):
+    """Yield (name, params, body_start, body_end) for every method with a body."""
+    for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\(([^()]*)\)\s*\{', s):
+        name = m.group(1)
+        if name in ('if', 'for', 'foreach', 'while', 'switch', 'catch', 'using', 'lock', 'return', 'new'):
+            continue
+        start = m.end() - 1
+        end = match_brace(s, start)
+        yield name, m.group(2), start, end
+
+def main(paths):
+    files = {}
+    for p in paths:
+        files[p] = strip(open(p, encoding='utf-8', errors='replace').read())
+    defined = set()
+    for s in files.values():
+        for name, _, _, _ in methods(s):
+            defined.add(name)
+    problems = []
+    for p, s in files.items():
+        fields = set()
+        bodies = [(start, end) for _, _, start, end in methods(s)]
+        for m in DECL.finditer(s):
+            # Only declarations outside every method body are fields. A local in another method
+            # must never count as visible here: that is the whole bug this check exists for.
+            if any(a <= m.start() <= b for a, b in bodies): continue
+            fields.add(m.group(1))
+        for name, params, start, end in methods(s):
+            body = s[start:end]
+            scope = set(re.findall(r'([A-Za-z_]\w*)\s*(?:,|$)', params.strip() or ''))
+            scope |= set(re.findall(r'([A-Za-z_]\w*)\s*(?:=[^,]*)?(?:,|$)', params.strip() or ''))
+            for rx in LOCAL:
+                scope |= set(rx.findall(body))
+            for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\(', body):
+                callee = m.group(1)
+                if callee not in defined: continue
+                j, depth = m.end() - 1, 0
+                while j < len(body):
+                    if body[j] == '(': depth += 1
+                    elif body[j] == ')':
+                        depth -= 1
+                        if depth == 0: break
+                    j += 1
+                args = body[m.end():j]
+                for arg in re.split(r',(?![^()<>]*[)>])', args):
+                    a = arg.strip()
+                    if not re.fullmatch(r'[A-Za-z_]\w*', a): continue
+                    if a in scope or a in fields: continue
+                    line = s[:start + m.start()].count('\n') + 1
+                    problems.append(f'{p}:{line}: {callee}(...) is passed "{a}", which is not defined in {name}()')
+    return problems
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if not args:
+        args = sorted(glob.glob('Assets/**/*.cs', recursive=True))
+    bad = main(args)
+    for b in bad: print(b)
+    print(('SCOPE CHECK: %d problem(s)' % len(bad)) if bad else 'SCOPE CHECK: clean, %d file(s)' % len(args))
+    sys.exit(1 if bad else 0)

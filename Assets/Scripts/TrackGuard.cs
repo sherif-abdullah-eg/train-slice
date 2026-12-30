@@ -328,7 +328,8 @@ public class TrackGuard : MonoBehaviour
     // sideways to continue the running pair the station already has, and starts where the station's
     // roads end. Sleepers are dense over the first 900 m and spaced out beyond, because past that
     // they are a metre wide on a phone screen and the triangles are not worth it.
-    void LayCorridor(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    void LayCorridor(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails,
+                     List<int> woodSleepers, List<int> rustyRails)
     {
         var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
         float offsetX = corridorCentreX - origin.x;
@@ -778,7 +779,7 @@ public class TrackGuard : MonoBehaviour
                       + yardFromZ.ToString("F0") + " to z=" + yardToZ.ToString("F0"));
         }
 
-        if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails);
+        if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails, woodSleepers, rustyRails);
 
         var mesh = new Mesh { name = "plain track" };
         // 437,000 vertices is past the 65,535 a 16-bit index buffer can address, and a mesh that
