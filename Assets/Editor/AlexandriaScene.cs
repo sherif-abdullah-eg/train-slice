@@ -184,6 +184,8 @@ public static class AlexandriaScene
                 LinesideStructures.Build(root.transform);
                 Phase("hills and lineside structures");
                 // His own cabin, one at the end of every station on the line.
+                StationBuilding.Build(root.transform);
+                Phase("relay buildings");
                 SignalBoxes.Build(root.transform);
                 Phase("his signal boxes");
             }

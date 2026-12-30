@@ -868,9 +868,23 @@ public static class PlayShot
             }
         }
         if (ticks == 484) { Capture("play_kafr_line"); Debug.Log("[PLAY] captured the line on its bank"); }
+        // The relay building on its own, at Misr, from in front of it.
+        if (ticks == 485)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(300f, -62f, 0f);
+                var look = HadraPoint(300f, -40f, 0f);
+                cam.transform.position = at + Vector3.up * 6.5f;
+                cam.transform.LookAt(look + Vector3.up * 5.2f);
+                Debug.Log("[PLAY] the relay building from in front of it");
+            }
+        }
+        if (ticks == 486) { Capture("play_relay_building"); Debug.Log("[PLAY] captured the relay building"); }
         // From the field, below and to one side, which is the view that shows whether the bank
         // reads as an embankment or as a wall.
-        if (ticks == 485)
+        if (ticks == 487)
         {
             var cam = Camera.main;
             if (cam != null)
@@ -885,7 +899,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] the bank from the field at 7,900 m");
             }
         }
-        if (ticks == 486) { Capture("play_kafr_bank"); Debug.Log("[PLAY] captured the bank from the field"); }
+        if (ticks == 488) { Capture("play_kafr_bank"); Debug.Log("[PLAY] captured the bank from the field"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -918,7 +932,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 488)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 490)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
