@@ -157,6 +157,10 @@ public static class AlexandriaScene
                 // The yard's blocks are his mesh, which is loaded just above this block.
                 StationYard.Build(root.transform);
                 Verges.Build(root.transform);
+                Phase("verges");
+                // The bank the new line stands on, from the point the profile starts to climb.
+                Embankment.Build(root.transform);
+                Phase("embankment");
                 // The open country past Sidi Gaber: fields either side of the line and the buildings
                 // standing back from it, which is what he asked for at 02:38.
                 Phase("station yard and verges");

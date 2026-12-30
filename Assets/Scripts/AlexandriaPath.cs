@@ -24,6 +24,29 @@ public static class AlexandriaPath
     // twenty seven; eight sectors would be three and a third each and nearly seven loaded, which is
     // more than today's load.
     public const float SectorLength = 2450f;
+
+    // The line to Kafr El-Dauwar runs on an embankment above the farmland, as it does in life. The
+    // height is the published figure for this line and not a guess: the World Bank's environmental
+    // assessment of the ENR reconstruction project (April 2008, section 4.1.1) describes the Cairo -
+    // Alexandria line between Arab El Raml and Alexandria as "double tracks running on an elevated
+    // embankment, about 3 to 4 meters higher the surrounding ground surface". 3.5 m is the middle of
+    // that range, and the side slopes are 2 horizontal to 1 vertical, which is the cross-section in
+    // the Cairo-Alexandria Trade Logistics ESIA.
+    public const float EmbankmentTop = 3.5f;
+    // The rise starts past the built line, so nothing that is already standing moves, and it reaches
+    // full height over 300 m of transition rather than at a step.
+    public const float EmbankmentFrom = 7150f;
+    public const float EmbankmentFull = 7450f;
+    public const float EmbankmentSlope = 2f;   // horizontal to one vertical
+
+    // How far the rail sits above the ground at this chainage.
+    public static float RailLift(float s)
+    {
+        if (s <= EmbankmentFrom) return 0f;
+        if (s >= EmbankmentFull) return EmbankmentTop;
+        float t = (s - EmbankmentFrom) / (EmbankmentFull - EmbankmentFrom);
+        return EmbankmentTop * (0.5f - 0.5f * Mathf.Cos(t * Mathf.PI));
+    }
     // Boundaries in open ground: there is no station between Sidi Gaber and Kafr El-Dauwar, so the
     // only place a cut would show is the yard and its turnouts past Sidi Gaber.
     const float NoCutFrom = 4200f;

@@ -858,14 +858,31 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(6700f, 0f, 0f);
-                var look = HadraPoint(7300f, 0f, 0f);
-                cam.transform.position = at + Vector3.up * 4.2f;
-                cam.transform.LookAt(look + Vector3.up * 2.2f);
-                Debug.Log("[PLAY] the line on to Kafr El-Dauwar from 6,700 m");
+                // On the bank itself, past the top of the climb, so the frame shows the line
+                // running high over the fields rather than at their level.
+                var at = HadraPoint(7700f, 0f, 0f);
+                var look = HadraPoint(8300f, 0f, 0f);
+                cam.transform.position = at + Vector3.up * (4.2f + AlexandriaPath.EmbankmentTop);
+                cam.transform.LookAt(look + Vector3.up * (2.2f + AlexandriaPath.EmbankmentTop));
+                Debug.Log("[PLAY] the line on its bank from 7,700 m");
             }
         }
-        if (ticks == 484) { Capture("play_kafr_line"); Debug.Log("[PLAY] captured the line on to Kafr El-Dauwar"); }
+        if (ticks == 484) { Capture("play_kafr_line"); Debug.Log("[PLAY] captured the line on its bank"); }
+        // From the field, below and to one side, which is the view that shows whether the bank
+        // reads as an embankment or as a wall.
+        if (ticks == 485)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(7900f, 55f, 0f);
+                var look = HadraPoint(8100f, 0f, 0f);
+                cam.transform.position = at + Vector3.up * 2.5f;
+                cam.transform.LookAt(look + Vector3.up * AlexandriaPath.EmbankmentTop * 0.6f);
+                Debug.Log("[PLAY] the bank from the field at 7,900 m");
+            }
+        }
+        if (ticks == 486) { Capture("play_kafr_bank"); Debug.Log("[PLAY] captured the bank from the field"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -898,7 +915,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 486)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 488)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

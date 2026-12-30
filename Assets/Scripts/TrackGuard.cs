@@ -316,7 +316,10 @@ public class TrackGuard : MonoBehaviour
 
             float progress = Mathf.InverseLerp(corridorFrom, TaperEnd, s);
             float half = Mathf.Lerp(corridorHalfSpacing, corridorEndHalfSpacing, progress);
-            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(half * 2f + 7f, 0.08f + lift, seg + 0.4f), heading);
+            // The line past the built end climbs onto its embankment, so every part of the track
+            // rises with the profile and nothing is left behind at ground level.
+            float rise = AlexandriaPath.RailLift(s + 2.5f);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f + rise), new Vector3(half * 2f + 7f, 0.08f + lift, seg + 0.4f), heading);
             segments++;
 
             int perSegment = s < 900f ? 8 : 2;
@@ -327,11 +330,11 @@ public class TrackGuard : MonoBehaviour
                 {
                     float t = (k + 0.5f) / perSegment;
                     var p = Vector3.Lerp(pa, pb, t) + across * (half * side);
-                    BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    BoxRot(verts, norms, sleepers, p + Vector3.up * (0.11f + lift + rise), new Vector3(2.6f, 0.10f, 0.26f), heading);
                     sleeperCount++;
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                    BoxRot(verts, norms, rails, roadMid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift + rise),
                            new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
             }
         }
