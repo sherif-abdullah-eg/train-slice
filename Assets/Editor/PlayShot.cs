@@ -800,6 +800,26 @@ public static class PlayShot
                               + " colour " + light.color.ToString("F2") + " rotation "
                               + light.transform.eulerAngles.ToString("F0") + " shadows " + light.shadows);
             int said = 0;
+            // The station's own parts first: the last run filled the list with the coaches and the
+            // platform fittings and never reached the face whose colour is the question.
+            var station = GameObject.Find("Alexandria Masr station");
+            var stationParts = station != null
+                ? station.GetComponentsInChildren<Renderer>(true)
+                : new Renderer[0];
+            Debug.Log("[LIGHT] the station has " + stationParts.Length + " renderers");
+            foreach (var r in stationParts)
+            {
+                var mat = r.sharedMaterial;
+                string colour = mat != null && mat.HasProperty("_BaseColor")
+                    ? mat.GetColor("_BaseColor").ToString("F2") : "n/a";
+                Debug.Log("[LIGHT] station part: " + r.name + " material "
+                          + (mat != null ? mat.name : "none") + " shader "
+                          + (mat != null && mat.shader != null ? mat.shader.name : "none")
+                          + " colour " + colour + " at " + r.bounds.center.ToString("F0")
+                          + " size " + r.bounds.size.ToString("F0"));
+                if (++said > 40) break;
+            }
+            said = 0;
             foreach (var r in Object.FindObjectsOfType<Renderer>())
             {
                 var p = r.bounds.center;
