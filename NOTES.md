@@ -97,3 +97,36 @@ So this is the frozen configuration and no later build may drift from it:
 
 Not to be reopened: the lamp count, the lens size, the glass, or the upper pair's position.
 If a change would alter any of them, say so before pushing, not after.
+
+## The line to Kafr El-Dawwar: real data, the offset, and how it is cut
+
+Measured from OpenStreetMap on 30 Dec 2026, by building a graph of the railway ways and taking the
+shortest path between the station nodes, not from a timetable:
+
+- Misr to Sidi Gaber: 4,517 m on the OSM running line. Our built track is 4,935 m for the same two
+  stations, because our path runs through the platform loops, which is real track but is not the
+  running line. Both are correct; they measure different paths.
+- Sidi Gaber to Kafr El-Dauwar: 21,504 m of plain line, with no intermediate station of any kind
+  between them (checked against every railway=station node in the bbox).
+- Misr to Kafr El-Dauwar: 26,017 m, which matches the published 26 km.
+
+The reconciliation, approved by Main at 04:54:
+
+- The built geometry does not move. XS/ZS are the world, and s stays the arc length along the built
+  track, so everything placed by chainage stays exactly where it is.
+- The 418 m difference (4,935 - 4,517) is carried as a constant offset into the extension and logged
+  here. Kafr El-Dawwar therefore lands at about 26.0 km on our chainage.
+- The offset is constant only because there is no station with loops between Sidi Gaber and Kafr
+  El-Dauwar. At any future station, the drift is measured as (built arc length between two stations)
+  minus (OSM running-line distance between the same two) and logged, never assumed.
+
+How the line is cut (approved as a technical call, Main 04:54):
+
+- Sectors of about 2.5 km, eight of them from Misr to Kafr El-Dawwar.
+- Boundaries in open ground: never inside a station, never on a turnout.
+- What the phone holds at once: the sector the train is in and the one ahead, about 5 km of
+  geometry, which is the load it carries today at 6.4 km.
+- The next sector loads 1 km before its boundary, with 200 m of overlap, so no seam shows.
+- One path table for the whole line (about 7,000 samples, 56 KB), not one per sector.
+
+Nothing of the extension is built. This is the record of the numbers and the plan.
