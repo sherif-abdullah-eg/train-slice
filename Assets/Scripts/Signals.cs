@@ -44,6 +44,17 @@ public class Signals : MonoBehaviour
     // train runs on (2.3 m left of the alignment, as TrainDrive places it); road 1 is the other.
     static float RoadLateral(int road) { return road == 0 ? -2.3f : 2.3f; }
     const int Roads = 2;
+
+    // The two roads run opposite ways, so a head has to face its own road's traffic and not its
+    // neighbour's. He was explicit at 04:49: the train going to Cairo reads the signals on its road,
+    // and the one coming into Misr reads the signals on its road. Road 0 carries the game's train
+    // towards increasing chainage, so its heads face back down the line; road 1 runs the other way,
+    // so its heads face up it. This is a rule and not a rotation typed into each post: a signal
+    // added later cannot come out facing the wrong way.
+    static Quaternion FaceFor(Quaternion lineRotation, int road)
+    {
+        return road == 0 ? lineRotation * Quaternion.Euler(0f, 180f, 0f) : lineRotation;
+    }
     // Which road the game's own train runs on: TrainDrive places it 2.3 m left of the alignment.
     const int TrainRoad = 0;
 
@@ -183,7 +194,7 @@ public class Signals : MonoBehaviour
         float lateral = onPlatform ? RoadLateral(road) + side * 1.9f : RoadLateral(road) + side * 2.6f;
         var foot = new Vector3(p.x + offsetX, onPlatform ? 0.72f : 0f, p.z + offsetZ) + across * lateral;
 
-        var faceRot = rot * Quaternion.Euler(0f, 180f, 0f);
+        var faceRot = FaceFor(rot, road);
         var fwd = faceRot * Vector3.forward;
         var right = faceRot * Vector3.right;
 
@@ -324,9 +335,9 @@ public class Signals : MonoBehaviour
         var p = AlexandriaPath.At(s, 0f, 0f);
         var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s), 0f);
         var across = rot * Vector3.right;
-        var faceRot = rot * Quaternion.Euler(0f, 180f, 0f);
         for (int road = 0; road < Roads; road++)
         {
+            var faceRot = FaceFor(rot, road);
             float lateral = RoadLateral(road);
             var centre = new Vector3(p.x + offsetX, 0f, p.z + offsetZ) + across * lateral + Vector3.up * 9.15f;
             var h = new Head { chainage = s, name = "gantry head over road " + road, mainCentre = centre, road = road };
