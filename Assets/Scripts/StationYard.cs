@@ -22,6 +22,7 @@ public static class StationYard
         var root = new GameObject("Misr station yard");
         root.transform.SetParent(parent, false);
         int stops = BufferStops(root.transform);
+        YardTrack(root.transform);
         int blocks = Blocks(root.transform);
         int yardStops = KafrYardStops(root.transform);
         Debug.Log("[YARD] " + YardRoads.Length + " roads carried on behind the station to z="
@@ -65,6 +66,96 @@ public static class StationYard
         var collider = go.GetComponent<Collider>();
         if (collider != null) Object.DestroyImmediate(collider);
         go.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    // The yard's own track. TrackGuard does not lay it: with his swept section under the train the
+    // guard leaves its own rails off, so the roads behind the station came out as bare ground with
+    // buffer stops standing on nothing. This lays them the way the station's own roads are laid, but
+    // as one mesh per surface rather than as thousands of objects.
+    static void YardTrack(Transform parent)
+    {
+        var ballastV = new List<Vector3>(); var ballastN = new List<Vector3>(); var ballastUv = new List<Vector2>(); var ballastT = new List<int>();
+        var sleeperV = new List<Vector3>(); var sleeperN = new List<Vector3>(); var sleeperUv = new List<Vector2>(); var sleeperT = new List<int>();
+        var railV = new List<Vector3>(); var railN = new List<Vector3>(); var railUv = new List<Vector2>(); var railT = new List<int>();
+        int sleepers = 0;
+        foreach (var x in YardRoads)
+        {
+            // The bed, in five metre pieces so it can follow nothing but stays one mesh.
+            for (float z = YardEnd; z < 0f; z += 5f)
+                BoxMesh(ballastV, ballastN, ballastUv, ballastT,
+                        new Vector3(x, 0.04f, z + 2.5f), new Vector3(6.4f, 0.30f, 5f));
+            for (float z = YardEnd; z < 0f; z += 0.65f)
+            {
+                BoxMesh(sleeperV, sleeperN, sleeperUv, sleeperT,
+                        new Vector3(x, 0.26f, z), new Vector3(2.6f, 0.10f, 0.26f));
+                sleepers++;
+            }
+            for (int side = -1; side <= 1; side += 2)
+                BoxMesh(railV, railN, railUv, railT,
+                        new Vector3(x + side * 0.7175f, 0.44f, (YardEnd + 0f) * 0.5f),
+                        new Vector3(0.07f, 0.12f, -YardEnd));
+        }
+        MakeMesh(parent, "yard ballast", ballastV, ballastN, ballastUv, ballastT, Plain(new Color(0.62f, 0.59f, 0.54f), 0.08f));
+        MakeMesh(parent, "yard sleepers", sleeperV, sleeperN, sleeperUv, sleeperT, Plain(new Color(0.42f, 0.38f, 0.32f), 0.05f));
+        MakeMesh(parent, "yard rails", railV, railN, railUv, railT, Plain(new Color(0.52f, 0.53f, 0.55f), 0.45f));
+        Debug.Log("[YARD] laid " + YardRoads.Length + " yard roads behind the station: " + sleepers + " sleepers, ballast and rails");
+    }
+
+    static void BoxMesh(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
+                        Vector3 centre, Vector3 size)
+    {
+        var up = Vector3.up * size.y * 0.5f;
+        var right = Vector3.right * size.x * 0.5f;
+        var fwd = Vector3.forward * size.z * 0.5f;
+        var p000 = centre - right - up - fwd; var p100 = centre + right - up - fwd;
+        var p101 = centre + right - up + fwd; var p001 = centre - right - up + fwd;
+        var p010 = centre - right + up - fwd; var p110 = centre + right + up - fwd;
+        var p111 = centre + right + up + fwd; var p011 = centre - right + up + fwd;
+        Strip(v, n, uv, t, p010, p110, p111, p011, Vector3.up);
+        Strip(v, n, uv, t, p000, p001, p101, p100, Vector3.down);
+        Strip(v, n, uv, t, p000, p100, p110, p010, Vector3.back);
+        Strip(v, n, uv, t, p001, p011, p111, p101, Vector3.forward);
+        Strip(v, n, uv, t, p000, p010, p011, p001, Vector3.left);
+        Strip(v, n, uv, t, p100, p101, p111, p110, Vector3.right);
+    }
+
+    static void Strip(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
+                      Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
+    {
+        int i = v.Count;
+        v.Add(a); v.Add(b); v.Add(c); v.Add(d);
+        for (int k = 0; k < 4; k++) { n.Add(normal); uv.Add(Vector2.zero); }
+        bool flip = Vector3.Dot(Vector3.Cross(b - a, c - a), normal) > 0f;
+        if (flip)
+        {
+            t.Add(i); t.Add(i + 1); t.Add(i + 2);
+            t.Add(i); t.Add(i + 2); t.Add(i + 3);
+        }
+        else
+        {
+            t.Add(i); t.Add(i + 2); t.Add(i + 1);
+            t.Add(i); t.Add(i + 3); t.Add(i + 2);
+        }
+    }
+
+    static void MakeMesh(Transform parent, string name, List<Vector3> v, List<Vector3> n,
+                         List<Vector2> uv, List<int> t, Material material)
+    {
+        if (v.Count == 0) return;
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var mesh = new Mesh { name = name };
+        if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        mesh.SetVertices(v);
+        mesh.SetNormals(n);
+        mesh.SetUVs(0, uv);
+        mesh.SetTriangles(t, 0);
+        mesh.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = true;
     }
 
     static int BufferStops(Transform parent)
