@@ -48,9 +48,13 @@ public static class ClearanceAudit
         // question is the running line from 300 m to the end.
         for (float s = 300f; s <= AlexandriaPath.Length; s += 2f)
         {
+            // The pair narrows from 2.3 m each side at the station to 1.9 m at Sidi Gaber, and a
+            // check against a road that is not where the road is reads a lamp on the platform as a
+            // lamp over the track.
+            float half = Mathf.Lerp(2.3f, 1.9f, Mathf.InverseLerp(300f, AlexandriaPath.Length, s));
             for (int road = 0; road < 2; road++)
             {
-                var p = AlexandriaPath.At(s, road == 0 ? -2.3f : 2.3f, 0f);
+                var p = AlexandriaPath.At(s, road == 0 ? -half : half, 0f);
                 roadPoints.Add(new Vector3(p.x + offsetX, 0f, p.z + offsetZ));
                 chainages.Add(s);
             }
@@ -92,8 +96,9 @@ public static class ClearanceAudit
 
             // A level crossing deck lies across both roads by design. If the object covers both road
             // centres at its own chainage it is a deck, not something standing in the way.
-            var pa = AlexandriaPath.At(bestS, -2.3f, 0f);
-            var pb = AlexandriaPath.At(bestS, 2.3f, 0f);
+            float halfHere = Mathf.Lerp(2.3f, 1.9f, Mathf.InverseLerp(300f, AlexandriaPath.Length, bestS));
+            var pa = AlexandriaPath.At(bestS, -halfHere, 0f);
+            var pb = AlexandriaPath.At(bestS, halfHere, 0f);
             var paW = new Vector3(pa.x + offsetX, 0f, pa.z + offsetZ);
             var pbW = new Vector3(pb.x + offsetX, 0f, pb.z + offsetZ);
             bool spansBoth = b.Contains(new Vector3(paW.x, (b.min.y + b.max.y) * 0.5f, paW.z))

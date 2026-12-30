@@ -707,11 +707,11 @@ public static class PlayShot
             var sig = Object.FindObjectOfType<Signals>();
             if (cam != null && sig != null)
             {
-                var c = sig.HeadCentre(880f);
-                if (c == Vector3.zero) Debug.LogWarning("[PLAY] no signal head at 880 m to frame");
+                var c = sig.HeadCentre(1527f);
+                if (c == Vector3.zero) Debug.LogWarning("[PLAY] no signal head at 1527 m to frame");
                 else
                 {
-                    var eye = HadraPoint(880f - 7.5f, -6.6f, 0f);
+                    var eye = HadraPoint(1527f - 7.5f, -6.6f, 0f);
                     cam.transform.position = new Vector3(eye.x, c.y - 1.30f, eye.z);
                     cam.transform.LookAt(c);
                     // Name what is lying on the ground either side of the line here. Two flat grey
@@ -748,10 +748,10 @@ public static class PlayShot
             var sig = Object.FindObjectOfType<Signals>();
             if (cam != null && sig != null)
             {
-                var c = sig.HeadCentre(880f);
+                var c = sig.HeadCentre(1527f);
                 if (c != Vector3.zero)
                 {
-                    var eye = HadraPoint(880f - 5.5f, -4.6f, 0f);
+                    var eye = HadraPoint(1527f - 5.5f, -4.6f, 0f);
                     cam.transform.position = new Vector3(eye.x, c.y + 0.15f, eye.z);
                     cam.transform.LookAt(c);
                     Debug.Log("[PLAY] signal head face on from " + cam.transform.position.ToString("F1"));
@@ -805,8 +805,8 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(858f, 0f, 0f);
-                var look = HadraPoint(880f, 0f, 0f);
+                var at = HadraPoint(1505f, 0f, 0f);
+                var look = HadraPoint(1527f, 0f, 0f);
                 cam.transform.position = at + Vector3.up * 5.6f;
                 cam.transform.LookAt(look + Vector3.up * 5.6f);
                 Debug.Log("[PLAY] both roads' signals from between the roads");

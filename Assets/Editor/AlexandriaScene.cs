@@ -93,7 +93,6 @@ public static class AlexandriaScene
             bool minimal = MinimalRun.On;
             BuildGround(root.transform);
             if (!minimal) BuildStation(root.transform);
-            if (!minimal) StationYard.Build(root.transform);
             BuildTrackStub(root.transform);
             var consist = PlaceTrain(root.transform);
             var cameraGo = BuildCamera();
@@ -129,6 +128,8 @@ public static class AlexandriaScene
             Buildings.BlockMaterial = ApartmentMaterial();
             if (!minimal)
             {
+                // The yard's blocks are his mesh, which is loaded just above this block.
+                StationYard.Build(root.transform);
                 Verges.Build(root.transform);
                 // The open country past Sidi Gaber: fields either side of the line and the buildings
                 // standing back from it, which is what he asked for at 02:38.
