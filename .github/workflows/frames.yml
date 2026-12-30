@@ -85,30 +85,50 @@ jobs:
         env:
           APK_VERSION: "0.3.1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # The APK is 140 MB, past the 100 MB a branch can hold, which is why two earlier attempts to
-          # publish it on a branch failed without failing the job. A release asset takes 2 GB, and its
-          # download URL is a plain link a phone can open.
+          # The APK is 140 MB, past the 100 MB a branch can hold, which is why publishing it on a
+          # branch failed silently twice. A release asset takes 2 GB and its link opens on a phone.
+          # Everything this step does is written to build-logs/apk-publish.log, which the next step
+          # publishes, so a failure can be read rather than guessed at.
+          mkdir -p build-logs
+          exec > >(tee -a build-logs/apk-publish.log) 2>&1
+          set -x
           if [ ! -f build/TrainSlice.apk ]; then echo "no APK to publish"; exit 0; fi
           ls -l build/TrainSlice.apk
-          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          sha256sum build/TrainSlice.apk || true
           TAG="v${APK_VERSION}"
+          echo "== attempt 1: gh release =="
+          gh --version || true
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" build/TrainSlice.apk --clobber && echo "GH_UPLOADED existing release"
+          else
+            gh release create "${TAG}" build/TrainSlice.apk \
+              --title "TrainSlice ${TAG}" \
+              --notes "Android APK, 64-bit IL2CPP ARM64, built from ${GITHUB_SHA}" && echo "GH_CREATED release"
+          fi
+          echo "== attempt 2: the API directly =="
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
           code=$(curl -s -o /tmp/rel.json -w "%{http_code}" -H "Authorization: Bearer ${GITHUB_TOKEN}" "${API}/releases/tags/${TAG}")
-          echo "release ${TAG} lookup: ${code}"
+          echo "release lookup: ${code}"; head -c 400 /tmp/rel.json; echo
           if [ "${code}" != "200" ]; then
             curl -s -X POST -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
               "${API}/releases" \
               -d "{\"tag_name\":\"${TAG}\",\"name\":\"TrainSlice ${TAG}\",\"body\":\"Android APK, 64-bit IL2CPP ARM64, built from ${GITHUB_SHA}\"}" \
               -o /tmp/rel.json
+            head -c 400 /tmp/rel.json; echo
           fi
-          head -c 400 /tmp/rel.json; echo
-          upload=$(python3 -c "import json;print(json.load(open('/tmp/rel.json'))['upload_url'].split('{')[0])")
+          upload=$(python3 -c "import json;print(json.load(open('/tmp/rel.json')).get('upload_url','').split('{')[0])" 2>/dev/null)
           echo "upload url: ${upload}"
-          curl -s -X POST -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            --data-binary @build/TrainSlice.apk \
-            "${upload}?name=TrainSlice-${TAG}.apk" -o /tmp/asset.json
-          python3 -c "import json;d=json.load(open('/tmp/asset.json'));print('asset:', d.get('name'), d.get('size'), d.get('browser_download_url'), d.get('message',''))"
+          if [ -n "${upload}" ]; then
+            curl -s -X POST -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Content-Type: application/vnd.android.package-archive" \
+              --data-binary @build/TrainSlice.apk \
+              "${upload}?name=TrainSlice-${TAG}.apk" -o /tmp/asset.json
+            head -c 400 /tmp/asset.json; echo
+          fi
+          echo "== what exists now =="
+          curl -s -H "Authorization: Bearer ${GITHUB_TOKEN}" "${API}/releases/tags/${TAG}" | head -c 800; echo
 
       - name: Publish the build logs to the build-log branch
         if: always()
