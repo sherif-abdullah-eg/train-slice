@@ -28,6 +28,9 @@ public static class StationBuilding
         var plinth = new List<Vector3>(); var plinthN = new List<Vector3>(); var plinthUv = new List<Vector2>(); var plinthT = new List<int>();
         var metal = new List<Vector3>(); var metalN = new List<Vector3>(); var metalUv = new List<Vector2>(); var metalT = new List<int>();
         var glass = new List<Vector3>(); var glassN = new List<Vector3>(); var glassUv = new List<Vector2>(); var glassT = new List<int>();
+        // The apron is concrete, not the dark plinth stone: drawn with the plinth material it read as a
+        // patch of brown earth in front of the building, which is what it looked like in the frames.
+        var apron = new List<Vector3>(); var apronN = new List<Vector3>(); var apronUv = new List<Vector2>(); var apronT = new List<int>();
 
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
@@ -60,7 +63,8 @@ public static class StationBuilding
             var foot = new Vector3(p.x + offsetX, bank, p.z + offsetZ);
             var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(st.s) + 90f, 0f);
             One(foot, rot, wall, wallN, wallUv, wallT, plinth, plinthN, plinthUv, plinthT,
-                metal, metalN, metalUv, metalT, glass, glassN, glassUv, glassT);
+                metal, metalN, metalUv, metalT, glass, glassN, glassUv, glassT,
+                apron, apronN, apronUv, apronT);
             // The building runs alongside the track, so the dimension facing it is the depth, not the
             // length: the line this replaces took the 28 m length off the lateral and reported 9.9 m at
             // Kafr El-Dauwar where the truth is 19.4 m to the wall. Measured off the parts that are
@@ -83,6 +87,7 @@ public static class StationBuilding
         Make(parent, "relay building plinth", plinth, plinthN, plinthUv, plinthT, Plain(new Color(0.33f, 0.24f, 0.19f), 0.05f));
         Make(parent, "relay building metal", metal, metalN, metalUv, metalT, Plain(new Color(0.46f, 0.48f, 0.50f), 0.25f));
         Make(parent, "relay building glass", glass, glassN, glassUv, glassT, Plain(new Color(0.16f, 0.20f, 0.26f), 0.55f));
+        Make(parent, "relay building apron", apron, apronN, apronUv, apronT, Plain(new Color(0.60f, 0.59f, 0.56f), 0.04f));
         Debug.Log("[RELAY] " + built + " relay buildings, " + Length.ToString("F1") + " m long, "
                   + Height.ToString("F1") + " m to the roof, measured from his photograph");
     }
@@ -94,7 +99,8 @@ public static class StationBuilding
                     List<Vector3> wv, List<Vector3> wn, List<Vector2> wu, List<int> wt,
                     List<Vector3> pv, List<Vector3> pn, List<Vector2> pu, List<int> pt,
                     List<Vector3> mv, List<Vector3> mn, List<Vector2> mu, List<int> mt,
-                    List<Vector3> gv, List<Vector3> gn, List<Vector2> gu, List<int> gt)
+                    List<Vector3> gv, List<Vector3> gn, List<Vector2> gu, List<int> gt,
+                    List<Vector3> av, List<Vector3> an, List<Vector2> au, List<int> at)
     {
         var right = rot * Vector3.right;
         var fwd = rot * Vector3.forward;
@@ -126,9 +132,9 @@ public static class StationBuilding
         }
 
         // The doors: one single in the middle, two double doors at the right.
-        Door(mv, mn, mu, mt, foot, right, fwd, -1.5f, 1.1f, 2.2f, Depth);
-        Door(mv, mn, mu, mt, foot, right, fwd, Length * 0.5f - 3.4f, 1.6f, 2.3f, Depth);
-        Door(mv, mn, mu, mt, foot, right, fwd, Length * 0.5f - 1.4f, 1.6f, 2.3f, Depth);
+        Door(mv, mn, mu, mt, gv, gn, gu, gt, foot, right, fwd, -1.5f, 1.1f, 2.2f, Depth);
+        Door(mv, mn, mu, mt, gv, gn, gu, gt, foot, right, fwd, Length * 0.5f - 3.4f, 1.6f, 2.3f, Depth);
+        Door(mv, mn, mu, mt, gv, gn, gu, gt, foot, right, fwd, Length * 0.5f - 1.4f, 1.6f, 2.3f, Depth);
 
         // Small square windows and a louvre vent on the left.
         foreach (float x in new[] { -Length * 0.30f, -Length * 0.12f, Length * 0.16f })
@@ -152,13 +158,19 @@ public static class StationBuilding
         Box(mv, mn, mu, mt, sign, new Vector3(0.9f, 0.5f, 0.05f), rot);
 
         // The concrete apron between the building and the ballast.
-        Box(pv, pn, pu, pt, foot + fwd * (Depth * 0.5f + 2.2f) + Vector3.up * 0.06f,
+        Box(av, an, au, at, foot + fwd * (Depth * 0.5f + 2.2f) + Vector3.up * 0.06f,
             new Vector3(Length + 2f, 0.12f, 4.4f), rot);
     }
 
     static void Door(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
+                     List<Vector3> rv, List<Vector3> rn, List<Vector2> ru, List<int> rt,
                      Vector3 foot, Vector3 right, Vector3 fwd, float x, float halfWidth, float height, float depth)
     {
+        // A leaf of flat grey against a beige wall reads as a painted panel, not a door. The reveal
+        // behind it, ten centimetres wider and set back, is what makes it read as an opening.
+        var reveal = foot + right * x + fwd * (depth * 0.5f + 0.01f) + Vector3.up * (height * 0.5f + 0.05f);
+        Box(rv, rn, ru, rt, reveal, new Vector3(halfWidth * 2f + 0.2f, height + 0.1f, 0.06f),
+            Quaternion.LookRotation(fwd, Vector3.up));
         var at = foot + right * x + fwd * (depth * 0.5f + 0.04f) + Vector3.up * (height * 0.5f + 0.02f);
         Box(v, n, uv, t, at, new Vector3(halfWidth * 2f, height, 0.08f), Quaternion.LookRotation(fwd, Vector3.up));
     }

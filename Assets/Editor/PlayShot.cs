@@ -878,9 +878,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 42f;
-                cam.transform.position = HadraPoint(286f, -13f, 0f) + Vector3.up * 6.5f;
-                cam.transform.LookAt(HadraPoint(302f, -40f, 0f) + Vector3.up * 6.2f);
+                cam.fieldOfView = 46f;
+                cam.transform.position = HadraPoint(292f, -12f, 0f) + Vector3.up * 6.2f;
+                cam.transform.LookAt(HadraPoint(301f, -40f, 0f) + Vector3.up * 6.0f);
                 Debug.Log("[PLAY] the relay building from in front of it at " + cam.transform.position.ToString("F1"));
             }
         }
@@ -892,9 +892,9 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 45f;
-                cam.transform.position = HadraPoint(340f, -12f, 0f) + Vector3.up * 9f;
-                cam.transform.LookAt(HadraPoint(302f, -42f, 0f) + Vector3.up * 5f);
+                cam.fieldOfView = 50f;
+                cam.transform.position = HadraPoint(332f, -11f, 0f) + Vector3.up * 8f;
+                cam.transform.LookAt(HadraPoint(300f, -42f, 0f) + Vector3.up * 4f);
                 Debug.Log("[PLAY] the relay building in place at Misr from " + cam.transform.position.ToString("F1"));
             }
         }
