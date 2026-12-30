@@ -23,9 +23,48 @@ public static class StationYard
         root.transform.SetParent(parent, false);
         int stops = BufferStops(root.transform);
         int blocks = Blocks(root.transform);
+        int yardStops = KafrYardStops(root.transform);
         Debug.Log("[YARD] " + YardRoads.Length + " roads carried on behind the station to z="
                   + YardEnd.ToString("F0") + ", " + stops + " buffer stops, and " + blocks
-                  + " blocks standing along the yard on his own mesh");
+                  + " blocks standing along the yard on his own mesh, and " + yardStops
+                  + " buffer stops at the end of the five roads past Sidi Gaber");
+    }
+
+    // The end of each of the five roads in the yard past Sidi Gaber, which is where a yard road
+    // finishes: the track stops, the stop does not.
+    static int KafrYardStops(Transform parent)
+    {
+        var concrete = Plain(new Color(0.58f, 0.56f, 0.50f), 0.08f);
+        var hazard = Plain(new Color(0.72f, 0.16f, 0.10f), 0.10f);
+        float[] offsets = { 8f, 13.5f, 19f, 24.5f, 30f };
+        var origin = AlexandriaPath.At(300f, 0f, 0f);
+        float offsetX = 8.55f - origin.x;
+        float offsetZ = 300f - origin.z;
+        int built = 0;
+        foreach (var lateral in offsets)
+        {
+            var p = AlexandriaPath.At(6088f, lateral, 0f);
+            var at = new Vector3(p.x + offsetX, 0f, p.z + offsetZ);
+            float heading = AlexandriaPath.Heading(6088f);
+            var rot = Quaternion.Euler(0f, heading, 0f);
+            Stop(parent, at + Vector3.up * 0.75f, rot, new Vector3(3.2f, 1.1f, 1.4f), concrete);
+            Stop(parent, at + rot * Vector3.forward * 0.6f + Vector3.up * 1.35f, rot, new Vector3(3.0f, 0.5f, 0.35f), hazard);
+            built++;
+        }
+        return built;
+    }
+
+    static void Stop(Transform parent, Vector3 centre, Quaternion rot, Vector3 size, Material material)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = "yard buffer stop";
+        go.transform.SetParent(parent, false);
+        go.transform.position = centre;
+        go.transform.rotation = rot;
+        go.transform.localScale = size;
+        var collider = go.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        go.GetComponent<Renderer>().sharedMaterial = material;
     }
 
     static int BufferStops(Transform parent)

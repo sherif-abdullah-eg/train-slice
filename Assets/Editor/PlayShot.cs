@@ -781,7 +781,22 @@ public static class PlayShot
             }
         }
         if (ticks == 474) { Capture("play_station"); Debug.Log("[PLAY] captured the station"); }
-        if (ticks == (MinimalRun.On ? 430 : 476)) Finish(0);
+        // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
+        // running line, which he asked for at 04:52.
+        if (ticks == 475)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(4680f, -14f, 0f);
+                var look = HadraPoint(4980f, 12f, 0f);
+                cam.transform.position = at + Vector3.up * 9f;
+                cam.transform.LookAt(look);
+                Debug.Log("[PLAY] the yard past Sidi Gaber from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 476) { Capture("play_yard_kafr"); Debug.Log("[PLAY] captured the five road yard and its turnout"); }
+        if (ticks == (MinimalRun.On ? 430 : 478)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

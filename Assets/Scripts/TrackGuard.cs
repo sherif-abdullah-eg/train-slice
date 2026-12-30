@@ -331,10 +331,83 @@ public class TrackGuard : MonoBehaviour
         if (workshopSiding) LayWorkshopSiding(verts, norms, ballast, sleepers, rails);
         if (alHadraYard) LayAlHadraYard(verts, norms, ballast, sleepers, rails);
         if (sidiRoads) LaySidiGaber(verts, norms, ballast, sleepers, rails);
+        if (kafrYard) LayKafrYard(verts, norms, ballast, sleepers, rails);
 
         Debug.Log("[TRACK] corridor laid to Sidi Gaber: " + segments + " segments, " + sleeperCount
                   + " sleepers, " + AlexandriaPath.Length.ToString("F0") + " m of alignment, offset x "
                   + offsetX.ToString("F2"));
+    }
+
+    // The yard past Sidi Gaber: five roads beside the running pair, and the turnout that takes a
+    // train out of the yard and onto the main line on a curve. He asked for it at 04:52: a yard of
+    // five roads with a turnout off it, curved, into the main line.
+    //
+    // The turnout leaves the running road at a cosine ramp, which has zero gradient at both ends:
+    // that is what makes it tangent at the join rather than a kink, the same rule the alignment
+    // itself is held to. The radius works out at about 295 m over the 140 m of the ramp, which is
+    // what a diverging turnout actually is.
+    public bool kafrYard = true;
+    public float kafrYardFrom = 4700f;
+    public float kafrYardTo = 6100f;
+    static readonly float[] KafrOffsets = { 8f, 13.5f, 19f, 24.5f, 30f };
+    const float KafrTurnoutFrom = 4760f;
+    const float KafrTurnoutLength = 140f;
+
+    float KafrLateral(float s, int road)
+    {
+        if (road > 0) return KafrOffsets[road];
+        float t = Mathf.InverseLerp(KafrTurnoutFrom, KafrTurnoutFrom + KafrTurnoutLength, s);
+        if (t <= 0f) return corridorEndHalfSpacing;
+        if (t >= 1f) return KafrOffsets[0];
+        float smooth = 0.5f - 0.5f * Mathf.Cos(t * Mathf.PI);
+        return Mathf.Lerp(corridorEndHalfSpacing, KafrOffsets[0], smooth);
+    }
+
+    void LayKafrYard(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    {
+        var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
+        float offsetX = corridorCentreX - origin.x;
+        float offsetZ = corridorFrom - origin.z;
+        int laid = 0;
+        for (int road = 0; road < KafrOffsets.Length; road++)
+        {
+            for (float s = kafrYardFrom; s < kafrYardTo; s += 5f)
+            {
+                float s2 = Mathf.Min(s + 5f, kafrYardTo);
+                float lA = KafrLateral(s, road);
+                float lB = KafrLateral(s2, road);
+                var a = AlexandriaPath.At(s, 0f, 0f);
+                var b = AlexandriaPath.At(s2, 0f, 0f);
+                float hA = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
+                float hB = AlexandriaPath.Heading(s2) * Mathf.Deg2Rad;
+                var acrossA = new Vector3(Mathf.Cos(hA), 0f, -Mathf.Sin(hA));
+                var acrossB = new Vector3(Mathf.Cos(hB), 0f, -Mathf.Sin(hB));
+                var pa = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) + acrossA * lA;
+                var pb = new Vector3(b.x + offsetX, 0f, b.z + offsetZ) + acrossB * lB;
+                var mid = (pa + pb) * 0.5f;
+                float seg = Vector3.Distance(pa, pb);
+                float heading = Mathf.Atan2(pb.x - pa.x, pb.z - pa.z) * Mathf.Rad2Deg;
+                var rot = Quaternion.Euler(0f, heading, 0f);
+                var across = rot * Vector3.right;
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
+                       new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
+                int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
+                for (int k = 0; k < n; k++)
+                {
+                    var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
+                    BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+                }
+                for (int r = -1; r <= 1; r += 2)
+                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                           new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
+                laid++;
+            }
+        }
+        Debug.Log("[TRACK] yard past Sidi Gaber: " + KafrOffsets.Length + " roads from "
+                  + kafrYardFrom.ToString("F0") + " m to " + kafrYardTo.ToString("F0")
+                  + " m, " + laid + " pieces, the first joined to the running road by a curved turnout"
+                  + " from " + KafrTurnoutFrom.ToString("F0") + " m over "
+                  + KafrTurnoutLength.ToString("F0") + " m");
     }
 
     // A straight connector between two points on the ground, for a turnout that does not run
