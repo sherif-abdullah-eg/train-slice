@@ -14,8 +14,10 @@ public static class Vegetation
 {
     const float MinOffset = 8.5f;
     const float MaxOffset = 34f;
-    const float MinGap = 9f;
-    const float MaxGap = 32f;
+    // His photographs of the line: trees and palms stand close together along the wall, not one
+    // every thirty metres. The gaps come down and the count roughly doubles.
+    const float MinGap = 6f;
+    const float MaxGap = 16f;
 
     // Past this the line runs through the fields he asked for at 02:38, and the planting there is
     // kept to the broadleaf trees: the palms go out with the farmland build, not before it.
