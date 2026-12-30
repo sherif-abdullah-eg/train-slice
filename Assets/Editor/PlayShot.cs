@@ -934,6 +934,21 @@ public static class PlayShot
             }
         }
         if (ticks == 492) { Capture("play_relay_ground"); Debug.Log("[PLAY] captured the gap between the building and the track"); }
+        // The building at Kafr El-Dauwar, where the station stands on the 3.5 m bank and the building
+        // is 26 m out, past the toe of it. From the field below, low, so the terrace it stands on and
+        // the ground it meets are both in the frame.
+        if (ticks == 493)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 50f;
+                cam.transform.position = HadraPoint(26840f, -52f, 1.8f);
+                cam.transform.LookAt(HadraPoint(26900f, -30f, 4.5f));
+                Debug.Log("[PLAY] the Kafr El-Dauwar building from the field at " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 494) { Capture("play_relay_kafr"); Debug.Log("[PLAY] captured the Kafr El-Dauwar building from the field"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -966,7 +981,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 492)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 494)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

@@ -69,6 +69,15 @@ public static class StationBuilding
             // length: the line this replaces took the 28 m length off the lateral and reported 9.9 m at
             // Kafr El-Dauwar where the truth is 19.4 m to the wall. Measured off the parts that are
             // really there: the wall, the corner that projects 1.2 m, and the apron in front.
+            // Kafr El-Dauwar's station sits on the embankment, and 26 m out from the centre line is
+            // past the toe of it: the building's floor is at rail level, so without a terrace it would
+            // stand 3.5 m in the air over the field. A station on a bank has its yard built up to
+            // track level behind a retaining wall, which is what this draws, and it carries the
+            // cabinet beside it as well.
+            if (bank > 0.05f)
+                Box(apron, apronN, apronUv, apronT,
+                    foot + rot * new Vector3(0f, 0f, 1.7f) + Vector3.up * (bank * 0.5f),
+                    new Vector3(Length + 4f, bank, 14.4f), rot);
             float roadCentre = 2.1f;
             float face = Mathf.Abs(lateral) - Depth * 0.5f - roadCentre;
             float corner = face - CornerProject;
