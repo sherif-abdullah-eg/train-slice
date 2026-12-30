@@ -725,6 +725,21 @@ public static class PlayShot
             }
         }
         if (ticks == 468) { Capture("play_signal_head"); Debug.Log("[PLAY] captured the signal head"); }
+        // The same camera with the sun's shadows off. The two grey slabs on the ground either side of
+        // the line are either something standing there or the shadow of something standing there, and
+        // a frame without shadows settles which in one look instead of another guess.
+        if (ticks == 468)
+        {
+            var sun = Object.FindObjectOfType<Light>();
+            if (sun != null && sun.type == LightType.Directional)
+            {
+                var was = sun.shadows;
+                sun.shadows = LightShadows.None;
+                Capture("play_signal_head_noshadow");
+                sun.shadows = was;
+                Debug.Log("[PLAY] captured the same view with shadows off");
+            }
+        }
         if (ticks == 469)
         {
             var cam = Camera.main;
@@ -762,12 +777,15 @@ public static class PlayShot
     // What is on the ground under a few pixels: the object, its material and how far away it is.
     static void ProbeGround(Camera cam)
     {
+        // Read off the frame itself, not guessed: the grey patch on the left of the face-on shot
+        // sits between x 0.22 and 0.36 and y 0.29 and 0.36 of the view, and the one on the right
+        // around x 0.83 to 0.89 at the same height.
         var pixels = new[]
         {
-            new Vector3(0.23f, 0.26f, 0f), new Vector3(0.30f, 0.24f, 0f), new Vector3(0.76f, 0.24f, 0f),
-            new Vector3(0.20f, 0.22f, 0f), new Vector3(0.24f, 0.20f, 0f), new Vector3(0.28f, 0.28f, 0f),
-            new Vector3(0.34f, 0.26f, 0f), new Vector3(0.70f, 0.22f, 0f), new Vector3(0.80f, 0.26f, 0f),
-            new Vector3(0.26f, 0.32f, 0f), new Vector3(0.30f, 0.16f, 0f), new Vector3(0.72f, 0.18f, 0f)
+            new Vector3(0.234f, 0.333f, 0f), new Vector3(0.273f, 0.306f, 0f), new Vector3(0.328f, 0.319f, 0f),
+            new Vector3(0.859f, 0.333f, 0f), new Vector3(0.250f, 0.350f, 0f), new Vector3(0.300f, 0.290f, 0f),
+            new Vector3(0.350f, 0.340f, 0f), new Vector3(0.845f, 0.310f, 0f), new Vector3(0.870f, 0.355f, 0f),
+            new Vector3(0.240f, 0.310f, 0f), new Vector3(0.310f, 0.345f, 0f), new Vector3(0.860f, 0.290f, 0f)
         };
         var renderers = Object.FindObjectsOfType<Renderer>();
         for (int i = 0; i < pixels.Length; i++)

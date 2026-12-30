@@ -87,6 +87,16 @@ public static class ClearanceAudit
                 if (d < best) { best = d; bestS = chainages[i]; }
             }
 
+            // A level crossing deck lies across both roads by design. If the object covers both road
+            // centres at its own chainage it is a deck, not something standing in the way.
+            var pa = AlexandriaPath.At(bestS, -2.3f, 0f);
+            var pb = AlexandriaPath.At(bestS, 2.3f, 0f);
+            var paW = new Vector3(pa.x + offsetX, 0f, pa.z + offsetZ);
+            var pbW = new Vector3(pb.x + offsetX, 0f, pb.z + offsetZ);
+            bool spansBoth = b.Contains(new Vector3(paW.x, (b.min.y + b.max.y) * 0.5f, paW.z))
+                          && b.Contains(new Vector3(pbW.x, (b.min.y + b.max.y) * 0.5f, pbW.z));
+            if (spansBoth) continue;
+
             if (best < nearest)
             {
                 nearest = best;
