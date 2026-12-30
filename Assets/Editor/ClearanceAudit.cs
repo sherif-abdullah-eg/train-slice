@@ -149,6 +149,12 @@ public static class ClearanceAudit
                           && b.Contains(new Vector3(pbW.x, (b.min.y + b.max.y) * 0.5f, pbW.z));
             if (spansBoth) continue;
 
+            // Said out loud for the platform pieces, because a clean number that quietly stopped
+            // measuring the platforms is worse than no number at all.
+            if (name.IndexOf("platform", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                Debug.Log("[CLEAR] platform check: " + name + " best " + best.ToString("F2")
+                          + " m at " + bestS.ToString("F0") + " m, box " + b.size.ToString("F1"));
+
             if (best < nearest)
             {
                 nearest = best;
