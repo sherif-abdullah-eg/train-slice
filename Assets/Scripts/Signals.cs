@@ -327,13 +327,15 @@ public class Signals : MonoBehaviour
         var band = new Color(0.78f, 0.09f, 0.07f);
         var px = new Color[W * H];
         for (int i = 0; i < px.Length; i++) px[i] = paper;
-        for (int y = 0; y < 34; y++)
+        // The red band sits in the lower part of the plate with white above and below it, as his
+        // photograph shows, rather than filling the bottom edge.
+        for (int y = 30; y < 58; y++)
             for (int x = 0; x < W; x++) px[y * W + x] = band;
         int n = digits.Length;
         for (int k = 0; k < n; k++)
         {
             int cx = W / 2 + (k - (n - 1) / 2) * 54;
-            DrawGlyph(px, W, H, digits[k], cx, 80);
+            DrawGlyph(px, W, H, digits[k], cx, 88);
         }
         var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
         tex.SetPixels(px);
@@ -354,8 +356,8 @@ public class Signals : MonoBehaviour
         }
         else if (glyph == '\u0667')
         {
-            Bar(px, W, H, cx - 18, cy + 23, cx, cy - 20, 5, ink);
-            Bar(px, W, H, cx + 18, cy + 23, cx, cy - 20, 5, ink);
+            Bar(px, W, H, cx - 16, cy + 21, cx, cy - 19, 5, ink);
+            Bar(px, W, H, cx + 16, cy + 21, cx, cy - 19, 5, ink);
         }
         else if (glyph == '\u0660')
         {
