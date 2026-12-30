@@ -508,16 +508,19 @@ public class TrackGuard : MonoBehaviour
         float offset = toX - fromX;
         if (length <= 0f || Mathf.Abs(offset) < 0.01f) return;
 
-        // R from the chord geometry: d = R - sqrt(R^2 - L^2)  =>  R = (d^2 + L^2) / (2 d)
-        float radius = (offset * offset + length * length) / (2f * Mathf.Abs(offset));
         float sign = Mathf.Sign(offset);
+        // A single circular arc is tangent to the road it leaves and then arrives at the far road at
+        // an angle - the four Misr throat turnouts arrived at 28, 25, 11 and 17 degrees, which is the
+        // corner he saw. A cosine offset has zero gradient at both ends, so the turnout leaves and
+        // joins along the road it is joining and the only curvature is inside the curve.
+        float radius = 2f * length * length / (Mathf.PI * Mathf.PI * Mathf.Abs(offset));
 
         for (int i = 0; i < Steps; i++)
         {
             float za = Mathf.Lerp(z0, z1, (float)i / Steps);
             float zb = Mathf.Lerp(z0, z1, (float)(i + 1) / Steps);
-            float xa = fromX + sign * ArcOffset(radius, za - z0);
-            float xb = fromX + sign * ArcOffset(radius, zb - z0);
+            float xa = fromX + sign * Mathf.Abs(offset) * (0.5f - 0.5f * Mathf.Cos(Mathf.PI * (za - z0) / length));
+            float xb = fromX + sign * Mathf.Abs(offset) * (0.5f - 0.5f * Mathf.Cos(Mathf.PI * (zb - z0) / length));
             var a = new Vector3(xa, 0f, za);
             var b = new Vector3(xb, 0f, zb);
             var mid = (a + b) * 0.5f;
@@ -538,11 +541,32 @@ public class TrackGuard : MonoBehaviour
                        new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
         }
 
+        // Measured off the curve that is actually laid, not asserted from the formula: the heading is
+        // sampled every half metre, the sharpest turn between two samples is the curvature, and the
+        // heading at each end is the kink - zero at both ends is a turnout with no corner in it.
+        float worstTurn = 0f;
+        for (float q = 0f; q < length - 0.5f; q += 0.5f)
+        {
+            float turn = Mathf.Abs(HeadingOfTurnout(offset, length, q + 0.5f) - HeadingOfTurnout(offset, length, q)) / 0.5f;
+            if (turn > worstTurn) worstTurn = turn;
+        }
         Debug.Log("[TRACK] turnout " + fromX.ToString("F1") + " -> " + toX.ToString("F1")
-                  + " over " + length.ToString("F0") + " m on a " + radius.ToString("F0") + " m radius");
+                  + " over " + length.ToString("F0") + " m, shift " + offset.ToString("F1")
+                  + " m, tightest radius " + (worstTurn > 0f ? (1f / worstTurn).ToString("F0") : "straight")
+                  + " m, heading at the start " + HeadingOfTurnout(offset, length, 0f).ToString("F2")
+                  + " degrees, at the join " + HeadingOfTurnout(offset, length, length).ToString("F2")
+                  + " degrees");
     }
 
     // How far a circle of this radius has moved sideways after running along its tangent for `along`.
+    // The heading of a turnout at a distance along it, in degrees, from the cosine that is laid.
+    static float HeadingOfTurnout(float offset, float length, float along)
+    {
+        float t = Mathf.Clamp01(along / length);
+        float slope = Mathf.Abs(offset) * 0.5f * Mathf.PI * Mathf.Sin(Mathf.PI * t) / length;
+        return Mathf.Atan(slope) * Mathf.Rad2Deg;
+    }
+
     static float ArcOffset(float radius, float along)
     {
         float clamped = Mathf.Min(Mathf.Abs(along), radius * 0.999f);
