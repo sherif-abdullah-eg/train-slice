@@ -868,27 +868,45 @@ public static class PlayShot
             }
         }
         if (ticks == 484) { Capture("play_kafr_line"); Debug.Log("[PLAY] captured the line on its bank"); }
-        // The relay building on its own, at Misr, from in front of it.
+        // The relay building on its own, at Misr, from the track side, which is the side its doors and
+        // windows are on. The first attempt stood 62 m out on the far side and photographed the back
+        // wall from nine metres, so this one is placed by the geometry: the face is 35.5 m from the
+        // track centre and the camera stands 22 m on the track side of it, far enough back along the
+        // line that the corner at the low-chainage end shows as projecting.
         if (ticks == 485)
         {
             var cam = Camera.main;
             if (cam != null)
             {
-                var at = HadraPoint(300f, -62f, 0f);
-                var look = HadraPoint(300f, -40f, 0f);
-                cam.transform.position = at + Vector3.up * 6.5f;
-                cam.transform.LookAt(look + Vector3.up * 5.2f);
-                Debug.Log("[PLAY] the relay building from in front of it");
+                cam.fieldOfView = 42f;
+                cam.transform.position = HadraPoint(286f, -13f, 0f) + Vector3.up * 6.5f;
+                cam.transform.LookAt(HadraPoint(302f, -40f, 0f) + Vector3.up * 6.2f);
+                Debug.Log("[PLAY] the relay building from in front of it at " + cam.transform.position.ToString("F1"));
             }
         }
         if (ticks == 486) { Capture("play_relay_building"); Debug.Log("[PLAY] captured the relay building"); }
-        // From the field, below and to one side, which is the view that shows whether the bank
-        // reads as an embankment or as a wall.
+        // The same building where it stands, with the yard, the cabinet beside it and the platform, so
+        // the frame says where in the station it is rather than only what it looks like.
         if (ticks == 487)
         {
             var cam = Camera.main;
             if (cam != null)
             {
+                cam.fieldOfView = 45f;
+                cam.transform.position = HadraPoint(340f, -12f, 0f) + Vector3.up * 9f;
+                cam.transform.LookAt(HadraPoint(302f, -42f, 0f) + Vector3.up * 5f);
+                Debug.Log("[PLAY] the relay building in place at Misr from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 488) { Capture("play_relay_building_wide"); Debug.Log("[PLAY] captured the relay building in place"); }
+        // From the field, below and to one side, which is the view that shows whether the bank
+        // reads as an embankment or as a wall.
+        if (ticks == 489)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 60f;
                 // Close to the toe of the bank and low: from fifty metres out a 3.5 m bank is one
                 // degree of skyline and reads as nothing. The slope runs from 7 m half width at the
                 // crest to 14 m at the toe, so the camera stands just beyond the toe.
@@ -899,7 +917,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] the bank from the field at 7,900 m");
             }
         }
-        if (ticks == 488) { Capture("play_kafr_bank"); Debug.Log("[PLAY] captured the bank from the field"); }
+        if (ticks == 490) { Capture("play_kafr_bank"); Debug.Log("[PLAY] captured the bank from the field"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)

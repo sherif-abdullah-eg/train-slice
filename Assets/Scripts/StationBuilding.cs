@@ -61,10 +61,21 @@ public static class StationBuilding
             var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(st.s) + 90f, 0f);
             One(foot, rot, wall, wallN, wallUv, wallT, plinth, plinthN, plinthUv, plinthT,
                 metal, metalN, metalUv, metalT, glass, glassN, glassUv, glassT);
-            float nearest = Mathf.Abs(Mathf.Abs(lateral) - 2.1f) - Length * 0.5f;
+            // The building runs alongside the track, so the dimension facing it is the depth, not the
+            // length: the line this replaces took the 28 m length off the lateral and reported 9.9 m at
+            // Kafr El-Dauwar where the truth is 19.4 m to the wall. Measured off the parts that are
+            // really there: the wall, the corner that projects 1.2 m, and the apron in front.
+            float roadCentre = 2.1f;
+            float face = Mathf.Abs(lateral) - Depth * 0.5f - roadCentre;
+            float corner = face - CornerProject;
+            float apron = Mathf.Abs(lateral) - (Depth * 0.5f + 4.4f) - roadCentre;
             Debug.Log("[RELAY] " + st.name + " relay building at " + st.s.ToString("F0") + " m, lateral "
                       + lateral.ToString("F0") + " m, bank " + bank.ToString("F2")
-                      + " m, its near corner " + nearest.ToString("F1") + " m from the nearest road centre");
+                      + " m: wall " + face.ToString("F1") + " m from the nearest road centre, the "
+                      + "projecting corner " + corner.ToString("F1") + " m, the apron " + apron.ToString("F1") + " m");
+            if (apron < 12f)
+                Debug.LogWarning("[RELAY] " + st.name + " apron is only " + apron.ToString("F1")
+                                 + " m from the road centre, inside the 12 m rule");
             built++;
         }
 
