@@ -56,7 +56,7 @@ public static class AlexandriaPath
         return text;
     }
 
-    static readonly float[]     static readonly float[] XS =
+    static readonly float[] XS =
     {
         0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f,
         0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f, 0.000f,
@@ -599,7 +599,7 @@ public static class AlexandriaPath
         18294.144f, 18298.677f, 18303.209f, 18307.742f, 18312.274f, 18316.806f, 18321.339f, 18325.871f, 18330.404f,
     };
 
-    static readonly float[]     static readonly float[] ZS =
+    static readonly float[] ZS =
     {
         0.000f, 5.000f, 10.000f, 15.000f, 20.000f, 25.000f, 30.000f, 35.000f, 40.000f, 45.000f,
         50.000f, 55.000f, 60.000f, 65.000f, 70.000f, 75.000f, 80.000f, 85.000f, 90.000f, 95.000f,
