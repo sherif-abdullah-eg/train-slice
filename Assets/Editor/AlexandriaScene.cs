@@ -180,6 +180,9 @@ public static class AlexandriaScene
                 Hills.Build(root.transform);
                 LinesideStructures.Build(root.transform);
                 Phase("hills and lineside structures");
+                // His own cabin, one at the end of every station on the line.
+                SignalBoxes.Build(root.transform);
+                Phase("his signal boxes");
             }
             StripStrayCameras(root.transform, cameraGo);
             if (!minimal)
