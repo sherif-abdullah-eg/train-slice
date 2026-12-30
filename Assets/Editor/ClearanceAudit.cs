@@ -82,14 +82,19 @@ public static class ClearanceAudit
             if (b.size.x > 300f || b.size.z > 300f) continue;
             measured++;
 
+            // The distance is measured to the object's own box, not to the axis-aligned box that
+            // contains it: a three metre platform fitting lying along the line has a world box one
+            // and a half metres wide, and measuring that reported a lamp over the platform as a
+            // lamp over the rail.
+            var toLocal = r.transform.worldToLocalMatrix;
+            var localBounds = r.localBounds;
             float best = float.MaxValue;
             float bestS = 0f;
             for (int i = 0; i < roadPoints.Count; i++)
             {
-                var p = roadPoints[i];
-                // The horizontal distance from the road point to the object's box.
-                float dx = Mathf.Max(b.min.x - p.x, 0f, p.x - b.max.x);
-                float dz = Mathf.Max(b.min.z - p.z, 0f, p.z - b.max.z);
+                var p = toLocal.MultiplyPoint3x4(roadPoints[i]);
+                float dx = Mathf.Max(localBounds.min.x - p.x, 0f, p.x - localBounds.max.x);
+                float dz = Mathf.Max(localBounds.min.z - p.z, 0f, p.z - localBounds.max.z);
                 float d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d < best) { best = d; bestS = chainages[i]; }
             }
