@@ -15,11 +15,15 @@ public static class Hills
     // from the sun came out near black because there is no light on it but ambient. 560 to 1400 m
     // puts the crest inside the haze where the fog lifts the shaded side on its own, and leaves the
     // sunlit side to carry the shape.
-    const float InnerOffset = 560f;    // where the ridge meets the ground, near side
-    const float CrestOffset = 820f;    // where the top of the ridge runs
-    const float OuterOffset = 1400f;   // where it meets the ground again, far side
-    const float BaseHeight = 52f;
-    const float CrestVariation = 30f;
+    // He saw the near slope as a flat grey slab lying beside the line, because at a grazing angle a
+    // surface that rises 52 m over 260 m reads as flat. Pushed out and lifted: the crest is further
+    // off, higher, and the slope climbs faster, so it reads as ground going up rather than a plane
+    // edge near the track. The fog takes it from 1,400 m, so it fades rather than stopping.
+    const float InnerOffset = 900f;    // where the ridge meets the ground, near side
+    const float CrestOffset = 1250f;   // where the top of the ridge runs
+    const float OuterOffset = 2100f;   // where it meets the ground again, far side
+    const float BaseHeight = 96f;
+    const float CrestVariation = 46f;
 
     public static void Build(Transform parent)
     {

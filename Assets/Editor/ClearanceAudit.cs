@@ -40,7 +40,10 @@ public static class ClearanceAudit
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
         float offsetZ = 300f - origin.z;
-        for (float s = 0f; s <= AlexandriaPath.Length; s += 2f)
+        // The corridor only: the station is seven roads in a throat, and measuring it against the
+        // two running roads flags every coach and platform piece as standing on the rails. The
+        // question is the running line from 300 m to the end.
+        for (float s = 300f; s <= AlexandriaPath.Length; s += 2f)
         {
             for (int road = 0; road < 2; road++)
             {
@@ -68,6 +71,8 @@ public static class ClearanceAudit
 
             var b = r.bounds;
             if (b.max.y < LowY || b.min.y > HighY) continue;
+            // Nothing whose box straddles the whole corridor can be measured this way.
+            if (b.size.x > 300f || b.size.z > 300f) continue;
             measured++;
 
             float best = float.MaxValue;

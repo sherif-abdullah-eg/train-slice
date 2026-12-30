@@ -134,6 +134,9 @@ public static class AlexandriaScene
                 Farmland.Build(root.transform);
                 Vegetation.Build(root.transform);
                 Buildings.Build(root.transform);
+                // The edge between the row and the railway, which he asked for twice: a plot wall
+                // with piers and rails along the row, and a footway in front of the blocks.
+                LinesideFence.Build(root.transform);
                 HisTrack.Build(root.transform, 0f, AlexandriaPath.Length - 20f);
                 Hills.Build(root.transform);
                 LinesideStructures.Build(root.transform);

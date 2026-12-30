@@ -762,7 +762,13 @@ public static class PlayShot
     // What is on the ground under a few pixels: the object, its material and how far away it is.
     static void ProbeGround(Camera cam)
     {
-        var pixels = new[] { new Vector3(0.23f, 0.26f, 0f), new Vector3(0.30f, 0.24f, 0f), new Vector3(0.76f, 0.24f, 0f) };
+        var pixels = new[]
+        {
+            new Vector3(0.23f, 0.26f, 0f), new Vector3(0.30f, 0.24f, 0f), new Vector3(0.76f, 0.24f, 0f),
+            new Vector3(0.20f, 0.22f, 0f), new Vector3(0.24f, 0.20f, 0f), new Vector3(0.28f, 0.28f, 0f),
+            new Vector3(0.34f, 0.26f, 0f), new Vector3(0.70f, 0.22f, 0f), new Vector3(0.80f, 0.26f, 0f),
+            new Vector3(0.26f, 0.32f, 0f), new Vector3(0.30f, 0.16f, 0f), new Vector3(0.72f, 0.18f, 0f)
+        };
         var renderers = Object.FindObjectsOfType<Renderer>();
         for (int i = 0; i < pixels.Length; i++)
         {
@@ -772,8 +778,13 @@ public static class PlayShot
             foreach (var r in renderers)
             {
                 if (r == null || r.sharedMaterial == null) continue;
+                // A box that contains the camera says nothing about what the pixel is pointing at:
+                // the horizon ridge spans the whole corridor, so it used to win every ray with a
+                // negative distance and name itself as everything on the ground.
+                if (r.bounds.Contains(cam.transform.position)) continue;
                 float distance;
                 if (!r.bounds.IntersectRay(ray, out distance)) continue;
+                if (distance < 0f) continue;
                 if (distance >= bestDistance) continue;
                 bestDistance = distance;
                 string parent = r.transform.parent != null ? r.transform.parent.name : "no parent";

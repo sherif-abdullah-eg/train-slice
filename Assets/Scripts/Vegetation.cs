@@ -21,6 +21,8 @@ public static class Vegetation
     // kept to the broadleaf trees: the palms go out with the farmland build, not before it.
     const float OpenCountryFrom = 4960f;
     const float PalmClearance = 14f;
+    // No tree inside this of the line: a billboard seen from a few metres is a card, not a tree.
+    const float TreeClearance = 22f;
 
     public static Texture2D PalmTexture;
     public static Texture2D BroadleafTexture;
@@ -56,9 +58,12 @@ public static class Vegetation
                 // The palms are the ones that read as floating fronds when they stand close to the
                 // line, so they are kept further out than the broadleaf trees.
                 float offset = Mathf.Lerp(MinOffset, MaxOffset, (float)random.NextDouble());
-                bool palmHere = random.NextDouble() < 0.42;
-                if (s > OpenCountryFrom) palmHere = false;
+                // The palms are out altogether: a fan palm on a crossed plane reads as a flat card
+                // from the angles the cab camera actually uses, and he sees it. What is left is the
+                // broadleaf, which holds up better, and only from further back.
+                bool palmHere = false;
                 if (palmHere) offset = Mathf.Max(offset, PalmClearance);
+                offset = Mathf.Max(offset, TreeClearance);
                 var p = AlexandriaPath.At(s, 0f, 0f);
                 float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
                 var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
@@ -103,9 +108,11 @@ public static class Vegetation
     static void Billboard(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
                           Vector3 at, float height, float width, float yaw)
     {
-        for (int plane = 0; plane < 2; plane++)
+        // Three planes at sixty degrees rather than two at ninety: from the cab the crossing angle
+        // is what gives a billboard away, and a third plane hides it from more of them.
+        for (int plane = 0; plane < 3; plane++)
         {
-            float a = (yaw + plane * 90f) * Mathf.Deg2Rad;
+            float a = (yaw + plane * 60f) * Mathf.Deg2Rad;
             var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * (width * 0.5f);
             var normal = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a));
             int i0 = v.Count;
