@@ -205,6 +205,7 @@ public static class LinesideStructures
         // road above it on the left, the weedy yard and the sidings on the right, the blue workshop
         // shed with its arched opening, the signal gantry, the concrete mast and the city behind.
         HadraStation.Build(root.transform);
+        PointMachines(root.transform);
 
         Debug.Log("[LINESIDE] built " + built + " lineside blocks from the map, stadium pylons at "
                   + "692 m, the barrel roofed shed and the signal posts");
@@ -378,6 +379,34 @@ public static class LinesideStructures
             Box(parent, foot + Vector3.up * 3.2f, new Vector3(0.22f, 6.4f, 0.22f), rot, signalBlack);
             Box(parent, foot + Vector3.up * 6.6f, new Vector3(0.55f, 1.5f, 0.4f), rot, signalBlack);
         }
+    }
+
+    // The point machines beside the turnouts: his photographs show a grey box with a red lid on the
+    // ground next to the points, with the rods running out to the rail. Two at the yard turnout and
+    // one at the station throat, on the ground beside the road they throw.
+    static void PointMachines(Transform parent)
+    {
+        var body = Plain(new Color(0.55f, 0.56f, 0.58f), 0.25f);
+        var lid = Plain(new Color(0.52f, 0.11f, 0.09f), 0.30f);
+        var rod = Plain(new Color(0.30f, 0.28f, 0.26f), 0.35f);
+        foreach (var spot in new[] { 4762f, 4820f, 4920f })
+        {
+            var origin = AlexandriaPath.At(300f, 0f, 0f);
+            float offsetX = 8.55f - origin.x;
+            float offsetZ = 300f - origin.z;
+            var p = AlexandriaPath.At(spot, 0f, 0f);
+            float heading = AlexandriaPath.Heading(spot);
+            var rot = Quaternion.Euler(0f, heading, 0f);
+            var across = rot * Vector3.right;
+            float bank = AlexandriaPath.RailLift(spot);
+            var foot = new Vector3(p.x + offsetX, bank, p.z + offsetZ) + across * 4.3f;
+            Box(parent, foot + Vector3.up * 0.32f, new Vector3(1.15f, 0.62f, 0.75f), rot, body);
+            Box(parent, foot + Vector3.up * 0.66f, new Vector3(1.20f, 0.10f, 0.80f), rot, lid);
+            for (int i = -1; i <= 1; i += 2)
+                Box(parent, foot - across * 0.95f + Vector3.up * 0.12f + rot * Vector3.forward * (i * 0.22f),
+                    new Vector3(1.5f, 0.07f, 0.07f), rot, rod);
+        }
+        Debug.Log("[LINESIDE] three point machines beside the yard turnouts, grey body and red lid");
     }
 
     static void Box(Transform parent, Vector3 centre, Vector3 size, Quaternion rot, Material material)

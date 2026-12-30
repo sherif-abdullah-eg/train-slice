@@ -401,10 +401,31 @@ public static class HadraStation
             steelMesh.Box(foot + Vector3.up * (beamHeight * 0.5f), new Vector3(0.35f, beamHeight, 0.35f), rot);
         }
         var span = right - left;
+        var alongSpan = Quaternion.LookRotation(span.normalized, Vector3.up);
+        // A lattice truss, which is what his photographs of this line show: two chords with lacing
+        // between them and a walkway on the underside, not a single rolled beam.
         steelMesh.Box((left + right) * 0.5f + Vector3.up * beamHeight,
-                      new Vector3(span.magnitude, 0.3f, 0.3f), Quaternion.LookRotation(span.normalized, Vector3.up));
-        steelMesh.Box((left + right) * 0.5f + Vector3.up * (beamHeight - 0.35f),
-                      new Vector3(span.magnitude, 0.12f, 1.1f), Quaternion.LookRotation(span.normalized, Vector3.up));
+                      new Vector3(span.magnitude, 0.22f, 0.22f), alongSpan);
+        steelMesh.Box((left + right) * 0.5f + Vector3.up * (beamHeight - 0.9f),
+                      new Vector3(span.magnitude, 0.22f, 0.22f), alongSpan);
+        for (float d = 1.5f; d < span.magnitude - 1f; d += 1.5f)
+        {
+            var at = left + span.normalized * d;
+            // The lacing alternates, so the two chords are tied together the way a truss is.
+            var tilt = ((int)(d / 1.5f) % 2 == 0) ? 1f : -1f;
+            var dir = (Vector3.up * 0.9f + span.normalized * 0.75f * tilt).normalized;
+            steelMesh.Box(at + Vector3.up * (beamHeight - 0.45f),
+                          new Vector3(0.10f, dir.magnitude * 1.2f, 0.10f),
+                          Quaternion.FromToRotation(Vector3.up, dir) * alongSpan);
+            steelMesh.Box(at + Vector3.up * (beamHeight - 0.9f),
+                          new Vector3(0.10f, 0.9f, 0.10f), alongSpan);
+        }
+        // The walkway and its railing.
+        steelMesh.Box((left + right) * 0.5f + Vector3.up * (beamHeight - 1.0f),
+                      new Vector3(span.magnitude, 0.10f, 1.2f), alongSpan);
+        foreach (float railY in new[] { 0.45f, 0.95f })
+            steelMesh.Box((left + right) * 0.5f + Vector3.up * (beamHeight - 1.0f + railY) + Vector3.forward * 0.55f,
+                          new Vector3(span.magnitude, 0.06f, 0.06f), alongSpan);
 
         foreach (float lateral in new[] { 1.2f, 4.6f })
         {

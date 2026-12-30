@@ -125,6 +125,11 @@ public class TrackGuard : MonoBehaviour
         {
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", BallastTexture);
             if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", BallastTexture);
+            // His photographs show coarse stone, not fine gravel: the photograph is tiled smaller
+            // so each stone covers more of the screen.
+            var scale = new Vector2(0.45f, 0.45f);
+            if (material.HasProperty("_BaseMap")) material.SetTextureScale("_BaseMap", scale);
+            if (material.HasProperty("_MainTex")) material.SetTextureScale("_MainTex", scale);
         }
         if (BallastNormal != null)
         {
@@ -132,6 +137,35 @@ public class TrackGuard : MonoBehaviour
             material.EnableKeyword("_NORMALMAP");
             if (material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", 1f);
         }
+        return material;
+    }
+
+    // Wooden sleepers for the yard, which is what his photographs of the Sidi Gaber throat show:
+    // dark brown timber, not concrete, through the turnouts.
+    static Material Wood()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "sleeper wood" };
+        var colour = new Color(0.31f, 0.22f, 0.14f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.06f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        return material;
+    }
+
+    // Brown rusted rail for the sidings and the yard, against the polished running line.
+    static Material RustySteel()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "rail rust" };
+        var colour = new Color(0.36f, 0.25f, 0.18f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.10f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
         return material;
     }
 
@@ -342,7 +376,7 @@ public class TrackGuard : MonoBehaviour
         if (workshopSiding) LayWorkshopSiding(verts, norms, ballast, sleepers, rails);
         if (alHadraYard) LayAlHadraYard(verts, norms, ballast, sleepers, rails);
         if (sidiRoads) LaySidiGaber(verts, norms, ballast, sleepers, rails);
-        if (kafrYard) LayKafrYard(verts, norms, ballast, sleepers, rails);
+        if (kafrYard) LayKafrYard(verts, norms, ballast, sleepers, rails, woodSleepers, rustyRails);
 
         Debug.Log("[TRACK] corridor laid to Sidi Gaber: " + segments + " segments, " + sleeperCount
                   + " sleepers, " + AlexandriaPath.Length.ToString("F0") + " m of alignment, offset x "
@@ -374,7 +408,8 @@ public class TrackGuard : MonoBehaviour
         return Mathf.Lerp(corridorEndHalfSpacing, KafrOffsets[0], smooth);
     }
 
-    void LayKafrYard(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails)
+    void LayKafrYard(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails,
+                     List<int> woodSleepers, List<int> rustyRails)
     {
         var origin = AlexandriaPath.At(corridorFrom, 0f, 0f);
         float offsetX = corridorCentreX - origin.x;
@@ -408,10 +443,10 @@ public class TrackGuard : MonoBehaviour
                 for (int k = 0; k < n; k++)
                 {
                     var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
-                    BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift + rise), new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    BoxRot(verts, norms, woodSleepers, pt + Vector3.up * (0.11f + lift + rise), new Vector3(2.6f, 0.10f, 0.26f), heading);
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift + rise),
+                    BoxRot(verts, norms, rustyRails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift + rise),
                            new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
                 laid++;
             }
@@ -698,6 +733,11 @@ public class TrackGuard : MonoBehaviour
         var ballast = new List<int>();
         var sleepers = new List<int>();
         var rails = new List<int>();
+        // The yard is not the running line: his photographs show wooden sleepers through the
+        // turnouts and brown rusted rail there, against concrete and polished steel on the main
+        // line. They are separate submeshes so one material cannot be asked to be both.
+        var woodSleepers = new List<int>();
+        var rustyRails = new List<int>();
 
         if (!hisRunningPair) Lay(verts, norms, ballast, sleepers, rails, railX, fromZ, toZ);
         if (extraRailXs != null)
@@ -747,10 +787,12 @@ public class TrackGuard : MonoBehaviour
         mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);
         mesh.SetNormals(norms);
-        mesh.subMeshCount = 3;
+        mesh.subMeshCount = 5;
         mesh.SetTriangles(ballast, 0);
         mesh.SetTriangles(sleepers, 1);
         mesh.SetTriangles(rails, 2);
+        mesh.SetTriangles(woodSleepers, 3);
+        mesh.SetTriangles(rustyRails, 4);
         mesh.RecalculateBounds();
 
         var go = new GameObject("plain track mesh");
@@ -768,6 +810,8 @@ public class TrackGuard : MonoBehaviour
             // the most striking thing on the track. Bright, very smooth, and only lightly metallic,
             // because a metal with nothing to reflect renders grey however bright it is painted.
             Steel(),
+            Wood(),
+            RustySteel(),
         };
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         // What is actually in the mesh, per submesh, so a truncation cannot hide behind a log line
