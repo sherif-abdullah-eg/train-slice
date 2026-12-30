@@ -769,9 +769,9 @@ public static class PlayShot
                 // Down the five roads from the station end, high enough to see the rails and the
                 // buffer stops in the same frame: the earlier shot was level with the road and
                 // caught only the stops.
-                cam.transform.position = new Vector3(0f, 17f, 40f);
-                cam.transform.LookAt(new Vector3(0f, 1.5f, -260f));
-                Debug.Log("[PLAY] yard down the five roads from the station end");
+                cam.transform.position = new Vector3(0f, 26f, -34f);
+                cam.transform.LookAt(new Vector3(0f, 1f, -250f));
+                Debug.Log("[PLAY] yard down the five roads from behind the station");
             }
         }
         if (ticks == 472) { Capture("play_station_yard"); Debug.Log("[PLAY] captured the yard behind the station"); }
