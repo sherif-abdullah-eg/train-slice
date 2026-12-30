@@ -36,7 +36,10 @@ public class Signals : MonoBehaviour
     // every few seconds at line speed, and on a line like this a block runs well over a kilometre.
     // Five blocks of 1,227 m each, which is what the same rule gives when the sections are long.
     static readonly float[] Boundaries = { 300f, 1527f, 2754f, 3981f, 5208f };
-    const float LineEnd = 6435f;
+    // The last block runs to the end of the line as loaded. It followed a fixed 6,435 until the
+    // line grew past it, and a block that ends before the track does leaves the last stretch
+    // ungoverned.
+    static float LineEnd { get { return AlexandriaPath.Length; } }
 
     // From the locomotive's origin to its nose, off the model: its own length is 10.08 m.
     const float NoseAhead = 5.04f;
