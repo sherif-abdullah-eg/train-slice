@@ -32,7 +32,10 @@ public class Signals : MonoBehaviour
     // the block runs from that signal to the next one. These are the boundaries: the station end at
     // Ramses, the corridor signals that were already there, the gantry at Al-Hadra, and Sidi Gaber's
     // platform end. The lengths are logged so the table can be read back.
-    static readonly float[] Boundaries = { 300f, 880f, 1040f, 1790f, 2560f, 3060f, 4320f, 4600f, 5600f };
+    // He asked at 04:56 for the signals to stand further apart: a block of 160 m reads as a signal
+    // every few seconds at line speed, and on a line like this a block runs well over a kilometre.
+    // Five blocks of 1,227 m each, which is what the same rule gives when the sections are long.
+    static readonly float[] Boundaries = { 300f, 1527f, 2754f, 3981f, 5208f };
     const float LineEnd = 6435f;
 
     // From the locomotive's origin to its nose, off the model: its own length is 10.08 m.
@@ -71,12 +74,10 @@ public class Signals : MonoBehaviour
         Instance = this;
         MakeMaterials();
         for (int i = 0; i < Boundaries.Length; i++)
-        {
-            // The gantry at Al-Hadra carries the signal for its own block: the two heads are already
-            // on its beam, so the lenses go in their faces rather than on a new post beside it.
-            if (Mathf.Approximately(Boundaries[i], 2560f)) GantryHeads();
-            else for (int road = 0; road < Roads; road++) BuildPost(Boundaries[i], road, 4.9f, false);
-        }
+            for (int road = 0; road < Roads; road++) BuildPost(Boundaries[i], road, 4.9f, false);
+        // The gantry at Al-Hadra stands inside a block now rather than at its entrance, so it repeats
+        // the aspect of the block it stands in: a repeater at the station end, which is what it is.
+        GantryHeads();
         // A signal above the platform at the end of each station, on the same system.
         for (int road = 0; road < Roads; road++)
         {
@@ -462,7 +463,15 @@ public class Signals : MonoBehaviour
             float to = i + 1 < Boundaries.Length ? Boundaries[i + 1] : LineEnd;
             lines.Add(from.ToString("F0") + " to " + to.ToString("F0") + " (" + (to - from).ToString("F0") + " m)");
         }
-        Debug.Log("[SIGNALS] blocks: " + string.Join("; ", lines.ToArray()));
+        float shortest = float.MaxValue;
+        for (int i = 0; i < Boundaries.Length; i++)
+        {
+            float to = i + 1 < Boundaries.Length ? Boundaries[i + 1] : LineEnd;
+            shortest = Mathf.Min(shortest, to - Boundaries[i]);
+        }
+        Debug.Log("[SIGNALS] blocks: " + string.Join("; ", lines.ToArray())
+                  + "; shortest block " + shortest.ToString("F0") + " m, longest "
+                  + (LineEnd - Boundaries[0]).ToString("F0") + " m of line");
     }
 
     void Update()
