@@ -93,6 +93,17 @@ public static class AlexandriaScene
             light.shadows = LightShadows.Hard;   // soft shadows over a 600 m model stall a phone
             sun.transform.rotation = Quaternion.Euler(42f, 140f, 0f);
 
+            // What the build actually spends its time on, said in milliseconds per stage, so the
+            // pace of the line is a measured number and not an impression.
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            long last = 0;
+            System.Action<string> Phase = name =>
+            {
+                Debug.Log("[TIME] " + name + " " + (watch.ElapsedMilliseconds - last) + " ms");
+                last = watch.ElapsedMilliseconds;
+            };
+            Phase("sky and sun");
+
             StripModelCamerasAtImport();
 
             var root = new GameObject("Alexandria Masr");
@@ -101,17 +112,22 @@ public static class AlexandriaScene
             // Everything the two head-on lamp frames need and nothing else. See MinimalRun.
             bool minimal = MinimalRun.On;
             BuildGround(root.transform);
+            Phase("ground");
             if (!minimal) BuildStation(root.transform);
+            Phase("station");
             BuildTrackStub(root.transform);
+            Phase("track stub");
             var consist = PlaceTrain(root.transform);
             var cameraGo = BuildCamera();
             BuildDriver(root.transform, consist, cameraGo);
+            Phase("train, camera, driver");
             if (!minimal)
             {
                 BuildSidiGaber(root.transform);
                 CorridorDetails.Build(root.transform);
                 Poles.Build(root.transform);
                 PlatformLights.Build(root.transform);
+                Phase("sidi, corridor details, poles, platform lights");
             }
             // The photographic surfaces, loaded as assets so they actually reach the build.
             TrackGuard.BallastTexture = SurfaceAssets.Load("ballast_color.jpg", false);
@@ -135,6 +151,7 @@ public static class AlexandriaScene
             // mesh for this file and a hundred blocks came out as shards. See ApartmentMesh.
             Buildings.BlockMesh = ApartmentMesh.Load("Assets/Models/buildings/apartment_block.obj");
             Buildings.BlockMaterial = ApartmentMaterial();
+            Phase("surface assets");
             if (!minimal)
             {
                 // The yard's blocks are his mesh, which is loaded just above this block.
@@ -142,15 +159,21 @@ public static class AlexandriaScene
                 Verges.Build(root.transform);
                 // The open country past Sidi Gaber: fields either side of the line and the buildings
                 // standing back from it, which is what he asked for at 02:38.
+                Phase("station yard and verges");
                 Farmland.Build(root.transform);
+                Phase("farmland");
                 Vegetation.Build(root.transform);
                 Buildings.Build(root.transform);
+                Phase("vegetation and buildings");
                 // The edge between the row and the railway, which he asked for twice: a plot wall
                 // with piers and rails along the row, and a footway in front of the blocks.
                 LinesideFence.Build(root.transform);
+                Phase("lineside fence");
                 HisTrack.Build(root.transform, 0f, AlexandriaPath.Length - 20f);
+                Phase("his swept track");
                 Hills.Build(root.transform);
                 LinesideStructures.Build(root.transform);
+                Phase("hills and lineside structures");
             }
             StripStrayCameras(root.transform, cameraGo);
             if (!minimal)
@@ -159,9 +182,11 @@ public static class AlexandriaScene
                 // log, so a platform on the rail head or a lamp post in the four foot is caught by
                 // the check rather than by him.
                 ClearanceAudit.Run(root.transform);
+                Phase("clearance audit");
             }
 
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
+            Phase("save");
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             Debug.Log("[ALEX] built " + ScenePath + (minimal ? " as the minimal scene: ground, track stub, locomotive, camera" : ""));
             if (ManifestFailures > 0)
