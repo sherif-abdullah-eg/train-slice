@@ -41,7 +41,6 @@ public class Signals : MonoBehaviour
     Material litRed, litAmber, litGreen, darkRed, darkAmber, darkGreen, headBlack, postGrey;
     Material white, markerRed, galvanised;
     TrainDrive drive;
-    float sinceCheck;
     int lastOccupied = -1;
 
     public static Signals Instance;
@@ -419,10 +418,9 @@ public class Signals : MonoBehaviour
 
     void Update()
     {
-        sinceCheck += Time.deltaTime;
-        if (sinceCheck < 0.25f) return;
-        sinceCheck = 0f;
-
+        // Every frame, not a few times a second: he was told the signal goes red the instant the nose
+        // passes it, and at four reads a second a train at speed is seven metres past the post before
+        // the aspect changes. Twelve heads and three material swaps a frame costs nothing.
         if (drive == null) drive = FindObjectOfType<TrainDrive>();
         if (drive == null) return;
         // The locomotive's nose, not its centre. He was explicit: the signal goes red the moment the
