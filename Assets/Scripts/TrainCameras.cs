@@ -17,6 +17,9 @@ public class TrainCameras : MonoBehaviour
     // Free look: a drag orbits the camera around the train from wherever the last view left it,
     // which is what he meant by the camera turning. The button still snaps between the four views.
     public static int TouchesSeen;
+    // Head angles for the cab view: a drag turns the driver's head instead of orbiting the train,
+    // which is what he asked for when he said he wants to look left and right from inside.
+    public float cabYaw, cabPitch;
     public static float LastDelta;
     public static float Yaw;
 
@@ -48,6 +51,9 @@ public class TrainCameras : MonoBehaviour
 
     public string ViewName { get { return Names[Mathf.Clamp(view, 0, Names.Length - 1)]; } }
 
+    // The cab view starts looking straight down the line each time it is selected.
+    public void ResetCabLook() { cabYaw = 0f; cabPitch = 0f; }
+
     // Driven by the HUD's pointer, which is the input path that works on the phone.
     public void BeginOrbit()
     {
@@ -57,6 +63,16 @@ public class TrainCameras : MonoBehaviour
 
     public void OrbitBy(Vector2 delta)
     {
+        if (view == 1)
+        {
+            // Inside the cab the drag turns the head, not the whole camera round the train.
+            cabYaw = Mathf.Clamp(cabYaw + delta.x * 0.22f, -115f, 115f);
+            cabPitch = Mathf.Clamp(cabPitch - delta.y * 0.18f, -35f, 30f);
+            freeLook = false;
+            LastDelta = delta.magnitude;
+            TouchesSeen++;
+            return;
+        }
         yaw += delta.x * 0.22f;
         pitch = Mathf.Clamp(pitch - delta.y * 0.18f, 4f, 78f);
         freeLook = true;
@@ -96,6 +112,7 @@ public class TrainCameras : MonoBehaviour
     public void Cycle()
     {
         view = (view + 1) % Names.Length;
+        if (view == 1) ResetCabLook();
         freeLook = false;          // the view preset takes over until the next drag
         Debug.Log("[CAM] view " + Names[view]);
     }
@@ -208,12 +225,17 @@ public class TrainCameras : MonoBehaviour
 
         switch (view)
         {
-            case 1: // over the driver's shoulder, looking down the line
+            case 1: // inside the cab, at the driver's seat, looking out over the desk
             {
-                // Just ahead of the locomotive's nose rather than inside it: the cab camera at
-                // 9 m sat in the body and showed nothing.
-                transform.SetPositionAndRotation(centre + new Vector3(0f, 3.6f, 12.2f * dir),
-                                                 Quaternion.LookRotation(new Vector3(0f, -0.04f, dir), Vector3.up));
+                // Read off the locomotive every frame, so the view is fixed to the body and travels
+                // with it rather than sitting in the world while the train pulls away.
+                Transform body = drive.vehicles != null && drive.vehicles.Count > 0 && drive.vehicles[0] != null
+                    ? drive.vehicles[0].transform : drive.consist;
+                // The cab end of the model is its -z, so the seat sits just behind that end and the
+                // view looks out along -z.
+                var seat = body.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
+                var look = body.rotation * Quaternion.Euler(cabPitch, cabYaw, 0f) * Vector3.back;
+                transform.SetPositionAndRotation(seat, Quaternion.LookRotation(look, Vector3.up));
                 break;
             }
             case 3: // alongside a coach, low and close: the bogies and the wheels

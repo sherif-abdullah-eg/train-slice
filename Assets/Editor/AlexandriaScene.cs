@@ -123,6 +123,21 @@ public static class AlexandriaScene
             BuildTrackStub(root.transform);
             Phase("track stub");
             var consist = PlaceTrain(root.transform);
+            // The inside of the locomotive, built on the locomotive itself so it travels with it.
+            var loco = consist.transform.Find("Egyptian diesel");
+            if (loco != null)
+            {
+                LocoCab.Build(loco);
+                var bounds = new Bounds();
+                bool first = true;
+                foreach (var r in loco.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (first) { bounds = r.bounds; first = false; } else bounds.Encapsulate(r.bounds);
+                }
+                Debug.Log("[CAB] the locomotive's bounds are " + bounds.ToString("F1")
+                          + ", forward is " + loco.forward.ToString("F2"));
+            }
+            else Debug.LogWarning("[CAB] no locomotive found to put a cab in");
             var cameraGo = BuildCamera();
             BuildDriver(root.transform, consist, cameraGo);
             Phase("train, camera, driver");

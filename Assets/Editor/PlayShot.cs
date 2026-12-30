@@ -989,6 +989,23 @@ public static class PlayShot
             }
         }
         if (ticks == 498) { Capture("play_sidi_train"); Debug.Log("[PLAY] captured the train at the Sidi Gaber platform"); }
+        // From inside the cab, at the driver's eye: the first look at whether the inside reads as a
+        // cab or as a box, and which way round it is on the locomotive.
+        if (ticks == 499)
+        {
+            var cam = Camera.main;
+            var loco = GameObject.Find("Egyptian diesel");
+            if (cam != null && loco != null)
+            {
+                cam.fieldOfView = 62f;
+                var seat = loco.transform.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
+                var look = loco.transform.TransformPoint(new Vector3(-0.20f, LocoCab.FloorY + 1.25f, LocoCab.CabZ - 3f));
+                cam.transform.position = seat;
+                cam.transform.LookAt(look);
+                Debug.Log("[PLAY] the cab from the driver's seat at " + seat.ToString("F1"));
+            }
+        }
+        if (ticks == 500) { Capture("play_cab_inside"); Debug.Log("[PLAY] captured the inside of the cab"); }
         if (ticks == 496)
         {
             // He spotted a pale translucent shape standing in the sky at the right of this frame, with
@@ -1033,7 +1050,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 498)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 500)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
