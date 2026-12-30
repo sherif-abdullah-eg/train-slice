@@ -107,8 +107,10 @@ public static class Embankment
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
-        var material = new Material(shader) { name = "embankment earth" };
-        var colour = new Color(0.42f, 0.37f, 0.28f);
+        // Grass on the slopes, which is what he asked for at 17:24: «الميل الي يمين وشمال السكه
+        // كله عشب». The colour is a grass green so it reads green even if the photograph is missing.
+        var material = new Material(shader) { name = "embankment grass" };
+        var colour = new Color(0.32f, 0.42f, 0.20f);
         material.SetColor("_BaseColor", colour);
         material.SetColor("_Color", colour);
         material.SetFloat("_Smoothness", 0.05f);
@@ -117,7 +119,7 @@ public static class Embankment
         if (grass != null)
         {
             material.SetTexture("_BaseMap", grass);
-            material.SetTextureScale("_BaseMap", new Vector2(6f, 2f));
+            material.SetTextureScale("_BaseMap", new Vector2(8f, 3f));
         }
         return material;
     }

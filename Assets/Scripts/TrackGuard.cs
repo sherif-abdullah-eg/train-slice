@@ -400,16 +400,18 @@ public class TrackGuard : MonoBehaviour
                 float heading = Mathf.Atan2(pb.x - pa.x, pb.z - pa.z) * Mathf.Rad2Deg;
                 var rot = Quaternion.Euler(0f, heading, 0f);
                 var across = rot * Vector3.right;
-                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
+                // The yard stands on the same bank as the line it belongs to.
+                float rise = AlexandriaPath.RailLift((s + s2) * 0.5f);
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f + rise),
                        new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
                 int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
                 for (int k = 0; k < n; k++)
                 {
                     var pt = Vector3.Lerp(pa, pb, (k + 0.5f) / n);
-                    BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift), new Vector3(2.6f, 0.10f, 0.26f), heading);
+                    BoxRot(verts, norms, sleepers, pt + Vector3.up * (0.11f + lift + rise), new Vector3(2.6f, 0.10f, 0.26f), heading);
                 }
                 for (int r = -1; r <= 1; r += 2)
-                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift),
+                    BoxRot(verts, norms, rails, mid + across * (0.7175f * r) + Vector3.up * (railTopValue - 0.06f + lift + rise),
                            new Vector3(0.07f, 0.12f, seg + 0.2f), heading);
                 laid++;
             }

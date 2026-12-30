@@ -35,8 +35,12 @@ public static class AlexandriaPath
     public const float EmbankmentTop = 3.5f;
     // The rise starts past the built line, so nothing that is already standing moves, and it reaches
     // full height over 300 m of transition rather than at a step.
-    public const float EmbankmentFrom = 7150f;
-    public const float EmbankmentFull = 7450f;
+    // Sidi Gaber's own roads begin 150 m before its origin at 4,504 and run 369 m, so the station's
+    // track ends at 4,723. He was explicit at 17:24: from Misr to the end of Sidi Gaber the track
+    // lies at the ground, and the bank starts after it. 4,730 is the first chainage past the
+    // station's last rail, and the climb takes 300 m from there.
+    public const float EmbankmentFrom = 4730f;
+    public const float EmbankmentFull = 5030f;
     public const float EmbankmentSlope = 2f;   // horizontal to one vertical
 
     // How far the rail sits above the ground at this chainage.

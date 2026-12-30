@@ -242,7 +242,9 @@ public class Signals : MonoBehaviour
         // platform it stands at the platform edge instead.
         float side = road == 0 ? -1f : 1f;
         float lateral = onPlatform ? RoadLateral(road) + side * 1.9f : RoadLateral(road) + side * 2.6f;
-        var foot = new Vector3(p.x + offsetX, onPlatform ? 0.72f : 0f, p.z + offsetZ) + across * lateral;
+        // A post past Sidi Gaber stands on the bank, not at the foot of it.
+        float bank = AlexandriaPath.RailLift(s);
+        var foot = new Vector3(p.x + offsetX, (onPlatform ? 0.72f : 0f) + bank, p.z + offsetZ) + across * lateral;
 
         var faceRot = FaceFor(rot, road);
         var fwd = faceRot * Vector3.forward;

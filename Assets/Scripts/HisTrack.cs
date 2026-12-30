@@ -34,7 +34,8 @@ public static class HisTrack
     {
         if (s <= 300f) return new Vector3(8.55f, RailTop - 0.02f, s);
         var a = AlexandriaPath.At(s, 0f, 0f);
-        return new Vector3(a.x + offsetX, RailTop - 0.02f, a.z + offsetZ);
+        // Past Sidi Gaber the line climbs onto its bank, and his swept section climbs with it.
+        return new Vector3(a.x + offsetX, RailTop - 0.02f + AlexandriaPath.RailLift(s), a.z + offsetZ);
     }
 
     public static void Build(Transform parent, float from, float to)
