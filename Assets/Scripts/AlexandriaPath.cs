@@ -10,7 +10,7 @@ public static class AlexandriaPath
 {
     public const float Spacing = 5f;
     // The line the scene loads today: Misr to the end of the plain line past Sidi Gaber.
-    public const float Length = 6435f;
+    public const float Length = 7350f;
     // The whole line to Kafr El-Dauwar, real OSM geometry to the station node, joined onto the end
     // of the built line at a 0.2 degree turn. Nothing reads this yet: the scene still loads Length,
     // and the sectors below are the plan for loading the rest in pieces.

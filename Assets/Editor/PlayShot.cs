@@ -850,6 +850,22 @@ public static class PlayShot
             }
         }
         if (ticks == 482) { Capture("play_station_later"); Debug.Log("[PLAY] captured the station a moment later"); }
+        // The first nine hundred metres of the line to Kafr El-Dauwar: the end of what was built
+        // last night is at 6,435 m and the corridor now runs to 7,350, so this is the join and the
+        // plain line beyond it, from the cab's height on the track.
+        if (ticks == 483)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(6700f, 0f, 0f);
+                var look = HadraPoint(7300f, 0f, 0f);
+                cam.transform.position = at + Vector3.up * 4.2f;
+                cam.transform.LookAt(look + Vector3.up * 2.2f);
+                Debug.Log("[PLAY] the line on to Kafr El-Dauwar from 6,700 m");
+            }
+        }
+        if (ticks == 484) { Capture("play_kafr_line"); Debug.Log("[PLAY] captured the line on to Kafr El-Dauwar"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -882,7 +898,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 484)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 486)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

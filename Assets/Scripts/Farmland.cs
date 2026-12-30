@@ -103,7 +103,7 @@ public static class Farmland
         int built = 0;
         for (int cluster = 0; cluster < 7; cluster++)
         {
-            float s = From + 90f + (float)rng.NextDouble() * (AlexandriaPath.Length - From - 200f);
+            float s = From + 90f + (float)rng.NextDouble() * (ScatterSpan - From - 200f);
             int side = cluster % 2 == 0 ? -1 : 1;
             float across = 230f + (float)rng.NextDouble() * 190f;
             int count = 2 + rng.Next(3);

@@ -284,6 +284,11 @@ public class TrackGuard : MonoBehaviour
     // True when his swept section is carrying the running pair, so the corridor's own two roads are
     // not laid again on top of it. The rest of the corridor's furniture is laid either way.
     static bool skipRunningPair;
+    // Where the running pair finishes narrowing from 2.3 m to 1.9 m each side. Pinned to the length
+    // the line had when the stations were approved: reading AlexandriaPath.Length instead would
+    // move the road centres at Sidi Gaber by three centimetres the day the line is extended, and
+    // approved geometry does not move.
+    const float TaperEnd = 6435f;
 
     // The corridor is generated with its first sample at the station's own origin, so it is shifted
     // sideways to continue the running pair the station already has, and starts where the station's
@@ -309,7 +314,7 @@ public class TrackGuard : MonoBehaviour
             var mid = (pa + pb) * 0.5f;
             float seg = Vector3.Distance(pa, pb);
 
-            float progress = Mathf.InverseLerp(corridorFrom, AlexandriaPath.Length, s);
+            float progress = Mathf.InverseLerp(corridorFrom, TaperEnd, s);
             float half = Mathf.Lerp(corridorHalfSpacing, corridorEndHalfSpacing, progress);
             BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(half * 2f + 7f, 0.08f + lift, seg + 0.4f), heading);
             segments++;
