@@ -79,6 +79,37 @@ jobs:
       # The job log is only readable while signed in to GitHub, and the agent building this
       # cannot read it there. The logs the build produces are committed to their own branch so
       # they can be fetched and read like any other file.
+      - name: Publish the APK as a release asset
+        continue-on-error: true
+        if: always()
+        env:
+          APK_VERSION: "0.3.1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The APK is 140 MB, past the 100 MB a branch can hold, which is why two earlier attempts to
+          # publish it on a branch failed without failing the job. A release asset takes 2 GB, and its
+          # download URL is a plain link a phone can open.
+          if [ ! -f build/TrainSlice.apk ]; then echo "no APK to publish"; exit 0; fi
+          ls -l build/TrainSlice.apk
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          TAG="v${APK_VERSION}"
+          code=$(curl -s -o /tmp/rel.json -w "%{http_code}" -H "Authorization: Bearer ${GITHUB_TOKEN}" "${API}/releases/tags/${TAG}")
+          echo "release ${TAG} lookup: ${code}"
+          if [ "${code}" != "200" ]; then
+            curl -s -X POST -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
+              "${API}/releases" \
+              -d "{\"tag_name\":\"${TAG}\",\"name\":\"TrainSlice ${TAG}\",\"body\":\"Android APK, 64-bit IL2CPP ARM64, built from ${GITHUB_SHA}\"}" \
+              -o /tmp/rel.json
+          fi
+          head -c 400 /tmp/rel.json; echo
+          upload=$(python3 -c "import json;print(json.load(open('/tmp/rel.json'))['upload_url'].split('{')[0])")
+          echo "upload url: ${upload}"
+          curl -s -X POST -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @build/TrainSlice.apk \
+            "${upload}?name=TrainSlice-${TAG}.apk" -o /tmp/asset.json
+          python3 -c "import json;d=json.load(open('/tmp/asset.json'));print('asset:', d.get('name'), d.get('size'), d.get('browser_download_url'), d.get('message',''))"
+
       - name: Publish the build logs to the build-log branch
         if: always()
         continue-on-error: true
@@ -120,32 +151,6 @@ jobs:
           name: TrainSlice-apk
           path: build/TrainSlice.apk
           if-no-files-found: warn
-
-      - name: Publish the APK to its version branch
-        continue-on-error: true
-        if: always()
-        env:
-          APK_VERSION: "0.3.1"
-        run: |
-          if [ ! -f build/TrainSlice.apk ]; then echo "no APK to publish"; exit 0; fi
-          mkdir -p /tmp/apkpub
-          cp build/TrainSlice.apk "/tmp/apkpub/TrainSlice-v${APK_VERSION}.apk"
-          ls -l /tmp/apkpub
-          cd /tmp/apkpub
-          git init -q
-          git config user.email "ci@instinct.local"
-          git config user.name "build"
-          git config --global http.postBuffer 524288000
-          git checkout -q -b "apk-v${APK_VERSION}"
-          git add -A
-          git commit -q -m "TrainSlice v${APK_VERSION}, 64-bit IL2CPP ARM64, from ${{ github.sha }}"
-          for attempt in 1 2 3; do
-            if git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "apk-v${APK_VERSION}"; then
-              echo "APK published to apk-v${APK_VERSION}"; exit 0
-            fi
-            echo "push attempt $attempt failed; retrying in 10 s"; sleep 10
-          done
-          echo "APK publish failed after three attempts"; exit 1
 
       - name: Publish rendered frames to the frames-ci branch
         continue-on-error: true

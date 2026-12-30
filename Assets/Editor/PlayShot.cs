@@ -927,9 +927,12 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 55f;
-                cam.transform.position = HadraPoint(350f, -20f, 0f) + Vector3.up * 3.2f;
-                cam.transform.LookAt(HadraPoint(295f, -28f, 0f) + Vector3.up * 2f);
+                // Above the verge trees, which stood in the middle of the first attempt, and angled
+                // down the line so the ground between the ballast and the apron is the floor of the
+                // frame rather than a strip squeezed at the bottom of it.
+                cam.fieldOfView = 52f;
+                cam.transform.position = HadraPoint(352f, -13f, 0f) + Vector3.up * 7.5f;
+                cam.transform.LookAt(HadraPoint(300f, -38f, 0f) + Vector3.up * 3f);
                 Debug.Log("[PLAY] the ground between the building and the track from " + cam.transform.position.ToString("F1"));
             }
         }
@@ -942,13 +945,30 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 50f;
-                cam.transform.position = HadraPoint(26840f, -52f, 1.8f);
-                cam.transform.LookAt(HadraPoint(26900f, -30f, 4.5f));
+                // Further out in the field and higher: from 52 m the crest of the slope hid the foot
+                // of the building and it read as floating.
+                cam.fieldOfView = 52f;
+                cam.transform.position = HadraPoint(26862f, -74f, 0f) + Vector3.up * 5.5f;
+                cam.transform.LookAt(HadraPoint(26900f, -30f, 0f) + Vector3.up * 4.5f);
                 Debug.Log("[PLAY] the Kafr El-Dauwar building from the field at " + cam.transform.position.ToString("F1"));
             }
         }
         if (ticks == 494) { Capture("play_relay_kafr"); Debug.Log("[PLAY] captured the Kafr El-Dauwar building from the field"); }
+        // The same question from the far side of the track: the rails in the foreground, the building
+        // beyond them, and the bare ground in between, which is the view that settles whether it
+        // stands on the track or beside it.
+        if (ticks == 495)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 45f;
+                cam.transform.position = HadraPoint(330f, 26f, 0f) + Vector3.up * 4.5f;
+                cam.transform.LookAt(HadraPoint(300f, -38f, 0f) + Vector3.up * 4f);
+                Debug.Log("[PLAY] across the track at the building from " + cam.transform.position.ToString("F1"));
+            }
+        }
+        if (ticks == 496) { Capture("play_relay_across"); Debug.Log("[PLAY] captured the building from across the track"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -981,7 +1001,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 494)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 496)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
