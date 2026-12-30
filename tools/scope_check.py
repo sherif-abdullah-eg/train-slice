@@ -10,7 +10,9 @@ error CS0103 was, so this reports it before the push instead of after the build.
 import re, sys, os, glob
 
 DECL = re.compile(r'(?:^|[;{}\n])\s*(?:\[[^\]]*\]\s*)*(?:(?:public|private|protected|internal|static|readonly|const|volatile|new|extern|unsafe|override|virtual|abstract|sealed|partial)\s+)*'
-                  r'(?:[A-Za-z_][\w.]*(?:\s*<[^;{}()]*>)?(?:\s*\[\s*\])*)\s+([A-Za-z_]\w*)\s*(?:=[^;{}]*)?[;{]')
+                  r'(?:[A-Za-z_][\w.]*(?:\s*<[^;{}()]*>)?(?:\s*\[\s*\])*)\s+([A-Za-z_]\w*)\s*(?:[=,][^;{}]*)?\s*[;{]')
+KEYWORDS = {'true', 'false', 'null', 'this', 'base', 'default', 'var', 'out', 'ref', 'in', 'new',
+            'nameof', 'sizeof', 'typeof', 'value', 'string', 'int', 'float', 'bool'}
 LOCAL = [re.compile(r'\bvar\s+([A-Za-z_]\w*)\s*='),
          re.compile(r'\bforeach\s*\(\s*(?:var|[\w<>\[\],\s\.]+?)\s+([A-Za-z_]\w*)\s+in\b'),
          re.compile(r'\bfor\s*\(\s*(?:int|long|float)\s+([A-Za-z_]\w*)\s*='),
@@ -64,7 +66,7 @@ def methods(s):
             continue
         start = m.end() - 1
         end = match_brace(s, start)
-        yield name, m.group(2), start, end
+        yield name, m.group(2), m.start(), start, end
 
 def main(paths):
     files = {}
@@ -72,23 +74,38 @@ def main(paths):
         files[p] = strip(open(p, encoding='utf-8', errors='replace').read())
     defined = set()
     for s in files.values():
-        for name, _, _, _ in methods(s):
+        for name, _, _, _, _ in methods(s):
             defined.add(name)
     problems = []
     for p, s in files.items():
         fields = set()
-        bodies = [(start, end) for _, _, start, end in methods(s)]
+        # A method's signature is as much a declaration site as its body: a parameter list wrapped
+        # onto its own line reads as a field otherwise, and that hid the very bug this catches.
+        bodies = [(sig, end) for _, _, sig, _, end in methods(s)]
         for m in DECL.finditer(s):
             # Only declarations outside every method body are fields. A local in another method
             # must never count as visible here: that is the whole bug this check exists for.
-            if any(a <= m.start() <= b for a, b in bodies): continue
+            if any(a <= m.start() < b for a, b in bodies): continue
             fields.add(m.group(1))
-        for name, params, start, end in methods(s):
+            # One declaration can carry several names: Texture2D a, b, c; is three fields.
+            end = len(s)
+            for stop in (';', '{'):
+                k = s.find(stop, m.end())
+                if k != -1: end = min(end, k)
+            decl = s[m.start():end]
+            for part in decl.split(',')[1:]:
+                name = re.match(r'\s*([A-Za-z_]\w*)', part)
+                if name: fields.add(name.group(1))
+        for name, params, sig, start, end in methods(s):
             body = s[start:end]
             scope = set(re.findall(r'([A-Za-z_]\w*)\s*(?:,|$)', params.strip() or ''))
             scope |= set(re.findall(r'([A-Za-z_]\w*)\s*(?:=[^,]*)?(?:,|$)', params.strip() or ''))
             for rx in LOCAL:
                 scope |= set(rx.findall(body))
+            # Anything the body assigns to is in reach there, whether it was declared here or is a
+            # field: a declaration carrying several names on one line is the common case this
+            # catches, and over-counting here only ever hides a false alarm, never a real one.
+            scope |= set(re.findall(r'\b([A-Za-z_]\w*)\s*=(?!=)', body))
             for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\(', body):
                 callee = m.group(1)
                 if callee not in defined: continue
@@ -103,6 +120,7 @@ def main(paths):
                 for arg in re.split(r',(?![^()<>]*[)>])', args):
                     a = arg.strip()
                     if not re.fullmatch(r'[A-Za-z_]\w*', a): continue
+                    if a in KEYWORDS: continue
                     if a in scope or a in fields: continue
                     line = s[:start + m.start()].count('\n') + 1
                     problems.append(f'{p}:{line}: {callee}(...) is passed "{a}", which is not defined in {name}()')
