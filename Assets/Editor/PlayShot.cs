@@ -972,6 +972,23 @@ public static class PlayShot
                 Debug.Log("[PLAY] across the track at the building from " + cam.transform.position.ToString("F1"));
             }
         }
+        // The train standing at the Sidi Gaber platform, seen from the track side at eye height: the
+        // gap between the coach side and the platform edge is the thing he says is wrong, so it is
+        // photographed where it can be measured rather than argued about.
+        if (ticks == 497)
+        {
+            var cam = Camera.main;
+            var drive = Object.FindObjectOfType<TrainDrive>();
+            if (cam != null && drive != null)
+            {
+                drive.distance = 4723f - 270f;
+                cam.fieldOfView = 40f;
+                cam.transform.position = HadraPoint(4790f, 9f, 0f) + Vector3.up * 2.6f;
+                cam.transform.LookAt(HadraPoint(4700f, -1f, 0f) + Vector3.up * 2.4f);
+                Debug.Log("[PLAY] the train at the Sidi Gaber platform, distance set to " + drive.distance.ToString("F0"));
+            }
+        }
+        if (ticks == 498) { Capture("play_sidi_train"); Debug.Log("[PLAY] captured the train at the Sidi Gaber platform"); }
         if (ticks == 496)
         {
             // He spotted a pale translucent shape standing in the sky at the right of this frame, with
@@ -1016,7 +1033,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 496)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 498)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
