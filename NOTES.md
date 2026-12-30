@@ -81,3 +81,19 @@ Provenance, recorded because it decides what we may ship: the scanned loco
 with no materials, no rig and no licence attached. It is in the project on his say-so and its
 terms are unconfirmed. Anything that replaces it must carry a source and a licence in
 CREDITS.md before it ships.
+
+## Settled: the headlights (closed by him 30 Dec 2026, 02:21)
+
+He looked at the two configurations and closed it in his own words: "خلي عاكس الزجاج وخلاص لحد
+ما نخلص" - keep the glass reflection, and that is it until we are finished.
+
+So this is the frozen configuration and no later build may drift from it:
+
+- the model's own two lamps in its two recesses, plus the upper pair on the red band at
+  `UpperLampLateral 0.42`, `UpperLampHeight 3.85`, `UpperLampDiameter 0.20` in
+  `Assets/Scripts/NightMode.cs` (`SetUpperLamps`, switchable, both on in the night frames);
+- the windscreen glass keeps its reflection. Do not make it matte, do not swap the material,
+  do not remove the reflection to "clean up" a frame.
+
+Not to be reopened: the lamp count, the lens size, the glass, or the upper pair's position.
+If a change would alter any of them, say so before pushing, not after.

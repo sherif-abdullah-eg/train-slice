@@ -360,6 +360,9 @@ public class NightMode : MonoBehaviour
     // Above the windscreen, on the red band under the roof, and proud of it. At 4.05 m the pair sat
     // inside the model's own grey roof box, which is 0.78 m wide and reaches 4.44 m forward, so in
     // the head on frame they were completely hidden and the two frames came out identical.
+    // Frozen by him on 30 Dec 2026: the upper pair plus the reflecting windscreen is the chosen
+    // configuration and it does not change until the game is finished. See NOTES.md, "Settled:
+    // the headlights". Do not move, resize or remove them, and do not touch the glass.
     const float UpperLampLateral = 0.42f;
     const float UpperLampHeight = 3.85f;
     const float UpperLampDiameter = 0.20f;
