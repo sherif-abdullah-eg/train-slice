@@ -69,6 +69,52 @@ public class Signals : MonoBehaviour
 
     public static Signals Instance;
 
+    // ---- occupancy that is not the player's own train ----
+    //
+    // He described two cases and neither is in the scene: a block held by something standing on the
+    // line ahead of him, and a block marked occupied because of a fault. Both are supported here as a
+    // switch and not as a rewrite, and both are off: nothing in the scene calls either method, so the
+    // line behaves exactly as it does today. When one is turned on, the same rule reads it - a block
+    // occupied shows red, the block behind it shows yellow - so a yellow finally appears ahead of the
+    // player instead of only behind him.
+    bool[] heldByFault;
+    float otherTrainChainage = -1f;
+
+    // A block marked occupied without a train: a fault on the line.
+    public void MarkFault(int block, bool occupied)
+    {
+        if (heldByFault == null) heldByFault = new bool[Boundaries.Length];
+        if (block < 0 || block >= heldByFault.Length) return;
+        heldByFault[block] = occupied;
+        Debug.Log("[SIGNALS] block " + block + " " + (occupied ? "marked occupied by a fault" : "marked clear"));
+    }
+
+    // A second train standing on the line, given as a chainage along the corridor.
+    public void SetTrainAhead(float chainage)
+    {
+        otherTrainChainage = chainage;
+        Debug.Log("[SIGNALS] a second train reported standing at " + chainage.ToString("F0") + " m");
+    }
+
+    public void ClearTrainAhead()
+    {
+        otherTrainChainage = -1f;
+        Debug.Log("[SIGNALS] the second train is gone");
+    }
+
+    // Is this block occupied, on this road, by anything at all?
+    bool OccupiedOn(int road, int block, int playerBlock)
+    {
+        if (block < 0) return false;
+        if (road == TrainRoad)
+        {
+            if (block == playerBlock) return true;
+            if (otherTrainChainage >= 0f && BlockOf(otherTrainChainage) == block) return true;
+        }
+        if (heldByFault != null && block < heldByFault.Length && heldByFault[block]) return true;
+        return false;
+    }
+
     void Start()
     {
         Instance = this;
@@ -345,6 +391,8 @@ public class Signals : MonoBehaviour
             HeadAssembly(centre, faceRot, 0.85f, out h.red, out h.amber, out h.green);
             heads.Add(h);
         }
+        Debug.Log("[SIGNALS] the gantry at " + s.ToString("F0") + " m stands inside block " + BlockOf(s)
+                  + " and repeats that block's aspect: it is a repeater, not a signal protecting a block of its own");
     }
 
     // Where the main head at this chainage stands, for the camera that frames it.
@@ -505,9 +553,8 @@ public class Signals : MonoBehaviour
             var h = heads[i];
             int block = BlockOf(h.chainage);
             if (block < 0) continue;
-            int onThisRoad = h.road == TrainRoad ? occupiedHere : -1;
-            bool ahead = onThisRoad == block;
-            bool next = onThisRoad == block + 1;
+            bool ahead = OccupiedOn(h.road, block, occupiedHere);
+            bool next = OccupiedOn(h.road, block + 1, occupiedHere);
             if (ahead) Set(h, 2);
             else if (next) Set(h, 1);
             else Set(h, 0);
