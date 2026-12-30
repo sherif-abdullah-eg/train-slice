@@ -197,7 +197,11 @@ public static class Verges
         // against it a saturated green verge read as a painted ribbon laid across the landscape, the
         // same cartoon signal he named. This tint pulls the blue out of his grass photograph and
         // warms it, so the verge sits in the same dry delta as the field it runs through.
-        var colour = new Color(0.86f, 0.82f, 0.56f);
+        // His photographs of the Sidi Gaber to Kafr El-Dauwar line settle it: the ground beside the
+        // rails is bare sandy earth with sparse dry tufts, not a green verge. The photograph is kept
+        // but tinted well down and brown, so the strip reads as the same dust as the field instead
+        // of a green ribbon along the corridor.
+        var colour = new Color(0.58f, 0.53f, 0.42f);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.05f);

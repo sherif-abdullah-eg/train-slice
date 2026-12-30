@@ -70,9 +70,11 @@ public static class AlexandriaScene
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.74f, 0.79f, 0.85f);
-            RenderSettings.fogStartDistance = 300f;
-            RenderSettings.fogEndDistance = 1400f;
+            // The delta air in his photographs is dust, not blue: a pale beige haze that swallows the
+            // far buildings within a kilometre.
+            RenderSettings.fogColor = new Color(0.82f, 0.79f, 0.72f);
+            RenderSettings.fogStartDistance = 120f;
+            RenderSettings.fogEndDistance = 900f;
 
             // The line to Kafr El-Dauwar is in the path table now; the scene still loads only the
             // first Length metres of it, so this build is unchanged by it. The report says what the

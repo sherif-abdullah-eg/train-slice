@@ -109,8 +109,10 @@ public static class Embankment
         if (shader == null) shader = Shader.Find("Standard");
         // Grass on the slopes, which is what he asked for at 17:24: «الميل الي يمين وشمال السكه
         // كله عشب». The colour is a grass green so it reads green even if the photograph is missing.
-        var material = new Material(shader) { name = "embankment grass" };
-        var colour = new Color(0.32f, 0.42f, 0.20f);
+        var material = new Material(shader) { name = "embankment earth" };
+        // Sandy earth with dry growth on it, which is what the photographs of this line show: the
+        // slope is not a lawn.
+        var colour = new Color(0.56f, 0.51f, 0.40f);
         material.SetColor("_BaseColor", colour);
         material.SetColor("_Color", colour);
         material.SetFloat("_Smoothness", 0.05f);
