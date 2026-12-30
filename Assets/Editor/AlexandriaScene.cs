@@ -74,6 +74,15 @@ public static class AlexandriaScene
             RenderSettings.fogStartDistance = 300f;
             RenderSettings.fogEndDistance = 1400f;
 
+            // The line to Kafr El-Dauwar is in the path table now; the scene still loads only the
+            // first Length metres of it, so this build is unchanged by it. The report says what the
+            // cut looks like when the loading goes in.
+            Debug.Log(AlexandriaPath.SectorReport());
+            Debug.Log("[SECTOR] loaded now 0-" + AlexandriaPath.Length.ToString("F0") + " m of "
+                      + AlexandriaPath.FullLength.ToString("F0") + " m, "
+                      + (AlexandriaPath.FullLength - AlexandriaPath.Length).ToString("F0")
+                      + " m of real line waiting for its sectors");
+
             BuildSky();
 
             var sun = new GameObject("Sun");
