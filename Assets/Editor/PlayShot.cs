@@ -930,9 +930,11 @@ public static class PlayShot
                 // Above the verge trees, which stood in the middle of the first attempt, and angled
                 // down the line so the ground between the ballast and the apron is the floor of the
                 // frame rather than a strip squeezed at the bottom of it.
-                cam.fieldOfView = 52f;
-                cam.transform.position = HadraPoint(352f, -13f, 0f) + Vector3.up * 7.5f;
-                cam.transform.LookAt(HadraPoint(300f, -38f, 0f) + Vector3.up * 3f);
+                // Off the platform end and along the line: at 352 m a tree stood square in front of the
+                // building, and the frame is no good if the thing it is about is behind a tree.
+                cam.fieldOfView = 44f;
+                cam.transform.position = HadraPoint(366f, -9f, 0f) + Vector3.up * 5.5f;
+                cam.transform.LookAt(HadraPoint(300f, -40f, 0f) + Vector3.up * 4f);
                 Debug.Log("[PLAY] the ground between the building and the track from " + cam.transform.position.ToString("F1"));
             }
         }
@@ -947,9 +949,11 @@ public static class PlayShot
             {
                 // Further out in the field and higher: from 52 m the crest of the slope hid the foot
                 // of the building and it read as floating.
-                cam.fieldOfView = 52f;
-                cam.transform.position = HadraPoint(26862f, -74f, 0f) + Vector3.up * 5.5f;
-                cam.transform.LookAt(HadraPoint(26900f, -30f, 0f) + Vector3.up * 4.5f);
+                // Far enough out and high enough to see over the crest of the bank's side slope, which
+                // cut the foot of the building off and made it read as floating.
+                cam.fieldOfView = 45f;
+                cam.transform.position = HadraPoint(26845f, -96f, 0f) + Vector3.up * 8f;
+                cam.transform.LookAt(HadraPoint(26900f, -30f, 0f) + Vector3.up * 4f);
                 Debug.Log("[PLAY] the Kafr El-Dauwar building from the field at " + cam.transform.position.ToString("F1"));
             }
         }
@@ -968,7 +972,18 @@ public static class PlayShot
                 Debug.Log("[PLAY] across the track at the building from " + cam.transform.position.ToString("F1"));
             }
         }
-        if (ticks == 496) { Capture("play_relay_across"); Debug.Log("[PLAY] captured the building from across the track"); }
+        if (ticks == 496)
+        {
+            // He spotted a pale translucent shape standing in the sky at the right of this frame, with
+            // a ragged edge. Rather than guess what it is, the frame names what is under those pixels.
+            ProbePixels("the pale shape in the across frame", new[]
+            {
+                new Vector3(0.58f, 0.62f, 0f), new Vector3(0.64f, 0.63f, 0f), new Vector3(0.70f, 0.62f, 0f),
+                new Vector3(0.76f, 0.61f, 0f), new Vector3(0.82f, 0.60f, 0f), new Vector3(0.88f, 0.63f, 0f)
+            });
+            Capture("play_relay_across");
+            Debug.Log("[PLAY] captured the building from across the track");
+        }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -1019,6 +1034,35 @@ public static class PlayShot
     }
 
     // What is on the ground under a few pixels: the object, its material and how far away it is.
+    // What object and material sit under a set of viewport points, nearest first.
+    static void ProbePixels(string what, Vector3[] points)
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        var renderers = Object.FindObjectsOfType<Renderer>();
+        for (int i = 0; i < points.Length; i++)
+        {
+            var ray = cam.ViewportPointToRay(points[i]);
+            string best = "nothing";
+            float bestDistance = float.MaxValue;
+            foreach (var r in renderers)
+            {
+                if (r == null) continue;
+                if (r.bounds.Contains(cam.transform.position)) continue;
+                float distance;
+                if (r.bounds.IntersectRay(ray, out distance) && distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = r.name + " / " + (r.sharedMaterial != null ? r.sharedMaterial.name : "no material")
+                         + " / shader " + (r.sharedMaterial != null && r.sharedMaterial.shader != null
+                                           ? r.sharedMaterial.shader.name : "none");
+                }
+            }
+            Debug.Log("[PROBE] " + what + " at " + points[i].x.ToString("F2") + "," + points[i].y.ToString("F2")
+                      + ": " + best + (bestDistance < float.MaxValue ? " at " + bestDistance.ToString("F0") + " m" : ""));
+        }
+    }
+
     static void ProbeGround(Camera cam)
     {
         // Read off the frame itself, not guessed: the grey patch on the left of the face-on shot
