@@ -698,7 +698,46 @@ public static class PlayShot
             }
         }
         if (ticks == 466) { Capture("play_hadra_platform"); Debug.Log("[PLAY] captured the Hadra platforms"); }
-        if (ticks == (MinimalRun.On ? 430 : 468)) Finish(0);
+        // The signal head on its own, built to his photograph of the Egyptian signal: framed from the
+        // line side and a little below it the way he photographed it, then straight on so the three
+        // lenses and their hoods can be counted.
+        if (ticks == 467)
+        {
+            var cam = Camera.main;
+            var sig = Object.FindObjectOfType<Signals>();
+            if (cam != null && sig != null)
+            {
+                var c = sig.HeadCentre(880f);
+                if (c == Vector3.zero) Debug.LogWarning("[PLAY] no signal head at 880 m to frame");
+                else
+                {
+                    var eye = HadraPoint(880f - 7.5f, -6.6f, 0f);
+                    cam.transform.position = new Vector3(eye.x, c.y - 1.30f, eye.z);
+                    cam.transform.LookAt(c);
+                    Debug.Log("[PLAY] signal head from " + cam.transform.position.ToString("F1")
+                              + " looking at " + c.ToString("F1"));
+                }
+            }
+        }
+        if (ticks == 468) { Capture("play_signal_head"); Debug.Log("[PLAY] captured the signal head"); }
+        if (ticks == 469)
+        {
+            var cam = Camera.main;
+            var sig = Object.FindObjectOfType<Signals>();
+            if (cam != null && sig != null)
+            {
+                var c = sig.HeadCentre(880f);
+                if (c != Vector3.zero)
+                {
+                    var eye = HadraPoint(880f - 5.5f, -4.6f, 0f);
+                    cam.transform.position = new Vector3(eye.x, c.y + 0.15f, eye.z);
+                    cam.transform.LookAt(c);
+                    Debug.Log("[PLAY] signal head face on from " + cam.transform.position.ToString("F1"));
+                }
+            }
+        }
+        if (ticks == 470) { Capture("play_signal_head_face"); Debug.Log("[PLAY] captured the signal head face on"); }
+        if (ticks == (MinimalRun.On ? 430 : 472)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

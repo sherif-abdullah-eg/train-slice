@@ -24,6 +24,7 @@ public class Signals : MonoBehaviour
         public float chainage;
         public string name;
         public Renderer red, amber, green;
+        public Vector3 mainCentre;
     }
 
     // The blocks, as chainages along the corridor. A signal stands at the entrance to each block, and
@@ -38,6 +39,7 @@ public class Signals : MonoBehaviour
 
     readonly List<Head> heads = new List<Head>();
     Material litRed, litAmber, litGreen, darkRed, darkAmber, darkGreen, headBlack, postGrey;
+    Material white, markerRed, galvanised;
     TrainDrive drive;
     float sinceCheck;
     int lastOccupied = -1;
@@ -75,6 +77,11 @@ public class Signals : MonoBehaviour
         darkGreen = Lens("signal green dark", new Color(0.03f, 0.16f, 0.06f), 0f);
         headBlack = Flat("signal head", new Color(0.07f, 0.07f, 0.08f));
         postGrey = Flat("signal post", new Color(0.42f, 0.43f, 0.44f));
+        // His photograph: a white surround round a dark face, red on the marker and the plate band,
+        // and a galvanised pole and ladder, which is brighter and more metallic than a painted post.
+        white = Flat("signal surround white", new Color(0.93f, 0.93f, 0.90f), 0.30f);
+        markerRed = Flat("signal marker red", new Color(0.72f, 0.09f, 0.07f), 0.35f);
+        galvanised = Flat("signal galvanised steel", new Color(0.66f, 0.68f, 0.70f), 0.55f, 0.75f);
     }
 
     // A lens: saturated colour, and lit ones carry emission so the aspect reads at night without a
@@ -97,75 +104,181 @@ public class Signals : MonoBehaviour
         return material;
     }
 
-    static Material Flat(string name, Color colour)
+    static Material Flat(string name, Color colour, float smoothness = 0.2f, float metallic = 0f)
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var material = new Material(shader) { name = name };
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", colour);
         if (material.HasProperty("_Color")) material.SetColor("_Color", colour);
-        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.2f);
-        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         return material;
     }
 
-    // A post beside the track with a head on it: three lenses in a vertical line in a black backing
-    // plate, the top red, the middle yellow, the bottom green, which is the order the eye expects.
+    // ---- the signal itself, built to his photograph of the Egyptian signal (30 Dec 2026) ----
+    //
+    // A galvanised pole on a triangular bracket foot, a ladder up the side that faces the line, and the
+    // head high up: a white surround round a dark recessed face, three round lenses in a vertical line,
+    // each in its own hood. Below the head the smaller subsidiary signal on the same pole with its red
+    // and white marker, then the numbered plate - the figures in Arabic-Indic, a red band under them -
+    // and a grey junction box at mid height with its conduit running up to the head. What he corrected
+    // is the shape; the aspects, the emissive lenses and the block logic are untouched.
+    //
+    // The head faces the approaching train, so its own forward runs back down the line. Built the other
+    // way round the cab would have been looking at the back of every signal on the line.
+    //
+    // The figures on the plates. Only the four I can draw exactly are used: a wrongly shaped numeral on
+    // a plate he reads is worse than a number used twice.
+    static readonly string[] PlateNumbers =
+    {
+        "\u0665\u0667", "\u0667\u0665", "\u0665\u0660", "\u0667\u0660", "\u0665\u0661", "\u0667\u0661",
+        "\u0665\u0667", "\u0667\u0665", "\u0665\u0660", "\u0667\u0660", "\u0665\u0661", "\u0667\u0661"
+    };
+    int plateIndex;
+
+    // Every piece of the signal goes through here, so a change of shape is one place and not twelve.
+    GameObject Part(PrimitiveType kind, string name, Vector3 position, Quaternion rotation, Vector3 scale, Material material)
+    {
+        var go = GameObject.CreatePrimitive(kind);
+        go.name = name;
+        go.transform.position = position;
+        go.transform.rotation = rotation;
+        go.transform.localScale = scale;
+        var collider = go.GetComponent<Collider>();
+        if (collider != null) Destroy(collider);
+        var renderer = go.GetComponent<Renderer>();
+        if (renderer != null) renderer.sharedMaterial = material;
+        return go;
+    }
+
     void BuildPost(float s, float side, float headHeight, bool onPlatform)
     {
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
         float offsetZ = 300f - origin.z;
         var p = AlexandriaPath.At(s, 0f, 0f);
-        float heading = AlexandriaPath.Heading(s);
-        var rot = Quaternion.Euler(0f, heading, 0f);
+        var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s), 0f);
         var across = rot * Vector3.right;
         // Beside the track: the running rail's outer edge is 3.02 m from the centre line, so a post at
         // 4.6 m stands clear of every wheel, and on a platform it stands at the platform edge.
         float lateral = (onPlatform ? 4.2f : 4.6f) * side;
         var foot = new Vector3(p.x + offsetX, onPlatform ? 0.72f : 0f, p.z + offsetZ) + across * lateral;
 
-        // His own build, step one: a cylinder post five and a half metres long, a box on top as the
-        // head, and three lenses in a vertical line inside it.
-        var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        post.name = "signal post";
-        post.transform.position = foot + Vector3.up * (headHeight * 0.5f);
-        post.transform.rotation = rot;
-        post.transform.localScale = new Vector3(0.22f, headHeight * 0.5f, 0.22f);
-        post.GetComponent<Renderer>().sharedMaterial = postGrey;
-        Destroy(post.GetComponent<Collider>());
+        var faceRot = rot * Quaternion.Euler(0f, 180f, 0f);
+        var fwd = faceRot * Vector3.forward;
+        var right = faceRot * Vector3.right;
 
-        var head = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        head.name = "signal head";
-        head.transform.position = foot + Vector3.up * (headHeight + 0.9f);
-        head.transform.rotation = rot;
-        head.transform.localScale = new Vector3(0.62f, 1.85f, 0.12f);
-        head.GetComponent<Renderer>().sharedMaterial = headBlack;
-        Destroy(head.GetComponent<Collider>());
+        float poleTop = headHeight + 1.95f;
+        Part(PrimitiveType.Cylinder, "signal post", foot + Vector3.up * (poleTop * 0.5f), rot,
+             new Vector3(0.17f, poleTop * 0.5f, 0.17f), galvanised);
 
-        var h = new Head { chainage = s, name = "signal at " + s.ToString("F0") + " m" };
-        h.red = AddLens(head.transform, foot, rot, headHeight + 1.55f, 0.32f);
-        h.amber = AddLens(head.transform, foot, rot, headHeight + 0.90f, 0.32f);
-        h.green = AddLens(head.transform, foot, rot, headHeight + 0.25f, 0.32f);
+        // The triangular bracket foot: a base plate with four gussets splaying out to it.
+        Part(PrimitiveType.Cube, "signal foot plate", foot + Vector3.up * 0.035f, rot,
+             new Vector3(0.62f, 0.07f, 0.62f), galvanised);
+        for (int i = 0; i < 4; i++)
+        {
+            float yaw = i * 90f;
+            var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            Part(PrimitiveType.Cube, "signal foot gusset", foot + Vector3.up * 0.26f + rot * (dir * 0.19f),
+                 rot * Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-17f, 0f, 0f),
+                 new Vector3(0.05f, 0.46f, 0.36f), galvanised);
+        }
+
+        // The ladder, on the line side where he can see it, running most of the pole.
+        float ladderFrom = 1.15f, ladderTo = headHeight - 0.30f;
+        const float ladderSide = -0.30f;
+        for (int i = 0; i < 2; i++)
+        {
+            float lx = ladderSide + (i == 0 ? -0.19f : 0.19f);
+            Part(PrimitiveType.Cube, "signal ladder stile",
+                 foot + Vector3.up * ((ladderFrom + ladderTo) * 0.5f) + right * lx + fwd * 0.13f, faceRot,
+                 new Vector3(0.055f, ladderTo - ladderFrom, 0.055f), galvanised);
+        }
+        int rungs = Mathf.FloorToInt((ladderTo - ladderFrom) / 0.32f);
+        for (int i = 0; i <= rungs; i++)
+        {
+            float y = ladderFrom + i * 0.32f;
+            Part(PrimitiveType.Cube, "signal ladder rung",
+                 foot + Vector3.up * y + right * ladderSide + fwd * 0.13f, faceRot,
+                 new Vector3(0.44f, 0.04f, 0.04f), galvanised);
+        }
+
+        // The main head, high up on the pole.
+        var headCentre = foot + Vector3.up * (headHeight + 0.78f) + fwd * 0.20f;
+        var h = new Head { chainage = s, name = "signal at " + s.ToString("F0") + " m", mainCentre = headCentre };
+        HeadAssembly(headCentre, faceRot, 1f, out h.red, out h.amber, out h.green);
         heads.Add(h);
+
+        // The subsidiary signal below it, set to one side on the same pole, with its red and white
+        // marker plate behind it.
+        var sub = foot + Vector3.up * (headHeight - 0.58f) + fwd * 0.16f + right * 0.48f;
+        Part(PrimitiveType.Cube, "subsidiary marker plate", sub - fwd * 0.07f, faceRot,
+             new Vector3(0.46f, 0.46f, 0.03f), white);
+        for (int i = 0; i < 4; i++)
+        {
+            float dx = (i % 2 == 0 ? -1f : 1f) * 0.155f;
+            float dy = (i < 2 ? 1f : -1f) * 0.155f;
+            Part(PrimitiveType.Cube, "subsidiary marker",
+                 sub - fwd * 0.045f + right * dx + Vector3.up * dy,
+                 faceRot * Quaternion.Euler(0f, 0f, 45f), new Vector3(0.085f, 0.085f, 0.02f), markerRed);
+        }
+        Part(PrimitiveType.Cube, "subsidiary head", sub, faceRot, new Vector3(0.34f, 0.34f, 0.13f), headBlack);
+        LensUnit(sub + fwd * 0.065f, faceRot, 0.16f);
+
+        // The junction box at mid height, with the conduit running up to the head.
+        var boxAt = foot + Vector3.up * (headHeight - 1.05f) + fwd * 0.15f;
+        Part(PrimitiveType.Cube, "signal junction box", boxAt, faceRot, new Vector3(0.30f, 0.42f, 0.17f), postGrey);
+        Part(PrimitiveType.Cylinder, "signal conduit", boxAt + Vector3.up * 0.72f + right * 0.10f - fwd * 0.02f,
+             Quaternion.Euler(0f, 0f, 0f), new Vector3(0.055f, 0.72f, 0.055f), postGrey);
+
+        // The numbered plate, the figures in Arabic-Indic with the red band under them.
+        var plateAt = foot + Vector3.up * (headHeight - 1.68f) + fwd * 0.12f;
+        Part(PrimitiveType.Cube, "signal number plate", plateAt, faceRot, new Vector3(0.44f, 0.34f, 0.03f),
+             PlateMaterial(PlateNumbers[plateIndex++ % PlateNumbers.Length]));
     }
 
-    Renderer AddLens(Transform parent, Vector3 foot, Quaternion rot, float height, float size)
+    // The head on its own: surround, recessed face, rim, and the three hooded lenses. Shared by the
+    // posts and the gantry, so both ends of the line carry the same shape.
+    void HeadAssembly(Vector3 centre, Quaternion faceRot, float scale,
+                      out Renderer redLens, out Renderer amberLens, out Renderer greenLens)
     {
-        // Spheres, as he builds them: a lens that is a ball of light rather than a flat square.
-        var lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        lens.name = "signal lens";
-        lens.transform.SetParent(parent, true);
-        lens.transform.position = foot + Vector3.up * height + rot * Vector3.forward * 0.09f;
-        lens.transform.rotation = rot;
-        lens.transform.localScale = new Vector3(size, size, size * 0.45f);
-        Destroy(lens.GetComponent<Collider>());
-        var renderer = lens.GetComponent<Renderer>();
-        renderer.sharedMaterial = darkRed;
-        return renderer;
+        var fwd = faceRot * Vector3.forward;
+        var right = faceRot * Vector3.right;
+        Part(PrimitiveType.Cube, "signal surround", centre, faceRot,
+             new Vector3(0.66f, 1.62f, 0.09f) * scale, white);
+        Part(PrimitiveType.Cube, "signal face", centre + fwd * 0.065f * scale, faceRot,
+             new Vector3(0.54f, 1.50f, 0.05f) * scale, headBlack);
+        // The raised white rim, four bars round the face.
+        Part(PrimitiveType.Cube, "signal rim", centre + fwd * 0.105f * scale + Vector3.up * 0.785f * scale, faceRot,
+             new Vector3(0.66f, 0.075f, 0.10f) * scale, white);
+        Part(PrimitiveType.Cube, "signal rim", centre + fwd * 0.105f * scale - Vector3.up * 0.785f * scale, faceRot,
+             new Vector3(0.66f, 0.075f, 0.10f) * scale, white);
+        Part(PrimitiveType.Cube, "signal rim", centre + fwd * 0.105f * scale + right * 0.295f * scale, faceRot,
+             new Vector3(0.075f, 1.62f, 0.10f) * scale, white);
+        Part(PrimitiveType.Cube, "signal rim", centre + fwd * 0.105f * scale - right * 0.295f * scale, faceRot,
+             new Vector3(0.075f, 1.62f, 0.10f) * scale, white);
+        // Three lenses, top red, middle yellow, bottom green, the order the eye expects.
+        redLens = LensUnit(centre + Vector3.up * 0.50f * scale, faceRot, 0.30f * scale);
+        amberLens = LensUnit(centre, faceRot, 0.30f * scale);
+        greenLens = LensUnit(centre - Vector3.up * 0.50f * scale, faceRot, 0.30f * scale);
     }
 
-    // The two heads already on the Al-Hadra gantry, at the positions the station builder puts them in.
+    // One lens in its hood: the barrel is a cylinder lying along the line of sight, and the lens sits on
+    // its front face so it reads as a lit disc inside a dark ring, the way his photograph shows.
+    Renderer LensUnit(Vector3 centre, Quaternion faceRot, float size)
+    {
+        var fwd = faceRot * Vector3.forward;
+        float depth = size * 0.85f;
+        Part(PrimitiveType.Cylinder, "signal hood", centre + fwd * (depth * 0.5f),
+             faceRot * Quaternion.Euler(90f, 0f, 0f), new Vector3(size * 1.22f, depth * 0.5f, size * 1.22f), headBlack);
+        var lens = Part(PrimitiveType.Sphere, "signal lens", centre + fwd * (depth + 0.01f), faceRot,
+                        new Vector3(size * 0.92f, size * 0.92f, size * 0.30f), darkRed);
+        return lens.GetComponent<Renderer>();
+    }
+
+    // The two heads on the Al-Hadra gantry, at the positions the station builder puts them in. The same
+    // head shape as the posts, without the pole and the ladder, standing on the beam.
     void GantryHeads()
     {
         var origin = AlexandriaPath.At(300f, 0f, 0f);
@@ -175,28 +288,119 @@ public class Signals : MonoBehaviour
         var p = AlexandriaPath.At(s, 0f, 0f);
         var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s), 0f);
         var across = rot * Vector3.right;
+        var faceRot = rot * Quaternion.Euler(0f, 180f, 0f);
         foreach (float lateral in new[] { 1.2f, 4.6f })
         {
-            var centre = new Vector3(p.x + offsetX, 0f, p.z + offsetZ) + across * lateral + Vector3.up * (8.4f + 0.85f);
-            var h = new Head { chainage = s, name = "gantry head at " + lateral.ToString("F1") + " m" };
-            h.red = GantryLens(centre, rot, 0.55f);
-            h.amber = GantryLens(centre, rot, 0f);
-            h.green = GantryLens(centre, rot, -0.55f);
+            var centre = new Vector3(p.x + offsetX, 0f, p.z + offsetZ) + across * lateral + Vector3.up * 9.15f;
+            var h = new Head { chainage = s, name = "gantry head at " + lateral.ToString("F1") + " m", mainCentre = centre };
+            HeadAssembly(centre, faceRot, 0.85f, out h.red, out h.amber, out h.green);
             heads.Add(h);
         }
     }
 
-    Renderer GantryLens(Vector3 centre, Quaternion rot, float drop)
+    // Where the main head at this chainage stands, for the camera that frames it.
+    public Vector3 HeadCentre(float chainage)
     {
-        var lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        lens.name = "gantry signal lens";
-        lens.transform.position = centre + Vector3.up * drop + rot * Vector3.forward * 0.24f;
-        lens.transform.rotation = rot;
-        lens.transform.localScale = new Vector3(0.30f, 0.30f, 0.16f);
-        Destroy(lens.GetComponent<Collider>());
-        var renderer = lens.GetComponent<Renderer>();
-        renderer.sharedMaterial = darkRed;
-        return renderer;
+        for (int i = 0; i < heads.Count; i++)
+            if (Mathf.Abs(heads[i].chainage - chainage) < 1f) return heads[i].mainCentre;
+        return Vector3.zero;
+    }
+
+    // The plate as a texture: white, the figures in black, the red band under them.
+    Material PlateMaterial(string digits)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "signal number plate " + digits };
+        var tex = PlateTexture(digits);
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", tex);
+        if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", tex);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.25f);
+        return material;
+    }
+
+    static Texture2D PlateTexture(string digits)
+    {
+        const int W = 168, H = 126;
+        var paper = new Color(0.94f, 0.94f, 0.91f);
+        var band = new Color(0.78f, 0.09f, 0.07f);
+        var px = new Color[W * H];
+        for (int i = 0; i < px.Length; i++) px[i] = paper;
+        for (int y = 0; y < 34; y++)
+            for (int x = 0; x < W; x++) px[y * W + x] = band;
+        int n = digits.Length;
+        for (int k = 0; k < n; k++)
+        {
+            int cx = W / 2 + (k - (n - 1) / 2) * 54;
+            DrawGlyph(px, W, H, digits[k], cx, 80);
+        }
+        var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+        tex.SetPixels(px);
+        tex.Apply();
+        tex.name = "signal plate " + digits;
+        return tex;
+    }
+
+    // The four figures, drawn as strokes: the circle with its stem, the two arms meeting at the bottom,
+    // the dot and the upright.
+    static void DrawGlyph(Color[] px, int W, int H, char glyph, int cx, int cy)
+    {
+        var ink = new Color(0.05f, 0.05f, 0.05f);
+        if (glyph == '\u0665')
+        {
+            Ring(px, W, H, cx, cy - 5, 17, 5, ink);
+            Bar(px, W, H, cx, cy + 11, cx, cy + 24, 5, ink);
+        }
+        else if (glyph == '\u0667')
+        {
+            Bar(px, W, H, cx - 18, cy + 23, cx, cy - 20, 5, ink);
+            Bar(px, W, H, cx + 18, cy + 23, cx, cy - 20, 5, ink);
+        }
+        else if (glyph == '\u0660')
+        {
+            Disc(px, W, H, cx, cy, 6, ink);
+        }
+        else
+        {
+            Bar(px, W, H, cx, cy - 21, cx, cy + 23, 5, ink);
+        }
+    }
+
+    static void Plot(Color[] px, int W, int H, int x, int y, Color c)
+    {
+        if (x < 0 || y < 0 || x >= W || y >= H) return;
+        px[y * W + x] = c;
+    }
+
+    static void Disc(Color[] px, int W, int H, int cx, int cy, int r, Color c)
+    {
+        for (int y = -r; y <= r; y++)
+            for (int x = -r; x <= r; x++)
+                if (x * x + y * y <= r * r) Plot(px, W, H, cx + x, cy + y, c);
+    }
+
+    static void Ring(Color[] px, int W, int H, int cx, int cy, int r, int thickness, Color c)
+    {
+        for (int y = -r - thickness; y <= r + thickness; y++)
+            for (int x = -r - thickness; x <= r + thickness; x++)
+            {
+                float d = Mathf.Sqrt(x * x + y * y);
+                if (d <= r && d >= r - thickness) Plot(px, W, H, cx + x, cy + y, c);
+            }
+    }
+
+    static void Bar(Color[] px, int W, int H, int x0, int y0, int x1, int y1, int thickness, Color c)
+    {
+        int steps = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0));
+        if (steps == 0) steps = 1;
+        for (int i = 0; i <= steps; i++)
+        {
+            float t = i / (float)steps;
+            int x = Mathf.RoundToInt(Mathf.Lerp(x0, x1, t));
+            int y = Mathf.RoundToInt(Mathf.Lerp(y0, y1, t));
+            Disc(px, W, H, x, y, thickness / 2, c);
+        }
     }
 
     void LogBlocks()
