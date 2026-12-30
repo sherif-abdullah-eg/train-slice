@@ -840,7 +840,7 @@ public static class PlayShot
         // brightness and its blue cast between two builds while the sky and the stone wall beside
         // it did not move, and a specular sheen that sensitive is the sun's angle. If these two
         // frames differ in the same build, that is what it is; if they are identical, it is not.
-        if (ticks == 486)
+        if (ticks == 481)
         {
             var cam = Camera.main;
             if (cam != null)
@@ -849,7 +849,7 @@ public static class PlayShot
                 cam.transform.LookAt(new Vector3(0f, 3f, -60f));
             }
         }
-        if (ticks == 487) { Capture("play_station_later"); Debug.Log("[PLAY] captured the station a moment later"); }
+        if (ticks == 482) { Capture("play_station_later"); Debug.Log("[PLAY] captured the station a moment later"); }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
@@ -882,7 +882,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 480)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 484)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
