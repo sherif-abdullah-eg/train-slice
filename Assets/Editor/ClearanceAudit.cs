@@ -104,8 +104,11 @@ public static class ClearanceAudit
                 {
                     var vs = mesh.vertices;
                     var mtx = r.transform.localToWorldMatrix;
-                    int vstep = Mathf.Max(1, vs.Length / 2000);
-                    int pstep = Mathf.Max(1, roadPoints.Count / 400);
+                    // Every road point is used and the vertices are thinned instead: a platform edge
+                    // stands 1.8 m from a road centre, and a road sampled every twenty metres can
+                    // never see it.
+                    int vstep = Mathf.Max(1, vs.Length / 400);
+                    const int pstep = 1;
                     for (int vi = 0; vi < vs.Length; vi += vstep)
                     {
                         var w = mtx.MultiplyPoint3x4(vs[vi]);
