@@ -39,6 +39,11 @@ public class TrackGuard : MonoBehaviour
     // running road, in the same mesh, so the station stops standing in open ground.
     public float[] extraRailXs;
     public float extraToZ = 300f;
+    // The yard behind the station: roads that run the other way from the platforms and stop at
+    // buffer stops, which is what he asked for at 04:52 when he said to complete the Misr yard.
+    public float[] yardRailXs;
+    public float yardFromZ = -320f;
+    public float yardToZ = 0f;
 
     // The corridor east to Sidi Gaber, on the real OSM alignment: a running pair continuing the two
     // roads the station's island is served by, from the end of the station's roads to the far end.
@@ -621,6 +626,12 @@ public class TrackGuard : MonoBehaviour
             LayJoin(verts, norms, ballast, sleepers, rails, -10.85f, -6.25f, 252f, 300f);
             LayJoin(verts, norms, ballast, sleepers, rails, 23.35f, 10.85f, 208f, 292f);
             Debug.Log("[TRACK] station throat: 4 turnouts joining the other roads into the running pair");
+        }
+        if (yardRailXs != null)
+        {
+            foreach (var x in yardRailXs) Lay(verts, norms, ballast, sleepers, rails, x, yardFromZ, yardToZ);
+            Debug.Log("[TRACK] yard behind the station: " + yardRailXs.Length + " roads from z="
+                      + yardFromZ.ToString("F0") + " to z=" + yardToZ.ToString("F0"));
         }
 
         if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails);

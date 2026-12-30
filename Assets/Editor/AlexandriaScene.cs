@@ -93,6 +93,7 @@ public static class AlexandriaScene
             bool minimal = MinimalRun.On;
             BuildGround(root.transform);
             if (!minimal) BuildStation(root.transform);
+            if (!minimal) StationYard.Build(root.transform);
             BuildTrackStub(root.transform);
             var consist = PlaceTrain(root.transform);
             var cameraGo = BuildCamera();
@@ -701,6 +702,8 @@ public static class AlexandriaScene
         // keeps its place; these are added beside it so every platform has rails on both faces.
         guard.extraRailXs = new[] { -38.60f, -23.35f, -10.85f, -6.25f, 6.25f, 10.85f, 23.35f };
         guard.extraToZ = 300f;
+        // The yard behind the station, which he asked to complete at 04:52.
+        guard.yardRailXs = StationYard.YardRoads;
 
         float sidiHeading;
         // The station, and the four roads that belong to it, sit at the station node rather than

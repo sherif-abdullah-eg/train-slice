@@ -757,7 +757,31 @@ public static class PlayShot
             }
         }
         if (ticks == 470) { Capture("play_signal_head_face"); Debug.Log("[PLAY] captured the signal head face on"); }
-        if (ticks == (MinimalRun.On ? 430 : 472)) Finish(0);
+        // The station and the yard behind it, which he asked to complete at 04:52. Both frames are
+        // taken from inside the station's own frame of reference, not the corridor's.
+        if (ticks == 471)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(0f, 6.5f, -110f);
+                cam.transform.LookAt(new Vector3(0f, 2.5f, -300f));
+                Debug.Log("[PLAY] yard from the station end");
+            }
+        }
+        if (ticks == 472) { Capture("play_station_yard"); Debug.Log("[PLAY] captured the yard behind the station"); }
+        if (ticks == 473)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.position = new Vector3(0f, 7f, 210f);
+                cam.transform.LookAt(new Vector3(0f, 3f, -60f));
+                Debug.Log("[PLAY] station down the platforms toward the throat");
+            }
+        }
+        if (ticks == 474) { Capture("play_station"); Debug.Log("[PLAY] captured the station"); }
+        if (ticks == (MinimalRun.On ? 430 : 476)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
