@@ -785,7 +785,37 @@ public static class PlayShot
                 Debug.Log("[PLAY] station down the platforms toward the throat");
             }
         }
-        if (ticks == 474) { Capture("play_station"); Debug.Log("[PLAY] captured the station"); }
+        if (ticks == 474)
+        {
+            // Why the station's face reads black. Everything that decides it is said out loud once:
+            // the ambient, the sun, and the material of every renderer standing at the station.
+            Debug.Log("[LIGHT] ambient mode " + RenderSettings.ambientMode + " colour "
+                      + RenderSettings.ambientLight.ToString("F2") + " intensity "
+                      + RenderSettings.ambientIntensity.ToString("F2") + " skybox "
+                      + (RenderSettings.skybox != null ? RenderSettings.skybox.name : "none")
+                      + " fog " + RenderSettings.fog);
+            foreach (var light in Object.FindObjectsOfType<Light>())
+                if (light.type == LightType.Directional)
+                    Debug.Log("[LIGHT] sun " + light.name + " intensity " + light.intensity.ToString("F2")
+                              + " colour " + light.color.ToString("F2") + " rotation "
+                              + light.transform.eulerAngles.ToString("F0") + " shadows " + light.shadows);
+            int said = 0;
+            foreach (var r in Object.FindObjectsOfType<Renderer>())
+            {
+                var p = r.bounds.center;
+                if (p.z < 0f || p.z > 220f || Mathf.Abs(p.x) > 40f) continue;
+                var mat = r.sharedMaterial;
+                string colour = mat != null && mat.HasProperty("_BaseColor")
+                    ? mat.GetColor("_BaseColor").ToString("F2") : "n/a";
+                Debug.Log("[LIGHT] at the station: " + r.name + " material "
+                          + (mat != null ? mat.name : "none") + " shader "
+                          + (mat != null && mat.shader != null ? mat.shader.name : "none")
+                          + " colour " + colour + " at " + p.ToString("F0"));
+                if (++said > 24) break;
+            }
+            Capture("play_station");
+            Debug.Log("[PLAY] captured the station");
+        }
         // The five-road yard past Sidi Gaber and the turnout that brings a train out of it onto the
         // running line, which he asked for at 04:52.
         if (ticks == 475)
