@@ -206,9 +206,9 @@ public static class Farmland
         var p111 = c + right + up + fwd; var p011 = c - right + up + fwd;
         Strip(v, n, uv, t, p010, p110, p111, p011, Vector3.up);
         Strip(v, n, uv, t, p000, p001, p101, p100, Vector3.down);
-        Strip(v, n, uv, t, p000, p100, p110, p010, -rot * Vector3.forward);
+        Strip(v, n, uv, t, p000, p100, p110, p010, -(rot * Vector3.forward));
         Strip(v, n, uv, t, p001, p011, p111, p101, rot * Vector3.forward);
-        Strip(v, n, uv, t, p000, p010, p011, p001, -rot * Vector3.right);
+        Strip(v, n, uv, t, p000, p010, p011, p001, -(rot * Vector3.right));
         Strip(v, n, uv, t, p100, p101, p111, p110, rot * Vector3.right);
     }
 
