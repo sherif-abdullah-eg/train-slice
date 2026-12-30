@@ -25,6 +25,7 @@ public class Signals : MonoBehaviour
         public string name;
         public Renderer red, amber, green;
         public Vector3 mainCentre;
+        public int road;
     }
 
     // The blocks, as chainages along the corridor. A signal stands at the entrance to each block, and
@@ -36,6 +37,15 @@ public class Signals : MonoBehaviour
 
     // From the locomotive's origin to its nose, off the model: its own length is 10.08 m.
     const float NoseAhead = 5.04f;
+
+    // The running pair. The corridor is two roads, 4.6 m apart at the station end, and every block
+    // carries a signal on each of them: he asked at 03:22 for the signals on the line that goes and
+    // the line that comes back, each protecting its own direction. Road 0 is the one the game's own
+    // train runs on (2.3 m left of the alignment, as TrainDrive places it); road 1 is the other.
+    static float RoadLateral(int road) { return road == 0 ? -2.3f : 2.3f; }
+    const int Roads = 2;
+    // Which road the game's own train runs on: TrainDrive places it 2.3 m left of the alignment.
+    const int TrainRoad = 0;
 
     readonly List<Head> heads = new List<Head>();
     Material litRed, litAmber, litGreen, darkRed, darkAmber, darkGreen, headBlack, postGrey;
@@ -54,16 +64,20 @@ public class Signals : MonoBehaviour
             // The gantry at Al-Hadra carries the signal for its own block: the two heads are already
             // on its beam, so the lenses go in their faces rather than on a new post beside it.
             if (Mathf.Approximately(Boundaries[i], 2560f)) GantryHeads();
-            else BuildPost(Boundaries[i], i % 2 == 0 ? 1f : -1f, 4.9f, false);
+            else for (int road = 0; road < Roads; road++) BuildPost(Boundaries[i], road, 4.9f, false);
         }
         // A signal above the platform at the end of each station, on the same system.
-        BuildPost(300f, -1f, 5.2f, true);      // Ramses
-        BuildPost(2510f, -1f, 5.0f, true);     // Al-Hadra, at the end of its platform
-        BuildPost(4600f, 1f, 5.2f, true);      // Sidi Gaber
+        for (int road = 0; road < Roads; road++)
+        {
+            BuildPost(300f, road, 5.2f, true);      // Ramses, at the end of its platform
+            BuildPost(2510f, road, 5.0f, true);     // Al-Hadra, at the end of its platform
+            BuildPost(4600f, road, 5.2f, true);     // Sidi Gaber
+        }
 
         LogBlocks();
         Update();
-        Debug.Log("[SIGNALS] " + heads.Count + " signals on " + Boundaries.Length + " blocks");
+        Debug.Log("[SIGNALS] " + heads.Count + " signals on " + Boundaries.Length + " blocks and " + Roads
+                  + " roads; the game's train runs on road " + TrainRoad);
     }
 
     void MakeMaterials()
@@ -154,7 +168,7 @@ public class Signals : MonoBehaviour
         return go;
     }
 
-    void BuildPost(float s, float side, float headHeight, bool onPlatform)
+    void BuildPost(float s, int road, float headHeight, bool onPlatform)
     {
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
@@ -162,9 +176,11 @@ public class Signals : MonoBehaviour
         var p = AlexandriaPath.At(s, 0f, 0f);
         var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s), 0f);
         var across = rot * Vector3.right;
-        // Beside the track: the running rail's outer edge is 3.02 m from the centre line, so a post at
-        // 4.6 m stands clear of every wheel, and on a platform it stands at the platform edge.
-        float lateral = (onPlatform ? 4.2f : 4.6f) * side;
+        // Beside its own road, on the outside of the pair: the rail's outer edge is 0.72 m from that
+        // road's centre, so a post 2.6 m out from the road centre stands clear of every wheel. On a
+        // platform it stands at the platform edge instead.
+        float side = road == 0 ? -1f : 1f;
+        float lateral = onPlatform ? RoadLateral(road) + side * 1.9f : RoadLateral(road) + side * 2.6f;
         var foot = new Vector3(p.x + offsetX, onPlatform ? 0.72f : 0f, p.z + offsetZ) + across * lateral;
 
         var faceRot = rot * Quaternion.Euler(0f, 180f, 0f);
@@ -219,7 +235,7 @@ public class Signals : MonoBehaviour
 
         // The main head, high up on the pole.
         var headCentre = foot + Vector3.up * (headHeight + 0.78f) + fwd * 0.20f;
-        var h = new Head { chainage = s, name = "signal at " + s.ToString("F0") + " m", mainCentre = headCentre };
+        var h = new Head { chainage = s, name = "signal at " + s.ToString("F0") + " m road " + road, mainCentre = headCentre, road = road };
         HeadAssembly(headCentre, faceRot, 1f, out h.red, out h.amber, out h.green);
         heads.Add(h);
 
@@ -309,10 +325,11 @@ public class Signals : MonoBehaviour
         var rot = Quaternion.Euler(0f, AlexandriaPath.Heading(s), 0f);
         var across = rot * Vector3.right;
         var faceRot = rot * Quaternion.Euler(0f, 180f, 0f);
-        foreach (float lateral in new[] { 1.2f, 4.6f })
+        for (int road = 0; road < Roads; road++)
         {
+            float lateral = RoadLateral(road);
             var centre = new Vector3(p.x + offsetX, 0f, p.z + offsetZ) + across * lateral + Vector3.up * 9.15f;
-            var h = new Head { chainage = s, name = "gantry head at " + lateral.ToString("F1") + " m", mainCentre = centre };
+            var h = new Head { chainage = s, name = "gantry head over road " + road, mainCentre = centre, road = road };
             HeadAssembly(centre, faceRot, 0.85f, out h.red, out h.amber, out h.green);
             heads.Add(h);
         }
@@ -450,7 +467,10 @@ public class Signals : MonoBehaviour
         // pass trigger and the occupancy rule are the same test, so they cannot disagree.
         float train = drive.Chainage + NoseAhead;
 
-        // Which block the train is standing in, if any.
+        // Which block the train is standing in, on its own road. The other road carries nothing, so
+        // its blocks are clear and its signals stay green: a signal on the other road must never go
+        // red because of this train. The two roads are joined only at the Ramses throat and at the
+        // Hadra sidings, and neither is signalled as one block, so they stay independent here.
         int occupied = -1;
         for (int i = 0; i < Boundaries.Length; i++)
         {
@@ -458,23 +478,25 @@ public class Signals : MonoBehaviour
             float to = i + 1 < Boundaries.Length ? Boundaries[i + 1] : LineEnd;
             if (train >= from && train < to) { occupied = i; break; }
         }
+        int occupiedHere = occupied;
 
         for (int i = 0; i < heads.Count; i++)
         {
             var h = heads[i];
             int block = BlockOf(h.chainage);
             if (block < 0) continue;
-            bool ahead = occupied == block;
-            bool next = occupied == block + 1;
+            int onThisRoad = h.road == TrainRoad ? occupiedHere : -1;
+            bool ahead = onThisRoad == block;
+            bool next = onThisRoad == block + 1;
             if (ahead) Set(h, 2);
             else if (next) Set(h, 1);
             else Set(h, 0);
         }
 
-        if (occupied != lastOccupied)
+        if (occupiedHere != lastOccupied)
         {
-            lastOccupied = occupied;
-            Debug.Log("[SIGNALS] locomotive nose at " + train.ToString("F0") + " m, block " + occupied
+            lastOccupied = occupiedHere;
+            Debug.Log("[SIGNALS] locomotive nose at " + train.ToString("F0") + " m, block " + occupiedHere
                       + "; aspects " + Aspects() + "; " + CheckSequence());
         }
     }
@@ -510,21 +532,28 @@ public class Signals : MonoBehaviour
     // never by a green, and a yellow must have a red beyond it. Reported rather than assumed.
     public string CheckSequence()
     {
-        var order = new List<Head>(heads);
-        order.Sort((a, b) => a.chainage.CompareTo(b.chainage));
+        // Each road is checked on its own: walking both roads in one line would read a green on the
+        // other road as a green in front of a red, which is not what the rule says.
         var text = "";
         int breaks = 0;
-        for (int i = 0; i < order.Count; i++)
+        for (int road = 0; road < Roads; road++)
         {
-            var h = order[i];
-            string a = h.red.sharedMaterial == litRed ? "R" : (h.amber.sharedMaterial == litAmber ? "Y" : "G");
-            text += a;
-            if (i + 1 < order.Count)
+            var order = new List<Head>();
+            for (int i = 0; i < heads.Count; i++) if (heads[i].road == road) order.Add(heads[i]);
+            order.Sort((a, b) => a.chainage.CompareTo(b.chainage));
+            if (text.Length > 0) text += " / ";
+            for (int i = 0; i < order.Count; i++)
             {
-                var n = order[i + 1];
-                string b = n.red.sharedMaterial == litRed ? "R" : (n.amber.sharedMaterial == litAmber ? "Y" : "G");
-                if (b == "R" && a == "G") breaks++;
-                if (b == "G" && a == "Y") breaks++;
+                var h = order[i];
+                string a = h.red.sharedMaterial == litRed ? "R" : (h.amber.sharedMaterial == litAmber ? "Y" : "G");
+                text += a;
+                if (i + 1 < order.Count)
+                {
+                    var n = order[i + 1];
+                    string b = n.red.sharedMaterial == litRed ? "R" : (n.amber.sharedMaterial == litAmber ? "Y" : "G");
+                    if (b == "R" && a == "G") breaks++;
+                    if (b == "G" && a == "Y") breaks++;
+                }
             }
         }
         return text + (breaks == 0 ? " consistent" : " " + breaks + " breaks");
