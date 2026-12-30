@@ -322,7 +322,10 @@ public class TrackGuard : MonoBehaviour
     // the line had when the stations were approved: reading AlexandriaPath.Length instead would
     // move the road centres at Sidi Gaber by three centimetres the day the line is extended, and
     // approved geometry does not move.
-    const float TaperEnd = 6435f;
+    // Where the pair has narrowed to its Sidi Gaber spacing. It used to be 6,435 m, the end of the
+    // line at the time; the line is 26,940 m now, so at Sidi Gaber the roads were still 2.01 m out
+    // instead of 1.9 and the coaches' sides reached the platform edge. Pinned to the station itself.
+    const float TaperEnd = 4723f;
 
     // The corridor is generated with its first sample at the station's own origin, so it is shifted
     // sideways to continue the running pair the station already has, and starts where the station's

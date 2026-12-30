@@ -60,6 +60,13 @@ public class TrainDrive : MonoBehaviour
         QualitySettings.shadowCascades = 1;
         consistStart = consist.position;
         startS = consistStart.z;
+        // The line runs 26,940 m and the consist may use all of it: the old 330 m limit stopped the
+        // train dead a few hundred metres out of the station, which is the "it stops by itself" he
+        // hit. It now stops 80 m short of the far end, and may reverse back to where it started.
+        forwardLimit = Mathf.Max(330f, AlexandriaPath.Length - startS - 80f);
+        reverseLimit = Mathf.Min(-6f, 320f - startS);
+        Debug.Log("[DRIVE] forward limit " + forwardLimit.ToString("F0") + " m, reverse limit "
+                  + reverseLimit.ToString("F0") + " m, from start " + startS.ToString("F0"));
         vehicles.AddRange(consist.GetComponentsInChildren<RollingStockView>(true));
         // Every vehicle keeps its own offset along the line, so it can be placed at its own
         // chainage. Adding one fixed world offset to the locomotive makes the coaches cut the
@@ -184,7 +191,11 @@ public class TrainDrive : MonoBehaviour
         Vector3 pos;
         float yaw;
         PointAt(s, out pos, out yaw);
-        consist.position = new Vector3(pos.x, consistStart.y, pos.z);
+        // The line climbs onto its bank from 4,730 m, so the height comes from the profile at the
+        // chainage the train has reached rather than from where it started: held at the start height
+        // the train sank into the embankment for the whole run past it.
+        float y = railTop + AlexandriaPath.RailLift(s);
+        consist.position = new Vector3(pos.x, y, pos.z);
         consist.rotation = Quaternion.Euler(0f, yaw, 0f);
 
         // Each vehicle on its own chainage: the locomotive's, less its own offset behind it.
@@ -226,7 +237,7 @@ public class TrainDrive : MonoBehaviour
                 float rock = Mathf.Sin(t * (2.3f + i * 0.21f) + phase) * 0.35f * speed01;
 
                 vehicles[i].transform.position =
-                    new Vector3(mid.x, consistStart.y + vehicleOffset[i].y + bob, mid.z);
+                    new Vector3(mid.x, railTop + AlexandriaPath.RailLift(sc) + vehicleOffset[i].y + bob, mid.z);
                 vehicles[i].transform.rotation = Quaternion.Euler(0f, yawV, cant + rock);
             }
         }
@@ -251,7 +262,12 @@ public class TrainDrive : MonoBehaviour
         var a = AlexandriaPath.At(s, 0f, 0f);
         float rad = AlexandriaPath.Heading(s) * Mathf.Deg2Rad;
         var across = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
-        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * 2.3f;
+        // The same taper the track itself is laid with, so the train runs on the centre of its own
+        // road. At a flat 2.3 m it ran 0.29 m outboard of the road at Sidi Gaber and the coach sides
+        // overlapped the platform edge, which is what he saw as the train running on the platform.
+        float progress = Mathf.InverseLerp(CorridorFrom, 4723f, s);
+        float half = Mathf.Lerp(2.3f, 1.9f, progress);
+        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * half;
         yaw = AlexandriaPath.Heading(s);
     }
 
