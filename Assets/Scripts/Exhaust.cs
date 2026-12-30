@@ -33,7 +33,7 @@ public class Exhaust : MonoBehaviour
         main.loop = true;
         main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.4f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.6f);
-        main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 2.2f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
         // Smoke between the locomotive's own grime and the sky: a warm grey, never a flat mid grey,
         // and light enough that it thins into the air instead of reading as a solid shape.
@@ -46,7 +46,7 @@ public class Exhaust : MonoBehaviour
 
         var emission = system.emission;
         emission.enabled = true;
-        emission.rateOverTime = 10f;
+        emission.rateOverTime = 14f;
 
         var shape = system.shape;
         shape.enabled = true;
@@ -71,6 +71,20 @@ public class Exhaust : MonoBehaviour
         var renderer = system.GetComponent<ParticleSystemRenderer>();
         if (renderer != null)
         {
+            // The saved material comes first: it is in Resources, so the build carries the shader and
+            // the texture with it. The runtime assembly below is only the fallback for the editor.
+            var saved = Resources.Load<Material>("DieselExhaust");
+            if (saved != null)
+            {
+                renderer.sharedMaterial = saved;
+                renderer.renderMode = ParticleSystemRenderMode.Billboard;
+                renderer.sortMode = ParticleSystemSortMode.Distance;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                system.Play();
+                Debug.Log("[EXHAUST] diesel exhaust attached with the saved material");
+                return;
+            }
             var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
             if (shader == null) shader = Shader.Find("Sprites/Default");

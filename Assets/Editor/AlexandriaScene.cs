@@ -107,6 +107,9 @@ public static class AlexandriaScene
             Phase("sky and sun");
 
             StripModelCamerasAtImport();
+            // The exhaust material has to exist as an asset before the build, or the player has no
+            // particle shader and the smoke is a stack of hard grey squares.
+            ExhaustSetup.Apply();
 
             var root = new GameObject("Alexandria Masr");
 

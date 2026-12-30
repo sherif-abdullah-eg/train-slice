@@ -15,6 +15,10 @@ public static class VillageHouses
         var plaster = new List<Vector3>(); var plasterN = new List<Vector3>(); var plasterUv = new List<Vector2>(); var plasterT = new List<int>();
         var brick = new List<Vector3>(); var brickN = new List<Vector3>(); var brickUv = new List<Vector2>(); var brickT = new List<int>();
         var shutters = new List<Vector3>(); var shutN = new List<Vector3>(); var shutUv = new List<Vector2>(); var shutT = new List<int>();
+        // The village frontage wall. He said the houses stand on the line with nothing between them
+        // and the track, which is not what his photographs show: every one of these villages has a
+        // mud-brick wall along the railway, gates and all.
+        var wall = new List<Vector3>(); var wallN = new List<Vector3>(); var wallUv = new List<Vector2>(); var wallT = new List<int>();
 
         var origin = AlexandriaPath.At(300f, 0f, 0f);
         float offsetX = 8.55f - origin.x;
@@ -28,7 +32,33 @@ public static class VillageHouses
         {
             int side = rng.NextDouble() < 0.5 ? -1 : 1;
             int count = 3 + rng.Next(5);
-            float baseLateral = 22f + (float)rng.NextDouble() * 10f;
+            // Twenty-two metres put the near face of a house about sixteen metres from the centre
+            // line, which reads as standing on the line. Thirty-four leaves the frontage wall and a
+            // yard between them, which is the photograph.
+            float baseLateral = 34f + (float)rng.NextDouble() * 10f;
+            // The wall runs the length of the frontage, forty metres either side of the cluster.
+            float wallFrom = s - 40f, wallTo = s + 40f;
+            for (float w = wallFrom; w < wallTo; w += 4f)
+            {
+                float w1 = Mathf.Min(w + 4f, wallTo);
+                var pa = AlexandriaPath.At(w, 15f * side, 0f);
+                var pb = AlexandriaPath.At(w1, 15f * side, 0f);
+                var fa = new Vector3(pa.x + offsetX, 0f, pa.z + offsetZ);
+                var fb = new Vector3(pb.x + offsetX, 0f, pb.z + offsetZ);
+                var mid = (fa + fb) * 0.5f;
+                float seg = Vector3.Distance(fa, fb);
+                float heading = Mathf.Atan2(fb.x - fa.x, fb.z - fa.z) * Mathf.Rad2Deg;
+                var wrot = Quaternion.Euler(0f, heading, 0f);
+                // A gate every forty metres, as a village wall has, so it is not a sealed box.
+                bool gate = Mathf.Repeat(w, 40f) < 4f;
+                if (!gate)
+                    Box(wall, wallN, wallUv, wallT, mid + Vector3.up * 0.9f,
+                        new Vector3(0.25f, 1.8f, seg + 0.1f), wrot);
+                // A pier every sixteen metres, a little taller than the wall.
+                if (Mathf.Repeat(w, 16f) < 4f)
+                    Box(wall, wallN, wallUv, wallT, mid + Vector3.up * 1.05f,
+                        new Vector3(0.45f, 2.1f, 0.45f), wrot);
+            }
             for (int i = 0; i < count; i++)
             {
                 float ds = (float)(rng.NextDouble() - 0.5) * 90f;
@@ -47,6 +77,7 @@ public static class VillageHouses
         Make(parent, "village plaster", plaster, plasterN, plasterUv, plasterT, Plain(new Color(0.86f, 0.84f, 0.78f), 0.05f));
         Make(parent, "village brick", brick, brickN, brickUv, brickT, Plain(new Color(0.55f, 0.30f, 0.22f), 0.04f));
         Make(parent, "village shutters", shutters, shutN, shutUv, shutT, Plain(new Color(0.20f, 0.34f, 0.52f), 0.15f));
+        Make(parent, "village wall", wall, wallN, wallUv, wallT, Plain(new Color(0.62f, 0.58f, 0.50f), 0.05f));
         Debug.Log("[VILLAGE] " + houses + " village houses along the line: white plaster below, bare brick"
                   + " above with the top floor unfinished, blue shutters");
     }
