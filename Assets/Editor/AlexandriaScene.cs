@@ -170,7 +170,10 @@ public static class AlexandriaScene
                 Phase("farmland");
                 Vegetation.Build(root.transform);
                 Buildings.Build(root.transform);
-                Phase("vegetation and buildings");
+                // His video: the villages are red brick with white plaster, top floor unfinished,
+                // blue shutters. The city blocks stay where they are; this is the country.
+                VillageHouses.Build(root.transform);
+                Phase("vegetation, buildings and villages");
                 // The edge between the row and the railway, which he asked for twice: a plot wall
                 // with piers and rails along the row, and a footway in front of the blocks.
                 LinesideFence.Build(root.transform);
