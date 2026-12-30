@@ -730,8 +730,10 @@ public static class PlayShot
         // a frame without shadows settles which in one look instead of another guess.
         if (ticks == 468)
         {
-            var sun = Object.FindObjectOfType<Light>();
-            if (sun != null && sun.type == LightType.Directional)
+            Light sun = null;
+            foreach (var l in Object.FindObjectsOfType<Light>())
+                if (l.type == LightType.Directional) { sun = l; break; }
+            if (sun != null)
             {
                 var was = sun.shadows;
                 sun.shadows = LightShadows.None;
@@ -796,7 +798,22 @@ public static class PlayShot
             }
         }
         if (ticks == 476) { Capture("play_yard_kafr"); Debug.Log("[PLAY] captured the five road yard and its turnout"); }
-        if (ticks == (MinimalRun.On ? 430 : 478)) Finish(0);
+        // Both roads' signals in one frame, from between the two roads: the one on the left facing
+        // the camera, the one on the right facing away, which is what he asked for at 04:49.
+        if (ticks == 477)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var at = HadraPoint(858f, 0f, 0f);
+                var look = HadraPoint(880f, 0f, 0f);
+                cam.transform.position = at + Vector3.up * 5.6f;
+                cam.transform.LookAt(look + Vector3.up * 5.6f);
+                Debug.Log("[PLAY] both roads' signals from between the roads");
+            }
+        }
+        if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
+        if (ticks == (MinimalRun.On ? 430 : 480)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
@@ -847,8 +864,37 @@ public static class PlayShot
                 string parent = r.transform.parent != null ? r.transform.parent.name : "no parent";
                 best = r.name + " | " + r.sharedMaterial.name + " | under " + parent;
             }
+            // Where the ray meets the ground itself, worked out rather than hit: the ground is flat
+            // enough that a plane at y=0 answers it, and a dark pixel whose ground point is empty is
+            // a shadow on the ground, not an object standing there.
+            string ground = "off the ground";
+            if (ray.direction.y < -0.001f)
+            {
+                float t2 = (0f - ray.origin.y) / ray.direction.y;
+                if (t2 > 0f && t2 < 3000f)
+                {
+                    var pt = ray.origin + ray.direction * t2;
+                    var origin2 = AlexandriaPath.At(300f, 0f, 0f);
+                    var local = new Vector3(pt.x - (8.55f - origin2.x), 0f, pt.z - (300f - origin2.z));
+                    float bestS = 0f, bestLateral = 0f, bestD = float.MaxValue;
+                    for (float ss = 300f; ss <= AlexandriaPath.Length; ss += 5f)
+                    {
+                        var q = AlexandriaPath.At(ss, 0f, 0f);
+                        var qw = new Vector3(q.x + (8.55f - origin2.x), 0f, q.z + (300f - origin2.z));
+                        float d2 = (qw - local).magnitude;
+                        if (d2 < bestD) { bestD = d2; bestS = ss; }
+                    }
+                    float hd = AlexandriaPath.Heading(bestS) * Mathf.Deg2Rad;
+                    var across2 = new Vector3(Mathf.Cos(hd), 0f, -Mathf.Sin(hd));
+                    var onLine = AlexandriaPath.At(bestS, 0f, 0f);
+                    var onLineW = new Vector3(onLine.x + (8.55f - origin2.x), 0f, onLine.z + (300f - origin2.z));
+                    bestLateral = Vector3.Dot(local - onLineW, across2);
+                    ground = "ground at " + bestS.ToString("F0") + " m, " + bestLateral.ToString("F1") + " m to the right";
+                }
+            }
             Debug.Log("[GROUND] pixel " + pixels[i].x.ToString("F2") + "," + pixels[i].y.ToString("F2")
-                      + " -> " + best + " at " + (bestDistance == float.MaxValue ? "no hit" : bestDistance.ToString("F1") + " m"));
+                      + " -> " + best + " at " + (bestDistance == float.MaxValue ? "no hit" : bestDistance.ToString("F1") + " m")
+                      + " | " + ground);
         }
     }
 

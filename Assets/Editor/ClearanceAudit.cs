@@ -29,7 +29,10 @@ public static class ClearanceAudit
     static readonly string[] Allowed =
     {
         "Track (built by the game)", "ballast", "sleeper", "rail", "Consist", "Mohassan",
-        "site ground", "verge", "Sky", "Sun", "Farmland", "field ", "signal lens", "signal hood"
+        "site ground", "verge", "Sky", "Sun", "Farmland", "field ", "signal lens", "signal hood",
+        // Level crossing decks, ramps and barriers are track furniture: they lie across the rails by
+        // design, so measuring them against the road centre says nothing.
+        "corridor detail"
     };
 
     public static void Run(Transform root)
