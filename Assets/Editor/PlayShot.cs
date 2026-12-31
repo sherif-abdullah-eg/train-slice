@@ -1275,7 +1275,30 @@ public static class PlayShot
             var night = Object.FindObjectOfType<NightMode>();
             if (night != null) night.SetNight(false);
         }
-        if (ticks == (MinimalRun.On ? 430 : 734)) Finish(0);
+        // What the dark green patches on the platform are, and what the grey slab hanging in the sky
+        // above the canopy is. Hiding one candidate at a time and comparing the frames names them,
+        // which a picture alone cannot do.
+        if (ticks == 732) { PlanSetup("diag", 4420f, 30f, 45f, 4520f, 10f, 0f, 50f); }
+        if (ticks == 733) { Capture("play_diag_plan"); Debug.Log("[PLAY] diagnostic plan baseline"); }
+        if (ticks == 734) { ToggleNamed("corridor verges", false); Debug.Log("[PLAY] diag: corridor verges off"); }
+        if (ticks == 735) { Capture("play_diag_noverges"); ToggleNamed("corridor verges", true); Debug.Log("[PLAY] diag captured without the corridor verges"); }
+        if (ticks == 736) { ToggleNamed("verge weeds", false); Debug.Log("[PLAY] diag: verge weeds off"); }
+        if (ticks == 737) { Capture("play_diag_noweeds"); ToggleNamed("verge weeds", true); Debug.Log("[PLAY] diag captured without the verge weeds"); }
+        if (ticks == 738) { EdgeShot("diag", 4440f, 14.6f, 4452f, 9.0f, 0.40f); }
+        if (ticks == 739) { Capture("play_diag_edge"); Debug.Log("[PLAY] diagnostic edge baseline"); }
+        if (ticks == 740)
+        {
+            var shed = FindDeep("Sidi Gaber building");
+            if (shed != null) shed.SetActive(false);
+            Debug.Log("[PLAY] diag: the Sidi Gaber building piece off, to see whether the slab in the sky and the two canopies are his");
+        }
+        if (ticks == 741) { Capture("play_diag_edge_noshed"); Debug.Log("[PLAY] diag captured without the building piece"); }
+        if (ticks == 742)
+        {
+            var shed = FindDeep("Sidi Gaber building");
+            if (shed != null) shed.SetActive(true);
+        }
+        if (ticks == (MinimalRun.On ? 430 : 746)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
