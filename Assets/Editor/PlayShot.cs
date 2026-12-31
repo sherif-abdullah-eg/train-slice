@@ -1192,11 +1192,14 @@ public static class PlayShot
             if (cam != null && loco != null)
             {
                 LocoCab.ShowExterior(false);
-                cam.fieldOfView = 60f;
+                // Over the brake, looking down its own axis: the lever stands at x 0.12, 0.30 m behind
+                // the desk front, with its knob at 1.60 m above the floor. The first try aimed at the
+                // desk's front cabinet and photographed the cabinet.
+                cam.fieldOfView = 62f;
                 cam.transform.position = loco.transform.TransformPoint(
-                    new Vector3(0.60f, LocoCab.FloorY + 1.52f, LocoCab.CabZ - 0.92f));
+                    new Vector3(0.14f, LocoCab.FloorY + 1.80f, LocoCab.CabZ + 0.05f));
                 cam.transform.LookAt(loco.transform.TransformPoint(
-                    new Vector3(0.05f, LocoCab.FloorY + 1.14f, LocoCab.CabZ + 0.55f)));
+                    new Vector3(0.12f, LocoCab.FloorY + 1.36f, LocoCab.CabZ + 1.00f)));
                 Debug.Log("[PLAY] the desk close up, the brake lever and the screens");
             }
         }
