@@ -1100,7 +1100,27 @@ public static class PlayShot
             }
         }
         if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair on the right-hand platforms"); }
+        // The cab from inside, at the back corner so the seat is in the frame as well as the desk:
+        // the driver's-eye frame shows the desk and the screens but the seat it is sitting on is
+        // behind the camera. He asked to see the seat, the desk, the levers, the screens and the
+        // light on, so this one stands at the rear of the cab and looks across all of it.
         if (ticks == 507)
+        {
+            var cam = Camera.main;
+            var loco = GameObject.Find("Egyptian diesel");
+            if (cam != null && loco != null)
+            {
+                LocoCab.ShowExterior(false);
+                cam.fieldOfView = 74f;
+                cam.transform.position = loco.transform.TransformPoint(
+                    new Vector3(1.02f, LocoCab.FloorY + 1.62f, LocoCab.CabZ + 1.02f));
+                cam.transform.LookAt(loco.transform.TransformPoint(
+                    new Vector3(-0.42f, LocoCab.FloorY + 0.92f, LocoCab.CabZ - 0.62f)));
+                Debug.Log("[PLAY] the cab from its back corner, seat and desk in one frame");
+            }
+        }
+        if (ticks == 508) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab, seat and desk together"); }
+        if (ticks == 509)
         {
             var drive = Object.FindObjectOfType<TrainDrive>();
             if (drive != null)
@@ -1109,7 +1129,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] throttle held down for the exhaust frame");
             }
         }
-        if (ticks > 507 && ticks < 701)
+        if (ticks > 509 && ticks < 701)
         {
             var cam = Camera.main;
             var loco = GameObject.Find("Egyptian diesel");
