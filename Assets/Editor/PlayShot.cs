@@ -1083,7 +1083,32 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 504)) Finish(0);
+        // The exhaust as it actually renders. He saw grey squares while the train was moving, so the
+        // throttle is held down here and the frame is taken after the plume has had three seconds to
+        // build, with the camera riding beside the stack instead of standing still on the ground.
+        if (ticks == 505)
+        {
+            var drive = Object.FindObjectOfType<TrainDrive>();
+            if (drive != null)
+            {
+                drive.KeyPressed(KeyCode.UpArrow);
+                Debug.Log("[PLAY] throttle held down for the exhaust frame");
+            }
+        }
+        if (ticks > 505 && ticks < 701)
+        {
+            var cam = Camera.main;
+            var loco = GameObject.Find("Egyptian diesel");
+            if (cam != null && loco != null)
+            {
+                var stack = loco.transform.TransformPoint(new Vector3(0f, 3.3f, 0.8f));
+                cam.fieldOfView = 48f;
+                cam.transform.position = loco.transform.TransformPoint(new Vector3(15f, 8.5f, 11f));
+                cam.transform.LookAt(stack + Vector3.up * 2.6f);
+            }
+        }
+        if (ticks == 701) { Capture("play_exhaust"); Debug.Log("[PLAY] captured the exhaust at speed"); }
+        if (ticks == (MinimalRun.On ? 430 : 703)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
