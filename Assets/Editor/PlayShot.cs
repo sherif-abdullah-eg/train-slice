@@ -1205,54 +1205,35 @@ public static class PlayShot
         // anywhere between 513 and 701 the exhaust camera takes the camera every tick, and everywhere
         // earlier the ticks are already spoken for.
         // Four aerial candidates for Sidi Gaber in one build, because the frame he judges is the frame
-        // he sees: 110 m up read as thin stripes, and 48 m up on a 45 degree lens read as a section of
-        // red band with the tracks cropped out. Each one is a different height, stand-off and lens,
-        // and the one that shows the three platforms and the two roads between them is the one that
-        // gets sent. The shed is off for all four, so the platforms are a cross-section not a roof.
-        if (ticks == 702) { PlanSetup("a", 4430f, 40f, 48f, 4500f, 6f, 0f, 60f); }
-        if (ticks == 703) { Capture("play_plan_a"); Debug.Log("[PLAY] captured plan a"); }
-        if (ticks == 704) { PlanSetup("b", 4440f, 45f, 52f, 4540f, 4f, 0f, 55f); }
-        if (ticks == 705) { Capture("play_plan_b"); Debug.Log("[PLAY] captured plan b"); }
-        if (ticks == 706) { PlanSetup("c", 4420f, 30f, 45f, 4520f, 8f, 0f, 50f); }
-        if (ticks == 707) { Capture("play_plan_c"); Debug.Log("[PLAY] captured plan c"); }
-        if (ticks == 708) { PlanSetup("d", 4450f, 40f, 50f, 4450f, 6f, 0f, 65f); }
-        if (ticks == 709) { Capture("play_plan_d"); Debug.Log("[PLAY] captured plan d"); }
+        // he sees. c (45 m up, 30 out, 50 degree lens) was the first that read as a station at all, so
+        // these four are that camera with a longer lens and a lower stand: the platforms and the two
+        // roads have to fill the frame, not sit in the middle of it. The shed is off for all four.
+        if (ticks == 702) { PlanSetup("e", 4420f, 30f, 45f, 4500f, 8f, 0f, 38f); }
+        if (ticks == 703) { Capture("play_plan_e"); Debug.Log("[PLAY] captured plan e"); }
+        if (ticks == 704) { PlanSetup("f", 4400f, 35f, 40f, 4500f, 6f, 0f, 34f); }
+        if (ticks == 705) { Capture("play_plan_f"); Debug.Log("[PLAY] captured plan f"); }
+        if (ticks == 706) { PlanSetup("g", 4440f, 26f, 38f, 4520f, 10f, 0f, 40f); }
+        if (ticks == 707) { Capture("play_plan_g"); Debug.Log("[PLAY] captured plan g"); }
+        if (ticks == 708) { PlanSetup("h", 4460f, 30f, 30f, 4530f, 8f, 0f, 45f); }
+        if (ticks == 709) { Capture("play_plan_h"); Debug.Log("[PLAY] captured plan h"); }
+        // The edge frames. Standing in the middle of platform 2 is 3.7 m from either edge, which is
+        // the stand-off he asked for, but the first two aimed down the platform and showed nothing but
+        // deck and canopy. These four aim at the edge itself, two each way, because the deck tiles put
+        // the camera on a platform whose edge is not the lateral number I assumed.
         if (ticks == 710)
         {
             var shed = FindDeep("Sidi Gaber building");
             if (shed != null) shed.SetActive(true);
-            var cam = Camera.main;
-            if (cam != null)
-            {
-                // Standing on platform 2, 3.4 m back from its face, at eye height: the paving edge and
-                // the rail of the near road in one frame. This is the one that shows him the pair is
-                // hard against the platform, rather than a view from the air.
-                // Standing in the gap between platforms 2 and 3, 3.4 m from platform 2's face, at
-                // 1.5 m above the rail: the rail crosses the frame and the paving edge runs away
-                // beside it. The first attempt stood on what looked like the deck and turned out to
-                // be the grass walkway behind it, so the edge is now measured from the rails.
-                cam.fieldOfView = 58f;
-                cam.transform.position = HadraPoint(4440f, 14.6f, 0f) + Vector3.up * 1.55f;
-                cam.transform.LookAt(HadraPoint(4480f, 12.4f, 0f) + Vector3.up * 0.90f);
-                Debug.Log("[PLAY] standing on platform 2 at its edge, rail and paving in one frame");
-            }
+            EdgeShot("left far", 4440f, 14.6f, 4452f, 9.0f, 0.40f);
         }
-        if (ticks == 711) { Capture("play_platform_edge"); Debug.Log("[PLAY] captured the platform edge and the rail"); }
-        if (ticks == 712)
-        {
-            var cam = Camera.main;
-            if (cam != null)
-            {
-                // The same edge looking the other way down the platform, so one of the two has the
-                // road clear whatever the consist has done by this tick.
-                cam.fieldOfView = 58f;
-                cam.transform.position = HadraPoint(4460f, 14.6f, 0f) + Vector3.up * 1.55f;
-                cam.transform.LookAt(HadraPoint(4420f, 12.4f, 0f) + Vector3.up * 0.90f);
-                Debug.Log("[PLAY] the platform edge looking back down the platform");
-            }
-        }
-        if (ticks == 713) { Capture("play_platform_edge_back"); Debug.Log("[PLAY] captured the edge looking back"); }
-        if (ticks == 714)
+        if (ticks == 711) { Capture("play_edge_left"); Debug.Log("[PLAY] captured the edge to the left"); }
+        if (ticks == 712) { EdgeShot("right far", 4440f, 14.6f, 4452f, 20.5f, 0.40f); }
+        if (ticks == 713) { Capture("play_edge_right"); Debug.Log("[PLAY] captured the edge to the right"); }
+        if (ticks == 714) { EdgeShot("left near", 4440f, 14.6f, 4446f, 9.5f, 0.40f); }
+        if (ticks == 715) { Capture("play_edge_left_near"); Debug.Log("[PLAY] captured the near left edge"); }
+        if (ticks == 716) { EdgeShot("right near", 4440f, 14.6f, 4446f, 20.0f, 0.40f); }
+        if (ticks == 717) { Capture("play_edge_right_near"); Debug.Log("[PLAY] captured the near right edge"); }
+        if (ticks == 718)
         {
             // The probes used to ride the consist, which by this tick has driven to Sidi Gaber, so the
             // camera looked at a different stretch of track from the one where the blue lines show.
@@ -1268,28 +1249,33 @@ public static class PlayShot
                 Debug.Log("[PLAY] probe night view back at the night camera " + probePose.ToString("F1"));
             }
         }
-        if (ticks == 715) { Capture("play_probe_base"); Debug.Log("[PLAY] probe baseline"); }
-        if (ticks == 716)
+        if (ticks == 719) { Capture("play_probe_base"); Debug.Log("[PLAY] probe baseline"); }
+        if (ticks == 720)
         {
-            // The blue pixels in the night frame, as viewport points, so the probe names the object
-            // and material under each one instead of guessing at a layer.
             ProbePixels("blue line", new Vector3[] {
                 new Vector3(0.292f, 0.050f, 0f), new Vector3(0.745f, 0.065f, 0f),
                 new Vector3(0.231f, 0.047f, 0f), new Vector3(0.330f, 0.108f, 0f),
                 new Vector3(0.802f, 0.060f, 0f), new Vector3(0.308f, 0.150f, 0f) });
         }
-        if (ticks == 717) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
-        if (ticks == 718) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
-        if (ticks == 719) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
-        if (ticks == 720) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
-        if (ticks == 721) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
-        if (ticks == 722) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
-        if (ticks == 723)
+        // Each of the five submeshes of our plain track flattened to matte magenta in turn. Matte,
+        // because at 0.9 metallic the shader shows the reflection and the paint never reached the
+        // frame - which is why the earlier magenta probes came back with no magenta in them.
+        if (ticks == 721) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rails matte magenta"); }
+        if (ticks == 722) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rails matte magenta"); }
+        if (ticks == 723) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast matte magenta"); }
+        if (ticks == 724) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast matte magenta"); }
+        if (ticks == 725) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers matte magenta"); }
+        if (ticks == 726) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers matte magenta"); }
+        if (ticks == 727) { TintPlain(1, Color.magenta); Debug.Log("[PLAY] probe: concrete matte magenta"); }
+        if (ticks == 728) { Capture("play_probe_concrete"); TintPlain(1, null); Debug.Log("[PLAY] probe captured with the concrete matte magenta"); }
+        if (ticks == 729) { TintPlain(4, Color.magenta); Debug.Log("[PLAY] probe: rusty rails matte magenta"); }
+        if (ticks == 730) { Capture("play_probe_rusty"); TintPlain(4, null); Debug.Log("[PLAY] probe captured with the rusty rails matte magenta"); }
+        if (ticks == 731)
         {
             var night = Object.FindObjectOfType<NightMode>();
             if (night != null) night.SetNight(false);
         }
-        if (ticks == (MinimalRun.On ? 430 : 726)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 734)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
@@ -1299,6 +1285,11 @@ public static class PlayShot
     // the frame times on it.
     // A point at Hadra: s metres along the corridor, lateral metres to the right of it, height above
     // the rail base. The same frame the station builder uses.
+    static readonly System.Collections.Generic.Dictionary<Material, float> tintSmooth =
+        new System.Collections.Generic.Dictionary<Material, float>();
+    static readonly System.Collections.Generic.Dictionary<Material, float> tintMetal =
+        new System.Collections.Generic.Dictionary<Material, float>();
+
     static Vector3 probePose;
     static Quaternion probeRotation;
     static float probeFov = 60f;
@@ -1440,6 +1431,19 @@ public static class PlayShot
                   + ", shed " + (shed != null ? "hidden" : "NOT FOUND"));
     }
 
+    // A frame from the middle of platform 2, 3.7 m from either edge, at 1.55 m, aimed at a point
+    // on the edge so the rail beyond it and the paving edge are in the same picture.
+    static void EdgeShot(string tag, float s, float lat, float targetS, float targetLat, float targetH)
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        cam.fieldOfView = 58f;
+        cam.transform.position = HadraPoint(s, lat, 0f) + Vector3.up * 1.55f;
+        cam.transform.LookAt(HadraPoint(targetS, targetLat, 0f) + Vector3.up * targetH);
+        Debug.Log("[PLAY] edge " + tag + ": from lateral " + lat.ToString("F1") + " at s=" + s.ToString("F0")
+                  + " looking at lateral " + targetLat.ToString("F0"));
+    }
+
     static GameObject FindDeep(string name)
     {
         foreach (var t in Object.FindObjectsOfType<Transform>(true))
@@ -1475,14 +1479,27 @@ public static class PlayShot
             if (material == null) continue;
             if (tint.HasValue)
             {
-                if (!tintOriginal.ContainsKey(material)) tintOriginal[material] = material.color;
+                if (!tintOriginal.ContainsKey(material))
+                {
+                    tintOriginal[material] = material.color;
+                    if (material.HasProperty("_Smoothness")) tintSmooth[material] = material.GetFloat("_Smoothness");
+                    if (material.HasProperty("_Metallic")) tintMetal[material] = material.GetFloat("_Metallic");
+                }
                 material.color = tint.Value;
                 if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint.Value);
+                // Painted magenta is not enough on a metallic surface: at 0.9 metallic the shader
+                // shows the reflection and the base colour barely reaches the frame. Flatten it too,
+                // so the frame answers whether this submesh owns the blue line.
+                if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.05f);
+                if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
             }
             else if (tintOriginal.ContainsKey(material))
             {
                 material.color = tintOriginal[material];
                 if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tintOriginal[material]);
+                float v;
+                if (material.HasProperty("_Smoothness") && tintSmooth.TryGetValue(material, out v)) material.SetFloat("_Smoothness", v);
+                if (material.HasProperty("_Metallic") && tintMetal.TryGetValue(material, out v)) material.SetFloat("_Metallic", v);
             }
         }
     }
