@@ -31,6 +31,11 @@ public class NightMode : MonoBehaviour
     // sun and drew two thin blue lines along every road, which he read as a path line drawn over
     // the track. They are knocked back to a rough metal after dark and restored in the day.
     Material[] railSteel = new Material[0];
+    // Every material in the scene, so the environment reflection can be switched off wholesale after
+    // dark. The custom reflection cube alone did not do it: the blue lines down the rails survived it
+    // unchanged, and they are the same in the headlight-on and headlight-off frames, which means they
+    // are the ambient environment reflection and nothing to do with the lamp.
+    Material[] everyMaterial = new Material[0];
     readonly System.Collections.Generic.Dictionary<Material, float> railSmoothness =
         new System.Collections.Generic.Dictionary<Material, float>();
     readonly System.Collections.Generic.Dictionary<Material, float> railMetallic =
@@ -84,6 +89,15 @@ public class NightMode : MonoBehaviour
             }
         }
         railSteel = rails.ToArray();
+
+        var all = new System.Collections.Generic.HashSet<Material>();
+        foreach (var renderer in FindObjectsOfType<Renderer>())
+        {
+            if (renderer == null) continue;
+            foreach (var material in renderer.sharedMaterials) if (material != null) all.Add(material);
+        }
+        everyMaterial = new Material[all.Count];
+        all.CopyTo(everyMaterial);
         foreach (var renderer in FindObjectsOfType<Renderer>())
         {
             if (renderer.name == "platform tube")
@@ -581,6 +595,25 @@ public class NightMode : MonoBehaviour
             : UnityEngine.Rendering.DefaultReflectionMode.Skybox;
         if (on) RenderSettings.customReflectionTexture = DarkReflection();
         UnityEngine.DynamicGI.UpdateEnvironment();
+
+        // And the switch that does not depend on the probe being regenerated, which in a built player
+        // it may not be: environment reflections off on every material for the night. Without this the
+        // rails went on mirroring the daytime sky cube at grazing angles and drew two blue lines down
+        // every road, on both our track and his swept section, headlight on or off.
+        foreach (var material in everyMaterial)
+        {
+            if (material == null) continue;
+            if (on)
+            {
+                material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                material.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
+            }
+            else
+            {
+                material.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                material.DisableKeyword("_GLOSSYREFLECTIONS_OFF");
+            }
+        }
 
         RenderSettings.skybox = on ? null : daySkybox;
         foreach (var camera in FindObjectsOfType<Camera>())
