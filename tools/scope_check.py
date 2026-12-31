@@ -159,6 +159,11 @@ def main(paths):
                     if a in scope or a in fields: continue
                     line = s[:start + m.start()].count('\n') + 1
                     problems.append(f'{p}:{line}: {callee}(...) is passed "{a}", which is not defined in {name}()')
+    # A name-level check for private members used from another file was tried here and taken out:
+    # with no type information it flagged Count, white and drive across the project, and a check
+    # nobody trusts is worse than no check. Accessibility is left to the compiler, which catches it
+    # in about four minutes at the add-URP stage.
+
     return problems
 
 if __name__ == '__main__':
