@@ -1088,23 +1088,39 @@ public static class PlayShot
         // build, with the camera riding beside the stack instead of standing still on the ground.
         // The pair on the right-hand platforms at Sidi Gaber, straight down: the two roads must
         // stand between platform 2 and platform 3 with a platform face on each side of them.
+        // The pair on the right-hand platforms, from beyond the end of them looking back along the
+        // line: straight down was useless, the canopy roof covers the platforms and the tracks
+        // underneath it. Past the platform end there is no canopy, so both faces and both roads are
+        // in the clear.
         if (ticks == 505)
         {
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 55f;
-                cam.transform.position = HadraPoint(4540f, 14.8f, 0f) + Vector3.up * 105f;
-                cam.transform.LookAt(HadraPoint(4540f, 14.8f, 0f));
-                Debug.Log("[PLAY] straight down on Sidi Gaber's right-hand platforms from 105 m");
+                cam.fieldOfView = 52f;
+                cam.transform.position = HadraPoint(4860f, 14.8f, 0f) + Vector3.up * 3.6f;
+                cam.transform.LookAt(HadraPoint(4600f, 14.8f, 0f) + Vector3.up * 0.8f);
+                Debug.Log("[PLAY] back along the right-hand platforms from past their end");
             }
         }
-        if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair on the right-hand platforms"); }
+        if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair between the right-hand platforms"); }
+        if (ticks == 507)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 55f;
+                cam.transform.position = HadraPoint(4690f, 14.8f, 0f) + Vector3.up * 62f;
+                cam.transform.LookAt(HadraPoint(4690f, 14.8f, 0f));
+                Debug.Log("[PLAY] straight down on the platform ends, where the canopy has stopped");
+            }
+        }
+        if (ticks == 508) { Capture("play_sidi_pair_above"); Debug.Log("[PLAY] captured the platform ends from above"); }
         // The cab from inside, at the back corner so the seat is in the frame as well as the desk:
         // the driver's-eye frame shows the desk and the screens but the seat it is sitting on is
         // behind the camera. He asked to see the seat, the desk, the levers, the screens and the
         // light on, so this one stands at the rear of the cab and looks across all of it.
-        if (ticks == 507)
+        if (ticks == 509)
         {
             var cam = Camera.main;
             var loco = GameObject.Find("Egyptian diesel");
@@ -1119,8 +1135,8 @@ public static class PlayShot
                 Debug.Log("[PLAY] the cab from its back corner, seat and desk in one frame");
             }
         }
-        if (ticks == 508) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab, seat and desk together"); }
-        if (ticks == 509)
+        if (ticks == 510) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab, seat and desk together"); }
+        if (ticks == 511)
         {
             var drive = Object.FindObjectOfType<TrainDrive>();
             if (drive != null)
@@ -1129,7 +1145,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] throttle held down for the exhaust frame");
             }
         }
-        if (ticks > 509 && ticks < 701)
+        if (ticks > 511 && ticks < 701)
         {
             var cam = Camera.main;
             var loco = GameObject.Find("Egyptian diesel");
