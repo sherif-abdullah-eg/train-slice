@@ -998,6 +998,7 @@ public static class PlayShot
             if (cam != null && loco != null)
             {
                 cam.fieldOfView = 62f;
+                LocoCab.ShowExterior(false);
                 var seat = loco.transform.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
                 var look = loco.transform.TransformPoint(new Vector3(-0.20f, LocoCab.FloorY + 1.25f, LocoCab.CabZ - 3f));
                 cam.transform.position = seat;
@@ -1005,7 +1006,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] the cab from the driver's seat at " + seat.ToString("F1"));
             }
         }
-        if (ticks == 500) { Capture("play_cab_inside"); Debug.Log("[PLAY] captured the inside of the cab"); }
+        if (ticks == 500) { Capture("play_cab_inside"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the inside of the cab"); }
         // The first village on the line, from above the track: the frontage wall, the yard behind it
         // and the houses set back, which is the thing he says was wrong.
         if (ticks == 501)
@@ -1027,11 +1028,12 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 45f;
-                cam.transform.position = HadraPoint(120f, 0f, 0f) + Vector3.up * 42f;
-                cam.transform.LookAt(HadraPoint(120f, 0f, 0f));
-                cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-                Debug.Log("[PLAY] straight down on the station roads");
+                // Along the station roads from outside them, low: from above, the canopy roof was all
+                // that could be seen.
+                cam.fieldOfView = 50f;
+                cam.transform.position = HadraPoint(60f, 34f, 0f) + Vector3.up * 6f;
+                cam.transform.LookAt(HadraPoint(150f, 2f, 0f) + Vector3.up * 1f);
+                Debug.Log("[PLAY] along the station roads from outside them");
             }
         }
         if (ticks == 504) { Capture("play_station_plan"); Debug.Log("[PLAY] captured the station roads from above"); }

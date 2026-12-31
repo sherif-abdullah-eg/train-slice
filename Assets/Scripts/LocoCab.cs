@@ -206,6 +206,32 @@ public static class LocoCab
         Box(v, n, uv, t, mid, new Vector3(thickness, thickness, dir.magnitude), rot);
     }
 
+    // The locomotive model is an outside only: the camera in the cab sees the inside of its own
+    // shell, which is black. The shell is switched off while the view is from inside and back on the
+    // moment the view leaves, so the cab is what is seen from the cab.
+    static GameObject shell;
+    static bool shellHidden;
+
+    public static void ShowExterior(bool on)
+    {
+        if (shell == null)
+        {
+            var found = GameObject.Find("Egyptian diesel");
+            if (found == null) return;
+            shell = found;
+        }
+        if (shellHidden == !on) return;
+        foreach (var r in shell.GetComponentsInChildren<Renderer>(true))
+        {
+            // The cab interior lives under the same object and must stay visible; everything else
+            // under it is the locomotive's outside.
+            if (r.gameObject.name.StartsWith("cab ")) continue;
+            r.enabled = on;
+        }
+        shellHidden = !on;
+        Debug.Log("[CAB] the locomotive shell is now " + (on ? "visible" : "hidden for the cab view"));
+    }
+
     static Material Plain(Color colour, float smoothness)
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");

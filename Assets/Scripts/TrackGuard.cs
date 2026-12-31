@@ -304,7 +304,7 @@ public class TrackGuard : MonoBehaviour
     {
         float length = z1 - z0;
         float midZ = z0 + length * 0.5f;
-        Box(verts, norms, ballast, new Vector3(x, 0.04f + lift, midZ), new Vector3(6.4f, 0.08f, length));
+        Box(verts, norms, ballast, new Vector3(x, 0.02f + lift, midZ), new Vector3(6.4f, 0.28f, length));
         for (float z = z0; z < z1; z += 0.65f)
             Box(verts, norms, sleepers, new Vector3(x, 0.11f + lift, z), new Vector3(2.6f, 0.10f, 0.26f));
         for (int side = -1; side <= 1; side += 2)
@@ -357,7 +357,7 @@ public class TrackGuard : MonoBehaviour
             // The line past the built end climbs onto its embankment, so every part of the track
             // rises with the profile and nothing is left behind at ground level.
             float rise = AlexandriaPath.RailLift(s + 2.5f);
-            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f + rise), new Vector3(half * 2f + 7f, 0.08f + lift, seg + 0.4f), heading);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f + rise), new Vector3(half * 2f + 7f, 0.28f + lift, seg + 0.4f), heading);
             segments++;
 
             int perSegment = s < 900f ? 8 : 2;
@@ -441,8 +441,8 @@ public class TrackGuard : MonoBehaviour
                 var across = rot * Vector3.right;
                 // The yard stands on the same bank as the line it belongs to.
                 float rise = AlexandriaPath.RailLift((s + s2) * 0.5f);
-                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f + rise),
-                       new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f + rise),
+                       new Vector3(4.8f, 0.28f + lift, seg + 0.4f), heading);
                 int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
                 for (int k = 0; k < n; k++)
                 {
@@ -480,8 +480,8 @@ public class TrackGuard : MonoBehaviour
             float heading = Mathf.Atan2(pb.x - pa.x, pb.z - pa.z) * Mathf.Rad2Deg;
             var rot = Quaternion.Euler(0f, heading, 0f);
             var across = rot * Vector3.right;
-            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
-                   new Vector3(6.4f, 0.08f + lift, piece + 0.3f), heading);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f),
+                   new Vector3(6.4f, 0.28f + lift, piece + 0.3f), heading);
             int n = Mathf.Max(1, Mathf.RoundToInt(piece / 0.60f));
             for (int k = 0; k < n; k++)
             {
@@ -531,8 +531,8 @@ public class TrackGuard : MonoBehaviour
             float heading = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
             var rot = Quaternion.Euler(0f, heading, 0f);
             var across = rot * Vector3.right;
-            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
-                   new Vector3(6.4f, 0.08f + lift, seg + 0.3f), heading);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f),
+                   new Vector3(6.4f, 0.28f + lift, seg + 0.3f), heading);
             int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
             for (int k = 0; k < n; k++)
             {
@@ -610,8 +610,8 @@ public class TrackGuard : MonoBehaviour
             var rot = Quaternion.Euler(0f, heading, 0f);
             var across = rot * Vector3.right;
 
-            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
-                   new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
+            BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f),
+                   new Vector3(4.8f, 0.28f + lift, seg + 0.4f), heading);
             int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
             for (int k = 0; k < n; k++)
             {
@@ -668,8 +668,8 @@ public class TrackGuard : MonoBehaviour
 
                 // Its own bed, not one slab across the pair: the wide slab reached under the
                 // platforms, which is what made the train look as if it ran over them.
-                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f),
-                       new Vector3(4.8f, 0.08f + lift, seg + 0.4f), heading);
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f),
+                       new Vector3(4.8f, 0.28f + lift, seg + 0.4f), heading);
                 int n = Mathf.Max(1, Mathf.RoundToInt(seg / 0.60f));
                 for (int k = 0; k < n; k++)
                 {
@@ -707,7 +707,7 @@ public class TrackGuard : MonoBehaviour
                 var a = origin + forward * d;
                 var b = origin + forward * (d + 5f);
                 var mid = (a + b) * 0.5f;
-                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.04f + lift * 0.5f), new Vector3(4.8f, 0.08f + lift, 5.4f), sidiHeading);
+                BoxRot(verts, norms, ballast, mid + Vector3.up * (0.02f + lift * 0.5f), new Vector3(4.8f, 0.28f + lift, 5.4f), sidiHeading);
                 for (int k = 0; k < 8; k++)
                 {
                     var p = Vector3.Lerp(a, b, (k + 0.5f) / 8f);
@@ -782,12 +782,12 @@ public class TrackGuard : MonoBehaviour
             foreach (var x in extraRailXs) { lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x); }
             lo = Mathf.Min(lo, railX); hi = Mathf.Max(hi, railX);
             BoxRot(verts, norms, ballast,
-                   new Vector3((lo + hi) * 0.5f, 0.04f + lift * 0.5f, extraToZ * 0.5f),
-                   new Vector3(hi - lo + 9f, 0.08f + lift, extraToZ), 0f);
+                   new Vector3((lo + hi) * 0.5f, 0.02f + lift * 0.5f, extraToZ * 0.5f),
+                   new Vector3(hi - lo + 9f, 0.28f + lift, extraToZ), 0f);
             // The four surfaces of a station road, printed together: if a road ever shows sleepers with
             // no ballast under them, this says which of the four is where.
-            Debug.Log("[TRACK] station surfaces: bed top " + (0.04f + lift * 0.5f + (0.08f + lift) * 0.5f).ToString("F3")
-                      + " m, road ballast top " + (0.08f + lift).ToString("F3")
+            Debug.Log("[TRACK] station surfaces: bed top " + (0.02f + lift * 0.5f + (0.28f + lift) * 0.5f).ToString("F3")
+                      + " m, road ballast top " + (0.02f + lift + (0.28f + lift) * 0.5f).ToString("F3")
                       + " m, sleeper top " + (0.16f + lift).ToString("F3")
                       + " m, rail top " + (railTopValue + lift).ToString("F3") + " m, lift " + lift.ToString("F3"));
             Debug.Log("[TRACK] laid " + extraRailXs.Length + " station roads at rail top " + railTop
@@ -806,8 +806,8 @@ public class TrackGuard : MonoBehaviour
             float ylo = float.MaxValue, yhi = float.MinValue;
             foreach (var x in yardRailXs) { ylo = Mathf.Min(ylo, x); yhi = Mathf.Max(yhi, x); }
             BoxRot(verts, norms, ballast,
-                   new Vector3((ylo + yhi) * 0.5f, 0.04f + lift * 0.5f, (yardFromZ + yardToZ) * 0.5f),
-                   new Vector3(yhi - ylo + 9f, 0.08f + lift, yardToZ - yardFromZ), 0f);
+                   new Vector3((ylo + yhi) * 0.5f, 0.02f + lift * 0.5f, (yardFromZ + yardToZ) * 0.5f),
+                   new Vector3(yhi - ylo + 9f, 0.28f + lift, yardToZ - yardFromZ), 0f);
             Debug.Log("[TRACK] yard behind the station: " + yardRailXs.Length + " roads from z="
                       + yardFromZ.ToString("F0") + " to z=" + yardToZ.ToString("F0"));
         }

@@ -215,6 +215,7 @@ public class TrainCameras : MonoBehaviour
 
         if (freeLook)
         {
+            LocoCab.ShowExterior(true);
             var focus = Focus(centre);
             var rotation = Quaternion.Euler(pitch, yaw, 0f);
             var position = focus + rotation * new Vector3(0f, 0f, -distance);
@@ -223,6 +224,8 @@ public class TrainCameras : MonoBehaviour
             return;
         }
 
+        // Every other view looks at the train from outside, so the shell is back on.
+        LocoCab.ShowExterior(true);
         switch (view)
         {
             case 1: // inside the cab, at the driver's seat, looking out over the desk
@@ -236,6 +239,7 @@ public class TrainCameras : MonoBehaviour
                 if (loco != null) body = loco;
                 // The cab end of the model is its -z, so the seat sits just behind that end and the
                 // view looks out along -z.
+                LocoCab.ShowExterior(false);
                 var seat = body.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
                 var look = body.rotation * Quaternion.Euler(cabPitch, cabYaw, 0f) * Vector3.back;
                 transform.SetPositionAndRotation(seat, Quaternion.LookRotation(look, Vector3.up));
