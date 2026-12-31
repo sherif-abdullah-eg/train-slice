@@ -1166,85 +1166,6 @@ public static class PlayShot
             if (shed != null) shed.SetActive(true);
             Debug.Log("[PLAY] captured the platforms and the pair between them, shed back on");
         }
-        if (ticks == 514)
-        {
-            var cam = Camera.main;
-            if (cam != null)
-            {
-                // And the same station from outside at 7 m, along the platform ends: the shed in place,
-                // the platform faces and the two roads running into it.
-                cam.fieldOfView = 46f;
-                cam.transform.position = HadraPoint(4300f, 34f, 0f) + Vector3.up * 7.0f;
-                cam.transform.LookAt(HadraPoint(4700f, 14f, 0f) + Vector3.up * 1.2f);
-                Debug.Log("[PLAY] Sidi Gaber from outside the shed, along the platform ends");
-            }
-        }
-        if (ticks == 515) { Capture("play_sidi_outside"); Debug.Log("[PLAY] captured Sidi Gaber from outside the shed"); }
-        if (ticks == 516)
-        {
-            var cam = Camera.main;
-            if (cam != null)
-            {
-                // The whole station from 110 m up and 85 m out with the shed hidden: the platforms
-                // read as three bands with the pair between them and the train standing on it.
-                var shed = GameObject.Find("Sidi Gaber building");
-                if (shed != null) shed.SetActive(false);
-                cam.fieldOfView = 52f;
-                cam.transform.position = HadraPoint(4520f, 95f, 0f) + Vector3.up * 110f;
-                cam.transform.LookAt(HadraPoint(4450f, 10f, 0f) + Vector3.up * 0f);
-                Debug.Log("[PLAY] Sidi Gaber from high outside, shed hidden: " + (shed != null ? "found" : "NOT FOUND"));
-            }
-        }
-        if (ticks == 517)
-        {
-            Capture("play_sidi_plan");
-            var shed = GameObject.Find("Sidi Gaber building");
-            if (shed != null) shed.SetActive(true);
-            Debug.Log("[PLAY] captured the station as bands with the pair between them");
-        }
-        // The cab from inside, at the back corner so the seat is in the frame as well as the desk:
-        // the driver's-eye frame shows the desk and the screens but the seat it is sitting on is
-        // behind the camera. He asked to see the seat, the desk, the levers, the screens and the
-        // light on, so this one stands at the rear of the cab and looks across all of it.
-        if (ticks == 509)
-        {
-            var cam = Camera.main;
-            var loco = GameObject.Find("Egyptian diesel");
-            if (cam != null && loco != null)
-            {
-                LocoCab.ShowExterior(false);
-                cam.fieldOfView = 74f;
-                // From the right rear corner looking across the cab at the seat: the previous camera
-                // stood at the front right and looked back, so the seat was under it and out of shot.
-                cam.transform.position = loco.transform.TransformPoint(
-                    new Vector3(1.16f, LocoCab.FloorY + 1.55f, LocoCab.CabZ - 1.05f));
-                cam.transform.LookAt(loco.transform.TransformPoint(
-                    new Vector3(-0.60f, LocoCab.FloorY + 0.72f, LocoCab.CabZ + 0.50f)));
-                Debug.Log("[PLAY] the cab from its rear right corner, seat and desk in one frame");
-            }
-        }
-        if (ticks == 510) { Capture("play_cab_seat"); Debug.Log("[PLAY] captured the cab, seat and desk together"); }
-        // The desk itself, close: the brake lever has to read as a handle with a grip and a knob,
-        // not as a red plate on a pole.
-        if (ticks == 511)
-        {
-            var cam = Camera.main;
-            var loco = GameObject.Find("Egyptian diesel");
-            if (cam != null && loco != null)
-            {
-                LocoCab.ShowExterior(false);
-                // Over the brake, looking down its own axis: the lever stands at x 0.12, 0.30 m behind
-                // the desk front, with its knob at 1.60 m above the floor. The first try aimed at the
-                // desk's front cabinet and photographed the cabinet.
-                cam.fieldOfView = 62f;
-                cam.transform.position = loco.transform.TransformPoint(
-                    new Vector3(0.14f, LocoCab.FloorY + 1.80f, LocoCab.CabZ + 0.05f));
-                cam.transform.LookAt(loco.transform.TransformPoint(
-                    new Vector3(0.12f, LocoCab.FloorY + 1.36f, LocoCab.CabZ + 1.00f)));
-                Debug.Log("[PLAY] the desk close up, the brake lever and the screens");
-            }
-        }
-        if (ticks == 512) { Capture("play_cab_desk"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the desk close up"); }
         if (ticks == 513)
         {
             var drive = Object.FindObjectOfType<TrainDrive>();
@@ -1269,7 +1190,38 @@ public static class PlayShot
             }
         }
         if (ticks == 701) { Capture("play_exhaust"); Debug.Log("[PLAY] captured the exhaust at speed"); }
-        if (ticks == (MinimalRun.On ? 430 : 703)) Finish(0);
+        // The Sidi Gaber views from outside are taken at the end of the run, after the exhaust frame:
+        // anywhere between 513 and 701 the exhaust camera takes the camera every tick, and everywhere
+        // earlier the ticks are already spoken for.
+        if (ticks == 702)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var shed = GameObject.Find("Sidi Gaber building");
+                if (shed != null) shed.SetActive(false);
+                cam.fieldOfView = 52f;
+                cam.transform.position = HadraPoint(4520f, 95f, 0f) + Vector3.up * 110f;
+                cam.transform.LookAt(HadraPoint(4450f, 10f, 0f) + Vector3.up * 0f);
+                Debug.Log("[PLAY] Sidi Gaber from high outside, shed hidden: " + (shed != null ? "found" : "NOT FOUND"));
+            }
+        }
+        if (ticks == 703) { Capture("play_sidi_plan"); Debug.Log("[PLAY] captured the station as bands with the pair between them"); }
+        if (ticks == 704)
+        {
+            var shed = GameObject.Find("Sidi Gaber building");
+            if (shed != null) shed.SetActive(true);
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 46f;
+                cam.transform.position = HadraPoint(4300f, 34f, 0f) + Vector3.up * 7.0f;
+                cam.transform.LookAt(HadraPoint(4700f, 14f, 0f) + Vector3.up * 1.2f);
+                Debug.Log("[PLAY] Sidi Gaber from outside the shed, along the platform ends");
+            }
+        }
+        if (ticks == 705) { Capture("play_sidi_outside"); Debug.Log("[PLAY] captured Sidi Gaber from outside the shed"); }
+        if (ticks == (MinimalRun.On ? 430 : 707)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
