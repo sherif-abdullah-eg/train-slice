@@ -1224,7 +1224,7 @@ public static class PlayShot
         if (ticks == 703) { Capture("play_sidi_plan"); Debug.Log("[PLAY] captured the station as bands with the pair between them"); }
         if (ticks == 704)
         {
-            var shed = GameObject.Find("Sidi Gaber building");
+            var shed = FindDeep("Sidi Gaber building");
             if (shed != null) shed.SetActive(true);
             var cam = Camera.main;
             if (cam != null)
@@ -1241,6 +1241,20 @@ public static class PlayShot
         if (ticks == 705) { Capture("play_platform_edge"); Debug.Log("[PLAY] captured the platform edge and the rail"); }
         if (ticks == 706)
         {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                // The same edge looking the other way down the platform, so one of the two has the
+                // road clear whatever the consist has done by this tick.
+                cam.fieldOfView = 58f;
+                cam.transform.position = HadraPoint(4456f, 7.8f, 0f) + Vector3.up * 2.70f;
+                cam.transform.LookAt(HadraPoint(4442f, 12.6f, 0f) + Vector3.up * 0.25f);
+                Debug.Log("[PLAY] the platform edge looking back down the platform");
+            }
+        }
+        if (ticks == 707) { Capture("play_platform_edge_back"); Debug.Log("[PLAY] captured the edge looking back"); }
+        if (ticks == 708)
+        {
             // The probes used to ride the consist, which by this tick has driven to Sidi Gaber, so the
             // camera looked at a different stretch of track from the one where the blue lines show.
             // The pose is the one the night frame at 412 was taken from, where they do show.
@@ -1255,8 +1269,8 @@ public static class PlayShot
                 Debug.Log("[PLAY] probe night view back at the night camera " + probePose.ToString("F1"));
             }
         }
-        if (ticks == 707) { Capture("play_probe_base"); Debug.Log("[PLAY] probe baseline"); }
-        if (ticks == 708)
+        if (ticks == 709) { Capture("play_probe_base"); Debug.Log("[PLAY] probe baseline"); }
+        if (ticks == 710)
         {
             // The blue pixels in the night frame, as viewport points, so the probe names the object
             // and material under each one instead of guessing at a layer.
@@ -1265,18 +1279,18 @@ public static class PlayShot
                 new Vector3(0.231f, 0.047f, 0f), new Vector3(0.330f, 0.108f, 0f),
                 new Vector3(0.802f, 0.060f, 0f), new Vector3(0.308f, 0.150f, 0f) });
         }
-        if (ticks == 709) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
-        if (ticks == 710) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
-        if (ticks == 711) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
-        if (ticks == 712) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
-        if (ticks == 713) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
-        if (ticks == 714) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
-        if (ticks == 715)
+        if (ticks == 711) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
+        if (ticks == 712) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
+        if (ticks == 713) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
+        if (ticks == 714) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
+        if (ticks == 715) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
+        if (ticks == 716) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
+        if (ticks == 717)
         {
             var night = Object.FindObjectOfType<NightMode>();
             if (night != null) night.SetNight(false);
         }
-        if (ticks == (MinimalRun.On ? 430 : 717)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 720)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
