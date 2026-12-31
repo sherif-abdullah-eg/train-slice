@@ -133,7 +133,7 @@ public static class BuildAndroid
         PlayerSettings.productName = "TrainSlice";
         PlayerSettings.companyName = "Instinct";
         // The version he installed last time and that worked was v0.3.0, so this one is above it.
-        PlayerSettings.bundleVersion = "0.3.4";
+        PlayerSettings.bundleVersion = "0.3.5";
         // Mono is 32-bit only: an ARM64 build needs IL2CPP, so the backend is a switch rather
         // than a constant. TRAIN_BACKEND=il2cpp gives a 64-bit build; anything else keeps the
         // smaller Mono build that runs on a 32-bit userspace.
@@ -151,7 +151,7 @@ public static class BuildAndroid
         PlayerSettings.Android.targetArchitectures = il2cpp ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7;
         Debug.Log("[BUILD] backend " + (il2cpp ? "IL2CPP, ARM64" : "Mono, ARMv7"));
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
-        PlayerSettings.Android.bundleVersionCode = 304;
+        PlayerSettings.Android.bundleVersionCode = 305;
         EditorUserBuildSettings.buildAppBundle = false;   // an APK he can sideload, not a Play bundle
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;

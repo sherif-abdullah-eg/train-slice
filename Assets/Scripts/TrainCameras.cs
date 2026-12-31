@@ -229,8 +229,11 @@ public class TrainCameras : MonoBehaviour
             {
                 // Read off the locomotive every frame, so the view is fixed to the body and travels
                 // with it rather than sitting in the world while the train pulls away.
-                Transform body = drive.vehicles != null && drive.vehicles.Count > 0 && drive.vehicles[0] != null
-                    ? drive.vehicles[0].transform : drive.consist;
+                // The locomotive is the child of the consist that carries the body: looked up by name
+                // rather than through the drive's vehicle list, which is private to it.
+                Transform body = drive.consist;
+                var loco = drive.consist.Find("Egyptian diesel");
+                if (loco != null) body = loco;
                 // The cab end of the model is its -z, so the seat sits just behind that end and the
                 // view looks out along -z.
                 var seat = body.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
