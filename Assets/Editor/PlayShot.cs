@@ -327,6 +327,17 @@ public static class PlayShot
                 Debug.Log("[PLAY] night mode on, headlight on, sun " + (night.sun != null ? night.sun.intensity.ToString("F2") : "-"));
         }
         if (ticks == 412) { Capture("play_night_light_on"); Debug.Log("[PLAY] captured night with the headlight on"); }
+        if (ticks == 413)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                probePose = cam.transform.position;
+                probeRotation = cam.transform.rotation;
+                probeFov = cam.fieldOfView;
+                Debug.Log("[PLAY] kept the night camera pose " + probePose.ToString("F1") + " for the blue line probes");
+            }
+        }
         if (ticks == 415)
         {
             var night = Object.FindObjectOfType<NightMode>();
@@ -1162,7 +1173,7 @@ public static class PlayShot
         if (ticks == 508)
         {
             Capture("play_sidi_pair_above");
-            var shed = GameObject.Find("Sidi Gaber building");
+            var shed = FindDeep("Sidi Gaber building");
             if (shed != null) shed.SetActive(true);
             Debug.Log("[PLAY] captured the platforms and the pair between them, shed back on");
         }
@@ -1202,11 +1213,11 @@ public static class PlayShot
             {
                 // 48 m up and 40 m out, not 110 and 85: at that height the station was thin stripes in
                 // the middle of the frame and the anti-aliasing broke it up.
-                var shed = GameObject.Find("Sidi Gaber building");
+                var shed = FindDeep("Sidi Gaber building");
                 if (shed != null) shed.SetActive(false);
-                cam.fieldOfView = 55f;
+                cam.fieldOfView = 45f;
                 cam.transform.position = HadraPoint(4450f, 40f, 0f) + Vector3.up * 48f;
-                cam.transform.LookAt(HadraPoint(4450f, 12f, 0f) + Vector3.up * 0.5f);
+                cam.transform.LookAt(HadraPoint(4450f, 8f, 0f) + Vector3.up * 0.5f);
                 Debug.Log("[PLAY] Sidi Gaber from 48 m up and 40 m out, shed hidden: " + (shed != null ? "found" : "NOT FOUND"));
             }
         }
@@ -1230,26 +1241,37 @@ public static class PlayShot
         if (ticks == 705) { Capture("play_platform_edge"); Debug.Log("[PLAY] captured the platform edge and the rail"); }
         if (ticks == 706)
         {
+            // The probes used to ride the consist, which by this tick has driven to Sidi Gaber, so the
+            // camera looked at a different stretch of track from the one where the blue lines show.
+            // The pose is the one the night frame at 412 was taken from, where they do show.
             var night = Object.FindObjectOfType<NightMode>();
-            var drive = Object.FindObjectOfType<TrainDrive>();
-            if (night != null) night.SetNight(true);
+            if (night != null) { night.SetNight(true); night.SetHeadlight(true); }
             var cam = Camera.main;
-            if (cam != null && drive != null && drive.consist != null)
+            if (cam != null)
             {
-                var p = drive.consist.position;
-                cam.transform.position = p + new Vector3(16f, 10f, -22f);
-                cam.transform.LookAt(p + new Vector3(0f, 0.5f, 25f));
-                Debug.Log("[PLAY] probe night view at " + p.ToString("F1"));
+                cam.transform.position = probePose;
+                cam.transform.rotation = probeRotation;
+                cam.fieldOfView = probeFov;
+                Debug.Log("[PLAY] probe night view back at the night camera " + probePose.ToString("F1"));
             }
         }
         if (ticks == 707) { Capture("play_probe_base"); Debug.Log("[PLAY] probe baseline"); }
-        if (ticks == 708) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
-        if (ticks == 709) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
-        if (ticks == 710) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
-        if (ticks == 711) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
-        if (ticks == 712) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
-        if (ticks == 713) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
-        if (ticks == 714)
+        if (ticks == 708)
+        {
+            // The blue pixels in the night frame, as viewport points, so the probe names the object
+            // and material under each one instead of guessing at a layer.
+            ProbePixels("blue line", new Vector3[] {
+                new Vector3(0.292f, 0.050f, 0f), new Vector3(0.745f, 0.065f, 0f),
+                new Vector3(0.231f, 0.047f, 0f), new Vector3(0.330f, 0.108f, 0f),
+                new Vector3(0.802f, 0.060f, 0f), new Vector3(0.308f, 0.150f, 0f) });
+        }
+        if (ticks == 709) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
+        if (ticks == 710) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
+        if (ticks == 711) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
+        if (ticks == 712) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
+        if (ticks == 713) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
+        if (ticks == 714) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
+        if (ticks == 715)
         {
             var night = Object.FindObjectOfType<NightMode>();
             if (night != null) night.SetNight(false);
@@ -1264,6 +1286,10 @@ public static class PlayShot
     // the frame times on it.
     // A point at Hadra: s metres along the corridor, lateral metres to the right of it, height above
     // the rail base. The same frame the station builder uses.
+    static Vector3 probePose;
+    static Quaternion probeRotation;
+    static float probeFov = 60f;
+
     static Vector3 HadraPoint(float s, float lateral, float height)
     {
         var origin = AlexandriaPath.At(300f, 0f, 0f);
@@ -1383,6 +1409,15 @@ public static class PlayShot
 
     // Hide or show every object whose name starts with the prefix, so a probe can take one layer
     // out of the frame and put it back.
+    // GameObject.Find only sees active objects, and the station is deactivated whenever the run has
+    // carried the train past it, so the shed was still standing in the frame after being told to go.
+    static GameObject FindDeep(string name)
+    {
+        foreach (var t in Object.FindObjectsOfType<Transform>(true))
+            if (t != null && t.name == name) return t.gameObject;
+        return null;
+    }
+
     static void ToggleNamed(string prefix, bool enabled)
     {
         var seen = new System.Collections.Generic.HashSet<GameObject>();
