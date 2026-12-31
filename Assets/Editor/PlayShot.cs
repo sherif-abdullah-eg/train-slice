@@ -1361,7 +1361,10 @@ public static class PlayShot
         if (ticks == 746) { CabShot("reference", 0.02f, 1.60f, -0.80f, 0.00f, 1.02f, 1.10f, 60f); Capture("play_cab_ref"); Debug.Log("[PLAY] captured the cab from his reference angle"); }
         if (ticks == 748) { CabShot("reference wide", 0.02f, 1.56f, -0.72f, 0.00f, 1.02f, 1.10f, 68f); Capture("play_cab_ref_wide"); Debug.Log("[PLAY] captured the cab from a wider reference angle"); }
         if (ticks == 750) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
-        if (ticks == 752) { CabShot("b", 0.30f, 1.34f, -0.90f, -0.30f, 1.02f, 1.10f, 64f); Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
+        if (ticks == 752) { CabShot("b", 0.22f, 1.34f, -0.94f, -0.30f, 1.02f, 1.10f, 64f); Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
+        // Low and to one side, looking at the front of the console and the footwell: the angle that
+        // shows whether the console is a body standing on the floor or a panel hanging off the desk.
+        if (ticks == 756) { CabShot("footwell", 0.46f, 1.06f, -1.02f, -0.10f, 0.34f, 0.60f, 72f); Capture("play_cab_footwell"); Debug.Log("[PLAY] captured the console front and the footwell"); }
         if (ticks == 754) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
         if (ticks == (MinimalRun.On ? 430 : 760)) Finish(0);
         if (ticks > 4000) Finish(1);

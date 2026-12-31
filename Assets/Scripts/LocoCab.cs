@@ -234,7 +234,10 @@ public static class LocoCab
                  Quaternion.identity, new Vector2(2.5f, 1.2f));
         // The raised lip where the desk meets the windscreen, and the drawn-down front edge.
         desk.Box(new Vector3(0f, DeskTop + 0.05f, topZ1 - 0.02f), new Vector3(Width - 0.06f, 0.10f, 0.06f), Quaternion.identity, new Vector2(2.5f, 0.2f));
-        desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ0 - 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(-28f, 0f, 0f), new Vector2(2.5f, 0.2f));
+        // The drawn-down front lip is cut to the width of the console body below it. At the full desk
+        // width its two bare ends stuck out past the body and, from a side angle, read as the desk
+        // flaring to a point in the air beyond the cab wall.
+        desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ0 - 0.012f), new Vector3(Width - 0.34f, 0.10f, 0.05f), Quaternion.Euler(-28f, 0f, 0f), new Vector2(2.5f, 0.2f));
         // The console body under the desk. It used to be one flat black panel 0.06 m thick, standing
         // with its top 0.19 m short of the desk underside and nothing closing its ends, so the desk
         // read as a plank floating over a wall that had been dropped in. It is a box with volume now,
@@ -321,6 +324,39 @@ public static class LocoCab
         seat.Box(seatBase + new Vector3(0f, 1.22f, -0.32f), new Vector3(0.34f, 0.18f, 0.11f), backTilt, Vector2.one);
         seat.Box(seatBase + new Vector3(0.30f, 0.86f, -0.10f), new Vector3(0.06f, 0.05f, 0.34f), Quaternion.identity, Vector2.one);
         steel.Box(seatBase + new Vector3(0.30f, 0.76f, -0.24f), new Vector3(0.04f, 0.18f, 0.04f), Quaternion.identity, Vector2.one);
+
+        // ---- the secondman's side, as the real ES30ACi cab has two crew positions -----------------
+        var secBase = new Vector3(0.62f, 0f, -0.52f);
+        dark.Cylinder(secBase + Vector3.up * 0.28f, 0.085f, 0.56f, Quaternion.identity, 14);
+        dark.Box(secBase + Vector3.up * 0.02f, new Vector3(0.44f, 0.05f, 0.44f), Quaternion.identity, Vector2.one);
+        seat.Box(secBase + Vector3.up * 0.56f, new Vector3(0.52f, 0.13f, 0.50f), Quaternion.identity, Vector2.one);
+        seat.Box(secBase + new Vector3(0f, 0.88f, -0.27f), new Vector3(0.52f, 0.52f, 0.12f), backTilt, Vector2.one);
+        seat.Box(secBase + new Vector3(0f, 1.22f, -0.32f), new Vector3(0.34f, 0.18f, 0.11f), backTilt, Vector2.one);
+        foreach (int side in new[] { -1, 1 })
+        {
+            seat.Box(secBase + new Vector3(side * 0.26f, 0.60f, 0f), new Vector3(0.06f, 0.13f, 0.46f), Quaternion.identity, Vector2.one);
+            seat.Box(secBase + new Vector3(side * 0.26f, 0.86f, -0.26f), new Vector3(0.07f, 0.42f, 0.16f), Quaternion.identity, Vector2.one);
+        }
+        // The secondman's own panel: a speedometer on the desk edge and the red emergency brake
+        // handle beside it, which is where the real cab puts them.
+        dark.Box(new Vector3(1.02f, DeskTop + 0.03f, 0.30f), new Vector3(0.26f, 0.06f, 0.18f), Quaternion.identity, Vector2.one);
+        gauges.Plate(new Vector3(1.02f, DeskTop + 0.061f, 0.30f), Quaternion.Euler(-90f, 0f, 0f), 0.20f, 0.14f, Vector2.one);
+        dark.Cylinder(new Vector3(1.18f, DeskTop + 0.06f, 0.44f), 0.035f, 0.10f, Quaternion.identity, 12);
+        red.Cylinder(new Vector3(1.18f, DeskTop + 0.13f, 0.44f), 0.030f, 0.09f, Quaternion.Euler(-14f, 0f, 0f), 12);
+
+        // ---- the roof air-conditioning unit and its two vents -------------------------------------
+        wall.Box(new Vector3(0f, Height - 0.13f, -0.30f), new Vector3(1.30f, 0.16f, 0.70f), Quaternion.identity, new Vector2(1.5f, 1f));
+        foreach (float x in new[] { -0.60f, 0.60f })
+        {
+            dark.Box(new Vector3(x, Height - 0.215f, -0.30f), new Vector3(0.34f, 0.03f, 0.44f), Quaternion.identity, Vector2.one);
+            for (int i = 0; i < 5; i++)
+                steel.Box(new Vector3(x - 0.13f + i * 0.065f, Height - 0.235f, -0.30f), new Vector3(0.02f, 0.02f, 0.42f), Quaternion.identity, Vector2.one);
+        }
+
+        // ---- the cooler behind the secondman, and a grab handle by the door ------------------------
+        dark.Box(new Vector3(1.08f, 0.42f, -0.96f), new Vector3(0.40f, 0.74f, 0.38f), Quaternion.identity, new Vector2(1f, 1f));
+        steel.Box(new Vector3(1.08f, 0.80f, -0.96f), new Vector3(0.40f, 0.03f, 0.38f), Quaternion.identity, Vector2.one);
+        steel.Bar(new Vector3(-0.20f, 1.30f, -hd + 0.14f), new Vector3(-0.20f, 1.85f, -hd + 0.14f), 0.022f);
 
         // ---- the red dome lamp over the door, and the ceiling lamp housings ---------------------
         red.Cylinder(new Vector3(0.95f, Height - 0.10f, -0.10f), 0.06f, 0.07f, Quaternion.identity, 12);
