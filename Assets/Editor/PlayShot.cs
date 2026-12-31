@@ -1252,19 +1252,24 @@ public static class PlayShot
         // the stand-off he asked for, but the first two aimed down the platform and showed nothing but
         // deck and canopy. These four aim at the edge itself, two each way, because the deck tiles put
         // the camera on a platform whose edge is not the lateral number I assumed.
+        // The edge frame: standing on the platform at eye height, 1.3 m back from the edge, looking
+        // down past the edge at the rail. The four earlier attempts were 3.7 m back and level, which
+        // put the platform's own face between the camera and the rail, so the rail was never in the
+        // frame. These four walk the stand-off out across the deck, because the deck's own lateral
+        // numbers are not the ones the model file gives after the platform was bent onto the line.
         if (ticks == 710)
         {
             var shed = FindDeep("Sidi Gaber building");
             if (shed != null) shed.SetActive(true);
-            EdgeShot("left far", 4440f, 14.6f, 4452f, 9.0f, 0.40f);
+            EdgeShot("deck 18.0", 4440f, 18.0f, 4448f, 21.0f, 0.15f, 2.70f);
         }
-        if (ticks == 711) { Capture("play_edge_left"); Debug.Log("[PLAY] captured the edge to the left"); }
-        if (ticks == 712) { EdgeShot("right far", 4440f, 14.6f, 4452f, 20.5f, 0.40f); }
-        if (ticks == 713) { Capture("play_edge_right"); Debug.Log("[PLAY] captured the edge to the right"); }
-        if (ticks == 714) { EdgeShot("left near", 4440f, 14.6f, 4446f, 9.5f, 0.40f); }
-        if (ticks == 715) { Capture("play_edge_left_near"); Debug.Log("[PLAY] captured the near left edge"); }
-        if (ticks == 716) { EdgeShot("right near", 4440f, 14.6f, 4446f, 20.0f, 0.40f); }
-        if (ticks == 717) { Capture("play_edge_right_near"); Debug.Log("[PLAY] captured the near right edge"); }
+        if (ticks == 711) { Capture("play_edge_18"); Debug.Log("[PLAY] captured the edge from lateral 18"); }
+        if (ticks == 712) { EdgeShot("deck 19.5", 4440f, 19.5f, 4448f, 22.5f, 0.15f, 2.70f); }
+        if (ticks == 713) { Capture("play_edge_19"); Debug.Log("[PLAY] captured the edge from lateral 19.5"); }
+        if (ticks == 714) { EdgeShot("deck 21.0", 4440f, 21.0f, 4448f, 24.0f, 0.15f, 2.70f); }
+        if (ticks == 715) { Capture("play_edge_21"); Debug.Log("[PLAY] captured the edge from lateral 21"); }
+        if (ticks == 716) { EdgeShot("deck 22.5", 4440f, 22.5f, 4448f, 25.5f, 0.15f, 2.70f); }
+        if (ticks == 717) { Capture("play_edge_22"); Debug.Log("[PLAY] captured the edge from lateral 22.5"); }
         if (ticks == 718)
         {
             // The probes used to ride the consist, which by this tick has driven to Sidi Gaber, so the
@@ -1500,13 +1505,18 @@ public static class PlayShot
     // on the edge so the rail beyond it and the paving edge are in the same picture.
     static void EdgeShot(string tag, float s, float lat, float targetS, float targetLat, float targetH)
     {
+        EdgeShot(tag, s, lat, targetS, targetLat, targetH, 1.55f);
+    }
+
+    static void EdgeShot(string tag, float s, float lat, float targetS, float targetLat, float targetH, float eye)
+    {
         var cam = Camera.main;
         if (cam == null) return;
         cam.fieldOfView = 58f;
-        cam.transform.position = HadraPoint(s, lat, 0f) + Vector3.up * 1.55f;
+        cam.transform.position = HadraPoint(s, lat, 0f) + Vector3.up * eye;
         cam.transform.LookAt(HadraPoint(targetS, targetLat, 0f) + Vector3.up * targetH);
         Debug.Log("[PLAY] edge " + tag + ": from lateral " + lat.ToString("F1") + " at s=" + s.ToString("F0")
-                  + " looking at lateral " + targetLat.ToString("F0"));
+                  + " looking at lateral " + targetLat.ToString("F0") + " from " + eye.ToString("F2") + " m");
     }
 
     static GameObject FindDeep(string name)
