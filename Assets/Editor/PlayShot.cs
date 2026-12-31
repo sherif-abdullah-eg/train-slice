@@ -1001,8 +1001,12 @@ public static class PlayShot
                 LocoCab.ShowExterior(false);
                 // At the driver's eye over the seat, not against the glass: 0.75 m forward of the
                 // cab centre put the camera's nose on the windscreen and the frame was all glass.
-                var seat = loco.transform.TransformPoint(new Vector3(-0.72f, LocoCab.FloorY + 1.35f, LocoCab.CabZ - 0.25f));
-                var look = loco.transform.TransformPoint(new Vector3(-0.30f, LocoCab.FloorY + 1.02f, LocoCab.CabZ + 1.30f));
+                // The eye has to clear the instrument panel, which stands 1.51 m above the cab floor
+                // 0.75 m in front of the seat: at 1.35 m the frame was the back of that panel and
+                // nothing else. At 1.65 m the panel is the bottom of the frame and the line ahead is
+                // through the windscreen.
+                var seat = loco.transform.TransformPoint(new Vector3(-0.75f, LocoCab.FloorY + 1.65f, LocoCab.CabZ - 0.35f));
+                var look = loco.transform.TransformPoint(new Vector3(-0.55f, LocoCab.FloorY + 1.32f, LocoCab.CabZ + 8f));
                 cam.transform.position = seat;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] the cab from the driver's seat at " + seat.ToString("F1"));
