@@ -1195,15 +1195,19 @@ public static class PlayShot
         // earlier the ticks are already spoken for.
         if (ticks == 702)
         {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetNight(false);
             var cam = Camera.main;
             if (cam != null)
             {
+                // 48 m up and 40 m out, not 110 and 85: at that height the station was thin stripes in
+                // the middle of the frame and the anti-aliasing broke it up.
                 var shed = GameObject.Find("Sidi Gaber building");
                 if (shed != null) shed.SetActive(false);
-                cam.fieldOfView = 52f;
-                cam.transform.position = HadraPoint(4520f, 95f, 0f) + Vector3.up * 110f;
-                cam.transform.LookAt(HadraPoint(4450f, 10f, 0f) + Vector3.up * 0f);
-                Debug.Log("[PLAY] Sidi Gaber from high outside, shed hidden: " + (shed != null ? "found" : "NOT FOUND"));
+                cam.fieldOfView = 55f;
+                cam.transform.position = HadraPoint(4450f, 40f, 0f) + Vector3.up * 48f;
+                cam.transform.LookAt(HadraPoint(4450f, 12f, 0f) + Vector3.up * 0.5f);
+                Debug.Log("[PLAY] Sidi Gaber from 48 m up and 40 m out, shed hidden: " + (shed != null ? "found" : "NOT FOUND"));
             }
         }
         if (ticks == 703) { Capture("play_sidi_plan"); Debug.Log("[PLAY] captured the station as bands with the pair between them"); }
@@ -1214,17 +1218,16 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 46f;
-                cam.transform.position = HadraPoint(4300f, 34f, 0f) + Vector3.up * 7.0f;
-                cam.transform.LookAt(HadraPoint(4700f, 14f, 0f) + Vector3.up * 1.2f);
-                Debug.Log("[PLAY] Sidi Gaber from outside the shed, along the platform ends");
+                // Standing on platform 2, 3.4 m back from its face, at eye height: the paving edge and
+                // the rail of the near road in one frame. This is the one that shows him the pair is
+                // hard against the platform, rather than a view from the air.
+                cam.fieldOfView = 58f;
+                cam.transform.position = HadraPoint(4448f, 7.8f, 0f) + Vector3.up * 2.70f;
+                cam.transform.LookAt(HadraPoint(4462f, 12.6f, 0f) + Vector3.up * 0.25f);
+                Debug.Log("[PLAY] standing on platform 2 at its edge, rail and paving in one frame");
             }
         }
-        if (ticks == 705) { Capture("play_sidi_outside"); Debug.Log("[PLAY] captured Sidi Gaber from outside the shed"); }
-
-        // The magenta probes have to set their own night and their own camera: every tick between 412
-        // and 513 is already taken by another block that resets both, which is why the first attempt
-        // at these came back as a daylight frame from the head-on camera.
+        if (ticks == 705) { Capture("play_platform_edge"); Debug.Log("[PLAY] captured the platform edge and the rail"); }
         if (ticks == 706)
         {
             var night = Object.FindObjectOfType<NightMode>();
