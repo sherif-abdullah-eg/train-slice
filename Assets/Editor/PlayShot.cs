@@ -1364,7 +1364,9 @@ public static class PlayShot
         if (ticks == 752) { CabShot("b", 0.22f, 1.34f, -0.94f, -0.30f, 1.02f, 1.10f, 64f); Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
         // Low and to one side, looking at the front of the console and the footwell: the angle that
         // shows whether the console is a body standing on the floor or a panel hanging off the desk.
-        if (ticks == 756) { CabShot("footwell", 0.46f, 1.06f, -1.02f, -0.10f, 0.34f, 0.60f, 72f); Capture("play_cab_footwell"); Debug.Log("[PLAY] captured the console front and the footwell"); }
+        // Between the two seats, below the desk top and looking forward at the front of the console.
+        // The first attempt sat behind the secondman's seat back and photographed the back of the seat.
+        if (ticks == 756) { CabShot("footwell", 0.00f, 0.82f, -0.70f, 0.00f, 0.26f, 0.30f, 72f); Capture("play_cab_footwell"); Debug.Log("[PLAY] captured the console front and the footwell"); }
         if (ticks == 754) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
         if (ticks == (MinimalRun.On ? 430 : 760)) Finish(0);
         if (ticks > 4000) Finish(1);
