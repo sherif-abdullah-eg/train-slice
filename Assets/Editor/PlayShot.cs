@@ -333,6 +333,16 @@ public static class PlayShot
             if (night != null) night.SetHeadlight(false);
         }
         if (ticks == 418) { Capture("play_night_light_off"); Debug.Log("[PLAY] captured night with the headlight off"); }
+        // Probes for the two thin blue lines that run along the rails at night. They are the same in
+        // the headlight-on and headlight-off frames, and they survived neutralising the sun, the fog,
+        // the background and switching environment reflections off on all 611 materials, so they are
+        // geometry or a texture on one layer. Each probe hides one layer and keeps the camera at 412.
+        if (ticks == 420) { ToggleNamed("his track", false); Debug.Log("[PLAY] probe: his swept section off"); }
+        if (ticks == 421) { Capture("play_probe_nohis"); ToggleNamed("his track", true); Debug.Log("[PLAY] probe captured without his section"); }
+        if (ticks == 422) { ToggleNamed("plain track", false); Debug.Log("[PLAY] probe: our plain track off"); }
+        if (ticks == 423) { Capture("play_probe_noplain"); ToggleNamed("plain track", true); Debug.Log("[PLAY] probe captured without our plain track"); }
+        if (ticks == 424) { ToggleNamed("Lighting poles", false); Debug.Log("[PLAY] probe: poles off"); }
+        if (ticks == 425) { Capture("play_probe_nopoles"); ToggleNamed("Lighting poles", true); Debug.Log("[PLAY] probe captured without the poles"); }
         // The frame he will actually judge the lamps by: head on to the front face from platform
         // distance, the way his photograph of 2675 is framed, once with the lamps lit and once dark.
         // The camera for it is set at 420, so the lights are switched back on here and the two
@@ -1374,6 +1384,21 @@ public static class PlayShot
             Debug.Log("[GROUND] pixel " + pixels[i].x.ToString("F2") + "," + pixels[i].y.ToString("F2")
                       + " -> " + best + " at " + (bestDistance == float.MaxValue ? "no hit" : bestDistance.ToString("F1") + " m")
                       + " | " + ground);
+        }
+    }
+
+    // Hide or show every object whose name starts with the prefix, so a probe can take one layer
+    // out of the frame and put it back.
+    static void ToggleNamed(string prefix, bool enabled)
+    {
+        var seen = new System.Collections.Generic.HashSet<GameObject>();
+        foreach (var renderer in Object.FindObjectsOfType<Renderer>(true))
+        {
+            if (renderer == null) continue;
+            var go = renderer.gameObject;
+            if (!go.name.StartsWith(prefix)) continue;
+            if (!seen.Add(go)) continue;
+            go.SetActive(enabled);
         }
     }
 
