@@ -1000,7 +1000,7 @@ public static class PlayShot
                 cam.fieldOfView = 62f;
                 LocoCab.ShowExterior(false);
                 var seat = loco.transform.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
-                var look = loco.transform.TransformPoint(new Vector3(-0.20f, LocoCab.FloorY + 1.25f, LocoCab.CabZ - 3f));
+                var look = loco.transform.TransformPoint(new Vector3(-0.55f, LocoCab.FloorY + 1.15f, LocoCab.CabZ + 2.2f));
                 cam.transform.position = seat;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] the cab from the driver's seat at " + seat.ToString("F1"));
@@ -1097,10 +1097,13 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 52f;
-                cam.transform.position = HadraPoint(4860f, 14.8f, 0f) + Vector3.up * 3.6f;
-                cam.transform.LookAt(HadraPoint(4600f, 14.8f, 0f) + Vector3.up * 0.8f);
-                Debug.Log("[PLAY] back along the right-hand platforms from past their end");
+                // Standing between the two roads in the six-foot, looking back along them: the two
+                // rails on either side and a platform face beyond each pair. That is the frame that
+                // answers which platforms the pair serves, and it needs no canopy to be seen through.
+                cam.fieldOfView = 62f;
+                cam.transform.position = HadraPoint(4760f, 14.8f, 0f) + Vector3.up * 1.9f;
+                cam.transform.LookAt(HadraPoint(4420f, 14.8f, 0f) + Vector3.up * 1.2f);
+                Debug.Log("[PLAY] between the two roads at Sidi Gaber, looking back along them");
             }
         }
         if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair between the right-hand platforms"); }
@@ -1109,10 +1112,12 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.fieldOfView = 55f;
-                cam.transform.position = HadraPoint(4690f, 14.8f, 0f) + Vector3.up * 62f;
-                cam.transform.LookAt(HadraPoint(4690f, 14.8f, 0f));
-                Debug.Log("[PLAY] straight down on the platform ends, where the canopy has stopped");
+                // Oblique from outside the canopy, not straight down: the roof covers the platforms
+                // and a plan view of Sidi Gaber is a photograph of its roof.
+                cam.fieldOfView = 42f;
+                cam.transform.position = HadraPoint(4780f, 74f, 0f) + Vector3.up * 34f;
+                cam.transform.LookAt(HadraPoint(4620f, 10f, 0f) + Vector3.up * 1.0f);
+                Debug.Log("[PLAY] Sidi Gaber's platform ends from outside the canopy");
             }
         }
         if (ticks == 508) { Capture("play_sidi_pair_above"); Debug.Log("[PLAY] captured the platform ends from above"); }

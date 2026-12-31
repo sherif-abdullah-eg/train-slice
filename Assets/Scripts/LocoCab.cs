@@ -25,7 +25,13 @@ public static class LocoCab
     public const float FloorY = 1.30f;
     // Negative because the locomotive model faces its own -z (it is placed at 180 degrees to face
     // out of the station), so the cab end of it is at negative local z.
-    public const float CabZ = -8.35f;
+    // Where the cab sits on the locomotive, in the locomotive's own metres. It was -8.35, which is
+    // three metres BEHIND the locomotive's tail: the model is 10.08 m long about its centre, and the
+    // nose is at +5.04 where its two lamps are, so the interior was floating in the gap between the
+    // locomotive and the first coach. That is why the driver's-eye frame was black - the camera was
+    // outside the body, looking at its back end. The cab's own front wall is at +Depth/2, so this
+    // puts the windscreen just inside the nose.
+    public const float CabZ = 3.6f;
 
     static readonly Color Cream = new Color(0.83f, 0.76f, 0.60f);
     static readonly Color Ceiling = new Color(0.42f, 0.36f, 0.30f);
