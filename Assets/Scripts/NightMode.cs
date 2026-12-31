@@ -50,7 +50,7 @@ public class NightMode : MonoBehaviour
     // Nearly neutral. It was (0.62, 0.70, 0.95), and that blue painted a specular line along every
     // rail and pushed the whole train towards white at night, which is the other thing he said.
     Color nightSun = new Color(0.80f, 0.82f, 0.88f);
-    float daySunIntensity = 1.15f;
+    float daySunIntensity = 1.35f;
     float nightSunIntensity = 0.05f;
 
     bool fogAtStart = true;
@@ -555,7 +555,10 @@ public class NightMode : MonoBehaviour
         {
             sun.intensity = on ? nightSunIntensity : daySunIntensity;
             sun.color = on ? nightSun : daySun;
-            sun.transform.rotation = Quaternion.Euler(on ? 52f : 38f, -34f, 0f);
+            // The day sun sits where the scene's own Daylight pass puts it, so a still and the phone
+            // light the line the same way. At 38 degrees it was low enough that the shadows fell long
+            // across the platforms and the far end of the station was in its own shade.
+            sun.transform.rotation = Quaternion.Euler(on ? 52f : 52f, 140f, 0f);
         }
 
         if (on)
@@ -580,13 +583,20 @@ public class NightMode : MonoBehaviour
         }
         else
         {
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.42f, 0.44f, 0.47f);
+            // Daylight is three colours, not one. A single flat ambient value lit the shaded side of
+            // every wall to the same brightness as the sunlit side, which is most of why the scene
+            // read as a drawing however much detail went into it.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.44f, 0.53f, 0.66f);
+            RenderSettings.ambientEquatorColor = new Color(0.56f, 0.52f, 0.44f);
+            RenderSettings.ambientGroundColor = new Color(0.34f, 0.30f, 0.25f);
+            RenderSettings.ambientIntensity = 0.62f;
             // His visual budget decides whether there is fog at all in daylight, so day puts it back
-            // the way the budget left it rather than switching it on.
+            // the way the budget left it rather than switching it on. Warm and dusty, not blue-grey:
+            // the air over the Delta is what the far end of the line fades into.
             RenderSettings.fog = fogAtStart;
-            RenderSettings.fogColor = new Color(0.62f, 0.66f, 0.72f);
-            RenderSettings.fogDensity = 0.0007f;
+            RenderSettings.fogColor = new Color(0.74f, 0.72f, 0.66f);
+            RenderSettings.fogDensity = 0.0016f;
         }
 
         // The camera was rendering the skybox, so a dimmed sun still sat under a bright daytime

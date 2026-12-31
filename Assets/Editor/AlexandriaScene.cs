@@ -211,6 +211,9 @@ public static class AlexandriaScene
                 SignalBoxes.Build(root.transform);
                 Phase("his signal boxes");
             }
+            // The sun, the shade and the air, applied last so it sees every renderer the build made.
+            Daylight.Apply(root.transform);
+            Phase("daylight");
             StripStrayCameras(root.transform, cameraGo);
             if (!minimal)
             {
