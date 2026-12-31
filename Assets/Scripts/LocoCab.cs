@@ -274,19 +274,26 @@ public static class LocoCab
         // The desk's right arm along the secondman's side: what makes it an L rather than a plank.
         desk.Box(new Vector3(1.24f, DeskTop - 0.05f, 0.78f), new Vector3(0.22f, 0.10f, 0.84f), Quaternion.identity, new Vector2(0.6f, 0.8f));
 
-        // The console body under the desk: a box with volume from the desk underside to the floor, a
-        // recessed toe kick so a strip of floor shows in the footwell, and both ends closed.
+        // What holds the desk up. It used to be one dark box the full 2.41 m width of the cab, and in
+        // the frames it read as a grey wall across the whole footwell. The real cab has the console's
+        // own pedestal in the middle and open floor either side of it, so that is what is built here:
+        // a pedestal under the console, a slim panel at each end, and the floor showing between them.
         const float conFront = 0.46f, conBack = 1.16f;   // behind the deepest point of the desk curve
-        const float conW = 2.41f;
-        const float conTop = DeskTop - 0.06f;
-        const float kick = 0.16f;
-        dark.Box(new Vector3(0f, (conTop + kick) * 0.5f, (conFront + conBack) * 0.5f),
-                 new Vector3(conW, conTop - kick, conBack - conFront), Quaternion.identity, new Vector2(2f, 1f));
-        dark.Box(new Vector3(0f, (kick + 0.05f) * 0.5f, (conFront + 0.06f + conBack) * 0.5f),
-                 new Vector3(conW - 0.14f, kick - 0.05f, conBack - conFront - 0.06f), Quaternion.identity, new Vector2(2f, 1f));
+        const float kick = 0.14f;
+        var consoleMat = Plain(new Color(0.17f, 0.17f, 0.18f), 0.30f);
+        var underMat = Plain(new Color(0.20f, 0.20f, 0.21f), 0.22f);
+        const float pedW = 1.34f, pedX = -0.44f;
+        // the pedestal, with a toe kick so a strip of floor shows under it
+        dark.Box(new Vector3(pedX, (DeskTop - 0.10f + kick) * 0.5f, (0.52f + conBack) * 0.5f),
+                 new Vector3(pedW, DeskTop - 0.10f - kick, conBack - 0.52f), Quaternion.identity, new Vector2(2f, 1f));
+        dark.Box(new Vector3(pedX, (kick + 0.04f) * 0.5f, (0.58f + conBack) * 0.5f),
+                 new Vector3(pedW - 0.16f, kick - 0.04f, conBack - 0.58f), Quaternion.identity, new Vector2(2f, 1f));
+        // the two end panels, one at each end of the desk, so the desk is carried and not floating
+        foreach (float ex in new[] { -1.24f, 1.20f })
+            underMat.Box(new Vector3(ex, (DeskTop - 0.10f + 0.02f) * 0.5f, (0.60f + 1.14f) * 0.5f),
+                         new Vector3(0.14f, DeskTop - 0.12f, 0.54f), Quaternion.identity, Vector2.one);
 
         // ---- the console: a metre-wide raked housing in charcoal, standing on the desk -------------
-        var consoleMat = Plain(new Color(0.17f, 0.17f, 0.18f), 0.30f);
         var conTilt = Quaternion.Euler(-19f, 0f, 0f);
         var conCentre = new Vector3(-0.44f, 1.16f, 1.07f);
         var conBuf = new Buf();
@@ -336,7 +343,8 @@ public static class LocoCab
         switches.Plate(new Vector3(0.06f, DeskTop + 0.039f, 0.52f), Quaternion.Euler(-90f, 0f, 0f), 0.17f, 0.12f, Vector2.one);
 
         // ---- the secondman's side: the radio and his own small screen on a bracket ----------------
-        steel.Box(new Vector3(0.72f, DeskTop + 0.07f, 0.78f), new Vector3(0.24f, 0.13f, 0.20f), Quaternion.identity, Vector2.one);
+        dark.Box(new Vector3(0.72f, DeskTop + 0.07f, 0.78f), new Vector3(0.24f, 0.13f, 0.20f), Quaternion.identity, Vector2.one);
+        switches.Plate(new Vector3(0.72f, DeskTop + 0.095f, 0.685f), Quaternion.Euler(-90f, 0f, 0f), 0.20f, 0.11f, Vector2.one);
         red.Cylinder(new Vector3(0.78f, DeskTop + 0.135f, 0.72f), 0.028f, 0.03f, Quaternion.identity, 12);
         steel.Bar(new Vector3(1.14f, DeskTop + 0.02f, 0.96f), new Vector3(1.14f, 1.16f, 0.98f), 0.03f);
         var secScreen = Quaternion.Euler(-14f, -26f, 0f);
@@ -400,13 +408,21 @@ public static class LocoCab
         {
             var lampGo = new GameObject("cab footwell lamp");
             lampGo.transform.SetParent(rt, false);
-            lampGo.transform.localPosition = new Vector3(0f, 0.55f, 0.60f);
+            lampGo.transform.localPosition = new Vector3(-0.44f, 0.74f, 0.24f);
             var lamp = lampGo.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.90f, 0.74f);
-            lamp.intensity = 2.2f;
-            lamp.range = 2.6f;
+            lamp.intensity = 2.4f;
+            lamp.range = 2.4f;
             lamp.shadows = LightShadows.None;
+            var lamp2 = new GameObject("cab footwell lamp right").AddComponent<Light>();
+            lamp2.transform.SetParent(rt, false);
+            lamp2.transform.localPosition = new Vector3(0.86f, 0.74f, 0.24f);
+            lamp2.type = LightType.Point;
+            lamp2.color = new Color(1f, 0.90f, 0.74f);
+            lamp2.intensity = 1.8f;
+            lamp2.range = 2.2f;
+            lamp2.shadows = LightShadows.None;
         }
 
         // ---- the red dome lamp over the door, and the ceiling lamp housings ---------------------
