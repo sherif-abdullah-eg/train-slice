@@ -235,7 +235,22 @@ public static class LocoCab
         // The raised lip where the desk meets the windscreen, and the drawn-down front edge.
         desk.Box(new Vector3(0f, DeskTop + 0.05f, topZ1 - 0.02f), new Vector3(Width - 0.06f, 0.10f, 0.06f), Quaternion.identity, new Vector2(2.5f, 0.2f));
         desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ0 - 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(-28f, 0f, 0f), new Vector2(2.5f, 0.2f));
-        dark.Box(new Vector3(0f, 0.38f, topZ0 + 0.02f), new Vector3(Width - 0.40f, 0.70f, 0.06f), Quaternion.identity, new Vector2(2f, 1f));
+        // The console body under the desk. It used to be one flat black panel 0.06 m thick, standing
+        // with its top 0.19 m short of the desk underside and nothing closing its ends, so the desk
+        // read as a plank floating over a wall that had been dropped in. It is a box with volume now,
+        // from the desk underside down to the floor, with a recessed toe kick so a strip of the cab
+        // floor shows in the footwell, and both ends closed against the side walls.
+        float conFront = topZ0 + 0.05f, conBack = topZ1 - 0.03f;
+        float conW = Width - 0.34f;                 // 2.41 m, 17 cm clear of each side wall
+        float conTop = DeskTop - 0.06f;             // the underside of the desk top
+        const float kick = 0.16f;                   // toe kick: the floor strip below this is open
+        dark.Box(new Vector3(0f, (conTop + kick) * 0.5f, (conFront + conBack) * 0.5f),
+                 new Vector3(conW, conTop - kick, conBack - conFront), Quaternion.identity, new Vector2(2f, 1f));
+        dark.Box(new Vector3(0f, (kick + 0.05f) * 0.5f, (conFront + 0.06f + conBack) * 0.5f),
+                 new Vector3(conW - 0.14f, kick - 0.05f, conBack - conFront - 0.06f), Quaternion.identity, new Vector2(2f, 1f));
+        // A knee panel across the middle of the front, so the body has a seam and reads as built.
+        dark.Box(new Vector3(0f, conTop - 0.13f, conFront - 0.008f),
+                 new Vector3(conW - 0.30f, 0.20f, 0.02f), Quaternion.identity, new Vector2(2f, 0.5f));
 
         // The binnacle, in two blocks as in his reference: a gauge pod of its own on the left, raked
         // harder toward the driver, and a wider housing beside it for the two displays. One block
