@@ -1157,6 +1157,12 @@ public static class AlexandriaScene
             float sidiLift = piece.StartsWith("platform") ? SidiPlatformLift : 0f;
             go.transform.localPosition = Vector3.up * sidiLift;
             go.transform.localRotation = Quaternion.identity;
+            // The platforms are 369 m long and the line curves through the back half of them, so a
+            // piece placed straight along the tangent at the station node drifts away from the rails:
+            // six and a half metres out at 120 m back, more than nine at the far end. That is what he
+            // saw as the train going into the platform. The platform is bent onto the line instead,
+            // which moves the platform and leaves the track where he fixed it.
+            if (piece.StartsWith("platform")) BendToPath(go, root.transform, SidiStationS);
             if (sidiLift != 0f)
                 Debug.Log("[ALEX] sidi " + piece + " lifted " + sidiLift.ToString("F2")
                           + " m: its surface is now " + (1.10f + sidiLift + RailTop - RailTopStation).ToString("F2")
@@ -1172,6 +1178,52 @@ public static class AlexandriaScene
                           + " material " + (r.sharedMaterial != null ? r.sharedMaterial.name : "none"));
         }
         Debug.Log("[ALEX] Sidi Gaber: " + built + " pieces placed at the end of the corridor");
+    }
+
+    // Lays a straight piece of his station onto the curve it stands beside.
+    //
+    // The piece's own frame is X along the line, Y across it and Z up, and the root is turned so
+    // that frame lines up with the corridor at the station node. So a vertex's coordinates in the
+    // root's space are already (metres along the line, metres across, metres up) and the piece can
+    // be laid back down along the real alignment vertex by vertex. The bend is a yaw, so each normal
+    // is turned by the same yaw at its own chainage.
+    static void BendToPath(GameObject go, Transform root, float stationS)
+    {
+        var origin = AlexandriaPath.At(300f, 0f, 0f);
+        float offsetX = 8.55f - origin.x;
+        float offsetZ = 300f - origin.z;
+        float baseHeading = AlexandriaPath.Heading(stationS);
+        float worst = 0f;
+
+        foreach (var filter in go.GetComponentsInChildren<MeshFilter>(true))
+        {
+            var source = filter.sharedMesh;
+            if (source == null) continue;
+            // His mesh asset is not edited: the bent copy belongs to this scene only.
+            var mesh = UnityEngine.Object.Instantiate(source);
+            mesh.name = source.name + " (on the line)";
+            var verts = mesh.vertices;
+            var normals = mesh.normals;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var local = root.InverseTransformPoint(filter.transform.TransformPoint(verts[i]));
+                float at = stationS + local.x;
+                var on = AlexandriaPath.At(at, local.y, 0f);
+                var target = new Vector3(on.x + offsetX, local.z + RailTop, on.z + offsetZ);
+                float yaw = AlexandriaPath.Heading(at) - baseHeading;
+                if (i < 4000) worst = Mathf.Max(worst, Vector3.Distance(target, filter.transform.TransformPoint(verts[i])));
+                verts[i] = filter.transform.InverseTransformPoint(target);
+                if (normals != null && normals.Length == verts.Length)
+                    normals[i] = filter.transform.InverseTransformDirection(
+                        Quaternion.AngleAxis(yaw, Vector3.up) * filter.transform.TransformDirection(normals[i]));
+            }
+            mesh.vertices = verts;
+            if (normals != null && normals.Length == verts.Length) mesh.normals = normals;
+            mesh.RecalculateBounds();
+            filter.sharedMesh = mesh;
+        }
+        Debug.Log("[ALEX] " + go.name + " bent onto the line at " + stationS.ToString("F0")
+                  + " m, the furthest vertex moved " + worst.ToString("F2") + " m");
     }
 
     static Bounds BoundsOf(GameObject go)

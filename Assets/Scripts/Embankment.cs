@@ -112,11 +112,19 @@ public static class Embankment
         var material = new Material(shader) { name = "embankment earth" };
         // Sandy earth with dry growth on it, which is what the photographs of this line show: the
         // slope is not a lawn.
-        var colour = new Color(0.56f, 0.51f, 0.40f);
+        // Green, and carrying the grass photograph the verges use. Flat sandy earth on a 2 to 1
+        // slope is what made the line look built on the air at the farm road: the bank was there but
+        // it had nothing growing on it, so it read as a bare surface with a hard edge.
+        var colour = new Color(0.44f, 0.50f, 0.30f);
         material.SetColor("_BaseColor", colour);
         material.SetColor("_Color", colour);
         material.SetFloat("_Smoothness", 0.05f);
         material.SetFloat("_Metallic", 0f);
+        if (Verges.GrassTexture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", Verges.GrassTexture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", Verges.GrassTexture);
+        }
         // No texture here: the loader for his photographs lives in the editor assembly, and a bank
         // face with no texture reads better than one that failed to compile. The tufts along the
         // verges are what carry the detail.

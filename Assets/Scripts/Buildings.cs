@@ -15,8 +15,11 @@ public static class Buildings
     // fixed setback with a little jitter rather than a scatter: a street wall, not blocks on a lawn.
     // His photographs of the Sidi Gaber to Kafr El-Dauwar line: the blocks stand immediately behind
     // the concrete wall, close enough to fill the frame, not twenty four metres back across a field.
-    const float RowSetback = 11f;
-    const float RowSetbackSpread = 3f;
+    // He said the blocks are still too close to the line: at 11 m the near face was a few metres
+    // from the cess and they towered over the track. A city block on this line stands behind its
+    // wall, across a street and a strip of open ground, so the row moves back.
+    const float RowSetback = 21f;
+    const float RowSetbackSpread = 5f;
     const float RowFrom = 1400f;
     const float RowTo = 3050f;
     const float StoreyHeight = 3.2f;

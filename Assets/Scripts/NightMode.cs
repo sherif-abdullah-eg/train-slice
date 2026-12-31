@@ -156,10 +156,10 @@ public class NightMode : MonoBehaviour
                 {
                     // The wedge: a tight cone with a long range rather than a wide wash, so it is
                     // still bright far down the line.
-                    light.range = 460f;
-                    light.spotAngle = 26f;
-                    light.innerSpotAngle = 8f;
-                    light.intensity = 3000f;
+                    light.range = 520f;
+                    light.spotAngle = 30f;
+                    light.innerSpotAngle = 9f;
+                    light.intensity = 5200f;
                     light.color = new Color(1f, 0.98f, 0.94f);
                     pitches.Add(2f);
                 }
@@ -168,10 +168,13 @@ public class NightMode : MonoBehaviour
                     // The near fan: the ground and the platform edge just ahead, dying quickly so
                     // it never merges with the wedge into one pool. Kept close to white, because
                     // the warm tint it had is what turned the red face pink.
-                    light.range = 45f;
-                    light.spotAngle = 95f;
-                    light.innerSpotAngle = 58f;
-                    light.intensity = 55f;
+                    // The fan is what actually lights the rail under the nose: it was 55 over 45 m,
+                    // which at the lamp's 3 m height put almost nothing on the ballast. He asked for
+                    // the rails to be lit, not for a glowing lamp.
+                    light.range = 150f;
+                    light.spotAngle = 105f;
+                    light.innerSpotAngle = 62f;
+                    light.intensity = 850f;
                     light.color = new Color(1f, 0.93f, 0.86f);
                     pitches.Add(14f);
                 }
@@ -505,7 +508,10 @@ public class NightMode : MonoBehaviour
             // is lit. Ambient at 0.03 is what makes the station's own buildings read as shadow
             // rather than as a dimmed daytime model.
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.030f, 0.034f, 0.048f);
+            // Low enough to be night, high enough that the locomotive's livery still reads: at 0.03
+            // everything that was not under a lamp came out white or black, and he said the train had
+            // lost its colours.
+            RenderSettings.ambientLight = new Color(0.085f, 0.088f, 0.105f);
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(0.02f, 0.025f, 0.045f);
             RenderSettings.fogDensity = 0.0022f;

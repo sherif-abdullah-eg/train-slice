@@ -83,7 +83,7 @@ jobs:
         continue-on-error: true
         if: always()
         env:
-          APK_VERSION: "0.3.8"
+          APK_VERSION: "0.3.9"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

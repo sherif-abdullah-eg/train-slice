@@ -814,26 +814,34 @@ public class TrackGuard : MonoBehaviour
 
         if (corridor) LayCorridor(verts, norms, ballast, sleepers, rails, woodSleepers, rustyRails);
 
-        var mesh = new Mesh { name = "plain track" };
-        // 437,000 vertices is past the 65,535 a 16-bit index buffer can address, and a mesh that
-        // overruns it draws part of itself or nothing at all in a player while the editor still
-        // shows it. The index buffer is widened before any triangle goes in.
-        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-        mesh.SetVertices(verts);
-        mesh.SetNormals(norms);
-        mesh.subMeshCount = 5;
-        mesh.SetTriangles(ballast, 0);
-        mesh.SetTriangles(sleepers, 1);
-        mesh.SetTriangles(rails, 2);
-        mesh.SetTriangles(woodSleepers, 3);
-        mesh.SetTriangles(rustyRails, 4);
-        mesh.RecalculateBounds();
+        // One mesh for twenty-seven kilometres of track cannot be lit by a headlight.
+        //
+        // Unity picks the lights a renderer receives by sorting them against that renderer, and a
+        // renderer whose bounds span the whole line is thirteen kilometres from the locomotive at
+        // its centre: the beam never reaches it, so the rails ahead stayed dark however bright the
+        // lamp was. He said exactly that - the light comes out of the locomotive and lights
+        // nothing. Cut into chunks the geometry is added in order along the line, so each chunk
+        // carries its own bounds and the beam reaches the rails it is pointing at.
+        var subs = new List<int>[] { ballast, sleepers, rails, woodSleepers, rustyRails };
+        const int VertsPerChunk = 32000;
+        int chunks = Mathf.Max(1, Mathf.CeilToInt((float)verts.Count / VertsPerChunk));
+        var byChunk = new List<int>[chunks][];
+        for (int c = 0; c < chunks; c++)
+        {
+            byChunk[c] = new List<int>[subs.Length];
+            for (int k = 0; k < subs.Length; k++) byChunk[c][k] = new List<int>();
+        }
+        for (int k = 0; k < subs.Length; k++)
+        {
+            var tris = subs[k];
+            for (int t = 0; t + 2 < tris.Count; t += 3)
+            {
+                int c = Mathf.Clamp(tris[t] / VertsPerChunk, 0, chunks - 1);
+                byChunk[c][k].Add(tris[t]); byChunk[c][k].Add(tris[t + 1]); byChunk[c][k].Add(tris[t + 2]);
+            }
+        }
 
-        var go = new GameObject("plain track mesh");
-        go.transform.SetParent(root.transform, false);
-        go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var renderer = go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterials = new[]
+        var materials = new[]
         {
             // His reference video: pale grey ballast with the rail heads catching the light, which is
             // also what he told us to follow over tonight's black basalt. The shoulder under the track
@@ -847,20 +855,59 @@ public class TrackGuard : MonoBehaviour
             Wood(),
             RustySteel(),
         };
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        // What is actually in the mesh, per submesh, so a truncation cannot hide behind a log line
-        // that only reports the bounds. The index format is printed with it: a 16-bit buffer caps
-        // at 65,535 vertices and a mesh past that draws nothing at all in a player.
-        Debug.Log("[TRACK] mesh index format " + mesh.indexFormat + ", vertices " + mesh.vertexCount
-                  + ", submesh 0 (ballast) " + mesh.GetIndexCount(0)
-                  + ", submesh 1 (sleepers) " + mesh.GetIndexCount(1)
-                  + ", submesh 2 (rails) " + mesh.GetIndexCount(2));
+
+        int pieces = 0, madeVerts = 0, biggest = 0;
+        for (int c = 0; c < chunks; c++)
+        {
+            var map = new Dictionary<int, int>();
+            var cv = new List<Vector3>();
+            var cn = new List<Vector3>();
+            for (int k = 0; k < subs.Length; k++)
+            {
+                var tris = byChunk[c][k];
+                for (int t = 0; t < tris.Count; t++)
+                {
+                    int index = tris[t], mapped;
+                    if (!map.TryGetValue(index, out mapped))
+                    {
+                        mapped = cv.Count; map[index] = mapped;
+                        cv.Add(verts[index]); cn.Add(norms[index]);
+                    }
+                    tris[t] = mapped;
+                }
+            }
+            if (cv.Count == 0) continue;
+            var mesh = new Mesh { name = "plain track " + (c + 1) };
+            // 437,000 vertices is past the 65,535 a 16-bit index buffer can address, and a mesh that
+            // overruns it draws part of itself or nothing at all in a player while the editor still
+            // shows it. The index buffer is widened before any triangle goes in.
+            if (cv.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(cv);
+            mesh.SetNormals(cn);
+            mesh.subMeshCount = subs.Length;
+            for (int k = 0; k < subs.Length; k++) mesh.SetTriangles(byChunk[c][k], k);
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("plain track " + (c + 1));
+            go.transform.SetParent(root.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = materials;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            pieces++; madeVerts += cv.Count;
+            biggest = Mathf.Max(biggest, cv.Count);
+            // What is actually in the mesh, per submesh, so a truncation cannot hide behind a log line
+            // that only reports the bounds.
+            Debug.Log("[TRACK] chunk " + (c + 1) + " of " + chunks + ": " + cv.Count + " vertices, "
+                      + "ballast " + mesh.GetIndexCount(0) + ", sleepers " + mesh.GetIndexCount(1)
+                      + ", rails " + mesh.GetIndexCount(2) + ", bounds " + mesh.bounds.min.ToString("F0")
+                      + " .. " + mesh.bounds.max.ToString("F0"));
+        }
+        Debug.Log("[TRACK] built " + pieces + " chunks, " + madeVerts + " vertices in total, largest "
+                  + biggest + ", so a headlight can light the rails it points at");
         Rebuilt = true;
         // The mesh bounds, not fromZ/toZ: those are the station roads' range and the corridor and
         // Sidi Gaber's roads are laid into the same mesh beyond it, so the old line read "to z=620"
         // while the mesh actually reached the far station.
-        Debug.Log("[TRACK] built one mesh: " + verts.Count + " vertices, 3 submeshes, "
-                  + sleepers.Count / 6 + " sleepers, bounds " + mesh.bounds.min.ToString("F1")
-                  + " .. " + mesh.bounds.max.ToString("F1"));
     }
 }
