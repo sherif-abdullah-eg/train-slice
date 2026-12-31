@@ -1221,7 +1221,37 @@ public static class PlayShot
             }
         }
         if (ticks == 705) { Capture("play_sidi_outside"); Debug.Log("[PLAY] captured Sidi Gaber from outside the shed"); }
-        if (ticks == (MinimalRun.On ? 430 : 707)) Finish(0);
+
+        // The magenta probes have to set their own night and their own camera: every tick between 412
+        // and 513 is already taken by another block that resets both, which is why the first attempt
+        // at these came back as a daylight frame from the head-on camera.
+        if (ticks == 706)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            var drive = Object.FindObjectOfType<TrainDrive>();
+            if (night != null) night.SetNight(true);
+            var cam = Camera.main;
+            if (cam != null && drive != null && drive.consist != null)
+            {
+                var p = drive.consist.position;
+                cam.transform.position = p + new Vector3(16f, 10f, -22f);
+                cam.transform.LookAt(p + new Vector3(0f, 0.5f, 25f));
+                Debug.Log("[PLAY] probe night view at " + p.ToString("F1"));
+            }
+        }
+        if (ticks == 707) { Capture("play_probe_base"); Debug.Log("[PLAY] probe baseline"); }
+        if (ticks == 708) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
+        if (ticks == 709) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
+        if (ticks == 710) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
+        if (ticks == 711) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
+        if (ticks == 712) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
+        if (ticks == 713) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
+        if (ticks == 714)
+        {
+            var night = Object.FindObjectOfType<NightMode>();
+            if (night != null) night.SetNight(false);
+        }
+        if (ticks == (MinimalRun.On ? 430 : 717)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
