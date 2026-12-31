@@ -86,6 +86,14 @@ public static class LocoCab
             Box(centre, new Vector3(width, height, 0.006f), rot, scale);
         }
 
+        // A quad emitted twice with opposite winding: for surfaces built by hand from points, where a
+        // guess at the winding is what decides whether the face is visible at all.
+        public void Quad2(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale)
+        {
+            Quad(a, b, c, d, scale);
+            Quad(d, c, b, a, scale);
+        }
+
         public void Cylinder(Vector3 centre, float radius, float height, Quaternion rot, int segments)
         {
             float hy = height * 0.5f;
@@ -241,34 +249,30 @@ public static class LocoCab
         // and the brake and throttle close together on a black plinth on the desk. The rest of the cab
         // width is the secondman's desk, which has its own small screen on a bracket.
         const float deskBack = 1.18f;
-        const int slices = 24;
+        const int slices = 20;
         System.Func<float, float> frontZ = x => 0.14f + 0.30f * Mathf.Exp(-Mathf.Pow((x + 0.60f) / 0.85f, 2f));
-        var nosePoints = new Vector3[slices + 1];
         for (int i = 0; i < slices; i++)
         {
-            float x0 = -1.30f + 2.60f * i / slices, x1 = -1.30f + 2.60f * (i + 1) / slices;
-            float xc = (x0 + x1) * 0.5f;
-            float za = frontZ(x0), zb = frontZ(x1);
-            // Each slice overlaps its neighbours, so the curve is a surface and not a row of planks
-            // with gaps between them. The first attempt had no overlap and a lip on every slice, and
-            // the desk came out looking like a fan of separate boards.
-            desk.Box(new Vector3(xc, DeskTop - 0.03f, (za + deskBack) * 0.5f),
-                     new Vector3(x1 - x0 + 0.06f, 0.06f, deskBack - za), Quaternion.identity, new Vector2(0.4f, 1.0f));
-            nosePoints[i] = new Vector3(x0, DeskTop - 0.03f, za);
-        }
-        nosePoints[slices] = new Vector3(1.30f, DeskTop - 0.03f, frontZ(1.30f));
-        // One continuous rounded nosing along the whole front edge.
-        for (int i = 0; i < slices; i++)
-        {
-            var a = nosePoints[i];
-            var b = nosePoints[i + 1];
+            float xa = -1.30f + 2.60f * i / slices, xb = -1.30f + 2.60f * (i + 1) / slices;
+            float za = frontZ(xa), zb = frontZ(xb);
+            // One surface, not a row of boxes: the top, the front face and the underside are quads
+            // between the same points, so the curve is continuous and the edge cannot step.
+            desk.Quad2(new Vector3(xa, DeskTop, za), new Vector3(xb, DeskTop, zb),
+                       new Vector3(xb, DeskTop, deskBack), new Vector3(xa, DeskTop, deskBack), new Vector2(0.45f, 0.9f));
+            desk.Quad2(new Vector3(xa, DeskTop - 0.10f, za), new Vector3(xb, DeskTop - 0.10f, zb),
+                       new Vector3(xb, DeskTop, zb), new Vector3(xa, DeskTop, za), new Vector2(0.45f, 0.12f));
+            desk.Quad2(new Vector3(xa, DeskTop - 0.10f, deskBack), new Vector3(xb, DeskTop - 0.10f, deskBack),
+                       new Vector3(xb, DeskTop - 0.10f, zb), new Vector3(xa, DeskTop - 0.10f, za), new Vector2(0.45f, 0.9f));
+            // The rounded nosing, one segment per slice, flush with the surface it rounds.
+            var a = new Vector3(xa, DeskTop - 0.05f, za);
+            var b = new Vector3(xb, DeskTop - 0.05f, zb);
             var d = b - a;
-            if (d.sqrMagnitude < 1e-6f) continue;
-            desk.Cylinder((a + b) * 0.5f, 0.030f, d.magnitude + 0.01f,
-                          Quaternion.FromToRotation(Vector3.up, d.normalized), 8);
+            if (d.sqrMagnitude > 1e-6f)
+                desk.Cylinder((a + b) * 0.5f, 0.050f, d.magnitude + 0.012f,
+                              Quaternion.FromToRotation(Vector3.up, d.normalized), 8);
         }
         // The desk's right arm along the secondman's side: what makes it an L rather than a plank.
-        desk.Box(new Vector3(1.24f, DeskTop - 0.03f, 0.78f), new Vector3(0.22f, 0.06f, 0.84f), Quaternion.identity, new Vector2(0.6f, 0.8f));
+        desk.Box(new Vector3(1.24f, DeskTop - 0.05f, 0.78f), new Vector3(0.22f, 0.10f, 0.84f), Quaternion.identity, new Vector2(0.6f, 0.8f));
 
         // The console body under the desk: a box with volume from the desk underside to the floor, a
         // recessed toe kick so a strip of floor shows in the footwell, and both ends closed.
@@ -284,7 +288,7 @@ public static class LocoCab
         // ---- the console: a metre-wide raked housing in charcoal, standing on the desk -------------
         var consoleMat = Plain(new Color(0.17f, 0.17f, 0.18f), 0.30f);
         var conTilt = Quaternion.Euler(-19f, 0f, 0f);
-        var conCentre = new Vector3(-0.44f, 1.19f, 1.055f);
+        var conCentre = new Vector3(-0.44f, 1.16f, 1.07f);
         var conBuf = new Buf();
         conBuf.Box(conCentre, new Vector3(1.20f, 0.44f, 0.22f), conTilt, new Vector2(1.5f, 1f));
         // Its sides and its base, so it is a housing with volume rather than a plate standing up.
@@ -414,12 +418,12 @@ public static class LocoCab
         wall.ToMesh(rt, "cab walls", Tex("wall", Cream, 0.12f));
         ceil.ToMesh(rt, "cab ceiling", Tex("ceiling", Color.white, 0.10f));
         floor.ToMesh(rt, "cab floor", Tex("floor", Color.white, 0.08f));
-        desk.ToMesh(rt, "cab desk", Tex("desk", Color.white, 0.62f));   // glossy laminate, as in his photos
+        desk.ToMesh(rt, "cab desk", Plain(new Color(0.40f, 0.27f, 0.19f), 0.62f));   // glossy laminate, as in his photos
         seat.ToMesh(rt, "cab seat", Tex("seat", Color.white, 0.22f));
         gauges.ToMesh(rt, "cab gauges", Tex("gauges", Color.white, 0.35f));
         switches.ToMesh(rt, "cab switches", Tex("switches", Color.white, 0.30f));
-        screenMap.ToMesh(rt, "cab screen map", Tex("screen_map", Color.white, 0.65f));
-        screenList.ToMesh(rt, "cab screen list", Tex("screen_list", Color.white, 0.65f));
+        screenMap.ToMesh(rt, "cab screen map", Tex("screen_map", Color.white, 0.65f, 0.9f));
+        screenList.ToMesh(rt, "cab screen list", Tex("screen_list", Color.white, 0.65f, 0.9f));
         radio.ToMesh(rt, "cab radio", Tex("radio", Color.white, 0.30f));
         laptop.ToMesh(rt, "cab laptop", Tex("laptop", Color.white, 0.55f));
         dark.ToMesh(rt, "cab dark", Plain(Black, 0.28f));
@@ -461,7 +465,7 @@ public static class LocoCab
     }
 
     // A material carrying one of the drawn cab textures out of Assets/Resources/cab.
-    static Material Tex(string name, Color tint, float smoothness)
+    static Material Tex(string name, Color tint, float smoothness, float emission = 0f)
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
@@ -478,6 +482,12 @@ public static class LocoCab
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
         if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
         if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.05f);
+        if (emission > 0f)
+        {
+            m.EnableKeyword("_EMISSION");
+            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", tint * emission);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        }
         return m;
     }
 
