@@ -1020,6 +1020,21 @@ public static class PlayShot
             }
         }
         if (ticks == 502) { Capture("play_village"); Debug.Log("[PLAY] captured the village frontage"); }
+        // Straight down on the station roads: whether every road has ballast under its sleepers is a
+        // question a plan view answers and a side view does not.
+        if (ticks == 503)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 45f;
+                cam.transform.position = HadraPoint(120f, 0f, 0f) + Vector3.up * 42f;
+                cam.transform.LookAt(HadraPoint(120f, 0f, 0f));
+                cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                Debug.Log("[PLAY] straight down on the station roads");
+            }
+        }
+        if (ticks == 504) { Capture("play_station_plan"); Debug.Log("[PLAY] captured the station roads from above"); }
         if (ticks == 496)
         {
             // He spotted a pale translucent shape standing in the sky at the right of this frame, with
@@ -1064,7 +1079,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 502)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 504)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

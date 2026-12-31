@@ -52,8 +52,12 @@ public static class ExhaustSetup
             Debug.Log("[EXHAUST] wrote the soft puff texture to " + TexturePath);
         }
 
-        var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (shader == null) shader = Shader.Find("Sprites/Default");
+        // Sprites/Default is alpha blended by construction: no surface type to set, no keyword to
+        // enable, nothing that can come out opaque in a player. The URP particle shader is the one
+        // that rendered as hard squares, because its blend state is set by the inspector, not by
+        // the properties a script writes.
+        var shader = Shader.Find("Sprites/Default");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
         if (shader == null) { Debug.LogWarning("[EXHAUST] no particle shader found"); return; }
 
         var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);

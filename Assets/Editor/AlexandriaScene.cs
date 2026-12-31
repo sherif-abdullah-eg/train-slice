@@ -55,6 +55,10 @@ public static class AlexandriaScene
     // number, so the wheels cannot end up off the rail.
     const float StationLift = 0.22f;
     const float RailTopStation = RailTop + StationLift;
+    // How far the station's platform pieces are raised so their walking surface sits about a metre
+    // above the rail head, which is what a real platform is and what he says is missing.
+    const float MisrPlatformLift = 0.52f;
+    const float SidiPlatformLift = 0.12f;
     const float PlatformTop = 0.95f;
     const float ThroatEnd = 190f;
     const float TrackStubEnd = 620f;
@@ -441,8 +445,15 @@ public static class AlexandriaScene
         var go = (GameObject)UnityEngine.Object.Instantiate(asset);
         go.name = "Alexandria Masr " + piece.Replace('_', ' ');
         go.transform.SetParent(parent, false);
-        go.transform.localPosition = Vector3.zero;
+        // His platform surface sat 0.48 m above the rail head, where a real one is about a metre:
+        // the station bed was raised 0.22 m for the track and the platform did not come with it.
+        // The platform pieces are lifted on their own so the building and the canopy stay put.
+        float lift = piece.StartsWith("platform") ? MisrPlatformLift : 0f;
+        go.transform.localPosition = Vector3.up * lift;
         go.transform.localRotation = Quaternion.identity;
+        if (lift != 0f)
+            Debug.Log("[ALEX] " + piece + " lifted " + lift.ToString("F2") + " m so its surface stands "
+                      + (0.956f + lift - RailTopStation).ToString("F2") + " m above the rail head");
 
         Unmirror(go);
         AlexandriaMaterials.Apply(go, path, ModelDir + "/alexandria_misr_station.mtl");
@@ -1138,8 +1149,13 @@ public static class AlexandriaScene
             CheckAgainst(table, "sidi " + piece, System.IO.Path.GetFileName(path), bounds);
 
             go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = Vector3.zero;
+            float sidiLift = piece.StartsWith("platform") ? SidiPlatformLift : 0f;
+            go.transform.localPosition = Vector3.up * sidiLift;
             go.transform.localRotation = Quaternion.identity;
+            if (sidiLift != 0f)
+                Debug.Log("[ALEX] sidi " + piece + " lifted " + sidiLift.ToString("F2")
+                          + " m: its surface is now " + (1.10f + sidiLift + RailTop - RailTopStation).ToString("F2")
+                          + " m above the rail head");
             built++;
             Debug.Log("[ALEX] Sidi Gaber piece " + piece + " at local zero, world bounds now "
                       + BoundsOf(go).ToString("F1"));

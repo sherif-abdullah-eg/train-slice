@@ -784,6 +784,12 @@ public class TrackGuard : MonoBehaviour
             BoxRot(verts, norms, ballast,
                    new Vector3((lo + hi) * 0.5f, 0.04f + lift * 0.5f, extraToZ * 0.5f),
                    new Vector3(hi - lo + 9f, 0.08f + lift, extraToZ), 0f);
+            // The four surfaces of a station road, printed together: if a road ever shows sleepers with
+            // no ballast under them, this says which of the four is where.
+            Debug.Log("[TRACK] station surfaces: bed top " + (0.04f + lift * 0.5f + (0.08f + lift) * 0.5f).ToString("F3")
+                      + " m, road ballast top " + (0.08f + lift).ToString("F3")
+                      + " m, sleeper top " + (0.16f + lift).ToString("F3")
+                      + " m, rail top " + (railTopValue + lift).ToString("F3") + " m, lift " + lift.ToString("F3"));
             Debug.Log("[TRACK] laid " + extraRailXs.Length + " station roads at rail top " + railTop
                       + " from z=0 to z=" + extraToZ + " on one bed " + (hi - lo + 9f).ToString("F1") + " m wide");
             // The station's other roads join the running pair at the throat rather than stopping
