@@ -1354,16 +1354,15 @@ public static class PlayShot
         // takes the camera every tick from 514 to 701, so every one of those frames came back as the
         // exhaust shot from outside the locomotive. They live at the end of the run now, after the
         // exhaust frame and after the night probes, where nothing else writes the camera.
-        if (ticks == 746) { CabShot("reference", 0.02f, 1.50f, -0.58f, 0.00f, 1.04f, 1.08f, 62f); }
-        if (ticks == 747) { Capture("play_cab_ref"); Debug.Log("[PLAY] captured the cab from his reference angle"); }
-        if (ticks == 748) { CabShot("reference wide", 0.02f, 1.56f, -0.72f, 0.00f, 1.02f, 1.10f, 68f); }
-        if (ticks == 749) { Capture("play_cab_ref_wide"); Debug.Log("[PLAY] captured the cab from a wider reference angle"); }
-        if (ticks == 750) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); }
-        if (ticks == 751) { Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
-        if (ticks == 752) { CabShot("b", 0.30f, 1.42f, -0.70f, -0.20f, 1.05f, 1.15f, 62f); }
-        if (ticks == 753) { Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
-        if (ticks == 754) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); }
-        if (ticks == 755) { Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
+        // Pose and capture in the same tick. They used to be a tick apart, and the locomotive moves
+        // between ticks, so the camera stayed where it was put while the cab slid forward round it:
+        // two of these frames came back as the inside of the rear door instead of the desk. Capturing
+        // in the same tick leaves no gap for the train to move through.
+        if (ticks == 746) { CabShot("reference", 0.02f, 1.60f, -0.80f, 0.00f, 1.02f, 1.10f, 60f); Capture("play_cab_ref"); Debug.Log("[PLAY] captured the cab from his reference angle"); }
+        if (ticks == 748) { CabShot("reference wide", 0.02f, 1.56f, -0.72f, 0.00f, 1.02f, 1.10f, 68f); Capture("play_cab_ref_wide"); Debug.Log("[PLAY] captured the cab from a wider reference angle"); }
+        if (ticks == 750) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
+        if (ticks == 752) { CabShot("b", 0.30f, 1.34f, -0.90f, -0.30f, 1.02f, 1.10f, 64f); Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
+        if (ticks == 754) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
         if (ticks == (MinimalRun.On ? 430 : 760)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
