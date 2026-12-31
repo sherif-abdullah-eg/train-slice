@@ -1227,9 +1227,13 @@ public static class PlayShot
                 // Standing on platform 2, 3.4 m back from its face, at eye height: the paving edge and
                 // the rail of the near road in one frame. This is the one that shows him the pair is
                 // hard against the platform, rather than a view from the air.
+                // Standing in the gap between platforms 2 and 3, 3.4 m from platform 2's face, at
+                // 1.5 m above the rail: the rail crosses the frame and the paving edge runs away
+                // beside it. The first attempt stood on what looked like the deck and turned out to
+                // be the grass walkway behind it, so the edge is now measured from the rails.
                 cam.fieldOfView = 58f;
-                cam.transform.position = HadraPoint(4448f, 7.8f, 0f) + Vector3.up * 2.70f;
-                cam.transform.LookAt(HadraPoint(4462f, 12.6f, 0f) + Vector3.up * 0.25f);
+                cam.transform.position = HadraPoint(4440f, 14.6f, 0f) + Vector3.up * 1.55f;
+                cam.transform.LookAt(HadraPoint(4480f, 12.4f, 0f) + Vector3.up * 0.90f);
                 Debug.Log("[PLAY] standing on platform 2 at its edge, rail and paving in one frame");
             }
         }
@@ -1242,8 +1246,8 @@ public static class PlayShot
                 // The same edge looking the other way down the platform, so one of the two has the
                 // road clear whatever the consist has done by this tick.
                 cam.fieldOfView = 58f;
-                cam.transform.position = HadraPoint(4456f, 7.8f, 0f) + Vector3.up * 2.70f;
-                cam.transform.LookAt(HadraPoint(4442f, 12.6f, 0f) + Vector3.up * 0.25f);
+                cam.transform.position = HadraPoint(4460f, 14.6f, 0f) + Vector3.up * 1.55f;
+                cam.transform.LookAt(HadraPoint(4420f, 12.4f, 0f) + Vector3.up * 0.90f);
                 Debug.Log("[PLAY] the platform edge looking back down the platform");
             }
         }
