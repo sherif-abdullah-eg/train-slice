@@ -234,11 +234,14 @@ public static class LocoCab
                 dark.Box(centre + rot * new Vector3(bx, 0f, -0.022f),
                          new Vector3(0.010f, ch - 0.02f, 0.012f), rot, Vector2.one);
             }
-            var foot = centre + rot * new Vector3(-paneW * 0.30f, -ch * 0.38f, 0.05f);
-            var elbow = centre + rot * new Vector3(-paneW * 0.10f, -ch * 0.02f, 0.06f);
-            var tip = centre + rot * new Vector3(paneW * 0.20f, ch * 0.06f, 0.06f);
-            dark.Bar(foot, elbow, 0.028f);
-            dark.Bar(elbow, tip, 0.020f);
+            // Parked upright beside the centre pillar, as in his photographs, not raked across the
+            // glass where they read as two dark scratches.
+            float inner = -side * paneW * 0.40f;
+            var foot = centre + rot * new Vector3(inner, -ch * 0.42f, 0.055f);
+            var tip = centre + rot * new Vector3(inner + side * 0.03f, ch * 0.30f, 0.062f);
+            dark.Bar(foot, tip, 0.024f);
+            dark.Bar(centre + rot * new Vector3(inner - side * 0.09f, -ch * 0.42f, 0.058f),
+                     centre + rot * new Vector3(inner + side * 0.02f, -ch * 0.40f, 0.058f), 0.018f);
         }
 
         // ---- the desk and the console, built to the real cab in his photographs ------------------
@@ -260,23 +263,20 @@ public static class LocoCab
             desk.Quad2(new Vector3(xa, DeskTop, za), new Vector3(xb, DeskTop, zb),
                        new Vector3(xb, DeskTop, deskBack), new Vector3(xa, DeskTop, deskBack), new Vector2(0.45f, 0.9f));
             desk.Quad2(new Vector3(xa, DeskTop - 0.10f, za), new Vector3(xb, DeskTop - 0.10f, zb),
-                       new Vector3(xb, DeskTop, zb), new Vector3(xa, DeskTop, za), new Vector2(0.45f, 0.12f));
+                       new Vector3(xb, DeskTop - 0.035f, zb - 0.035f), new Vector3(xa, DeskTop - 0.035f, za - 0.035f), new Vector2(0.45f, 0.10f));
             desk.Quad2(new Vector3(xa, DeskTop - 0.10f, deskBack), new Vector3(xb, DeskTop - 0.10f, deskBack),
                        new Vector3(xb, DeskTop - 0.10f, zb), new Vector3(xa, DeskTop - 0.10f, za), new Vector2(0.45f, 0.9f));
-            // The rounded nosing, one segment per slice, flush with the surface it rounds.
-            var a = new Vector3(xa, DeskTop - 0.05f, za);
-            var b = new Vector3(xb, DeskTop - 0.05f, zb);
-            var d = b - a;
-            if (d.sqrMagnitude > 1e-6f)
-                desk.Cylinder((a + b) * 0.5f, 0.050f, d.magnitude + 0.012f,
-                              Quaternion.FromToRotation(Vector3.up, d.normalized), 8);
+            // The edge is a chamfer between the top and the front face, not a row of rounded beads:
+            // the beads read as a scalloped trim along the whole desk.
+            desk.Quad2(new Vector3(xa, DeskTop - 0.035f, za - 0.035f), new Vector3(xb, DeskTop - 0.035f, zb - 0.035f),
+                       new Vector3(xb, DeskTop, zb), new Vector3(xa, DeskTop, za), new Vector2(0.45f, 0.05f));
         }
         // The desk's right arm along the secondman's side: what makes it an L rather than a plank.
         desk.Box(new Vector3(1.24f, DeskTop - 0.05f, 0.78f), new Vector3(0.22f, 0.10f, 0.84f), Quaternion.identity, new Vector2(0.6f, 0.8f));
 
         // The console body under the desk: a box with volume from the desk underside to the floor, a
         // recessed toe kick so a strip of floor shows in the footwell, and both ends closed.
-        const float conFront = 0.26f, conBack = 1.16f;
+        const float conFront = 0.46f, conBack = 1.16f;   // behind the deepest point of the desk curve
         const float conW = 2.41f;
         const float conTop = DeskTop - 0.06f;
         const float kick = 0.16f;
@@ -415,15 +415,15 @@ public static class LocoCab
         foreach (float z in new[] { -0.55f, 0.45f })
             steel.Box(new Vector3(0f, Height - 0.09f, z), new Vector3(0.62f, 0.05f, 0.22f), Quaternion.identity, Vector2.one);
 
-        wall.ToMesh(rt, "cab walls", Tex("wall", Cream, 0.12f));
+        wall.ToMesh(rt, "cab walls", Plain(Cream, 0.20f));   // smooth cream panels, no tile grid
         ceil.ToMesh(rt, "cab ceiling", Tex("ceiling", Color.white, 0.10f));
         floor.ToMesh(rt, "cab floor", Tex("floor", Color.white, 0.08f));
-        desk.ToMesh(rt, "cab desk", Plain(new Color(0.40f, 0.27f, 0.19f), 0.62f));   // glossy laminate, as in his photos
+        desk.ToMesh(rt, "cab desk", Plain(new Color(0.31f, 0.195f, 0.125f), 0.62f));   // glossy laminate, as in his photos
         seat.ToMesh(rt, "cab seat", Tex("seat", Color.white, 0.22f));
         gauges.ToMesh(rt, "cab gauges", Tex("gauges", Color.white, 0.35f));
         switches.ToMesh(rt, "cab switches", Tex("switches", Color.white, 0.30f));
-        screenMap.ToMesh(rt, "cab screen map", Tex("screen_map", Color.white, 0.65f, 0.9f));
-        screenList.ToMesh(rt, "cab screen list", Tex("screen_list", Color.white, 0.65f, 0.9f));
+        screenMap.ToMesh(rt, "cab screen map", Tex("screen_map", Color.white, 0.65f, 1.8f));
+        screenList.ToMesh(rt, "cab screen list", Tex("screen_list", Color.white, 0.65f, 1.8f));
         radio.ToMesh(rt, "cab radio", Tex("radio", Color.white, 0.30f));
         laptop.ToMesh(rt, "cab laptop", Tex("laptop", Color.white, 0.55f));
         dark.ToMesh(rt, "cab dark", Plain(Black, 0.28f));
