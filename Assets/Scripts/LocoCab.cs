@@ -165,8 +165,7 @@ public static class LocoCab
         Make(root.transform, "cab steel", steel, steelN, steelUv, steelT, Plain(Steel, 0.35f));
         Make(root.transform, "cab red", red, redN, redUv, redT, Plain(Red, 0.25f));
         Make(root.transform, "cab blue screen", lit, litN, litUv, litT, Plain(ScreenBlue, 0.60f));
-        Make(root.transform, "cab glass", glass, glassN, glassUv, glassT,
-             Plain(new Color(0.22f, 0.28f, 0.34f), 0.70f));
+        Make(root.transform, "cab glass", glass, glassN, glassUv, glassT, WindscreenGlass());
 
         // Two lamps in the ceiling, because a closed box under a directional sun has no light inside
         // it at all: the first inside frame came back black for exactly that reason.
@@ -188,6 +187,28 @@ public static class LocoCab
         Debug.Log("[CAB] interior built: " + Width.ToString("F2") + " wide, " + Depth.ToString("F2")
                   + " deep, " + Height.ToString("F2") + " high, desk at " + DeskTop.ToString("F2")
                   + " m, on the locomotive at local y " + FloorY.ToString("F2") + " z " + CabZ.ToString("F2"));
+    }
+
+    // The windscreen has to be see-through, or the driver's eye is a photograph of a dark panel.
+    // It was an opaque blue-grey slab, which is exactly what the first driver's-eye frame showed.
+    static Material WindscreenGlass()
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "cab windscreen" };
+        var tint = new Color(0.55f, 0.62f, 0.68f, 0.14f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", tint);
+        if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+        if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
+        if (material.HasProperty("_SrcBlend"))
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (material.HasProperty("_DstBlend"))
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        return material;
     }
 
     static void Box(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,

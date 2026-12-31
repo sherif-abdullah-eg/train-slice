@@ -999,8 +999,10 @@ public static class PlayShot
             {
                 cam.fieldOfView = 62f;
                 LocoCab.ShowExterior(false);
-                var seat = loco.transform.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.45f, LocoCab.CabZ + 0.75f));
-                var look = loco.transform.TransformPoint(new Vector3(-0.55f, LocoCab.FloorY + 1.15f, LocoCab.CabZ + 2.2f));
+                // At the driver's eye over the seat, not against the glass: 0.75 m forward of the
+                // cab centre put the camera's nose on the windscreen and the frame was all glass.
+                var seat = loco.transform.TransformPoint(new Vector3(-0.72f, LocoCab.FloorY + 1.35f, LocoCab.CabZ - 0.25f));
+                var look = loco.transform.TransformPoint(new Vector3(-0.30f, LocoCab.FloorY + 1.02f, LocoCab.CabZ + 1.30f));
                 cam.transform.position = seat;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] the cab from the driver's seat at " + seat.ToString("F1"));
@@ -1100,10 +1102,13 @@ public static class PlayShot
                 // Standing between the two roads in the six-foot, looking back along them: the two
                 // rails on either side and a platform face beyond each pair. That is the frame that
                 // answers which platforms the pair serves, and it needs no canopy to be seen through.
-                cam.fieldOfView = 62f;
-                cam.transform.position = HadraPoint(4760f, 14.8f, 0f) + Vector3.up * 1.9f;
-                cam.transform.LookAt(HadraPoint(4420f, 14.8f, 0f) + Vector3.up * 1.2f);
-                Debug.Log("[PLAY] between the two roads at Sidi Gaber, looking back along them");
+                // Across the pair from platform 2 to platform 3, at standing height on the platform:
+                // the platform face under the camera, the two roads, and the far platform face. There
+                // is nothing to read wrong in that.
+                cam.fieldOfView = 58f;
+                cam.transform.position = HadraPoint(4450f, 6.4f, 0f) + Vector3.up * 2.85f;
+                cam.transform.LookAt(HadraPoint(4450f, 22f, 0f) + Vector3.up * 1.4f);
+                Debug.Log("[PLAY] across the pair at Sidi Gaber from platform 2 to platform 3");
             }
         }
         if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair between the right-hand platforms"); }
