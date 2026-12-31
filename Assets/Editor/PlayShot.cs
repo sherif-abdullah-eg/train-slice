@@ -1196,9 +1196,9 @@ public static class PlayShot
             if (cam != null && loco != null)
             {
                 LocoCab.ShowExterior(false);
-                cam.fieldOfView = 58f;
-                cam.transform.position = loco.transform.TransformPoint(new Vector3(-0.72f, LocoCab.FloorY + 1.62f, LocoCab.CabZ - 0.72f));
-                cam.transform.LookAt(loco.transform.TransformPoint(new Vector3(0.10f, LocoCab.FloorY + 1.12f, LocoCab.CabZ + 0.55f)));
+                cam.fieldOfView = 62f;
+                cam.transform.position = loco.transform.TransformPoint(new Vector3(-0.72f, LocoCab.FloorY + 1.64f, LocoCab.CabZ - 1.05f));
+                cam.transform.LookAt(loco.transform.TransformPoint(new Vector3(0.05f, LocoCab.FloorY + 1.06f, LocoCab.CabZ + 0.50f)));
                 Debug.Log("[PLAY] the rebuilt cab from over the seat, at the desk");
             }
         }
@@ -1330,7 +1330,17 @@ public static class PlayShot
             var shed = FindDeep("Sidi Gaber building");
             if (shed != null) shed.SetActive(true);
         }
-        if (ticks == (MinimalRun.On ? 430 : 746)) Finish(0);
+        // What the grey slabs hanging in the sky are. They survived hiding his building, so they are
+        // something of ours, and a name is worth more than a guess at the shape.
+        if (ticks == 743) { EdgeShot("slabs", 4440f, 14.6f, 4452f, 9.0f, 0.40f); }
+        if (ticks == 744)
+        {
+            ProbePixels("slab in the sky", new Vector3[] {
+                new Vector3(0.77f, 0.94f, 0f), new Vector3(0.77f, 0.85f, 0f),
+                new Vector3(0.77f, 0.74f, 0f), new Vector3(0.36f, 0.82f, 0f),
+                new Vector3(0.20f, 0.86f, 0f) });
+        }
+        if (ticks == (MinimalRun.On ? 430 : 748)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 

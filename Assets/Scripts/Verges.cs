@@ -73,13 +73,26 @@ public static class Verges
             float v0 = s / 3f, v1 = s2 / 3f;
             // The embankment the track stands on is grassed, up to the ballast edge: he asked for the
             // raised part to carry grass, and a bare grey slab is what it looked like before.
-            Quad(grassV, grassN, grassU, grassT, left[0], right[0], right[1], left[1], -OuterHalf / 3f, -ToeHalf / 3f, v0, v1);
-            Quad(grassV, grassN, grassU, grassT, left[1], right[1], right[2], left[2], -ToeHalf / 3f, -EdgeHalf / 3f, v0, v1);
+            //
+            // Except under the station. The verge runs the whole length of the corridor at 3.5 to 20 m
+            // either side, which takes it straight under Sidi Gaber's platforms, and it came up in the
+            // aerial frame as dark green patches lying across the platform deck. Hiding the corridor
+            // verges removed them, so the deck does not close over it: the grass has to stop at the
+            // station instead. The shoulder stays, so the formation is still there under the track.
+            bool underStation = s > 4300f && s < 4700f;
+            if (!underStation)
+            {
+                Quad(grassV, grassN, grassU, grassT, left[0], right[0], right[1], left[1], -OuterHalf / 3f, -ToeHalf / 3f, v0, v1);
+                Quad(grassV, grassN, grassU, grassT, left[1], right[1], right[2], left[2], -ToeHalf / 3f, -EdgeHalf / 3f, v0, v1);
+            }
             // A narrow edge of ballast on the very top, so the gravel still has an edge of its own.
             Quad(skirtV, skirtN, skirtU, skirtT, left[2], right[2], right[3], left[3], -EdgeHalf / 1.6f, -TopHalf / 1.6f, v0, v1);
             Quad(skirtV, skirtN, skirtU, skirtT, leftF[0], rightF[0], rightF[1], leftF[1], TopHalf / 1.6f, EdgeHalf / 1.6f, v0, v1);
-            Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], EdgeHalf / 3f, ToeHalf / 3f, v0, v1);
-            Quad(grassV, grassN, grassU, grassT, leftF[2], rightF[2], rightF[3], leftF[3], ToeHalf / 3f, OuterHalf / 3f, v0, v1);
+            if (!underStation)
+            {
+                Quad(grassV, grassN, grassU, grassT, leftF[1], rightF[1], rightF[2], leftF[2], EdgeHalf / 3f, ToeHalf / 3f, v0, v1);
+                Quad(grassV, grassN, grassU, grassT, leftF[2], rightF[2], rightF[3], leftF[3], ToeHalf / 3f, OuterHalf / 3f, v0, v1);
+            }
             samples++;
         }
 

@@ -78,12 +78,12 @@ public static class LocoCab
             Quad(p[0], p[4], p[7], p[3], scale); // left, -x
         }
 
-        // A flat plate facing -z in its own space: the face of an instrument panel.
+        // A plate carrying a drawn panel. It is a thin box rather than a bare quad: a single quad
+        // came out back-to-front from the driver's side and the console read as a black slab with
+        // nothing on it, while a box shows the picture whichever way round the face order falls.
         public void Plate(Vector3 centre, Quaternion rot, float width, float height, Vector2 scale)
         {
-            var r = rot * new Vector3(width * 0.5f, 0f, 0f);
-            var u = rot * new Vector3(0f, height * 0.5f, 0f);
-            Quad(centre - r - u, centre + r - u, centre + r + u, centre - r + u, scale);
+            Box(centre, new Vector3(width, height, 0.006f), rot, scale);
         }
 
         public void Cylinder(Vector3 centre, float radius, float height, Quaternion rot, int segments)
@@ -184,7 +184,10 @@ public static class LocoCab
             wall.Box(new Vector3(x, (winHigh + Height) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.08f, Height - winHigh, winFront - winBack), Quaternion.identity, new Vector2(1f, 1f));
             // A rubber seal, a steel frame and the glass.
             dark.Box(new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.05f, winHigh - winLow + 0.07f, winFront - winBack + 0.07f), Quaternion.identity, Vector2.one);
-            steel.Box(new Vector3(x - side * 0.025f, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.025f, winHigh - winLow - 0.01f, winFront - winBack - 0.01f), Quaternion.identity, Vector2.one);
+            // The frame is four bars round the opening, not a panel across it: a solid steel box here
+            // put a grey rectangle where the window should be.
+            dark.Frame(new Vector3(x - side * 0.045f, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f),
+                       Quaternion.Euler(0f, 90f * side, 0f), winFront - winBack, winHigh - winLow, 0.05f, 0.03f);
             glass.Box(new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.02f, winHigh - winLow, winFront - winBack), Quaternion.identity, Vector2.one);
         }
 
@@ -212,9 +215,9 @@ public static class LocoCab
             var rot = Quaternion.Euler(-Mathf.Atan2(rake, ch) * Mathf.Rad2Deg, 0f, 0f);
             glass.Box(centre, new Vector3(paneW, ch, 0.02f), rot, Vector2.one);
             dark.Frame(centre, rot, paneW, ch, 0.055f, 0.06f);
-            var foot = centre + rot * new Vector3(-paneW * 0.34f, -ch * 0.44f, 0.05f);
-            var elbow = centre + rot * new Vector3(-paneW * 0.10f, ch * 0.02f, 0.06f);
-            var tip = centre + rot * new Vector3(paneW * 0.26f, ch * 0.10f, 0.06f);
+            var foot = centre + rot * new Vector3(-paneW * 0.30f, -ch * 0.38f, 0.05f);
+            var elbow = centre + rot * new Vector3(-paneW * 0.10f, -ch * 0.02f, 0.06f);
+            var tip = centre + rot * new Vector3(paneW * 0.20f, ch * 0.06f, 0.06f);
             dark.Bar(foot, elbow, 0.028f);
             dark.Bar(elbow, tip, 0.020f);
         }
@@ -226,28 +229,28 @@ public static class LocoCab
         desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ1 + 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(28f, 0f, 0f), new Vector2(2f, 0.2f));
         desk.Box(new Vector3(0f, DeskTop - 0.17f, topZ1 - 0.03f), new Vector3(Width - 0.16f, 0.24f, 0.06f), Quaternion.identity, new Vector2(2f, 0.4f));
         dark.Box(new Vector3(0f, 0.38f, topZ1 - 0.07f), new Vector3(Width - 0.40f, 0.70f, 0.06f), Quaternion.identity, new Vector2(2f, 1f));
-        foreach (int side in new[] { -1, 1 })
-            desk.Box(new Vector3(side * (hw - 0.32f), DeskTop - 0.05f, hd - 0.52f), new Vector3(0.62f, 0.05f, 0.92f), Quaternion.identity, new Vector2(1f, 1f));
+        // The side wings sat proud of the desk and stuck out into the cab like two planks. The desk is
+        // one top with a drawn-down edge instead, which is what his first photograph shows.
 
         // ---- the console: two tiers of panels, tilted back toward the glass --------------------
-        var tiltLow = Quaternion.Euler(-18f, 0f, 0f);
-        var lowCentre = new Vector3(0.05f, 1.14f, hd - 0.66f);
-        dark.Box(lowCentre, new Vector3(1.66f, 0.34f, 0.20f), tiltLow, Vector2.one);
-        switches.Plate(lowCentre + tiltLow * new Vector3(-0.44f, 0f, -0.101f), tiltLow, 0.78f, 0.30f, Vector2.one);
-        gauges.Plate(lowCentre + tiltLow * new Vector3(0.44f, 0f, -0.101f), tiltLow, 0.78f, 0.30f, Vector2.one);
+        var tiltLow = Quaternion.Euler(-20f, 0f, 0f);
+        var lowCentre = new Vector3(0.05f, 1.08f, hd - 0.74f);
+        dark.Box(lowCentre, new Vector3(1.60f, 0.32f, 0.18f), tiltLow, Vector2.one);
+        switches.Plate(lowCentre + tiltLow * new Vector3(-0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.28f, Vector2.one);
+        gauges.Plate(lowCentre + tiltLow * new Vector3(0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.28f, Vector2.one);
 
-        var tiltHigh = Quaternion.Euler(-10f, 0f, 0f);
-        var highCentre = new Vector3(0.05f, 1.44f, hd - 0.80f);
-        dark.Box(highCentre, new Vector3(1.50f, 0.30f, 0.18f), tiltHigh, Vector2.one);
-        screenMap.Plate(highCentre + tiltHigh * new Vector3(-0.34f, 0f, -0.091f), tiltHigh, 0.30f, 0.26f, Vector2.one);
-        screenList.Plate(highCentre + tiltHigh * new Vector3(0.10f, 0f, -0.091f), tiltHigh, 0.30f, 0.26f, Vector2.one);
-        steel.Cylinder(highCentre + tiltHigh * new Vector3(0.60f, -0.02f, -0.05f), 0.085f, 0.04f, Quaternion.Euler(90f, 0f, 0f), 16);
-        dark.Cylinder(highCentre + tiltHigh * new Vector3(0.60f, -0.02f, -0.085f), 0.062f, 0.02f, Quaternion.Euler(90f, 0f, 0f), 16);
+        var tiltHigh = Quaternion.Euler(-14f, 0f, 0f);
+        var highCentre = new Vector3(0.05f, 1.35f, hd - 0.90f);
+        dark.Box(highCentre, new Vector3(1.34f, 0.26f, 0.16f), tiltHigh, Vector2.one);
+        screenMap.Plate(highCentre + tiltHigh * new Vector3(-0.28f, 0f, -0.082f), tiltHigh, 0.28f, 0.22f, Vector2.one);
+        screenList.Plate(highCentre + tiltHigh * new Vector3(0.06f, 0f, -0.082f), tiltHigh, 0.28f, 0.22f, Vector2.one);
+        steel.Cylinder(highCentre + tiltHigh * new Vector3(0.52f, -0.02f, -0.05f), 0.075f, 0.04f, Quaternion.Euler(90f, 0f, 0f), 16);
+        dark.Cylinder(highCentre + tiltHigh * new Vector3(0.52f, -0.02f, -0.085f), 0.055f, 0.02f, Quaternion.Euler(90f, 0f, 0f), 16);
 
         // ---- the handles -----------------------------------------------------------------------
-        Handle(dark, steel, red, new Vector3(-0.26f, DeskTop + 0.03f, hd - 0.44f), 22f, true);
-        Handle(dark, steel, null, new Vector3(0.06f, DeskTop + 0.03f, hd - 0.44f), 18f, false);
-        Handle(dark, steel, null, new Vector3(0.38f, DeskTop + 0.03f, hd - 0.50f), 12f, false);
+        Handle(dark, steel, red, new Vector3(-0.30f, DeskTop + 0.02f, hd - 0.34f), 24f, true);
+        Handle(dark, steel, null, new Vector3(0.02f, DeskTop + 0.02f, hd - 0.34f), 20f, false);
+        Handle(dark, steel, null, new Vector3(0.34f, DeskTop + 0.02f, hd - 0.40f), 14f, false);
 
         // ---- the radio on the right of the desk -----------------------------------------------
         var radioCentre = new Vector3(0.92f, DeskTop + 0.14f, hd - 0.42f);
@@ -320,8 +323,8 @@ public static class LocoCab
             lamp.transform.localPosition = new Vector3(0f, Height - 0.18f, z);
             var light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
-            light.range = 5.5f;
-            light.intensity = 26f;
+            light.range = 6.5f;
+            light.intensity = 40f;
             light.color = new Color(1f, 0.95f, 0.86f);
             light.shadows = LightShadows.None;
         }

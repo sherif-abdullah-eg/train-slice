@@ -689,10 +689,17 @@ public class NightMode : MonoBehaviour
         {
             if (material == null) continue;
             float smooth, metal;
+            // Found by probe: the two thin blue lines along every road were the rail steel itself.
+            // Flattening that one submesh to matte took the blue pixels from 2,215 to zero in the same
+            // frame, while the other four submeshes of the track changed nothing. At 0.18 smoothness
+            // and 0.40 metallic the rail heads still mirrored the night sky at a grazing angle, and a
+            // polished steel rail seen from a train is exactly that: a mirror along its whole length.
+            // Matte at night instead, and the bright rail head is put back by the headlight, not by
+            // the sky.
             if (material.HasProperty("_Smoothness") && railSmoothness.TryGetValue(material, out smooth))
-                material.SetFloat("_Smoothness", on ? 0.18f : smooth);
+                material.SetFloat("_Smoothness", on ? 0.06f : smooth);
             if (material.HasProperty("_Metallic") && railMetallic.TryGetValue(material, out metal))
-                material.SetFloat("_Metallic", on ? 0.40f : metal);
+                material.SetFloat("_Metallic", on ? 0.04f : metal);
         }
 
         // Wet platform at night: the deck catches the tube light instead of sitting flat.
