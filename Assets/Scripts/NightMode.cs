@@ -36,6 +36,9 @@ public class NightMode : MonoBehaviour
     // unchanged, and they are the same in the headlight-on and headlight-off frames, which means they
     // are the ambient environment reflection and nothing to do with the lamp.
     Material[] everyMaterial = new Material[0];
+    readonly System.Collections.Generic.Dictionary<Camera, Vector2> cameraClearSaved =
+        new System.Collections.Generic.Dictionary<Camera, Vector2>();
+    Color dayBackground = new Color(0.62f, 0.72f, 0.85f);
     readonly System.Collections.Generic.Dictionary<Material, float> railSmoothness =
         new System.Collections.Generic.Dictionary<Material, float>();
     readonly System.Collections.Generic.Dictionary<Material, float> railMetallic =
@@ -57,6 +60,7 @@ public class NightMode : MonoBehaviour
     {
         Instance = this;
         fogAtStart = RenderSettings.fog;
+        if (Camera.main != null) dayBackground = Camera.main.backgroundColor;
         daySkybox = RenderSettings.skybox;
         drive = FindObjectOfType<TrainDrive>();
 
@@ -568,7 +572,10 @@ public class NightMode : MonoBehaviour
             // debug overlay, and at 0.085 they were bright enough to look like one.
             RenderSettings.ambientLight = new Color(0.085f, 0.084f, 0.080f);
             RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.02f, 0.025f, 0.045f);
+            // Neutral, not blue. A blue fog colour is the third candidate for the two thin blue
+            // lines: it is the only other blue left in the night scene once the sun and the
+            // reflections are neutral, and it is what every distant surface is tinted towards.
+            RenderSettings.fogColor = new Color(0.022f, 0.022f, 0.024f);
             RenderSettings.fogDensity = 0.0022f;
         }
         else
@@ -616,6 +623,34 @@ public class NightMode : MonoBehaviour
         }
 
         RenderSettings.skybox = on ? null : daySkybox;
+
+        // With the skybox off the camera clears to its background colour, and a one-pixel crack
+        // anywhere in the track then shows that colour as a thin line along the rails. Black
+        // background, so a crack is black and the same as the ballast beside it.
+        foreach (var camera in Camera.allCameras)
+        {
+            if (camera == null) continue;
+            if (on)
+            {
+                if (!cameraClearSaved.ContainsKey(camera))
+                    cameraClearSaved[camera] = new Vector2((float)camera.clearFlags, 0f);
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color(0.004f, 0.004f, 0.005f);
+            }
+            else if (cameraClearSaved.ContainsKey(camera))
+            {
+                camera.clearFlags = (CameraClearFlags)(int)cameraClearSaved[camera].x;
+                camera.backgroundColor = dayBackground;
+            }
+        }
+
+        // Counted in the log so the next frame can say whether the switch actually reached the
+        // materials, rather than being assumed to have worked.
+        int reflectionsOff = 0;
+        foreach (var material in everyMaterial)
+            if (material != null && material.IsKeywordEnabled("_ENVIRONMENTREFLECTIONS_OFF")) reflectionsOff++;
+        Debug.Log("[NIGHT] environment reflections off on " + reflectionsOff + " of "
+                  + everyMaterial.Length + " materials, night " + on);
         foreach (var camera in FindObjectsOfType<Camera>())
         {
             camera.clearFlags = on ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
