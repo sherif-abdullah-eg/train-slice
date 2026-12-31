@@ -701,6 +701,46 @@ public class NightMode : MonoBehaviour
             if (material.HasProperty("_Metallic") && railMetallic.TryGetValue(material, out metal))
                 material.SetFloat("_Metallic", on ? 0.04f : metal);
         }
+        // And again on the renderers themselves. Setting the shared material was not enough: the
+        // track chunks hold their own material instances, so the rail heads went on mirroring the sky
+        // and the blue lines survived a change that looked like it had been made. Counted in the log
+        // so the next frame can say whether it reached them.
+        int railsTouched = 0;
+        foreach (var renderer in FindObjectsOfType<Renderer>())
+        {
+            if (renderer == null) continue;
+            // Only the track chunks: touching every renderer's materials would instance the whole
+            // scene's materials on every call.
+            bool candidate = false;
+            foreach (var shared in renderer.sharedMaterials)
+            {
+                if (shared == null || shared.name == null) continue;
+                if (shared.name.ToLowerInvariant().Contains("rail steel")) { candidate = true; break; }
+            }
+            if (!candidate) continue;
+            var mats = renderer.materials;
+            bool touched = false;
+            foreach (var material in mats)
+            {
+                if (material == null || material.name == null) continue;
+                if (!material.name.ToLowerInvariant().Contains("rail steel")) continue;
+                if (material.HasProperty("_Smoothness"))
+                {
+                    if (on && !railSmoothness.ContainsKey(material)) railSmoothness[material] = material.GetFloat("_Smoothness");
+                    float saved;
+                    material.SetFloat("_Smoothness", on ? 0.06f : (railSmoothness.TryGetValue(material, out saved) ? saved : 0.92f));
+                }
+                if (material.HasProperty("_Metallic"))
+                {
+                    if (on && !railMetallic.ContainsKey(material)) railMetallic[material] = material.GetFloat("_Metallic");
+                    float saved;
+                    material.SetFloat("_Metallic", on ? 0.04f : (railMetallic.TryGetValue(material, out saved) ? saved : 0.9f));
+                }
+                touched = true;
+            }
+            if (touched) railsTouched++;
+        }
+        Debug.Log("[NIGHT] rail steel matte on " + railsTouched + " renderers, night " + on);
 
         // Wet platform at night: the deck catches the tube light instead of sitting flat.
         foreach (var material in wetDeck)

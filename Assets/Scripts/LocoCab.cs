@@ -183,7 +183,7 @@ public static class LocoCab
             wall.Box(new Vector3(x, winLow * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.08f, winLow, winFront - winBack), Quaternion.identity, new Vector2(1f, 1f));
             wall.Box(new Vector3(x, (winHigh + Height) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.08f, Height - winHigh, winFront - winBack), Quaternion.identity, new Vector2(1f, 1f));
             // A rubber seal, a steel frame and the glass.
-            dark.Box(new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.05f, winHigh - winLow + 0.07f, winFront - winBack + 0.07f), Quaternion.identity, Vector2.one);
+
             // The frame is four bars round the opening, not a panel across it: a solid steel box here
             // put a grey rectangle where the window should be.
             dark.Frame(new Vector3(x - side * 0.045f, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f),
@@ -234,13 +234,13 @@ public static class LocoCab
 
         // ---- the console: two tiers of panels, tilted back toward the glass --------------------
         var tiltLow = Quaternion.Euler(-20f, 0f, 0f);
-        var lowCentre = new Vector3(0.05f, 1.08f, hd - 0.74f);
-        dark.Box(lowCentre, new Vector3(1.60f, 0.32f, 0.18f), tiltLow, Vector2.one);
-        switches.Plate(lowCentre + tiltLow * new Vector3(-0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.28f, Vector2.one);
-        gauges.Plate(lowCentre + tiltLow * new Vector3(0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.28f, Vector2.one);
+        var lowCentre = new Vector3(0.05f, 1.10f, hd - 0.34f);
+        dark.Box(lowCentre, new Vector3(1.60f, 0.36f, 0.18f), tiltLow, Vector2.one);
+        switches.Plate(lowCentre + tiltLow * new Vector3(-0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.34f, Vector2.one);
+        gauges.Plate(lowCentre + tiltLow * new Vector3(0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.34f, Vector2.one);
 
         var tiltHigh = Quaternion.Euler(-14f, 0f, 0f);
-        var highCentre = new Vector3(0.05f, 1.35f, hd - 0.90f);
+        var highCentre = new Vector3(0.05f, 1.39f, hd - 0.22f);
         dark.Box(highCentre, new Vector3(1.34f, 0.26f, 0.16f), tiltHigh, Vector2.one);
         screenMap.Plate(highCentre + tiltHigh * new Vector3(-0.28f, 0f, -0.082f), tiltHigh, 0.28f, 0.22f, Vector2.one);
         screenList.Plate(highCentre + tiltHigh * new Vector3(0.06f, 0f, -0.082f), tiltHigh, 0.28f, 0.22f, Vector2.one);
@@ -248,12 +248,13 @@ public static class LocoCab
         dark.Cylinder(highCentre + tiltHigh * new Vector3(0.52f, -0.02f, -0.085f), 0.055f, 0.02f, Quaternion.Euler(90f, 0f, 0f), 16);
 
         // ---- the handles -----------------------------------------------------------------------
-        Handle(dark, steel, red, new Vector3(-0.30f, DeskTop + 0.02f, hd - 0.34f), 24f, true);
-        Handle(dark, steel, null, new Vector3(0.02f, DeskTop + 0.02f, hd - 0.34f), 20f, false);
-        Handle(dark, steel, null, new Vector3(0.34f, DeskTop + 0.02f, hd - 0.40f), 14f, false);
+        // Between the driver and the console, which is where his hand is in the third photograph.
+        Handle(dark, steel, red, new Vector3(-0.30f, DeskTop + 0.02f, hd - 0.92f), 24f, true);
+        Handle(dark, steel, null, new Vector3(0.02f, DeskTop + 0.02f, hd - 0.92f), 20f, false);
+        Handle(dark, steel, null, new Vector3(0.34f, DeskTop + 0.02f, hd - 0.98f), 14f, false);
 
         // ---- the radio on the right of the desk -----------------------------------------------
-        var radioCentre = new Vector3(0.92f, DeskTop + 0.14f, hd - 0.42f);
+        var radioCentre = new Vector3(0.92f, DeskTop + 0.14f, hd - 0.78f);
         dark.Box(radioCentre, new Vector3(0.34f, 0.26f, 0.20f), Quaternion.identity, Vector2.one);
         radio.Plate(radioCentre + new Vector3(0f, 0f, -0.101f), Quaternion.identity, 0.30f, 0.22f, Vector2.one);
 
@@ -265,7 +266,7 @@ public static class LocoCab
         };
         for (int i = 0; i < buttonColours.Length; i++)
         {
-            var c = new Vector3(-1.02f + i * 0.075f, DeskTop + 0.02f, hd - 0.30f);
+            var c = new Vector3(-1.02f + i * 0.075f, DeskTop + 0.02f, hd - 0.86f);
             dark.Cylinder(c + Vector3.up * 0.004f, 0.030f, 0.028f, Quaternion.identity, 12);
             var b = new Buf();
             b.Cylinder(c + Vector3.up * 0.020f, 0.024f, 0.022f, Quaternion.identity, 12);
@@ -273,9 +274,9 @@ public static class LocoCab
         }
 
         // ---- the handset in its cradle on the left wall -----------------------------------------
-        dark.Box(new Vector3(-hw + 0.06f, 1.28f, hd - 0.62f), new Vector3(0.10f, 0.34f, 0.12f), Quaternion.identity, Vector2.one);
-        dark.Cylinder(new Vector3(-hw + 0.10f, 1.28f, hd - 0.62f), 0.045f, 0.30f, Quaternion.Euler(90f, 0f, 0f), 12);
-        steel.Cylinder(new Vector3(-hw + 0.10f, 1.42f, hd - 0.62f), 0.040f, 0.09f, Quaternion.Euler(90f, 0f, 0f), 12);
+        dark.Box(new Vector3(-hw + 0.06f, 1.30f, -0.10f), new Vector3(0.10f, 0.34f, 0.12f), Quaternion.identity, Vector2.one);
+        dark.Cylinder(new Vector3(-hw + 0.10f, 1.30f, -0.10f), 0.045f, 0.30f, Quaternion.Euler(90f, 0f, 0f), 12);
+        steel.Cylinder(new Vector3(-hw + 0.10f, 1.44f, -0.10f), 0.040f, 0.09f, Quaternion.Euler(90f, 0f, 0f), 12);
 
         // ---- the driver's seat ------------------------------------------------------------------
         var seatBase = new Vector3(-0.62f, 0f, -0.52f);
