@@ -97,24 +97,64 @@ public static class HisTrack
             sections++;
         }
 
-        var mesh = new Mesh { name = "his track" };
-        if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-        mesh.SetVertices(verts);
-        mesh.SetNormals(norms);
-        mesh.SetUVs(0, uvs);
-        mesh.SetTriangles(tris, 0);
-        mesh.RecalculateBounds();
+        // Cut into chunks by where each quad is, for the same reason the track mesh was: a renderer
+        // only receives the lights near its own bounds, and this strip ran the whole 27 km, so a
+        // headlight could not light the rails it was pointing at however bright the lamp was. It is
+        // the running pair he sees the beam on, so this is the mesh that had to be cut.
+        const float ChunkMetres = 250f;
+        var buckets = new SortedDictionary<int, List<int>>();
+        for (int t = 0; t + 5 < tris.Count; t += 6)
+        {
+            int i0 = tris[t];
+            float z = (verts[i0].z + verts[i0 + 1].z + verts[i0 + 2].z + verts[i0 + 3].z) * 0.25f;
+            int key = Mathf.FloorToInt(z / ChunkMetres);
+            List<int> list;
+            if (!buckets.TryGetValue(key, out list)) { list = new List<int>(); buckets[key] = list; }
+            for (int k = 0; k < 6; k++) list.Add(tris[t + k]);
+        }
 
-        var go = new GameObject("his track");
-        go.transform.SetParent(parent, false);
-        go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var renderer = go.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = Material();
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var material = Material();
+        int pieces = 0;
+        foreach (var entry in buckets)
+        {
+            var map = new Dictionary<int, int>();
+            var cv = new List<Vector3>();
+            var cn = new List<Vector3>();
+            var cu = new List<Vector2>();
+            var ct = new List<int>();
+            foreach (int index in entry.Value)
+            {
+                int mapped;
+                if (!map.TryGetValue(index, out mapped))
+                {
+                    mapped = cv.Count; map[index] = mapped;
+                    cv.Add(verts[index]); cn.Add(norms[index]); cu.Add(uvs[index]);
+                }
+                ct.Add(mapped);
+            }
+            if (cv.Count == 0) continue;
+            var mesh = new Mesh { name = "his track " + (entry.Key + 1) };
+            if (cv.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(cv);
+            mesh.SetNormals(cn);
+            mesh.SetUVs(0, cu);
+            mesh.SetTriangles(ct, 0);
+            mesh.RecalculateBounds();
 
-        Debug.Log("[HISTRACK] his section swept over " + sections + " sections, "
+            var go = new GameObject("his track " + (entry.Key + 1));
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            pieces++;
+        }
+
+        Debug.Log("[HISTRACK] his section swept over " + sections + " sections in " + pieces
+                  + " chunks of " + ChunkMetres.ToString("F0") + " m, "
                   + (HalfWidth * 2f).ToString("F2") + " m wide, from " + from.ToString("F0")
-                  + " to " + to.ToString("F0") + " m, at rail height " + RailTop.ToString("F2"));
+                  + " to " + to.ToString("F0") + " m, at rail height " + RailTop.ToString("F2")
+                  + ", so a headlight can light the rails it points at");
     }
 
     static Material Material()
