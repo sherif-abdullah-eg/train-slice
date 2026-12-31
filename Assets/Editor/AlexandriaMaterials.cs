@@ -191,6 +191,24 @@ public static class AlexandriaMaterials
             material.SetColor("_BaseColor", new Color(0.62f, 0.61f, 0.58f));
         }
 
+        // Sidi Gaber's platform deck is a flat dark brown in his model - Kd 0.26, 0.145, 0.090, with
+        // no texture - and from above it reads as a maroon stripe rather than a platform. Misr's deck
+        // is the pinkish red paving he asked for (Kd 0.69, 0.463, 0.416 with paving_red), so Sidi
+        // Gaber's deck gets the same paving. Nothing in his model file is touched: the colour is
+        // overridden when the material is built.
+        if (name.ToLowerInvariant().Contains("platbrown"))
+        {
+            var red = new Color(0.690f, 0.463f, 0.416f);
+            material.color = red;
+            material.SetColor("_BaseColor", red);
+            var paving = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Models/alexandria/textures/paving_red.png");
+            if (paving != null)
+            {
+                material.mainTexture = paving;
+                material.SetTexture("_BaseMap", paving);
+            }
+        }
+
         bool glass = name.Contains("glass");
         if (glass || entry.Alpha < 0.99f)
         {
