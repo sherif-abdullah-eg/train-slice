@@ -234,34 +234,41 @@ public static class LocoCab
         }
 
         // ---- the desk and the console, built to the real cab in his photographs ------------------
-        // What the photographs show, and what the old desk did not: the desk is a warm glossy laminate
-        // whose front edge sweeps in a curve round the driver rather than running straight across the
-        // cab; the console is a raised raked housing standing behind the desk against the windscreen
-        // sill, carrying two landscape displays side by side in a dark surround; the switch bank is on
-        // the console face to the left of the displays, not a row of dials; and the brake and throttle
-        // sit close together on a black plinth on the desk. The old binnacle, the four dials, the
-        // laptop and the panel of round buttons are gone.
-        const float deskBack = 1.18f;              // the desk runs back to the windscreen sill
-        const int slices = 11;
-        float sliceW = 2.60f / slices;
+        // What the photographs show: a warm glossy laminate desk whose front edge sweeps in a curve
+        // round the driver rather than running straight across the cab; a console only about a metre
+        // wide, standing behind the desk against the windscreen sill and raked back, carrying two
+        // landscape displays side by side in a charcoal surround with the switch bank to their left;
+        // and the brake and throttle close together on a black plinth on the desk. The rest of the cab
+        // width is the secondman's desk, which has its own small screen on a bracket.
+        const float deskBack = 1.18f;
+        const int slices = 24;
+        System.Func<float, float> frontZ = x => 0.14f + 0.30f * Mathf.Exp(-Mathf.Pow((x + 0.60f) / 0.85f, 2f));
+        var nosePoints = new Vector3[slices + 1];
         for (int i = 0; i < slices; i++)
         {
-            float x0 = -1.30f + i * sliceW, x1 = x0 + sliceW, xc = (x0 + x1) * 0.5f;
-            // The front edge bulges toward the driver, whose seat is at x -0.62: at the centre of the
-            // seat it is deepest, and it falls away toward both walls.
-            float zf = 0.14f + 0.30f * Mathf.Exp(-Mathf.Pow((xc + 0.60f) / 0.85f, 2f));
-            desk.Box(new Vector3(xc, DeskTop, (zf + deskBack) * 0.5f),
-                     new Vector3(sliceW + 0.002f, 0.06f, deskBack - zf), Quaternion.identity, new Vector2(2.5f, 1.2f));
-            // The rounded nosing: a horizontal cylinder along the front edge of each slice.
-            desk.Cylinder(new Vector3(xc, DeskTop - 0.03f, zf), 0.030f, sliceW + 0.002f,
-                          Quaternion.Euler(0f, 0f, 90f), 10);
-            // The apron under the front edge, so the top does not read as a floating plate.
-            desk.Box(new Vector3(xc, DeskTop - 0.09f, zf + 0.02f),
-                     new Vector3(sliceW + 0.002f, 0.09f, 0.05f), Quaternion.identity, new Vector2(2.5f, 0.2f));
+            float x0 = -1.30f + 2.60f * i / slices, x1 = -1.30f + 2.60f * (i + 1) / slices;
+            float xc = (x0 + x1) * 0.5f;
+            float za = frontZ(x0), zb = frontZ(x1);
+            // Each slice overlaps its neighbours, so the curve is a surface and not a row of planks
+            // with gaps between them. The first attempt had no overlap and a lip on every slice, and
+            // the desk came out looking like a fan of separate boards.
+            desk.Box(new Vector3(xc, DeskTop - 0.03f, (za + deskBack) * 0.5f),
+                     new Vector3(x1 - x0 + 0.06f, 0.06f, deskBack - za), Quaternion.identity, new Vector2(0.4f, 1.0f));
+            nosePoints[i] = new Vector3(x0, DeskTop - 0.03f, za);
         }
-        // The desk's right arm wraps along the secondman's side, which is what makes it an L rather
-        // than a plank: deeper there, and it meets the side wall.
-        desk.Box(new Vector3(1.24f, DeskTop, 0.80f), new Vector3(0.22f, 0.06f, 0.80f), Quaternion.identity, new Vector2(0.6f, 0.8f));
+        nosePoints[slices] = new Vector3(1.30f, DeskTop - 0.03f, frontZ(1.30f));
+        // One continuous rounded nosing along the whole front edge.
+        for (int i = 0; i < slices; i++)
+        {
+            var a = nosePoints[i];
+            var b = nosePoints[i + 1];
+            var d = b - a;
+            if (d.sqrMagnitude < 1e-6f) continue;
+            desk.Cylinder((a + b) * 0.5f, 0.030f, d.magnitude + 0.01f,
+                          Quaternion.FromToRotation(Vector3.up, d.normalized), 8);
+        }
+        // The desk's right arm along the secondman's side: what makes it an L rather than a plank.
+        desk.Box(new Vector3(1.24f, DeskTop - 0.03f, 0.78f), new Vector3(0.22f, 0.06f, 0.84f), Quaternion.identity, new Vector2(0.6f, 0.8f));
 
         // The console body under the desk: a box with volume from the desk underside to the floor, a
         // recessed toe kick so a strip of floor shows in the footwell, and both ends closed.
@@ -273,70 +280,64 @@ public static class LocoCab
                  new Vector3(conW, conTop - kick, conBack - conFront), Quaternion.identity, new Vector2(2f, 1f));
         dark.Box(new Vector3(0f, (kick + 0.05f) * 0.5f, (conFront + 0.06f + conBack) * 0.5f),
                  new Vector3(conW - 0.14f, kick - 0.05f, conBack - conFront - 0.06f), Quaternion.identity, new Vector2(2f, 1f));
-        dark.Box(new Vector3(0f, conTop - 0.13f, conFront - 0.008f),
-                 new Vector3(conW - 0.30f, 0.20f, 0.02f), Quaternion.identity, new Vector2(2f, 0.5f));
 
-        // ---- the raised console: two landscape displays in a dark surround ----------------------
+        // ---- the console: a metre-wide raked housing in charcoal, standing on the desk -------------
+        var consoleMat = Plain(new Color(0.17f, 0.17f, 0.18f), 0.30f);
         var conTilt = Quaternion.Euler(-19f, 0f, 0f);
-        var conCentre = new Vector3(0f, 1.19f, 1.055f);
-        var conSize = new Vector3(2.50f, 0.42f, 0.22f);
-        dark.Box(conCentre, conSize, conTilt, new Vector2(2.5f, 1f));
-        // The face is the console's own local -z, so every plate on it carries the same rake.
-        System.Func<float, float, float, Vector3> face = (lx, ly, out_) => conCentre + conTilt * new Vector3(lx, ly, -0.11f - out_);
+        var conCentre = new Vector3(-0.44f, 1.19f, 1.055f);
+        var conBuf = new Buf();
+        conBuf.Box(conCentre, new Vector3(1.20f, 0.44f, 0.22f), conTilt, new Vector2(1.5f, 1f));
+        // Its sides and its base, so it is a housing with volume rather than a plate standing up.
+        conBuf.Box(conCentre + new Vector3(0f, -0.20f, 0.06f), new Vector3(1.16f, 0.14f, 0.18f), Quaternion.identity, Vector2.one);
+        conBuf.ToMesh(rt, "cab console housing", consoleMat);
 
-        // Left: the switch bank, rows of small switches with the three coloured knobs.
-        switches.Plate(face(-0.98f, 0.02f, 0.004f), conTilt, 0.38f, 0.26f, Vector2.one);
-        dark.Box(face(-0.98f, 0.02f, 0.010f), new Vector3(0.38f, 0.26f, 0.012f), conTilt, Vector2.one);
+        System.Func<float, float, float, Vector3> face = (lx, ly, out_) => conCentre + conTilt * new Vector3(lx, ly, -0.11f - out_);
+        // Left of the displays: the switch bank, rows of small switches and the coloured knobs.
+        switches.Plate(face(-0.44f, 0.02f, 0.004f), conTilt, 0.26f, 0.30f, Vector2.one);
         var knobColours = new[]
         {
             new Color(0.95f, 0.80f, 0.20f), new Color(0.28f, 0.55f, 0.90f), new Color(0.30f, 0.75f, 0.40f),
         };
         for (int i = 0; i < knobColours.Length; i++)
         {
-            var at = face(-1.06f + i * 0.08f, -0.07f, 0.022f);
-            dark.Cylinder(at, 0.020f, 0.020f, conTilt * Quaternion.Euler(90f, 0f, 0f), 12);
+            var at = face(-0.50f + i * 0.06f, -0.10f, 0.018f);
             var b = new Buf();
-            b.Cylinder(at + conTilt * new Vector3(0f, 0f, -0.008f), 0.015f, 0.014f, conTilt * Quaternion.Euler(90f, 0f, 0f), 12);
+            b.Cylinder(at, 0.016f, 0.018f, conTilt * Quaternion.Euler(90f, 0f, 0f), 12);
             b.ToMesh(rt, "cab console knob " + i, Plain(knobColours[i], 0.5f));
         }
-
         // The two displays: the left one larger, as in every one of his photographs.
-        var d1 = face(-0.44f, 0.015f, 0.0f);
-        dark.Box(d1, new Vector3(0.52f, 0.31f, 0.03f), conTilt, Vector2.one);
-        screenMap.Plate(d1 + conTilt * new Vector3(0f, 0f, -0.017f), conTilt, 0.46f, 0.25f, Vector2.one);
-        var d2 = face(0.12f, 0.005f, 0.0f);
-        dark.Box(d2, new Vector3(0.42f, 0.27f, 0.03f), conTilt, Vector2.one);
-        screenList.Plate(d2 + conTilt * new Vector3(0f, 0f, -0.017f), conTilt, 0.36f, 0.21f, Vector2.one);
-        // Right of the displays: a column of keys, then the round vent in the corner of the housing.
-        switches.Plate(face(0.46f, 0.0f, 0.004f), conTilt, 0.16f, 0.26f, Vector2.one);
-        dark.Cylinder(face(0.74f, 0.0f, 0.02f), 0.048f, 0.03f, conTilt * Quaternion.Euler(90f, 0f, 0f), 16);
-        // The chin strip of small switches under the console face.
-        switches.Plate(new Vector3(0f, 0.985f, 0.98f), Quaternion.Euler(-10f, 0f, 0f), 2.20f, 0.09f, Vector2.one);
+        var d1 = face(-0.06f, 0.015f, 0.0f);
+        dark.Box(d1, new Vector3(0.48f, 0.32f, 0.03f), conTilt, Vector2.one);
+        screenMap.Plate(d1 + conTilt * new Vector3(0f, 0f, -0.018f), conTilt, 0.42f, 0.26f, Vector2.one);
+        var d2 = face(0.38f, 0.0f, 0.0f);
+        dark.Box(d2, new Vector3(0.36f, 0.26f, 0.03f), conTilt, Vector2.one);
+        screenList.Plate(d2 + conTilt * new Vector3(0f, 0f, -0.018f), conTilt, 0.30f, 0.20f, Vector2.one);
+        // The round vent at the right end of the housing, and the chin strip of keys below the face.
+        dark.Cylinder(face(0.54f, -0.02f, 0.018f), 0.042f, 0.03f, conTilt * Quaternion.Euler(90f, 0f, 0f), 16);
+        switches.Plate(new Vector3(-0.44f, 0.975f, 0.96f), Quaternion.Euler(-10f, 0f, 0f), 1.06f, 0.09f, Vector2.one);
 
         // ---- the plinth with the throttle and the brake, close together -------------------------
-        var plinth = new Vector3(-0.02f, DeskTop + 0.045f, 0.72f);
+        var plinth = new Vector3(-0.30f, DeskTop + 0.045f, 0.66f);
         dark.Box(plinth, new Vector3(0.40f, 0.09f, 0.28f), Quaternion.identity, Vector2.one);
-        // Throttle: a black lever standing up out of the plinth with a T handle.
-        dark.Cylinder(plinth + new Vector3(-0.06f, 0.14f, 0.02f), 0.018f, 0.28f, Quaternion.identity, 10);
-        dark.Box(plinth + new Vector3(-0.06f, 0.29f, 0.02f), new Vector3(0.13f, 0.035f, 0.045f), Quaternion.identity, Vector2.one);
-        // Brake: the red handle, raked toward the driver, with a fat round grip.
+        dark.Cylinder(plinth + new Vector3(-0.07f, 0.14f, 0.02f), 0.018f, 0.28f, Quaternion.identity, 10);
+        dark.Box(plinth + new Vector3(-0.07f, 0.29f, 0.02f), new Vector3(0.13f, 0.035f, 0.045f), Quaternion.identity, Vector2.one);
         var brakeTilt = Quaternion.Euler(-18f, 0f, 0f);
         red.Cylinder(plinth + new Vector3(0.10f, 0.13f, 0.02f), 0.017f, 0.26f, brakeTilt, 10);
         red.Cylinder(plinth + brakeTilt * new Vector3(0f, 0.27f, 0f) + new Vector3(0.10f, 0f, 0.02f), 0.032f, 0.09f,
                      brakeTilt * Quaternion.Euler(90f, 0f, 0f), 14);
-        // The desk box in front of the plinth, with its white label.
-        desk.Box(new Vector3(-0.02f, DeskTop + 0.045f, 0.44f), new Vector3(0.26f, 0.09f, 0.20f), Quaternion.identity, Vector2.one);
-        dark.Box(new Vector3(-0.02f, DeskTop + 0.092f, 0.44f), new Vector3(0.18f, 0.004f, 0.10f), Quaternion.identity, Vector2.one);
-        // The keypad, and the radio with its red knob on the secondman's side of the desk.
-        dark.Box(new Vector3(0.36f, DeskTop + 0.02f, 0.58f), new Vector3(0.20f, 0.035f, 0.15f), Quaternion.identity, Vector2.one);
-        switches.Plate(new Vector3(0.36f, DeskTop + 0.039f, 0.58f), Quaternion.Euler(-90f, 0f, 0f), 0.17f, 0.12f, Vector2.one);
-        steel.Box(new Vector3(0.94f, DeskTop + 0.07f, 0.80f), new Vector3(0.24f, 0.13f, 0.20f), Quaternion.identity, Vector2.one);
-        red.Cylinder(new Vector3(1.00f, DeskTop + 0.135f, 0.74f), 0.028f, 0.03f, Quaternion.identity, 12);
-        // The secondman's small display on its bracket, against the right wall.
-        steel.Bar(new Vector3(1.16f, DeskTop + 0.02f, 1.00f), new Vector3(1.16f, 1.18f, 1.02f), 0.03f);
+        // The desk box in front of the plinth, with its white label, and the keypad beside it.
+        desk.Box(new Vector3(-0.30f, DeskTop + 0.045f, 0.40f), new Vector3(0.26f, 0.09f, 0.20f), Quaternion.identity, Vector2.one);
+        dark.Box(new Vector3(-0.30f, DeskTop + 0.092f, 0.40f), new Vector3(0.18f, 0.004f, 0.10f), Quaternion.identity, Vector2.one);
+        dark.Box(new Vector3(0.06f, DeskTop + 0.02f, 0.52f), new Vector3(0.20f, 0.035f, 0.15f), Quaternion.identity, Vector2.one);
+        switches.Plate(new Vector3(0.06f, DeskTop + 0.039f, 0.52f), Quaternion.Euler(-90f, 0f, 0f), 0.17f, 0.12f, Vector2.one);
+
+        // ---- the secondman's side: the radio and his own small screen on a bracket ----------------
+        steel.Box(new Vector3(0.72f, DeskTop + 0.07f, 0.78f), new Vector3(0.24f, 0.13f, 0.20f), Quaternion.identity, Vector2.one);
+        red.Cylinder(new Vector3(0.78f, DeskTop + 0.135f, 0.72f), 0.028f, 0.03f, Quaternion.identity, 12);
+        steel.Bar(new Vector3(1.14f, DeskTop + 0.02f, 0.96f), new Vector3(1.14f, 1.16f, 0.98f), 0.03f);
         var secScreen = Quaternion.Euler(-14f, -26f, 0f);
-        dark.Box(new Vector3(1.06f, 1.22f, 1.02f), new Vector3(0.28f, 0.20f, 0.03f), secScreen, Vector2.one);
-        screenList.Plate(new Vector3(1.06f, 1.22f, 1.02f) + secScreen * new Vector3(0f, 0f, -0.018f), secScreen, 0.24f, 0.15f, Vector2.one);
+        dark.Box(new Vector3(1.02f, 1.20f, 0.98f), new Vector3(0.28f, 0.20f, 0.03f), secScreen, Vector2.one);
+        screenList.Plate(new Vector3(1.02f, 1.20f, 0.98f) + secScreen * new Vector3(0f, 0f, -0.018f), secScreen, 0.24f, 0.15f, Vector2.one);
 
         // ---- the driver's seat ------------------------------------------------------------------
         var seatBase = new Vector3(-0.62f, 0f, -0.52f);
