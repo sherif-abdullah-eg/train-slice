@@ -1127,15 +1127,40 @@ public static class PlayShot
             var cam = Camera.main;
             if (cam != null)
             {
-                // Oblique from outside the canopy, not straight down: the roof covers the platforms
-                // and a plan view of Sidi Gaber is a photograph of its roof.
-                cam.fieldOfView = 42f;
-                cam.transform.position = HadraPoint(4780f, 74f, 0f) + Vector3.up * 34f;
-                cam.transform.LookAt(HadraPoint(4620f, 10f, 0f) + Vector3.up * 1.0f);
-                Debug.Log("[PLAY] Sidi Gaber's platform ends from outside the canopy");
+                // The shed is hidden for this one frame. The platforms at Sidi Gaber are under a roof
+                // 18.6 m up, so every view of them from outside is a view of the roof: the only way to
+                // show that the pair runs between two platform faces is to take the roof off for the
+                // frame. Across the station from 62 m out and 40 m up, so the three platforms and the
+                // two roads between them are a cross-section.
+                var shed = GameObject.Find("Sidi Gaber building");
+                if (shed != null) shed.SetActive(false);
+                cam.fieldOfView = 50f;
+                cam.transform.position = HadraPoint(4450f, 62f, 0f) + Vector3.up * 40f;
+                cam.transform.LookAt(HadraPoint(4450f, 10f, 0f) + Vector3.up * 1.0f);
+                Debug.Log("[PLAY] Sidi Gaber across the platforms, shed hidden: " + (shed != null ? "found" : "NOT FOUND") + ", to show the pair between them");
             }
         }
-        if (ticks == 508) { Capture("play_sidi_pair_above"); Debug.Log("[PLAY] captured the platform ends from above"); }
+        if (ticks == 508)
+        {
+            Capture("play_sidi_pair_above");
+            var shed = GameObject.Find("Sidi Gaber building");
+            if (shed != null) shed.SetActive(true);
+            Debug.Log("[PLAY] captured the platforms and the pair between them, shed back on");
+        }
+        if (ticks == 514)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                // And the same station from outside at 7 m, along the platform ends: the shed in place,
+                // the platform faces and the two roads running into it.
+                cam.fieldOfView = 46f;
+                cam.transform.position = HadraPoint(4300f, 34f, 0f) + Vector3.up * 7.0f;
+                cam.transform.LookAt(HadraPoint(4700f, 14f, 0f) + Vector3.up * 1.2f);
+                Debug.Log("[PLAY] Sidi Gaber from outside the shed, along the platform ends");
+            }
+        }
+        if (ticks == 515) { Capture("play_sidi_outside"); Debug.Log("[PLAY] captured Sidi Gaber from outside the shed"); }
         // The cab from inside, at the back corner so the seat is in the frame as well as the desk:
         // the driver's-eye frame shows the desk and the screens but the seat it is sitting on is
         // behind the camera. He asked to see the seat, the desk, the levers, the screens and the
