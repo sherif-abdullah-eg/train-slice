@@ -171,10 +171,10 @@ public class NightMode : MonoBehaviour
                     // The fan is what actually lights the rail under the nose: it was 55 over 45 m,
                     // which at the lamp's 3 m height put almost nothing on the ballast. He asked for
                     // the rails to be lit, not for a glowing lamp.
-                    light.range = 150f;
-                    light.spotAngle = 105f;
-                    light.innerSpotAngle = 62f;
-                    light.intensity = 850f;
+                    light.range = 130f;
+                    light.spotAngle = 58f;
+                    light.innerSpotAngle = 30f;
+                    light.intensity = 430f;
                     light.color = new Color(1f, 0.93f, 0.86f);
                     pitches.Add(14f);
                 }

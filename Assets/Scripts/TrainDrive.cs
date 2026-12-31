@@ -245,11 +245,17 @@ public class TrainDrive : MonoBehaviour
 
     // Where the track is at a chainage, and which way it runs there. The station's own roads are
     // straight along +z; past them the corridor is the alignment shifted so its pair lands on the
-    // station's pair, and the road he drives is the left one of that pair.
+    // station's pair, and the road he drives is the right-hand one of that pair.
+    //
+    // It was the left-hand road until 04:26 on 31 Dec, when he asked for the right-hand road at Sidi
+    // Gaber, the side by the vaulted white canopy. The two roads are 4.6 m apart at the station end
+    // and 3.8 m at Sidi Gaber, so this moves the whole consist half a pair across: it now stops at
+    // platform 4's face at Misr instead of platform 3's, and at platform 2's face at Sidi Gaber
+    // instead of platform 1's, with the same 1.75 m to the edge. Signals.TrainRoad moved with it.
     void PointAt(float s, out Vector3 pos, out float yaw)
     {
         const float CorridorFrom = 300f;
-        const float RailX = 6.25f;
+        const float RailX = 10.85f;
         if (s <= CorridorFrom)
         {
             pos = new Vector3(RailX, 0f, s);
@@ -267,7 +273,7 @@ public class TrainDrive : MonoBehaviour
         // overlapped the platform edge, which is what he saw as the train running on the platform.
         float progress = Mathf.InverseLerp(CorridorFrom, 4723f, s);
         float half = Mathf.Lerp(2.3f, 1.9f, progress);
-        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * half;
+        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) + across * half;
         yaw = AlexandriaPath.Heading(s);
     }
 

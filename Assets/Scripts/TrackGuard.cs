@@ -822,22 +822,32 @@ public class TrackGuard : MonoBehaviour
         // lamp was. He said exactly that - the light comes out of the locomotive and lights
         // nothing. Cut into chunks the geometry is added in order along the line, so each chunk
         // carries its own bounds and the beam reaches the rails it is pointing at.
+        // Bucketed by where the triangle IS, not by its vertex number.
+        //
+        // The first cut of this split the vertex list into blocks of 32,000 and it looked right in
+        // the log: eighteen chunks, each with its own bounds. But the geometry is added a layer at a
+        // time, so the first five chunks held every sleeper and every rail on the line and the last
+        // thirteen held nothing but ballast, each still spanning more than a kilometre. The beam
+        // would have lit the ballast and missed the rails, which is exactly the fault he reported.
+        // A triangle now goes into the chunk its own position falls in.
         var subs = new List<int>[] { ballast, sleepers, rails, woodSleepers, rustyRails };
-        const int VertsPerChunk = 32000;
-        int chunks = Mathf.Max(1, Mathf.CeilToInt((float)verts.Count / VertsPerChunk));
-        var byChunk = new List<int>[chunks][];
-        for (int c = 0; c < chunks; c++)
-        {
-            byChunk[c] = new List<int>[subs.Length];
-            for (int k = 0; k < subs.Length; k++) byChunk[c][k] = new List<int>();
-        }
+        const float ChunkMetres = 250f;
+        var buckets = new SortedDictionary<int, List<int>[]>();
         for (int k = 0; k < subs.Length; k++)
         {
             var tris = subs[k];
             for (int t = 0; t + 2 < tris.Count; t += 3)
             {
-                int c = Mathf.Clamp(tris[t] / VertsPerChunk, 0, chunks - 1);
-                byChunk[c][k].Add(tris[t]); byChunk[c][k].Add(tris[t + 1]); byChunk[c][k].Add(tris[t + 2]);
+                float z = (verts[tris[t]].z + verts[tris[t + 1]].z + verts[tris[t + 2]].z) / 3f;
+                int key = Mathf.FloorToInt(z / ChunkMetres);
+                List<int>[] lists;
+                if (!buckets.TryGetValue(key, out lists))
+                {
+                    lists = new List<int>[subs.Length];
+                    for (int j = 0; j < subs.Length; j++) lists[j] = new List<int>();
+                    buckets[key] = lists;
+                }
+                lists[k].Add(tris[t]); lists[k].Add(tris[t + 1]); lists[k].Add(tris[t + 2]);
             }
         }
 
@@ -857,14 +867,15 @@ public class TrackGuard : MonoBehaviour
         };
 
         int pieces = 0, madeVerts = 0, biggest = 0;
-        for (int c = 0; c < chunks; c++)
+        foreach (var entry in buckets)
         {
+            var lists = entry.Value;
             var map = new Dictionary<int, int>();
             var cv = new List<Vector3>();
             var cn = new List<Vector3>();
             for (int k = 0; k < subs.Length; k++)
             {
-                var tris = byChunk[c][k];
+                var tris = lists[k];
                 for (int t = 0; t < tris.Count; t++)
                 {
                     int index = tris[t], mapped;
@@ -877,7 +888,7 @@ public class TrackGuard : MonoBehaviour
                 }
             }
             if (cv.Count == 0) continue;
-            var mesh = new Mesh { name = "plain track " + (c + 1) };
+            var mesh = new Mesh { name = "plain track " + (entry.Key + 1) };
             // 437,000 vertices is past the 65,535 a 16-bit index buffer can address, and a mesh that
             // overruns it draws part of itself or nothing at all in a player while the editor still
             // shows it. The index buffer is widened before any triangle goes in.
@@ -885,10 +896,10 @@ public class TrackGuard : MonoBehaviour
             mesh.SetVertices(cv);
             mesh.SetNormals(cn);
             mesh.subMeshCount = subs.Length;
-            for (int k = 0; k < subs.Length; k++) mesh.SetTriangles(byChunk[c][k], k);
+            for (int k = 0; k < subs.Length; k++) mesh.SetTriangles(lists[k], k);
             mesh.RecalculateBounds();
 
-            var go = new GameObject("plain track " + (c + 1));
+            var go = new GameObject("plain track " + (entry.Key + 1));
             go.transform.SetParent(root.transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
@@ -896,15 +907,13 @@ public class TrackGuard : MonoBehaviour
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             pieces++; madeVerts += cv.Count;
             biggest = Mathf.Max(biggest, cv.Count);
-            // What is actually in the mesh, per submesh, so a truncation cannot hide behind a log line
-            // that only reports the bounds.
-            Debug.Log("[TRACK] chunk " + (c + 1) + " of " + chunks + ": " + cv.Count + " vertices, "
-                      + "ballast " + mesh.GetIndexCount(0) + ", sleepers " + mesh.GetIndexCount(1)
-                      + ", rails " + mesh.GetIndexCount(2) + ", bounds " + mesh.bounds.min.ToString("F0")
-                      + " .. " + mesh.bounds.max.ToString("F0"));
+            Debug.Log("[TRACK] chunk " + entry.Key + ": " + cv.Count + " vertices, sleepers "
+                      + mesh.GetIndexCount(1) + ", rails " + mesh.GetIndexCount(2) + ", bounds "
+                      + mesh.bounds.min.ToString("F0") + " .. " + mesh.bounds.max.ToString("F0"));
         }
-        Debug.Log("[TRACK] built " + pieces + " chunks, " + madeVerts + " vertices in total, largest "
-                  + biggest + ", so a headlight can light the rails it points at");
+        Debug.Log("[TRACK] built " + pieces + " chunks of " + ChunkMetres.ToString("F0")
+                  + " m, " + madeVerts + " vertices in total, largest " + biggest
+                  + ", each carrying sleepers and rails, so a headlight can light the rails it points at");
         Rebuilt = true;
         // The mesh bounds, not fromZ/toZ: those are the station roads' range and the corridor and
         // Sidi Gaber's roads are laid into the same mesh beyond it, so the old line read "to z=620"

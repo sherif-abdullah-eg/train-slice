@@ -53,16 +53,19 @@ public class Signals : MonoBehaviour
 
     // The two roads run opposite ways, so a head has to face its own road's traffic and not its
     // neighbour's. He was explicit at 04:49: the train going to Cairo reads the signals on its road,
-    // and the one coming into Misr reads the signals on its road. Road 0 carries the game's train
-    // towards increasing chainage, so its heads face back down the line; road 1 runs the other way,
-    // so its heads face up it. This is a rule and not a rotation typed into each post: a signal
-    // added later cannot come out facing the wrong way.
+    // and the one coming into Misr reads the signals on its road. Whichever road the game's train
+    // runs on carries it towards increasing chainage, so that road's heads face back down the line
+    // and the other road's heads face up it. This is a rule and not a rotation typed into each post:
+    // a signal added later cannot come out facing the wrong way.
     static Quaternion FaceFor(Quaternion lineRotation, int road)
     {
-        return road == 0 ? lineRotation * Quaternion.Euler(0f, 180f, 0f) : lineRotation;
+        return road == TrainRoad ? lineRotation * Quaternion.Euler(0f, 180f, 0f) : lineRotation;
     }
-    // Which road the game's own train runs on: TrainDrive places it 2.3 m left of the alignment.
-    const int TrainRoad = 0;
+    // Which road the game's own train runs on. It was road 0, the left one; at 04:26 on 31 Dec he
+    // asked for the right-hand road at Sidi Gaber, by the vaulted white canopy, so the train and the
+    // heads both moved over. TrainDrive places the train on the same road this names: if one moves
+    // without the other the train reads the backs of its own signals.
+    const int TrainRoad = 1;
 
     readonly List<Head> heads = new List<Head>();
     Material litRed, litAmber, litGreen, darkRed, darkAmber, darkGreen, headBlack, postGrey;
@@ -137,6 +140,14 @@ public class Signals : MonoBehaviour
 
         LogBlocks();
         Update();
+        // Said plainly in the log, because it is a fiction that someone will trip over later: on a
+        // real Egyptian railway the left-hand road is the one towards Cairo. In this game the train
+        // runs on the right-hand road, because that is the road he wants it on at Sidi Gaber, so the
+        // right-hand road carries the traffic towards Cairo and the left carries it towards Misr.
+        Debug.Log("[SIGNALS] the right-hand road (road 1) is now the one towards Cairo and carries the"
+                  + " game's train; the left-hand road (road 0) is the one coming towards Misr."
+                  + " That is the reverse of the real railway, and it follows from where he wants the"
+                  + " train to run, not from a survey");
         Debug.Log("[SIGNALS] " + heads.Count + " signals on " + Boundaries.Length + " blocks and " + Roads
                   + " roads; the game's train runs on road " + TrainRoad);
     }

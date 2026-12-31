@@ -14,7 +14,7 @@ public static class DriveCheck
         try
         {
             var consist = new GameObject("Consist");
-            consist.transform.position = new Vector3(6.25f, 0.257f, 270f);
+            consist.transform.position = new Vector3(10.85f, 0.257f, 270f);
             var vehicle = new GameObject("test vehicle");
             vehicle.transform.SetParent(consist.transform, false);
             var wheels = vehicle.AddComponent<RollingStockView>();
