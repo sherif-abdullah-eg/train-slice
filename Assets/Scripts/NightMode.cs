@@ -27,11 +27,21 @@ public class NightMode : MonoBehaviour
     readonly System.Collections.Generic.Dictionary<Material, Color> tubeColour =
         new System.Collections.Generic.Dictionary<Material, Color>();
     Material[] wetDeck = new Material[0];
+    // The railheads, which are 0.9 metallic and 0.92 smooth: at night that mirrored the blue night
+    // sun and drew two thin blue lines along every road, which he read as a path line drawn over
+    // the track. They are knocked back to a rough metal after dark and restored in the day.
+    Material[] railSteel = new Material[0];
+    readonly System.Collections.Generic.Dictionary<Material, float> railSmoothness =
+        new System.Collections.Generic.Dictionary<Material, float>();
+    readonly System.Collections.Generic.Dictionary<Material, float> railMetallic =
+        new System.Collections.Generic.Dictionary<Material, float>();
     readonly System.Collections.Generic.Dictionary<Material, float> drySmoothness =
         new System.Collections.Generic.Dictionary<Material, float>();
 
     Color daySun = new Color(1f, 0.96f, 0.89f);
-    Color nightSun = new Color(0.62f, 0.70f, 0.95f);
+    // Nearly neutral. It was (0.62, 0.70, 0.95), and that blue painted a specular line along every
+    // rail and pushed the whole train towards white at night, which is the other thing he said.
+    Color nightSun = new Color(0.80f, 0.82f, 0.88f);
     float daySunIntensity = 1.15f;
     float nightSunIntensity = 0.05f;
 
@@ -63,6 +73,17 @@ public class NightMode : MonoBehaviour
 
         var tubes = new System.Collections.Generic.List<Material>();
         var decks = new System.Collections.Generic.List<Material>();
+        var rails = new System.Collections.Generic.List<Material>();
+        foreach (var renderer in FindObjectsOfType<Renderer>())
+        {
+            if (renderer == null) continue;
+            foreach (var material in renderer.sharedMaterials)
+            {
+                if (material == null || rails.Contains(material)) continue;
+                if (material.name == "rail steel") rails.Add(material);
+            }
+        }
+        railSteel = rails.ToArray();
         foreach (var renderer in FindObjectsOfType<Renderer>())
         {
             if (renderer.name == "platform tube")
@@ -89,6 +110,11 @@ public class NightMode : MonoBehaviour
         foreach (var material in tubeGlow)
             if (material.HasProperty("_BaseColor")) tubeColour[material] = material.GetColor("_BaseColor");
         wetDeck = decks.ToArray();
+        foreach (var material in railSteel)
+        {
+            if (material.HasProperty("_Smoothness")) railSmoothness[material] = material.GetFloat("_Smoothness");
+            if (material.HasProperty("_Metallic")) railMetallic[material] = material.GetFloat("_Metallic");
+        }
         foreach (var material in wetDeck)
             if (material.HasProperty("_Smoothness")) drySmoothness[material] = material.GetFloat("_Smoothness");
 
@@ -557,6 +583,19 @@ public class NightMode : MonoBehaviour
             }
             if (material.HasProperty("_BaseColor"))
                 material.SetColor("_BaseColor", on ? tint : new Color(0.55f, 0.56f, 0.54f));
+        }
+
+        // Railheads after dark: a rough metal, so the blue night sun cannot paint two bright blue
+        // lines down every road. The headlight still finds them, because it is 5200 and they are
+        // 2 m from it.
+        foreach (var material in railSteel)
+        {
+            if (material == null) continue;
+            float smooth, metal;
+            if (material.HasProperty("_Smoothness") && railSmoothness.TryGetValue(material, out smooth))
+                material.SetFloat("_Smoothness", on ? 0.18f : smooth);
+            if (material.HasProperty("_Metallic") && railMetallic.TryGetValue(material, out metal))
+                material.SetFloat("_Metallic", on ? 0.40f : metal);
         }
 
         // Wet platform at night: the deck catches the tube light instead of sitting flat.

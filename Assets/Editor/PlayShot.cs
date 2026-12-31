@@ -1005,8 +1005,10 @@ public static class PlayShot
                 // 0.75 m in front of the seat: at 1.35 m the frame was the back of that panel and
                 // nothing else. At 1.65 m the panel is the bottom of the frame and the line ahead is
                 // through the windscreen.
-                var seat = loco.transform.TransformPoint(new Vector3(-0.75f, LocoCab.FloorY + 1.65f, LocoCab.CabZ - 0.35f));
-                var look = loco.transform.TransformPoint(new Vector3(-0.55f, LocoCab.FloorY + 1.32f, LocoCab.CabZ + 8f));
+                // Raised again: at 1.65 m the panel still took the bottom half of the frame. At 1.80 m
+                // it is a strip along the bottom and the line ahead has the frame.
+                var seat = loco.transform.TransformPoint(new Vector3(-0.75f, LocoCab.FloorY + 1.80f, LocoCab.CabZ - 0.42f));
+                var look = loco.transform.TransformPoint(new Vector3(-0.62f, LocoCab.FloorY + 1.52f, LocoCab.CabZ + 8f));
                 cam.transform.position = seat;
                 cam.transform.LookAt(look);
                 Debug.Log("[PLAY] the cab from the driver's seat at " + seat.ToString("F1"));
@@ -1109,10 +1111,14 @@ public static class PlayShot
                 // Across the pair from platform 2 to platform 3, at standing height on the platform:
                 // the platform face under the camera, the two roads, and the far platform face. There
                 // is nothing to read wrong in that.
-                cam.fieldOfView = 58f;
-                cam.transform.position = HadraPoint(4450f, 6.4f, 0f) + Vector3.up * 2.85f;
-                cam.transform.LookAt(HadraPoint(4450f, 22f, 0f) + Vector3.up * 1.4f);
-                Debug.Log("[PLAY] across the pair at Sidi Gaber from platform 2 to platform 3");
+                // Standing in the six-foot between the two roads and looking back along them: the
+                // platform face on each side, the pair between, and the train ahead. The camera is
+                // 6 m up so the two faces read together, and the canopy columns sit at the platform
+                // edges, either side of the middle of the frame, not across it.
+                cam.fieldOfView = 60f;
+                cam.transform.position = HadraPoint(4720f, 14.8f, 0f) + Vector3.up * 6.0f;
+                cam.transform.LookAt(HadraPoint(4300f, 14.8f, 0f) + Vector3.up * 0.6f);
+                Debug.Log("[PLAY] along the pair at Sidi Gaber, a platform face on each side");
             }
         }
         if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair between the right-hand platforms"); }
@@ -1142,11 +1148,13 @@ public static class PlayShot
             {
                 LocoCab.ShowExterior(false);
                 cam.fieldOfView = 74f;
+                // From the right rear corner looking across the cab at the seat: the previous camera
+                // stood at the front right and looked back, so the seat was under it and out of shot.
                 cam.transform.position = loco.transform.TransformPoint(
-                    new Vector3(1.02f, LocoCab.FloorY + 1.62f, LocoCab.CabZ + 1.02f));
+                    new Vector3(1.16f, LocoCab.FloorY + 1.55f, LocoCab.CabZ - 1.05f));
                 cam.transform.LookAt(loco.transform.TransformPoint(
-                    new Vector3(-0.42f, LocoCab.FloorY + 0.92f, LocoCab.CabZ - 0.62f)));
-                Debug.Log("[PLAY] the cab from its back corner, seat and desk in one frame");
+                    new Vector3(-0.60f, LocoCab.FloorY + 0.72f, LocoCab.CabZ + 0.50f)));
+                Debug.Log("[PLAY] the cab from its rear right corner, seat and desk in one frame");
             }
         }
         if (ticks == 510) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab, seat and desk together"); }

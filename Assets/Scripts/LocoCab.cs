@@ -138,9 +138,16 @@ public static class LocoCab
         Bar(steel, steelN, steelUv, steelT, new Vector3(-0.55f, DeskTop + 0.20f, hd - 0.30f),
             new Vector3(-0.55f, DeskTop + 0.52f, hd - 0.34f), 0.035f);
         Box(dark, darkN, darkUv, darkT, new Vector3(0.12f, DeskTop + 0.13f, hd - 0.30f), new Vector3(0.22f, 0.26f, 0.30f));
-        Bar(steel, steelN, steelUv, steelT, new Vector3(0.12f, DeskTop + 0.20f, hd - 0.30f),
-            new Vector3(0.12f, DeskTop + 0.50f, hd - 0.36f), 0.032f);
-        Box(red, redN, redUv, redT, new Vector3(0.12f, DeskTop + 0.53f, hd - 0.36f), new Vector3(0.10f, 0.08f, 0.10f));
+        // The brake: a lever with a black grip sleeve and a small red knob on top. It was a bare
+        // steel rod with a red slab on the end, and from across the cab that reads as a red table on
+        // a pole rather than a handle, which is how he described it.
+        Bar(steel, steelN, steelUv, steelT, new Vector3(0.12f, DeskTop + 0.24f, hd - 0.28f),
+            new Vector3(0.12f, DeskTop + 0.62f, hd - 0.40f), 0.036f);
+        var gripTilt = Quaternion.Euler(-17.5f, 0f, 0f);
+        Box(dark, darkN, darkUv, darkT, new Vector3(0.12f, DeskTop + 0.44f, hd - 0.34f),
+            new Vector3(0.072f, 0.30f, 0.072f), gripTilt);
+        Box(red, redN, redUv, redT, new Vector3(0.12f, DeskTop + 0.645f, hd - 0.415f),
+            new Vector3(0.055f, 0.055f, 0.055f));
 
         // Coloured buttons along the left of the desk, as the close photograph shows them.
         foreach (float x in new[] { -1.10f, -0.96f, -0.82f })
