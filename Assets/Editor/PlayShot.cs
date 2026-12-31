@@ -343,6 +343,15 @@ public static class PlayShot
         if (ticks == 423) { Capture("play_probe_noplain"); ToggleNamed("plain track", true); Debug.Log("[PLAY] probe captured without our plain track"); }
         if (ticks == 424) { ToggleNamed("Lighting poles", false); Debug.Log("[PLAY] probe: poles off"); }
         if (ticks == 425) { Capture("play_probe_nopoles"); ToggleNamed("Lighting poles", true); Debug.Log("[PLAY] probe captured without the poles"); }
+        // Hiding our plain track took the blue lines away completely (0 blue pixels against 444),
+        // so they are on one of its five submeshes. Each of these tints one of them magenta in turn:
+        // whichever frame turns the blue line magenta names the material.
+        if (ticks == 432) { TintPlain(2, Color.magenta); Debug.Log("[PLAY] probe: rail steel magenta"); }
+        if (ticks == 433) { Capture("play_probe_rails"); TintPlain(2, null); Debug.Log("[PLAY] probe captured with the rail steel magenta"); }
+        if (ticks == 434) { TintPlain(0, Color.magenta); Debug.Log("[PLAY] probe: ballast magenta"); }
+        if (ticks == 435) { Capture("play_probe_ballast"); TintPlain(0, null); Debug.Log("[PLAY] probe captured with the ballast magenta"); }
+        if (ticks == 436) { TintPlain(3, Color.magenta); Debug.Log("[PLAY] probe: sleepers magenta"); }
+        if (ticks == 437) { Capture("play_probe_sleepers"); TintPlain(3, null); Debug.Log("[PLAY] probe captured with the sleepers magenta"); }
         // The frame he will actually judge the lamps by: head on to the front face from platform
         // distance, the way his photograph of 2675 is framed, once with the lamps lit and once dark.
         // The camera for it is set at 420, so the lights are switched back on here and the two
@@ -1399,6 +1408,33 @@ public static class PlayShot
             if (!go.name.StartsWith(prefix)) continue;
             if (!seen.Add(go)) continue;
             go.SetActive(enabled);
+        }
+    }
+
+    static readonly System.Collections.Generic.Dictionary<Material, Color> tintOriginal =
+        new System.Collections.Generic.Dictionary<Material, Color>();
+
+    // Tint one submesh of the plain track magenta, or put it back with null.
+    static void TintPlain(int submesh, Color? tint)
+    {
+        foreach (var renderer in Object.FindObjectsOfType<Renderer>())
+        {
+            if (renderer == null || !renderer.gameObject.name.StartsWith("plain track")) continue;
+            var mats = renderer.materials;
+            if (submesh >= mats.Length) continue;
+            var material = mats[submesh];
+            if (material == null) continue;
+            if (tint.HasValue)
+            {
+                if (!tintOriginal.ContainsKey(material)) tintOriginal[material] = material.color;
+                material.color = tint.Value;
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint.Value);
+            }
+            else if (tintOriginal.ContainsKey(material))
+            {
+                material.color = tintOriginal[material];
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tintOriginal[material]);
+            }
         }
     }
 
