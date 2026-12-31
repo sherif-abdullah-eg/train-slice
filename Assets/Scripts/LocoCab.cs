@@ -1,18 +1,29 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The inside of the locomotive cab, from the three photographs he sent on 31 Dec 2026.
+// The inside of the locomotive cab, rebuilt on the three photographs he sent on 31 Dec 2026 after he
+// said the old one was "a cab like shit" - and it was: flat boxes in flat colours, a desk like a
+// plank and an instrument panel like a black slab with a screen painted on it.
 //
-// What the photographs show, and what is built here: cream-tan walls and desk, two windscreens raked
-// back with black frames and a wiper on each, a dark headliner panel overhead, a black instrument
-// panel standing above a wood-brown desk top carrying two screens, a black power handle and a brake
-// handle with a red knob, coloured push buttons along the left, a smaller console at the right with
-// its own screen and a radio, a wire basket under the desk, and the driver's seat at the left.
+// What the photographs show, and what is built here:
+//   58629  a wide brown laminate desk drawn down at the front, a raised console behind it carrying
+//          black inset panels - switches, a screen, a controller with an orange display, a radio with
+//          a white face, a red emergency button - a black handset on the left wall, a power handle and
+//          a brake handle with a red knob, two raked windscreens with a centre pillar and wipers, cream
+//          upper walls, brown lower walls and a dark headliner with a red dome lamp.
+//   58628  the console seen from the seat: banks of toggle switches, a row of coloured indicator
+//          lamps, two panels of round dials with needles, a big dial and a round speaker at the right,
+//          three coloured push buttons on the left corner of the desk, the handset in its cradle.
+//   58627  the driver's hand on the power handle: black grip with a round red button on top, a black
+//          box beside it, two screens with a colour display and a dark one, a round speaker on the
+//          right cheek of the console, a padded header over the glass.
 //
-// The dimensions are the standard cab of a locomotive this size rather than a guess at the
-// photographs' perspective: the photographs were taken with a wide lens a metre from the desk, so a
-// width measured off them would come out a third too big. Interior 2.75 m wide, 2.55 m deep, 2.15 m
-// to the ceiling, desk top 0.95 m above the floor, windscreen 0.95 by 0.85 raked back 20 degrees.
+// The surfaces are drawn textures, not flat colours: see Assets/Resources/cab, made by
+// tools/cab_textures.py. Every panel with dials or switches is a picture of that panel on a plate, so
+// the cab carries real dials with needles and real engraved labels rather than rectangles.
+//
+// Dimensions stay as they were, because the driver's-eye camera and the cab's place in the
+// locomotive are set against them: 2.75 m wide, 2.55 m deep, 2.15 m to the ceiling, desk top 0.95 m.
 public static class LocoCab
 {
     public const float Width = 2.75f;
@@ -20,184 +31,350 @@ public static class LocoCab
     public const float Height = 2.15f;
     public const float DeskTop = 0.95f;
 
-    // Where the cab sits on the locomotive, in the locomotive's own space: the cab floor this far
-    // above its origin, and the cab centred this far forward of it.
     public const float FloorY = 1.30f;
-    // Negative because the locomotive model faces its own -z (it is placed at 180 degrees to face
-    // out of the station), so the cab end of it is at negative local z.
-    // Where the cab sits on the locomotive, in the locomotive's own metres. It was -8.35, which is
-    // three metres BEHIND the locomotive's tail: the model is 10.08 m long about its centre, and the
-    // nose is at +5.04 where its two lamps are, so the interior was floating in the gap between the
-    // locomotive and the first coach. That is why the driver's-eye frame was black - the camera was
-    // outside the body, looking at its back end. The cab's own front wall is at +Depth/2, so this
-    // puts the windscreen just inside the nose.
     public const float CabZ = 3.6f;
 
-    static readonly Color Cream = new Color(0.83f, 0.76f, 0.60f);
-    static readonly Color Ceiling = new Color(0.42f, 0.36f, 0.30f);
+    static readonly Color Cream = new Color(0.92f, 0.86f, 0.70f);
     static readonly Color Black = new Color(0.09f, 0.09f, 0.10f);
-    static readonly Color Wood = new Color(0.45f, 0.29f, 0.18f);
     static readonly Color Steel = new Color(0.62f, 0.62f, 0.63f);
     static readonly Color Red = new Color(0.72f, 0.10f, 0.10f);
-    static readonly Color ScreenBlue = new Color(0.10f, 0.22f, 0.45f);
+
+    // One mesh under construction. Every panel is its own mesh with its own material, so a box, a
+    // plate and a cylinder are all just triangles in a list until the mesh is made at the end.
+    class Buf
+    {
+        public readonly List<Vector3> v = new List<Vector3>();
+        public readonly List<Vector2> uv = new List<Vector2>();
+        public readonly List<int> t = new List<int>();
+
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale)
+        {
+            int i = v.Count;
+            v.Add(a); v.Add(b); v.Add(c); v.Add(d);
+            uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(scale.x, 0f));
+            uv.Add(new Vector2(scale.x, scale.y)); uv.Add(new Vector2(0f, scale.y));
+            t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3);
+        }
+
+        // The corner order and the face winding are the ones the old cab used, so a face that used to
+        // come out the right way round still does.
+        public void Box(Vector3 centre, Vector3 size, Quaternion rot, Vector2 scale)
+        {
+            var h = size * 0.5f;
+            var p = new Vector3[8];
+            p[0] = centre + rot * new Vector3(-h.x, -h.y, -h.z);
+            p[1] = centre + rot * new Vector3(h.x, -h.y, -h.z);
+            p[2] = centre + rot * new Vector3(h.x, -h.y, h.z);
+            p[3] = centre + rot * new Vector3(-h.x, -h.y, h.z);
+            p[4] = centre + rot * new Vector3(-h.x, h.y, -h.z);
+            p[5] = centre + rot * new Vector3(h.x, h.y, -h.z);
+            p[6] = centre + rot * new Vector3(h.x, h.y, h.z);
+            p[7] = centre + rot * new Vector3(-h.x, h.y, h.z);
+            Quad(p[4], p[5], p[6], p[7], scale); // top
+            Quad(p[0], p[3], p[2], p[1], scale); // bottom
+            Quad(p[3], p[7], p[6], p[2], scale); // front, +z
+            Quad(p[0], p[1], p[5], p[4], scale); // back, -z
+            Quad(p[1], p[2], p[6], p[5], scale); // right, +x
+            Quad(p[0], p[4], p[7], p[3], scale); // left, -x
+        }
+
+        // A flat plate facing -z in its own space: the face of an instrument panel.
+        public void Plate(Vector3 centre, Quaternion rot, float width, float height, Vector2 scale)
+        {
+            var r = rot * new Vector3(width * 0.5f, 0f, 0f);
+            var u = rot * new Vector3(0f, height * 0.5f, 0f);
+            Quad(centre - r - u, centre + r - u, centre + r + u, centre - r + u, scale);
+        }
+
+        public void Cylinder(Vector3 centre, float radius, float height, Quaternion rot, int segments)
+        {
+            float hy = height * 0.5f;
+            var up = rot * new Vector3(0f, hy, 0f);
+            for (int i = 0; i < segments; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / segments, a1 = (i + 1) * Mathf.PI * 2f / segments;
+                var d0 = rot * new Vector3(Mathf.Cos(a0) * radius, 0f, Mathf.Sin(a0) * radius);
+                var d1 = rot * new Vector3(Mathf.Cos(a1) * radius, 0f, Mathf.Sin(a1) * radius);
+                int b = v.Count;
+                v.Add(centre + d0 - up); v.Add(centre + d1 - up); v.Add(centre + d1 + up); v.Add(centre + d0 + up);
+                uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(1f, 0f)); uv.Add(new Vector2(1f, 1f)); uv.Add(new Vector2(0f, 1f));
+                t.Add(b); t.Add(b + 1); t.Add(b + 2); t.Add(b); t.Add(b + 2); t.Add(b + 3);
+                int c0 = v.Count;
+                v.Add(centre + up); v.Add(centre + d1 + up); v.Add(centre + d0 + up);
+                uv.Add(new Vector2(0.5f, 0.5f)); uv.Add(new Vector2(1f, 0f)); uv.Add(new Vector2(0f, 0f));
+                t.Add(c0); t.Add(c0 + 1); t.Add(c0 + 2);
+                int c1 = v.Count;
+                v.Add(centre - up); v.Add(centre + d0 - up); v.Add(centre + d1 - up);
+                uv.Add(new Vector2(0.5f, 0.5f)); uv.Add(new Vector2(0f, 0f)); uv.Add(new Vector2(1f, 0f));
+                t.Add(c1); t.Add(c1 + 1); t.Add(c1 + 2);
+            }
+        }
+
+        public void Frame(Vector3 centre, Quaternion rot, float width, float height, float bar, float depth)
+        {
+            Box(centre + rot * new Vector3(0f, height * 0.5f, 0f), new Vector3(width + bar, bar, depth), rot, Vector2.one);
+            Box(centre - rot * new Vector3(0f, height * 0.5f, 0f), new Vector3(width + bar, bar, depth), rot, Vector2.one);
+            Box(centre + rot * new Vector3(width * 0.5f, 0f, 0f), new Vector3(bar, height, depth), rot, Vector2.one);
+            Box(centre - rot * new Vector3(width * 0.5f, 0f, 0f), new Vector3(bar, height, depth), rot, Vector2.one);
+        }
+
+        public void Bar(Vector3 a, Vector3 b, float thickness)
+        {
+            var dir = b - a;
+            if (dir.sqrMagnitude < 0.0001f) return;
+            Box((a + b) * 0.5f, new Vector3(thickness, thickness, dir.magnitude),
+                Quaternion.LookRotation(dir.normalized, Vector3.up), Vector2.one);
+        }
+
+        public Mesh ToMesh(Transform parent, string name, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(v);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return mesh;
+        }
+    }
 
     public static void Build(Transform parent)
     {
         var root = new GameObject("loco cab interior");
         root.transform.SetParent(parent, false);
         root.transform.localPosition = new Vector3(0f, FloorY, CabZ);
-
-        var cream = new List<Vector3>(); var creamN = new List<Vector3>(); var creamUv = new List<Vector2>(); var creamT = new List<int>();
-        var dark = new List<Vector3>(); var darkN = new List<Vector3>(); var darkUv = new List<Vector2>(); var darkT = new List<int>();
-        var wood = new List<Vector3>(); var woodN = new List<Vector3>(); var woodUv = new List<Vector2>(); var woodT = new List<int>();
-        var steel = new List<Vector3>(); var steelN = new List<Vector3>(); var steelUv = new List<Vector2>(); var steelT = new List<int>();
-        var red = new List<Vector3>(); var redN = new List<Vector3>(); var redUv = new List<Vector2>(); var redT = new List<int>();
-        var glass = new List<Vector3>(); var glassN = new List<Vector3>(); var glassUv = new List<Vector2>(); var glassT = new List<int>();
-        var lit = new List<Vector3>(); var litN = new List<Vector3>(); var litUv = new List<Vector2>(); var litT = new List<int>();
+        var rt = root.transform;
 
         float hw = Width * 0.5f, hd = Depth * 0.5f;
 
-        // Floor.
-        Box(dark, darkN, darkUv, darkT, new Vector3(0f, -0.05f, 0f), new Vector3(Width, 0.10f, Depth));
+        var wall = new Buf();
+        var ceil = new Buf();
+        var floor = new Buf();
+        var desk = new Buf();
+        var seat = new Buf();
+        var gauges = new Buf();
+        var switches = new Buf();
+        var screenMap = new Buf();
+        var screenList = new Buf();
+        var radio = new Buf();
+        var dark = new Buf();
+        var steel = new Buf();
+        var red = new Buf();
+        var glass = new Buf();
 
-        // Side walls, with a window opening in each: the wall is built as four pieces round it.
-        float winLow = 1.05f, winHigh = 1.80f, winFront = 0.45f, winBack = -1.05f;
+        // ---- floor and ceiling ----------------------------------------------------------------
+        floor.Box(Vector3.zero, new Vector3(Width, 0.10f, Depth), Quaternion.identity, new Vector2(2f, 2f));
+        ceil.Box(new Vector3(0f, Height - 0.03f, 0f), new Vector3(Width, 0.06f, Depth), Quaternion.identity, new Vector2(2f, 1f));
+
+        // ---- side walls, each with a window opening --------------------------------------------
+        float winLow = 1.08f, winHigh = 1.82f, winFront = 0.50f, winBack = -1.00f;
         foreach (int side in new[] { -1, 1 })
         {
             float x = side * hw;
-            // The wall behind the window opening, and the wall in front of it: two pieces whose
-            // depths are the distances from the ends of the cab to the ends of the opening.
-            Box(cream, creamN, creamUv, creamT, new Vector3(x, Height * 0.5f, (-hd + winBack) * 0.5f),
-                new Vector3(0.08f, Height, winBack + hd));
-            Box(cream, creamN, creamUv, creamT, new Vector3(x, Height * 0.5f, (winFront + hd) * 0.5f),
-                new Vector3(0.08f, Height, hd - winFront));
-            Box(cream, creamN, creamUv, creamT, new Vector3(x, winLow * 0.5f, (winFront + winBack) * 0.5f),
-                new Vector3(0.08f, winLow, (winFront - winBack)));
-            Box(cream, creamN, creamUv, creamT, new Vector3(x, (winHigh + Height) * 0.5f, (winFront + winBack) * 0.5f),
-                new Vector3(0.08f, Height - winHigh, (winFront - winBack)));
-            // Its black frame, and the glass behind it.
-            Frame(dark, darkN, darkUv, darkT, new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f),
-                  new Vector3(0.06f, winHigh - winLow, winFront - winBack), 0.07f, 0.06f);
-            Box(glass, glassN, glassUv, glassT, new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f),
-                new Vector3(0.02f, winHigh - winLow, winFront - winBack));
+            wall.Box(new Vector3(x, Height * 0.5f, (-hd + winBack) * 0.5f), new Vector3(0.08f, Height, winBack + hd), Quaternion.identity, new Vector2(1f, 2f));
+            wall.Box(new Vector3(x, Height * 0.5f, (winFront + hd) * 0.5f), new Vector3(0.08f, Height, hd - winFront), Quaternion.identity, new Vector2(1f, 2f));
+            wall.Box(new Vector3(x, winLow * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.08f, winLow, winFront - winBack), Quaternion.identity, new Vector2(1f, 1f));
+            wall.Box(new Vector3(x, (winHigh + Height) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.08f, Height - winHigh, winFront - winBack), Quaternion.identity, new Vector2(1f, 1f));
+            // A rubber seal, a steel frame and the glass.
+            dark.Box(new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.05f, winHigh - winLow + 0.07f, winFront - winBack + 0.07f), Quaternion.identity, Vector2.one);
+            steel.Box(new Vector3(x - side * 0.025f, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.025f, winHigh - winLow - 0.01f, winFront - winBack - 0.01f), Quaternion.identity, Vector2.one);
+            glass.Box(new Vector3(x, (winLow + winHigh) * 0.5f, (winFront + winBack) * 0.5f), new Vector3(0.02f, winHigh - winLow, winFront - winBack), Quaternion.identity, Vector2.one);
         }
 
-        // Rear wall with the door opening through it.
-        Box(cream, creamN, creamUv, creamT, new Vector3(-hw + 0.55f, Height * 0.5f, -hd + 0.04f),
-            new Vector3(1.65f, Height, 0.08f));
-        Box(cream, creamN, creamUv, creamT, new Vector3(hw - 0.35f, Height * 0.5f, -hd + 0.04f),
-            new Vector3(0.70f, Height, 0.08f));
-        Box(cream, creamN, creamUv, creamT, new Vector3(0.45f, Height - 0.25f, -hd + 0.04f),
-            new Vector3(1.85f, 0.50f, 0.08f));
+        // ---- rear wall with the door ---------------------------------------------------------
+        wall.Box(new Vector3(-hw + 0.55f, Height * 0.5f, -hd + 0.04f), new Vector3(1.65f, Height, 0.08f), Quaternion.identity, new Vector2(2f, 2f));
+        wall.Box(new Vector3(hw - 0.35f, Height * 0.5f, -hd + 0.04f), new Vector3(0.70f, Height, 0.08f), Quaternion.identity, new Vector2(1f, 2f));
+        wall.Box(new Vector3(0.45f, Height - 0.25f, -hd + 0.04f), new Vector3(1.85f, 0.50f, 0.08f), Quaternion.identity, new Vector2(2f, 1f));
+        dark.Box(new Vector3(0.45f, 1.02f, -hd + 0.11f), new Vector3(0.80f, 1.94f, 0.05f), Quaternion.identity, new Vector2(1f, 2f));
+        glass.Box(new Vector3(0.45f, 1.62f, -hd + 0.14f), new Vector3(0.46f, 0.52f, 0.02f), Quaternion.identity, Vector2.one);
+        steel.Box(new Vector3(0.18f, 1.02f, -hd + 0.15f), new Vector3(0.05f, 0.26f, 0.04f), Quaternion.identity, Vector2.one);
 
-        // The front wall: a sill under the windscreens, a pillar between them, a header above, and
-        // the raked screens themselves.
-        const float rake = 0.36f;                 // how far the top of the glass leans back
+        // ---- front wall, padded header, pillar and the two raked screens ----------------------
+        const float rake = 0.36f;
         float sillTop = DeskTop + 0.06f;
-        Box(cream, creamN, creamUv, creamT, new Vector3(0f, sillTop * 0.5f, hd - 0.04f),
-            new Vector3(Width, sillTop, 0.08f));
-        Box(cream, creamN, creamUv, creamT, new Vector3(0f, (winHigh + 0.55f + Height) * 0.5f, hd - 0.04f),
-            new Vector3(Width, Height - winHigh - 0.55f, 0.08f));
-        Box(cream, creamN, creamUv, creamT, new Vector3(0f, (winHigh + 0.55f + sillTop) * 0.5f, hd - 0.04f),
-            new Vector3(0.18f, winHigh + 0.55f - sillTop, 0.08f));
+        wall.Box(new Vector3(0f, sillTop * 0.5f, hd - 0.04f), new Vector3(Width, sillTop, 0.08f), Quaternion.identity, new Vector2(2f, 1f));
+        wall.Box(new Vector3(0f, (winHigh + 0.50f + Height) * 0.5f, hd - 0.05f), new Vector3(Width, Height - winHigh - 0.50f, 0.12f), Quaternion.identity, new Vector2(2f, 1f));
+        dark.Box(new Vector3(0f, (winHigh + 0.50f + sillTop) * 0.5f, hd - 0.04f), new Vector3(0.18f, winHigh + 0.50f - sillTop, 0.10f), Quaternion.identity, new Vector2(1f, 2f));
         foreach (int side in new[] { -1, 1 })
         {
             float paneW = (Width - 0.18f) * 0.5f - 0.06f;
             float cx = side * (0.09f + paneW * 0.5f);
-            float cy = (sillTop + winHigh + 0.55f) * 0.5f;
-            float ch = winHigh + 0.55f - sillTop;
+            float cy = (sillTop + winHigh + 0.50f) * 0.5f;
+            float ch = winHigh + 0.50f - sillTop;
             var centre = new Vector3(cx, cy, hd - 0.04f - rake * 0.5f);
             var rot = Quaternion.Euler(-Mathf.Atan2(rake, ch) * Mathf.Rad2Deg, 0f, 0f);
-            // The glass, the frame round it and the wiper arm lying across the lower half.
-            Box(glass, glassN, glassUv, glassT, centre, new Vector3(paneW, ch, 0.02f), rot);
-            Frame(dark, darkN, darkUv, darkT, centre, new Vector3(paneW, ch, 0.05f), 0.06f, 0.05f);
-            var wiperFoot = centre + new Vector3(-paneW * 0.34f, -ch * 0.42f, 0.05f);
-            var wiperTip = centre + new Vector3(paneW * 0.30f, -ch * 0.02f, 0.05f);
-            Bar(dark, darkN, darkUv, darkT, wiperFoot, wiperTip, 0.035f);
+            glass.Box(centre, new Vector3(paneW, ch, 0.02f), rot, Vector2.one);
+            dark.Frame(centre, rot, paneW, ch, 0.055f, 0.06f);
+            var foot = centre + rot * new Vector3(-paneW * 0.34f, -ch * 0.44f, 0.05f);
+            var elbow = centre + rot * new Vector3(-paneW * 0.10f, ch * 0.02f, 0.06f);
+            var tip = centre + rot * new Vector3(paneW * 0.26f, ch * 0.10f, 0.06f);
+            dark.Bar(foot, elbow, 0.028f);
+            dark.Bar(elbow, tip, 0.020f);
         }
 
-        // Ceiling: the dark headliner panel with its two lamps.
-        Box(dark, darkN, darkUv, darkT, new Vector3(0f, Height - 0.04f, 0f), new Vector3(Width, 0.08f, Depth));
+        // ---- the desk -------------------------------------------------------------------------
+        float topZ0 = hd - 0.98f, topZ1 = hd - 0.14f;
+        desk.Box(new Vector3(0f, DeskTop, (topZ0 + topZ1) * 0.5f), new Vector3(Width - 0.10f, 0.06f, topZ1 - topZ0), Quaternion.identity, new Vector2(2f, 1f));
+        // The front edge drawn down: a chamfer strip leaning back, so the desk is not a plank end.
+        desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ1 + 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(28f, 0f, 0f), new Vector2(2f, 0.2f));
+        desk.Box(new Vector3(0f, DeskTop - 0.17f, topZ1 - 0.03f), new Vector3(Width - 0.16f, 0.24f, 0.06f), Quaternion.identity, new Vector2(2f, 0.4f));
+        dark.Box(new Vector3(0f, 0.38f, topZ1 - 0.07f), new Vector3(Width - 0.40f, 0.70f, 0.06f), Quaternion.identity, new Vector2(2f, 1f));
+        foreach (int side in new[] { -1, 1 })
+            desk.Box(new Vector3(side * (hw - 0.32f), DeskTop - 0.05f, hd - 0.52f), new Vector3(0.62f, 0.05f, 0.92f), Quaternion.identity, new Vector2(1f, 1f));
+
+        // ---- the console: two tiers of panels, tilted back toward the glass --------------------
+        var tiltLow = Quaternion.Euler(-18f, 0f, 0f);
+        var lowCentre = new Vector3(0.05f, 1.14f, hd - 0.66f);
+        dark.Box(lowCentre, new Vector3(1.66f, 0.34f, 0.20f), tiltLow, Vector2.one);
+        switches.Plate(lowCentre + tiltLow * new Vector3(-0.44f, 0f, -0.101f), tiltLow, 0.78f, 0.30f, Vector2.one);
+        gauges.Plate(lowCentre + tiltLow * new Vector3(0.44f, 0f, -0.101f), tiltLow, 0.78f, 0.30f, Vector2.one);
+
+        var tiltHigh = Quaternion.Euler(-10f, 0f, 0f);
+        var highCentre = new Vector3(0.05f, 1.44f, hd - 0.80f);
+        dark.Box(highCentre, new Vector3(1.50f, 0.30f, 0.18f), tiltHigh, Vector2.one);
+        screenMap.Plate(highCentre + tiltHigh * new Vector3(-0.34f, 0f, -0.091f), tiltHigh, 0.30f, 0.26f, Vector2.one);
+        screenList.Plate(highCentre + tiltHigh * new Vector3(0.10f, 0f, -0.091f), tiltHigh, 0.30f, 0.26f, Vector2.one);
+        steel.Cylinder(highCentre + tiltHigh * new Vector3(0.60f, -0.02f, -0.05f), 0.085f, 0.04f, Quaternion.Euler(90f, 0f, 0f), 16);
+        dark.Cylinder(highCentre + tiltHigh * new Vector3(0.60f, -0.02f, -0.085f), 0.062f, 0.02f, Quaternion.Euler(90f, 0f, 0f), 16);
+
+        // ---- the handles -----------------------------------------------------------------------
+        Handle(dark, steel, red, new Vector3(-0.26f, DeskTop + 0.03f, hd - 0.44f), 22f, true);
+        Handle(dark, steel, null, new Vector3(0.06f, DeskTop + 0.03f, hd - 0.44f), 18f, false);
+        Handle(dark, steel, null, new Vector3(0.38f, DeskTop + 0.03f, hd - 0.50f), 12f, false);
+
+        // ---- the radio on the right of the desk -----------------------------------------------
+        var radioCentre = new Vector3(0.92f, DeskTop + 0.14f, hd - 0.42f);
+        dark.Box(radioCentre, new Vector3(0.34f, 0.26f, 0.20f), Quaternion.identity, Vector2.one);
+        radio.Plate(radioCentre + new Vector3(0f, 0f, -0.101f), Quaternion.identity, 0.30f, 0.22f, Vector2.one);
+
+        // ---- four coloured push buttons on the left corner of the desk -------------------------
+        var buttonColours = new[]
+        {
+            new Color(0.95f, 0.80f, 0.20f), new Color(0.30f, 0.55f, 0.90f),
+            new Color(0.92f, 0.92f, 0.88f), new Color(0.85f, 0.25f, 0.20f),
+        };
+        for (int i = 0; i < buttonColours.Length; i++)
+        {
+            var c = new Vector3(-1.02f + i * 0.075f, DeskTop + 0.02f, hd - 0.30f);
+            dark.Cylinder(c + Vector3.up * 0.004f, 0.030f, 0.028f, Quaternion.identity, 12);
+            var b = new Buf();
+            b.Cylinder(c + Vector3.up * 0.020f, 0.024f, 0.022f, Quaternion.identity, 12);
+            b.ToMesh(rt, "cab button " + i, Plain(buttonColours[i], 0.55f));
+        }
+
+        // ---- the handset in its cradle on the left wall -----------------------------------------
+        dark.Box(new Vector3(-hw + 0.06f, 1.28f, hd - 0.62f), new Vector3(0.10f, 0.34f, 0.12f), Quaternion.identity, Vector2.one);
+        dark.Cylinder(new Vector3(-hw + 0.10f, 1.28f, hd - 0.62f), 0.045f, 0.30f, Quaternion.Euler(90f, 0f, 0f), 12);
+        steel.Cylinder(new Vector3(-hw + 0.10f, 1.42f, hd - 0.62f), 0.040f, 0.09f, Quaternion.Euler(90f, 0f, 0f), 12);
+
+        // ---- the driver's seat ------------------------------------------------------------------
+        var seatBase = new Vector3(-0.62f, 0f, -0.52f);
+        dark.Cylinder(seatBase + Vector3.up * 0.28f, 0.085f, 0.56f, Quaternion.identity, 14);
+        dark.Box(seatBase + Vector3.up * 0.02f, new Vector3(0.44f, 0.05f, 0.44f), Quaternion.identity, Vector2.one);
+        seat.Box(seatBase + Vector3.up * 0.56f, new Vector3(0.52f, 0.13f, 0.50f), Quaternion.identity, Vector2.one);
+        seat.Cylinder(seatBase + new Vector3(0f, 0.56f, 0.25f), 0.065f, 0.52f, Quaternion.Euler(0f, 0f, 90f), 12);
+        foreach (int side in new[] { -1, 1 })
+        {
+            seat.Box(seatBase + new Vector3(side * 0.26f, 0.60f, 0f), new Vector3(0.06f, 0.13f, 0.46f), Quaternion.identity, Vector2.one);
+            seat.Box(seatBase + new Vector3(side * 0.26f, 0.86f, -0.26f), new Vector3(0.07f, 0.42f, 0.16f), Quaternion.identity, Vector2.one);
+        }
+        var backTilt = Quaternion.Euler(-9f, 0f, 0f);
+        seat.Box(seatBase + new Vector3(0f, 0.88f, -0.27f), new Vector3(0.52f, 0.52f, 0.12f), backTilt, Vector2.one);
+        seat.Box(seatBase + new Vector3(0f, 1.22f, -0.32f), new Vector3(0.34f, 0.18f, 0.11f), backTilt, Vector2.one);
+        seat.Box(seatBase + new Vector3(0.30f, 0.86f, -0.10f), new Vector3(0.06f, 0.05f, 0.34f), Quaternion.identity, Vector2.one);
+        steel.Box(seatBase + new Vector3(0.30f, 0.76f, -0.24f), new Vector3(0.04f, 0.18f, 0.04f), Quaternion.identity, Vector2.one);
+
+        // ---- the red dome lamp over the door, and the ceiling lamp housings ---------------------
+        red.Cylinder(new Vector3(0.95f, Height - 0.10f, -0.10f), 0.06f, 0.07f, Quaternion.identity, 12);
+        dark.Cylinder(new Vector3(0.95f, Height - 0.045f, -0.10f), 0.085f, 0.03f, Quaternion.identity, 12);
         foreach (float z in new[] { -0.55f, 0.45f })
-            Box(steel, steelN, steelUv, steelT, new Vector3(0f, Height - 0.10f, z), new Vector3(0.55f, 0.05f, 0.22f));
+            steel.Box(new Vector3(0f, Height - 0.09f, z), new Vector3(0.62f, 0.05f, 0.22f), Quaternion.identity, Vector2.one);
 
-        // The desk: the top slab, the black instrument panel standing behind it, and the raised
-        // console at the right.
-        Box(wood, woodN, woodUv, woodT, new Vector3(0f, DeskTop, hd - 0.42f), new Vector3(Width - 0.12f, 0.08f, 0.84f));
-        Box(cream, creamN, creamUv, creamT, new Vector3(0f, DeskTop * 0.5f, hd - 0.42f),
-            new Vector3(Width - 0.12f, DeskTop, 0.80f));
-        Box(dark, darkN, darkUv, darkT, new Vector3(-0.25f, DeskTop + 0.28f, hd - 0.72f),
-            new Vector3(1.70f, 0.56f, 0.24f));
-        // The two screens in it, one of them lit blue.
-        Box(dark, darkN, darkUv, darkT, new Vector3(-0.72f, DeskTop + 0.30f, hd - 0.60f), new Vector3(0.52f, 0.34f, 0.03f));
-        Box(glass, glassN, glassUv, glassT, new Vector3(-0.72f, DeskTop + 0.30f, hd - 0.585f), new Vector3(0.46f, 0.28f, 0.02f));
-        Box(lit, litN, litUv, litT, new Vector3(-0.12f, DeskTop + 0.30f, hd - 0.585f),
-            new Vector3(0.34f, 0.26f, 0.02f));
-        // The power handle and the brake handle with its red knob.
-        Box(dark, darkN, darkUv, darkT, new Vector3(-0.55f, DeskTop + 0.13f, hd - 0.30f), new Vector3(0.22f, 0.26f, 0.30f));
-        Bar(steel, steelN, steelUv, steelT, new Vector3(-0.55f, DeskTop + 0.20f, hd - 0.30f),
-            new Vector3(-0.55f, DeskTop + 0.52f, hd - 0.34f), 0.035f);
-        Box(dark, darkN, darkUv, darkT, new Vector3(0.12f, DeskTop + 0.13f, hd - 0.30f), new Vector3(0.22f, 0.26f, 0.30f));
-        // The brake: a lever with a black grip sleeve and a small red knob on top. It was a bare
-        // steel rod with a red slab on the end, and from across the cab that reads as a red table on
-        // a pole rather than a handle, which is how he described it.
-        Bar(steel, steelN, steelUv, steelT, new Vector3(0.12f, DeskTop + 0.24f, hd - 0.28f),
-            new Vector3(0.12f, DeskTop + 0.62f, hd - 0.40f), 0.036f);
-        var gripTilt = Quaternion.Euler(-17.5f, 0f, 0f);
-        Box(dark, darkN, darkUv, darkT, new Vector3(0.12f, DeskTop + 0.44f, hd - 0.34f),
-            new Vector3(0.072f, 0.30f, 0.072f), gripTilt);
-        Box(red, redN, redUv, redT, new Vector3(0.12f, DeskTop + 0.645f, hd - 0.415f),
-            new Vector3(0.055f, 0.055f, 0.055f));
+        wall.ToMesh(rt, "cab walls", Tex("wall", Cream, 0.12f));
+        ceil.ToMesh(rt, "cab ceiling", Tex("ceiling", Color.white, 0.10f));
+        floor.ToMesh(rt, "cab floor", Tex("floor", Color.white, 0.08f));
+        desk.ToMesh(rt, "cab desk", Tex("desk", Color.white, 0.30f));
+        seat.ToMesh(rt, "cab seat", Tex("seat", Color.white, 0.22f));
+        gauges.ToMesh(rt, "cab gauges", Tex("gauges", Color.white, 0.35f));
+        switches.ToMesh(rt, "cab switches", Tex("switches", Color.white, 0.30f));
+        screenMap.ToMesh(rt, "cab screen map", Tex("screen_map", Color.white, 0.65f));
+        screenList.ToMesh(rt, "cab screen list", Tex("screen_list", Color.white, 0.65f));
+        radio.ToMesh(rt, "cab radio", Tex("radio", Color.white, 0.30f));
+        dark.ToMesh(rt, "cab dark", Plain(Black, 0.28f));
+        steel.ToMesh(rt, "cab steel", Plain(Steel, 0.55f));
+        red.ToMesh(rt, "cab red", Plain(Red, 0.30f));
+        glass.ToMesh(rt, "cab glass", WindscreenGlass());
 
-        // Coloured buttons along the left of the desk, as the close photograph shows them.
-        foreach (float x in new[] { -1.10f, -0.96f, -0.82f })
-            Box(lit, litN, litUv, litT, new Vector3(x, DeskTop + 0.06f, hd - 0.55f), new Vector3(0.07f, 0.05f, 0.07f));
-
-        // The right-hand console: its own screen, a radio, and the small desk it stands on.
-        Box(wood, woodN, woodUv, woodT, new Vector3(1.02f, DeskTop, hd - 0.34f), new Vector3(0.62f, 0.08f, 0.68f));
-        Box(cream, creamN, creamUv, creamT, new Vector3(1.02f, DeskTop * 0.5f, hd - 0.34f),
-            new Vector3(0.58f, DeskTop, 0.64f));
-        Box(dark, darkN, darkUv, darkT, new Vector3(1.02f, DeskTop + 0.32f, hd - 0.60f), new Vector3(0.44f, 0.40f, 0.18f));
-        Box(glass, glassN, glassUv, glassT, new Vector3(1.02f, DeskTop + 0.34f, hd - 0.51f), new Vector3(0.34f, 0.26f, 0.02f));
-
-        // The wire basket under the desk, and the seat at the left.
-        Box(steel, steelN, steelUv, steelT, new Vector3(-0.35f, 0.42f, hd - 0.55f), new Vector3(0.55f, 0.30f, 0.42f));
-        Box(dark, darkN, darkUv, darkT, new Vector3(-0.72f, 0.46f, -0.35f), new Vector3(0.55f, 0.14f, 0.52f));
-        Box(dark, darkN, darkUv, darkT, new Vector3(-0.72f, 0.78f, -0.60f), new Vector3(0.55f, 0.62f, 0.14f));
-        Box(steel, steelN, steelUv, steelT, new Vector3(-0.72f, 0.20f, -0.35f), new Vector3(0.14f, 0.40f, 0.14f));
-
-        Make(root.transform, "cab cream", cream, creamN, creamUv, creamT, Plain(Cream, 0.08f));
-        Make(root.transform, "cab dark", dark, darkN, darkUv, darkT, Plain(Black, 0.20f));
-        Make(root.transform, "cab wood", wood, woodN, woodUv, woodT, Plain(Wood, 0.12f));
-        Make(root.transform, "cab steel", steel, steelN, steelUv, steelT, Plain(Steel, 0.35f));
-        Make(root.transform, "cab red", red, redN, redUv, redT, Plain(Red, 0.25f));
-        Make(root.transform, "cab blue screen", lit, litN, litUv, litT, Plain(ScreenBlue, 0.60f));
-        Make(root.transform, "cab glass", glass, glassN, glassUv, glassT, WindscreenGlass());
-
-        // Two lamps in the ceiling, because a closed box under a directional sun has no light inside
-        // it at all: the first inside frame came back black for exactly that reason.
+        // Two lamps in the ceiling: a closed box under a directional sun has no light inside it at all.
         foreach (float z in new[] { -0.55f, 0.45f })
         {
             var lamp = new GameObject("cab lamp");
-            lamp.transform.SetParent(root.transform, false);
+            lamp.transform.SetParent(rt, false);
             lamp.transform.localPosition = new Vector3(0f, Height - 0.18f, z);
             var light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
-            // 1.6 was a guess in the dark and it lit nothing: the pole lights that visibly light a
-            // platform in this scene run at 40, so these are on the same scale. The cab came back
-            // black with the lamps on, which is how this was found.
             light.range = 5.5f;
-            light.intensity = 30f;
-            light.color = new Color(1f, 0.94f, 0.84f);
+            light.intensity = 26f;
+            light.color = new Color(1f, 0.95f, 0.86f);
             light.shadows = LightShadows.None;
         }
-        Debug.Log("[CAB] interior built: " + Width.ToString("F2") + " wide, " + Depth.ToString("F2")
-                  + " deep, " + Height.ToString("F2") + " high, desk at " + DeskTop.ToString("F2")
-                  + " m, on the locomotive at local y " + FloorY.ToString("F2") + " z " + CabZ.ToString("F2"));
+        Debug.Log("[CAB] interior rebuilt from his three photographs: " + Width.ToString("F2") + " wide, "
+                  + Depth.ToString("F2") + " deep, " + Height.ToString("F2") + " high, desk at "
+                  + DeskTop.ToString("F2") + " m, textures from Assets/Resources/cab");
     }
 
-    // The windscreen has to be see-through, or the driver's eye is a photograph of a dark panel.
-    // It was an opaque blue-grey slab, which is exactly what the first driver's-eye frame showed.
+    // A handle: base plate, stem, grip, and on the power handle a round red button on the grip's top.
+    static void Handle(Buf dark, Buf steel, Buf red, Vector3 at, float lean, bool power)
+    {
+        dark.Box(at, new Vector3(0.20f, 0.09f, 0.30f), Quaternion.identity, Vector2.one);
+        var rot = Quaternion.Euler(-lean, 0f, 0f);
+        steel.Cylinder(at + rot * new Vector3(0f, 0.14f, 0f), 0.022f, 0.26f, rot, 10);
+        var grip = at + rot * new Vector3(0f, 0.30f, 0f);
+        dark.Cylinder(grip, 0.038f, 0.15f, Quaternion.Euler(90f, 0f, 0f), 14);
+        if (power && red != null)
+            red.Cylinder(grip + Vector3.up * 0.075f, 0.030f, 0.03f, Quaternion.identity, 12);
+    }
+
+    // A material carrying one of the drawn cab textures out of Assets/Resources/cab.
+    static Material Tex(string name, Color tint, float smoothness)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var m = new Material(shader) { name = "cab " + name };
+        var texture = Resources.Load<Texture2D>("cab/" + name);
+        if (texture != null)
+        {
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", texture);
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", texture);
+        }
+        else Debug.LogWarning("[CAB] texture missing: cab/" + name);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", tint);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
+        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.05f);
+        return m;
+    }
+
+    static Material Plain(Color colour, float smoothness)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var m = new Material(shader) { name = "cab " + colour.ToString() };
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", colour);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", colour);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
+        return m;
+    }
+
     static Material WindscreenGlass()
     {
         var shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -216,45 +393,6 @@ public static class LocoCab
         material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         return material;
-    }
-
-    static void Box(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
-                    Vector3 centre, Vector3 size) { Box(v, n, uv, t, centre, size, Quaternion.identity); }
-
-    static void Box(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
-                    Vector3 centre, Vector3 size, Quaternion rot)
-    {
-        var h = size * 0.5f;
-        Vector3[] c =
-        {
-            new Vector3(-h.x,-h.y,-h.z), new Vector3(h.x,-h.y,-h.z), new Vector3(h.x,-h.y,h.z), new Vector3(-h.x,-h.y,h.z),
-            new Vector3(-h.x, h.y,-h.z), new Vector3(h.x, h.y,-h.z), new Vector3(h.x, h.y,h.z), new Vector3(-h.x, h.y,h.z),
-        };
-        for (int i = 0; i < 8; i++) c[i] = centre + rot * c[i];
-        int b = v.Count;
-        foreach (var q in c) { v.Add(q); n.Add(Vector3.up); uv.Add(Vector2.zero); }
-        int[] faces = { 4,5,6, 4,6,7, 0,2,1, 0,3,2, 3,7,6, 3,6,2, 0,1,5, 0,5,4, 1,2,6, 1,6,5, 0,4,7, 0,7,3 };
-        foreach (var f in faces) t.Add(b + f);
-    }
-
-    // A frame round an opening: four bars, given the opening's centre and size in the same plane.
-    static void Frame(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
-                      Vector3 centre, Vector3 size, float bar, float thickness)
-    {
-        Box(v, n, uv, t, centre + new Vector3(0f, size.y * 0.5f, 0f), new Vector3(size.x + bar, bar, thickness));
-        Box(v, n, uv, t, centre - new Vector3(0f, size.y * 0.5f, 0f), new Vector3(size.x + bar, bar, thickness));
-        Box(v, n, uv, t, centre + new Vector3(size.x * 0.5f, 0f, 0f), new Vector3(bar, size.y, thickness));
-        Box(v, n, uv, t, centre - new Vector3(size.x * 0.5f, 0f, 0f), new Vector3(bar, size.y, thickness));
-    }
-
-    // A bar between two points, for the wiper arm and the levers.
-    static void Bar(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> t,
-                    Vector3 a, Vector3 b, float thickness)
-    {
-        var mid = (a + b) * 0.5f;
-        var dir = b - a;
-        var rot = dir.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(dir.normalized, Vector3.up) : Quaternion.identity;
-        Box(v, n, uv, t, mid, new Vector3(thickness, thickness, dir.magnitude), rot);
     }
 
     // The locomotive model is an outside only: the camera in the cab sees the inside of its own
@@ -281,36 +419,5 @@ public static class LocoCab
         }
         shellHidden = !on;
         Debug.Log("[CAB] the locomotive shell is now " + (on ? "visible" : "hidden for the cab view"));
-    }
-
-    static Material Plain(Color colour, float smoothness)
-    {
-        var shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-        var m = new Material(shader) { name = "cab " + colour.ToString() };
-        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", colour);
-        if (m.HasProperty("_Color")) m.SetColor("_Color", colour);
-        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
-        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
-        return m;
-    }
-
-    static void Make(Transform parent, string name, List<Vector3> v, List<Vector3> n,
-                     List<Vector2> uv, List<int> t, Material material)
-    {
-        if (v.Count == 0) return;
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var mesh = new Mesh { name = name };
-        mesh.SetVertices(v);
-        mesh.SetUVs(0, uv);
-        mesh.SetTriangles(t, 0);
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = material;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        r.receiveShadows = false;
     }
 }

@@ -1186,6 +1186,38 @@ public static class PlayShot
                 Debug.Log("[PLAY] throttle held down for the exhaust frame");
             }
         }
+        // The rebuilt cab, from the two places a person actually looks at it from: over the seat at
+        // the desk, and from the rear corner where the seat, the desk and the console are all in one
+        // frame. Both are lit by the two ceiling lamps inside a closed shell.
+        if (ticks == 509)
+        {
+            var cam = Camera.main;
+            var loco = GameObject.Find("Egyptian diesel");
+            if (cam != null && loco != null)
+            {
+                LocoCab.ShowExterior(false);
+                cam.fieldOfView = 58f;
+                cam.transform.position = loco.transform.TransformPoint(new Vector3(-0.72f, LocoCab.FloorY + 1.62f, LocoCab.CabZ - 0.72f));
+                cam.transform.LookAt(loco.transform.TransformPoint(new Vector3(0.10f, LocoCab.FloorY + 1.12f, LocoCab.CabZ + 0.55f)));
+                Debug.Log("[PLAY] the rebuilt cab from over the seat, at the desk");
+            }
+        }
+        if (ticks == 510) { Capture("play_cab_desk"); Debug.Log("[PLAY] captured the desk and console"); }
+        if (ticks == 511)
+        {
+            var cam = Camera.main;
+            var loco = GameObject.Find("Egyptian diesel");
+            if (cam != null && loco != null)
+            {
+                LocoCab.ShowExterior(false);
+                cam.fieldOfView = 66f;
+                cam.transform.position = loco.transform.TransformPoint(new Vector3(1.08f, LocoCab.FloorY + 1.58f, LocoCab.CabZ - 1.02f));
+                cam.transform.LookAt(loco.transform.TransformPoint(new Vector3(-0.35f, LocoCab.FloorY + 1.02f, LocoCab.CabZ + 0.42f)));
+                Debug.Log("[PLAY] the rebuilt cab from its rear right corner, seat and desk together");
+            }
+        }
+        if (ticks == 512) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the seat and desk together"); }
+
         // The desk frames sit at 511-512, so the exhaust camera starts after them: this block
         // overrides the camera every tick and would otherwise have replaced the desk view.
         if (ticks > 513 && ticks < 701)
