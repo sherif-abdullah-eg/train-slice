@@ -130,6 +130,18 @@ public class NightMode : MonoBehaviour
     // the sun, so the sun is looked up by name first and only then by brightness. It is looked up
     // again whenever it is needed, because the scene strips stray lights at start and a reference
     // taken in Awake can end up pointing at something that no longer exists.
+    // A one-pixel cube, almost black: what the scene reflects at night instead of the daytime sky.
+    static Cubemap darkReflection;
+    static Cubemap DarkReflection()
+    {
+        if (darkReflection != null) return darkReflection;
+        darkReflection = new Cubemap(1, TextureFormat.RGBA32, false);
+        var dark = new Color(0.015f, 0.016f, 0.020f, 1f);
+        for (int face = 0; face < 6; face++) darkReflection.SetPixel((CubemapFace)face, 0, 0, dark);
+        darkReflection.Apply();
+        return darkReflection;
+    }
+
     Light FindSun()
     {
         Light best = null;
@@ -559,6 +571,17 @@ public class NightMode : MonoBehaviour
         // The camera was rendering the skybox, so a dimmed sun still sat under a bright daytime
         // sky and the frames read as daylight. At night the sky is switched off and the camera
         // clears to a dark colour; in daylight the skybox comes back.
+        // The reflections are the other half of the blue line, and the half that the rail smoothness
+        // could not touch: a surface seen edge on reflects the environment at nearly 100 per cent
+        // whatever its smoothness, so the rail sides went on mirroring the DAY sky all night and drew
+        // two thin blue lines down every road. After dark the environment reflection is a near-black
+        // cube instead of the sky, so there is nothing blue left to reflect.
+        RenderSettings.defaultReflectionMode = on
+            ? UnityEngine.Rendering.DefaultReflectionMode.Custom
+            : UnityEngine.Rendering.DefaultReflectionMode.Skybox;
+        if (on) RenderSettings.customReflectionTexture = DarkReflection();
+        UnityEngine.DynamicGI.UpdateEnvironment();
+
         RenderSettings.skybox = on ? null : daySkybox;
         foreach (var camera in FindObjectsOfType<Camera>())
         {

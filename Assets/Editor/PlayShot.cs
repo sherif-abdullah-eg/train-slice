@@ -1157,8 +1157,26 @@ public static class PlayShot
                 Debug.Log("[PLAY] the cab from its rear right corner, seat and desk in one frame");
             }
         }
-        if (ticks == 510) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab, seat and desk together"); }
+        if (ticks == 510) { Capture("play_cab_seat"); Debug.Log("[PLAY] captured the cab, seat and desk together"); }
+        // The desk itself, close: the brake lever has to read as a handle with a grip and a knob,
+        // not as a red plate on a pole.
         if (ticks == 511)
+        {
+            var cam = Camera.main;
+            var loco = GameObject.Find("Egyptian diesel");
+            if (cam != null && loco != null)
+            {
+                LocoCab.ShowExterior(false);
+                cam.fieldOfView = 60f;
+                cam.transform.position = loco.transform.TransformPoint(
+                    new Vector3(0.60f, LocoCab.FloorY + 1.52f, LocoCab.CabZ - 0.92f));
+                cam.transform.LookAt(loco.transform.TransformPoint(
+                    new Vector3(0.05f, LocoCab.FloorY + 1.14f, LocoCab.CabZ + 0.55f)));
+                Debug.Log("[PLAY] the desk close up, the brake lever and the screens");
+            }
+        }
+        if (ticks == 512) { Capture("play_cab_desk"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the desk close up"); }
+        if (ticks == 513)
         {
             var drive = Object.FindObjectOfType<TrainDrive>();
             if (drive != null)
@@ -1167,7 +1185,9 @@ public static class PlayShot
                 Debug.Log("[PLAY] throttle held down for the exhaust frame");
             }
         }
-        if (ticks > 511 && ticks < 701)
+        // The desk frames sit at 511-512, so the exhaust camera starts after them: this block
+        // overrides the camera every tick and would otherwise have replaced the desk view.
+        if (ticks > 513 && ticks < 701)
         {
             var cam = Camera.main;
             var loco = GameObject.Find("Egyptian diesel");
