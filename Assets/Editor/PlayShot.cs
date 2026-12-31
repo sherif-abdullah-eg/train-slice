@@ -1006,6 +1006,20 @@ public static class PlayShot
             }
         }
         if (ticks == 500) { Capture("play_cab_inside"); Debug.Log("[PLAY] captured the inside of the cab"); }
+        // The first village on the line, from above the track: the frontage wall, the yard behind it
+        // and the houses set back, which is the thing he says was wrong.
+        if (ticks == 501)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 58f;
+                cam.transform.position = HadraPoint(660f, 0f, 0f) + Vector3.up * 9f;
+                cam.transform.LookAt(HadraPoint(760f, 0f, 0f) + Vector3.up * 2f);
+                Debug.Log("[PLAY] the first village from above the line");
+            }
+        }
+        if (ticks == 502) { Capture("play_village"); Debug.Log("[PLAY] captured the village frontage"); }
         if (ticks == 496)
         {
             // He spotted a pale translucent shape standing in the sky at the right of this frame, with
@@ -1050,7 +1064,7 @@ public static class PlayShot
             }
         }
         if (ticks == 478) { Capture("play_signal_pair"); Debug.Log("[PLAY] captured the two roads' signals together"); }
-        if (ticks == (MinimalRun.On ? 430 : 500)) Finish(0);
+        if (ticks == (MinimalRun.On ? 430 : 502)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
