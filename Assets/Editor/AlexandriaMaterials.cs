@@ -204,6 +204,10 @@ public static class AlexandriaMaterials
             material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             var colour = material.color;
             colour.a = glass ? 0.55f : entry.Alpha;
+            // The shed roof is glass in his model at 0.55, and from above that is see-through: the
+            // ribs show through it along its whole length and he read it as a roof that stops half
+            // way. Nearly solid, so it reads as a roof from the air and still glazed from below.
+            if (name.ToLowerInvariant().Contains("roof") && glass) colour.a = 0.92f;
             material.color = colour;
         }
         else

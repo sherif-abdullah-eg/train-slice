@@ -1086,7 +1086,21 @@ public static class PlayShot
         // The exhaust as it actually renders. He saw grey squares while the train was moving, so the
         // throttle is held down here and the frame is taken after the plume has had three seconds to
         // build, with the camera riding beside the stack instead of standing still on the ground.
+        // The pair on the right-hand platforms at Sidi Gaber, straight down: the two roads must
+        // stand between platform 2 and platform 3 with a platform face on each side of them.
         if (ticks == 505)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.fieldOfView = 55f;
+                cam.transform.position = HadraPoint(4540f, 14.8f, 0f) + Vector3.up * 105f;
+                cam.transform.LookAt(HadraPoint(4540f, 14.8f, 0f));
+                Debug.Log("[PLAY] straight down on Sidi Gaber's right-hand platforms from 105 m");
+            }
+        }
+        if (ticks == 506) { Capture("play_sidi_pair"); Debug.Log("[PLAY] captured the pair on the right-hand platforms"); }
+        if (ticks == 507)
         {
             var drive = Object.FindObjectOfType<TrainDrive>();
             if (drive != null)
@@ -1095,7 +1109,7 @@ public static class PlayShot
                 Debug.Log("[PLAY] throttle held down for the exhaust frame");
             }
         }
-        if (ticks > 505 && ticks < 701)
+        if (ticks > 507 && ticks < 701)
         {
             var cam = Camera.main;
             var loco = GameObject.Find("Egyptian diesel");

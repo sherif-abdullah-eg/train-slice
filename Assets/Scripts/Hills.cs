@@ -19,6 +19,10 @@ public static class Hills
     // surface that rises 52 m over 260 m reads as flat. Pushed out and lifted: the crest is further
     // off, higher, and the slope climbs faster, so it reads as ground going up rather than a plane
     // edge near the track. The fog takes it from 1,400 m, so it fades rather than stopping.
+    // Off by his instruction: Alexandria has no mountains. Read only, so the code below still
+    // compiles and one word turns the ridge back on if a line ever needs one.
+    static readonly bool Ridges = false;
+
     const float InnerOffset = 900f;    // where the ridge meets the ground, near side
     const float CrestOffset = 1250f;   // where the top of the ridge runs
     const float OuterOffset = 2100f;   // where it meets the ground again, far side
@@ -27,6 +31,15 @@ public static class Hills
 
     public static void Build(Transform parent)
     {
+        // He is right and the map is wrong: the Cairo to Alexandria line runs across the delta, and
+        // there is no hill of any height anywhere near it. These were put in to hide where the
+        // ground plane ends, and they cost more than they were worth - two grey ridges on the
+        // horizon of every daylight frame, in a country that is flat.
+        if (!Ridges)
+        {
+            Debug.Log("[HILLS] no ridge built: the delta is flat and he saw the mountains as a fault");
+            return;
+        }
         var verts = new List<Vector3>();
         var norms = new List<Vector3>();
         var tris = new List<int>();

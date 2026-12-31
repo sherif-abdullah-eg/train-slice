@@ -387,29 +387,34 @@ public class TrackGuard : MonoBehaviour
                   + offsetX.ToString("F2"));
     }
 
-    // The yard past Sidi Gaber: five roads beside the running pair, and the turnout that takes a
-    // train out of the yard and onto the main line on a curve. He asked for it at 04:52: a yard of
-    // five roads with a turnout off it, curved, into the main line.
+    // The yard past Sidi Gaber: three roads beside the running pair, and the turnout that takes a
+    // train out of the yard and onto the main line on a curve.
     //
     // The turnout leaves the running road at a cosine ramp, which has zero gradient at both ends:
     // that is what makes it tangent at the join rather than a kink, the same rule the alignment
     // itself is held to. The radius works out at about 295 m over the 140 m of the ramp, which is
     // what a diverging turnout actually is.
     public bool kafrYard = true;
-    public float kafrYardFrom = 4700f;
-    public float kafrYardTo = 6100f;
-    static readonly float[] KafrOffsets = { 8f, 13.5f, 19f, 24.5f, 30f };
+    // His correction, 31 Dec 04:53: the yard at Sidi Gaber is three roads and it is short, not five
+    // roads over 1,400 m. Measured off OpenStreetMap: the three yard ways there are 335, 371 and
+    // 333 m long and begin about 217 m past the station node, which is where the platforms end.
+    public float kafrYardFrom = 4720f;
+    public float kafrYardTo = 5070f;
+    static readonly float[] KafrOffsets = { 8f, 13.5f, 19f };
     const float KafrTurnoutFrom = 4760f;
     const float KafrTurnoutLength = 140f;
 
     float KafrLateral(float s, int road)
     {
-        if (road > 0) return KafrOffsets[road];
+        // The whole yard moves out with the pair: AlexandriaPath.PairShift puts the running road
+        // 14.8 m to the right through here, and a yard left behind would be cut by the main line.
+        float shift = AlexandriaPath.PairShift(s);
+        if (road > 0) return KafrOffsets[road] + shift;
         float t = Mathf.InverseLerp(KafrTurnoutFrom, KafrTurnoutFrom + KafrTurnoutLength, s);
-        if (t <= 0f) return corridorEndHalfSpacing;
-        if (t >= 1f) return KafrOffsets[0];
+        if (t <= 0f) return corridorEndHalfSpacing + shift;
+        if (t >= 1f) return KafrOffsets[0] + shift;
         float smooth = 0.5f - 0.5f * Mathf.Cos(t * Mathf.PI);
-        return Mathf.Lerp(corridorEndHalfSpacing, KafrOffsets[0], smooth);
+        return Mathf.Lerp(corridorEndHalfSpacing, KafrOffsets[0], smooth) + shift;
     }
 
     void LayKafrYard(List<Vector3> verts, List<Vector3> norms, List<int> ballast, List<int> sleepers, List<int> rails,
@@ -459,7 +464,8 @@ public class TrackGuard : MonoBehaviour
                   + kafrYardFrom.ToString("F0") + " m to " + kafrYardTo.ToString("F0")
                   + " m, " + laid + " pieces, the first joined to the running road by a curved turnout"
                   + " from " + KafrTurnoutFrom.ToString("F0") + " m over "
-                  + KafrTurnoutLength.ToString("F0") + " m");
+                  + KafrTurnoutLength.ToString("F0") + " m, and the pair eased "
+                  + AlexandriaPath.SidiPairShift.ToString("F0") + " m right under it");
     }
 
     // A straight connector between two points on the ground, for a turnout that does not run

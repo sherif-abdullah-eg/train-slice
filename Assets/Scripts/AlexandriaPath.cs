@@ -56,10 +56,15 @@ public static class AlexandriaPath
     // begin and back after they end. At 1:20 - the shallowest grade that still reads as track and
     // not as a kink - that is about 450 m each way.
     public const float SidiPairShift = 14.8f;
+    // Measured off the map, not guessed: OpenStreetMap has three yard roads at Sidi Gaber, 335,
+    // 371 and 333 m long, starting about 217 m past the station node, which is the end of the
+    // platforms at 4,723. Our five roads over 1,400 m were an estimate of ours and he called it.
+    // The pair stays out through the yard and comes back after it, so the yard runs parallel to
+    // the shifted pair instead of being cut by the return curve.
     public const float PairShiftFrom = 3900f;
     public const float PairShiftFull = 4354f;      // the first platform
-    public const float PairShiftEnd = 4723f;       // the last platform
-    public const float PairShiftBack = 5175f;
+    public const float PairShiftEnd = 5070f;       // the far end of the real yard
+    public const float PairShiftBack = 5524f;      // 454 m to come back, the same 1:20 out and back
 
     public static float PairShift(float s)
     {
