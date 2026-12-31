@@ -651,10 +651,16 @@ public class NightMode : MonoBehaviour
             if (material != null && material.IsKeywordEnabled("_ENVIRONMENTREFLECTIONS_OFF")) reflectionsOff++;
         Debug.Log("[NIGHT] environment reflections off on " + reflectionsOff + " of "
                   + everyMaterial.Length + " materials, night " + on);
+        // This loop used to paint the night background a dark navy - 0.03, 0.04, 0.09 in linear,
+        // which is the (48, 62, 90) measured on the two thin blue lines down every road. They are not
+        // reflections and not a material: they are the camera background showing through a one-pixel
+        // crack where the rail meets the ballast. That is why nothing done to the materials, the sun,
+        // the fog or the reflections moved them, and why switching our plain track off took them away
+        // with it. Black instead, so a crack reads as the shadow it is.
         foreach (var camera in FindObjectsOfType<Camera>())
         {
             camera.clearFlags = on ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
-            if (on) camera.backgroundColor = new Color(0.03f, 0.04f, 0.09f);
+            if (on) camera.backgroundColor = new Color(0.004f, 0.004f, 0.005f);
         }
 
         foreach (var light in poleLights)
