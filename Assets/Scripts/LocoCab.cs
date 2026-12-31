@@ -162,6 +162,20 @@ public static class LocoCab
         Make(root.transform, "cab glass", glass, glassN, glassUv, glassT,
              Plain(new Color(0.22f, 0.28f, 0.34f), 0.70f));
 
+        // Two lamps in the ceiling, because a closed box under a directional sun has no light inside
+        // it at all: the first inside frame came back black for exactly that reason.
+        foreach (float z in new[] { -0.55f, 0.45f })
+        {
+            var lamp = new GameObject("cab lamp");
+            lamp.transform.SetParent(root.transform, false);
+            lamp.transform.localPosition = new Vector3(0f, Height - 0.18f, z);
+            var light = lamp.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 4.5f;
+            light.intensity = 1.6f;
+            light.color = new Color(1f, 0.94f, 0.84f);
+            light.shadows = LightShadows.None;
+        }
         Debug.Log("[CAB] interior built: " + Width.ToString("F2") + " wide, " + Depth.ToString("F2")
                   + " deep, " + Height.ToString("F2") + " high, desk at " + DeskTop.ToString("F2")
                   + " m, on the locomotive at local y " + FloorY.ToString("F2") + " z " + CabZ.ToString("F2"));

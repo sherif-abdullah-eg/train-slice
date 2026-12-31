@@ -1030,9 +1030,11 @@ public static class PlayShot
             {
                 // Along the station roads from outside them, low: from above, the canopy roof was all
                 // that could be seen.
-                cam.fieldOfView = 50f;
-                cam.transform.position = HadraPoint(60f, 34f, 0f) + Vector3.up * 6f;
-                cam.transform.LookAt(HadraPoint(150f, 2f, 0f) + Vector3.up * 1f);
+                // High and outside the station building, which is 27.6 m tall, so the sight line clears
+                // it and every road is seen at once with its ballast.
+                cam.fieldOfView = 42f;
+                cam.transform.position = HadraPoint(10f, 62f, 0f) + Vector3.up * 44f;
+                cam.transform.LookAt(HadraPoint(150f, 0f, 0f) + Vector3.up * 0f);
                 Debug.Log("[PLAY] along the station roads from outside them");
             }
         }
