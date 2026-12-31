@@ -1218,6 +1218,18 @@ public static class PlayShot
         }
         if (ticks == 512) { Capture("play_cab_seat"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the seat and desk together"); }
 
+        // Three cameras posed to match his three photographs, so the comparison frame puts his picture
+        // and ours side by side at the same angle instead of two views that cannot be compared.
+        //   a  58629: at the seat, eye about 1.28 m, wide, the desk edge low in frame and both screens
+        //   b  58628: further back and to the right, higher, the desk filling the lower half
+        //   c  58627: low and close at the driver's shoulder, the desk across the lower left
+        if (ticks == 520) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); }
+        if (ticks == 521) { Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
+        if (ticks == 522) { CabShot("b", 0.30f, 1.42f, -0.70f, -0.20f, 1.05f, 1.15f, 62f); }
+        if (ticks == 523) { Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
+        if (ticks == 524) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); }
+        if (ticks == 525) { Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
+
         // The desk frames sit at 511-512, so the exhaust camera starts after them: this block
         // overrides the camera every tick and would otherwise have replaced the desk view.
         if (ticks > 513 && ticks < 701)
@@ -1503,6 +1515,22 @@ public static class PlayShot
 
     // A frame from the middle of platform 2, 3.7 m from either edge, at 1.55 m, aimed at a point
     // on the edge so the rail beyond it and the paving edge are in the same picture.
+    // A camera inside the cab at a point given in cab-local metres (x right, y up from the cab floor,
+    // z forward), looking at another such point. The cab sits at FloorY above the locomotive origin
+    // and CabZ forward of it, which is the frame LocoCab builds in.
+    static void CabShot(string tag, float x, float y, float z, float lx, float ly, float lz, float fov)
+    {
+        var cam = Camera.main;
+        var loco = GameObject.Find("Egyptian diesel");
+        if (cam == null || loco == null) return;
+        LocoCab.ShowExterior(false);
+        cam.fieldOfView = fov;
+        cam.transform.position = loco.transform.TransformPoint(new Vector3(x, LocoCab.FloorY + y, LocoCab.CabZ + z));
+        cam.transform.LookAt(loco.transform.TransformPoint(new Vector3(lx, LocoCab.FloorY + ly, LocoCab.CabZ + lz)));
+        Debug.Log("[PLAY] cab camera " + tag + ": eye (" + x.ToString("F2") + ", " + y.ToString("F2") + ", "
+                  + z.ToString("F2") + ") lens " + fov.ToString("F0"));
+    }
+
     static void EdgeShot(string tag, float s, float lat, float targetS, float targetLat, float targetH)
     {
         EdgeShot(tag, s, lat, targetS, targetLat, targetH, 1.55f);
