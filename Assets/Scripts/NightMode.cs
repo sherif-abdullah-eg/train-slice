@@ -511,7 +511,10 @@ public class NightMode : MonoBehaviour
             // Low enough to be night, high enough that the locomotive's livery still reads: at 0.03
             // everything that was not under a lamp came out white or black, and he said the train had
             // lost its colours.
-            RenderSettings.ambientLight = new Color(0.085f, 0.088f, 0.105f);
+            // Neutral, not blue. The blue tint I put here first was what turned the pale ends of the
+            // sleepers into two dotted blue lines running along the track at night - he read them as a
+            // debug overlay, and at 0.085 they were bright enough to look like one.
+            RenderSettings.ambientLight = new Color(0.085f, 0.084f, 0.080f);
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(0.02f, 0.025f, 0.045f);
             RenderSettings.fogDensity = 0.0022f;
