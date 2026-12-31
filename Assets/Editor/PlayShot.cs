@@ -1223,20 +1223,6 @@ public static class PlayShot
         //   a  58629: at the seat, eye about 1.28 m, wide, the desk edge low in frame and both screens
         //   b  58628: further back and to the right, higher, the desk filling the lower half
         //   c  58627: low and close at the driver's shoulder, the desk across the lower left
-        // His video reference frame: the camera is above and behind the desk, looking down on it, with
-        // the windscreen filling the top half and the whole desk in the bottom half. This is the angle
-        // he asked to be shown the cab from, so it is the one that gets judged.
-        if (ticks == 526) { CabShot("reference", 0.02f, 1.50f, -0.58f, 0.00f, 1.04f, 1.08f, 62f); }
-        if (ticks == 527) { Capture("play_cab_ref"); Debug.Log("[PLAY] captured the cab from his reference angle"); }
-        if (ticks == 528) { CabShot("reference wide", 0.02f, 1.56f, -0.72f, 0.00f, 1.02f, 1.10f, 68f); }
-        if (ticks == 529) { Capture("play_cab_ref_wide"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab from a wider reference angle"); }
-        if (ticks == 520) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); }
-        if (ticks == 521) { Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
-        if (ticks == 522) { CabShot("b", 0.30f, 1.42f, -0.70f, -0.20f, 1.05f, 1.15f, 62f); }
-        if (ticks == 523) { Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
-        if (ticks == 524) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); }
-        if (ticks == 525) { Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
-
         // The desk frames sit at 511-512, so the exhaust camera starts after them: this block
         // overrides the camera every tick and would otherwise have replaced the desk view.
         if (ticks > 513 && ticks < 701)
@@ -1364,7 +1350,21 @@ public static class PlayShot
                 new Vector3(0.77f, 0.74f, 0f), new Vector3(0.36f, 0.82f, 0f),
                 new Vector3(0.20f, 0.86f, 0f) });
         }
-        if (ticks == (MinimalRun.On ? 430 : 748)) Finish(0);
+        // The cab cameras. These sat at 520-529, which is inside the exhaust block's range: that block
+        // takes the camera every tick from 514 to 701, so every one of those frames came back as the
+        // exhaust shot from outside the locomotive. They live at the end of the run now, after the
+        // exhaust frame and after the night probes, where nothing else writes the camera.
+        if (ticks == 746) { CabShot("reference", 0.02f, 1.50f, -0.58f, 0.00f, 1.04f, 1.08f, 62f); }
+        if (ticks == 747) { Capture("play_cab_ref"); Debug.Log("[PLAY] captured the cab from his reference angle"); }
+        if (ticks == 748) { CabShot("reference wide", 0.02f, 1.56f, -0.72f, 0.00f, 1.02f, 1.10f, 68f); }
+        if (ticks == 749) { Capture("play_cab_ref_wide"); Debug.Log("[PLAY] captured the cab from a wider reference angle"); }
+        if (ticks == 750) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); }
+        if (ticks == 751) { Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
+        if (ticks == 752) { CabShot("b", 0.30f, 1.42f, -0.70f, -0.20f, 1.05f, 1.15f, 62f); }
+        if (ticks == 753) { Capture("play_cmp_b"); Debug.Log("[PLAY] captured the cab for photo b"); }
+        if (ticks == 754) { CabShot("c", 0.05f, 1.15f, -0.20f, -0.45f, 1.02f, 1.15f, 72f); }
+        if (ticks == 755) { Capture("play_cmp_c"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab for photo c"); }
+        if (ticks == (MinimalRun.On ? 430 : 760)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
