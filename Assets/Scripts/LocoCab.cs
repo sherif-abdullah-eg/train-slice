@@ -237,15 +237,19 @@ public static class LocoCab
         desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ0 - 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(-28f, 0f, 0f), new Vector2(2.5f, 0.2f));
         dark.Box(new Vector3(0f, 0.38f, topZ0 + 0.02f), new Vector3(Width - 0.40f, 0.70f, 0.06f), Quaternion.identity, new Vector2(2f, 1f));
 
-        // The binnacle: a dark cowl across the left half of the desk, its face raked toward the driver.
-        var binTilt = Quaternion.Euler(-24f, 0f, 0f);
-        var binCentre = new Vector3(-0.42f, 1.16f, 0.94f);
-        dark.Box(binCentre, new Vector3(1.62f, 0.44f, 0.24f), binTilt, Vector2.one);
-        // The gauge cluster on the left of it, four dials over four knobs.
-        gauges.Plate(binCentre + binTilt * new Vector3(-0.44f, 0.02f, -0.125f), binTilt, 0.70f, 0.34f, Vector2.one);
-        // The two displays on the right of it: the drive display, then the amber status screen.
-        screenMap.Plate(binCentre + binTilt * new Vector3(0.22f, 0.03f, -0.125f), binTilt, 0.40f, 0.26f, Vector2.one);
-        screenList.Plate(binCentre + binTilt * new Vector3(0.57f, 0.03f, -0.125f), binTilt, 0.26f, 0.26f, Vector2.one);
+        // The binnacle, in two blocks as in his reference: a gauge pod of its own on the left, raked
+        // harder toward the driver, and a wider housing beside it for the two displays. One block
+        // across the whole width read as a single dark slab.
+        var podTilt = Quaternion.Euler(-30f, 0f, 0f);
+        var podCentre = new Vector3(-0.86f, 1.13f, 0.98f);
+        dark.Box(podCentre, new Vector3(0.76f, 0.42f, 0.20f), podTilt, Vector2.one);
+        gauges.Plate(podCentre + podTilt * new Vector3(0f, 0.01f, -0.105f), podTilt, 0.70f, 0.34f, Vector2.one);
+
+        var binTilt = Quaternion.Euler(-16f, 0f, 0f);
+        var binCentre = new Vector3(-0.06f, 1.19f, 0.94f);
+        dark.Box(binCentre, new Vector3(0.88f, 0.40f, 0.20f), binTilt, Vector2.one);
+        screenMap.Plate(binCentre + binTilt * new Vector3(-0.21f, 0.02f, -0.105f), binTilt, 0.38f, 0.24f, Vector2.one);
+        screenList.Plate(binCentre + binTilt * new Vector3(0.17f, 0.02f, -0.105f), binTilt, 0.24f, 0.24f, Vector2.one);
         // The switch strip on the desk under the screens.
         var strip = Quaternion.Euler(-12f, 0f, 0f);
         switches.Plate(new Vector3(-0.30f, DeskTop + 0.02f, 0.74f), strip, 0.86f, 0.13f, Vector2.one);
@@ -260,7 +264,7 @@ public static class LocoCab
         // ---- the right of the desk: the vigilance box and the laptop --------------------------
         dark.Box(new Vector3(0.92f, DeskTop + 0.05f, 0.72f), new Vector3(0.30f, 0.10f, 0.20f), Quaternion.identity, Vector2.one);
         red.Cylinder(new Vector3(0.92f, DeskTop + 0.11f, 0.66f), 0.030f, 0.03f, Quaternion.identity, 12);
-        var lap = new Vector3(1.10f, DeskTop + 0.02f, 0.94f);
+        var lap = new Vector3(0.98f, DeskTop + 0.02f, 1.00f);
         dark.Box(lap, new Vector3(0.34f, 0.03f, 0.24f), Quaternion.identity, Vector2.one);
         var lapTilt = Quaternion.Euler(-72f, 12f, 0f);
         dark.Box(lap + lapTilt * new Vector3(0f, 0.13f, 0f), new Vector3(0.34f, 0.26f, 0.02f), lapTilt, Vector2.one);
@@ -346,13 +350,16 @@ public static class LocoCab
     // A handle: base plate, stem, grip, and on the power handle a round red button on the grip's top.
     static void Handle(Buf dark, Buf steel, Buf red, Vector3 at, float lean, bool power)
     {
-        dark.Box(at, new Vector3(0.20f, 0.09f, 0.30f), Quaternion.identity, Vector2.one);
+        // Shorter and chunkier than the first attempt, which came out as thin sticks: the reference
+        // shows a stubby lever with a fat grip you could get a hand round.
+        dark.Box(at, new Vector3(0.22f, 0.10f, 0.30f), Quaternion.identity, Vector2.one);
         var rot = Quaternion.Euler(-lean, 0f, 0f);
-        steel.Cylinder(at + rot * new Vector3(0f, 0.14f, 0f), 0.022f, 0.26f, rot, 10);
-        var grip = at + rot * new Vector3(0f, 0.30f, 0f);
-        dark.Cylinder(grip, 0.038f, 0.15f, Quaternion.Euler(90f, 0f, 0f), 14);
+        steel.Cylinder(at + rot * new Vector3(0f, 0.11f, 0f), 0.024f, 0.20f, rot, 10);
+        var grip = at + rot * new Vector3(0f, 0.24f, 0f);
+        dark.Cylinder(grip, 0.052f, 0.17f, Quaternion.Euler(90f, 0f, 0f), 16);
+        dark.Cylinder(grip + Vector3.up * 0.085f, 0.040f, 0.03f, Quaternion.identity, 14);
         if (power && red != null)
-            red.Cylinder(grip + Vector3.up * 0.075f, 0.030f, 0.03f, Quaternion.identity, 12);
+            red.Cylinder(grip + Vector3.up * 0.095f, 0.038f, 0.035f, Quaternion.identity, 14);
     }
 
     // A material carrying one of the drawn cab textures out of Assets/Resources/cab.
