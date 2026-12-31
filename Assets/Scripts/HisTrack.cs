@@ -72,8 +72,11 @@ public static class HisTrack
 
             // Through the station the road is the station's own straight pair; past 300 m it follows
             // the alignment. Both are expressed the same way here, so the sweep is continuous.
-            var pa = CentreAt(s) + acrossA * (roadOffset + LateralShift);
-            var pb = CentreAt(s2) + acrossB * (roadOffset + LateralShift);
+            // The pair eases across to the right-hand platforms at Sidi Gaber and back: see
+            // AlexandriaPath.PairShift. The train takes the same offset, so the two stay together.
+            float shiftA = AlexandriaPath.PairShift(s), shiftB = AlexandriaPath.PairShift(s2);
+            var pa = CentreAt(s) + acrossA * (roadOffset + LateralShift + shiftA);
+            var pb = CentreAt(s2) + acrossB * (roadOffset + LateralShift + shiftB);
 
             int i0 = verts.Count;
             verts.Add(pa - acrossA * HalfWidth);

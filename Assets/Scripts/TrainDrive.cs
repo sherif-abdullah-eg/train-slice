@@ -267,7 +267,7 @@ public class TrainDrive : MonoBehaviour
         // overlapped the platform edge, which is what he saw as the train running on the platform.
         float progress = Mathf.InverseLerp(CorridorFrom, 4723f, s);
         float half = Mathf.Lerp(2.3f, 1.9f, progress);
-        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) - across * half;
+        pos = new Vector3(a.x + offsetX, 0f, a.z + offsetZ) + across * (AlexandriaPath.PairShift(s) - half);
         yaw = AlexandriaPath.Heading(s);
     }
 

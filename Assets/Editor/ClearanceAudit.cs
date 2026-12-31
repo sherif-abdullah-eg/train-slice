@@ -54,7 +54,10 @@ public static class ClearanceAudit
             float half = Mathf.Lerp(2.3f, 1.9f, Mathf.InverseLerp(300f, AlexandriaPath.Length, s));
             for (int road = 0; road < 2; road++)
             {
-                var p = AlexandriaPath.At(s, road == 0 ? -half : half, 0f);
+                // The pair eases 14.8 m right through Sidi Gaber; an audit against the unshifted
+                // road would flag the platform it is meant to stand beside.
+                float shift = AlexandriaPath.PairShift(s);
+                var p = AlexandriaPath.At(s, (road == 0 ? -half : half) + shift, 0f);
                 roadPoints.Add(new Vector3(p.x + offsetX, 0f, p.z + offsetZ));
                 chainages.Add(s);
             }

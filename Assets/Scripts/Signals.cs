@@ -49,6 +49,10 @@ public class Signals : MonoBehaviour
     // the line that comes back, each protecting its own direction. Road 0 is the one the game's own
     // train runs on (2.3 m left of the alignment, as TrainDrive places it); road 1 is the other.
     static float RoadLateral(int road) { return road == 0 ? -2.3f : 2.3f; }
+    // The pair eases 14.8 m to the right through Sidi Gaber (AlexandriaPath.PairShift), so a head
+    // placed on a road's lateral alone would end up standing on the ballast. Every post takes the
+    // shift at its own chainage with it.
+    static float RoadLateralAt(int road, float s) { return RoadLateral(road) + AlexandriaPath.PairShift(s); }
     const int Roads = 2;
 
     // The two roads run opposite ways, so a head has to face its own road's traffic and not its
@@ -241,7 +245,7 @@ public class Signals : MonoBehaviour
         // road's centre, so a post 2.6 m out from the road centre stands clear of every wheel. On a
         // platform it stands at the platform edge instead.
         float side = road == 0 ? -1f : 1f;
-        float lateral = onPlatform ? RoadLateral(road) + side * 1.9f : RoadLateral(road) + side * 2.6f;
+        float lateral = onPlatform ? RoadLateralAt(road, s) + side * 1.9f : RoadLateralAt(road, s) + side * 2.6f;
         // A post past Sidi Gaber stands on the bank, not at the foot of it.
         float bank = AlexandriaPath.RailLift(s);
         var foot = new Vector3(p.x + offsetX, (onPlatform ? 0.72f : 0f) + bank, p.z + offsetZ) + across * lateral;
@@ -390,7 +394,7 @@ public class Signals : MonoBehaviour
         for (int road = 0; road < Roads; road++)
         {
             var faceRot = FaceFor(rot, road);
-            float lateral = RoadLateral(road);
+            float lateral = RoadLateralAt(road, s);
             var centre = new Vector3(p.x + offsetX, 0f, p.z + offsetZ) + across * lateral + Vector3.up * 9.15f;
             var h = new Head { chainage = s, name = "gantry head over road " + road, mainCentre = centre, road = road };
             HeadAssembly(centre, faceRot, 0.85f, out h.red, out h.amber, out h.green);

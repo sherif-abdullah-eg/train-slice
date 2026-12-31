@@ -44,6 +44,37 @@ public static class AlexandriaPath
     public const float EmbankmentFull = 5030f;
     public const float EmbankmentSlope = 2f;   // horizontal to one vertical
 
+    // The running pair's sideways offset through Sidi Gaber, waiting on his word.
+    //
+    // His model puts three platforms at -10.0..-3.6, 3.6..11.2 and 18.4..25.4 across, with a 7.2 m
+    // gap either side of the middle one. The pair runs in the left gap, at -1.9 and +1.9; he asked
+    // for it in the right gap, at +12.9 and +16.7, so the whole pair steps 14.8 m to the right and
+    // his own road then stops beside platform 2 instead of platform 1. The train keeps its road and
+    // its direction: only the pair moves.
+    //
+    // A pair cannot step sideways at the end of a platform, so it eases across before the platforms
+    // begin and back after they end. At 1:20 - the shallowest grade that still reads as track and
+    // not as a kink - that is about 450 m each way.
+    public const float SidiPairShift = 14.8f;
+    public const float PairShiftFrom = 3900f;
+    public const float PairShiftFull = 4354f;      // the first platform
+    public const float PairShiftEnd = 4723f;       // the last platform
+    public const float PairShiftBack = 5175f;
+
+    public static float PairShift(float s)
+    {
+        if (s <= PairShiftFrom || s >= PairShiftBack) return 0f;
+        if (s < PairShiftFull) return SidiPairShift * Ease((s - PairShiftFrom) / (PairShiftFull - PairShiftFrom));
+        if (s <= PairShiftEnd) return SidiPairShift;
+        return SidiPairShift * (1f - Ease((s - PairShiftEnd) / (PairShiftBack - PairShiftEnd)));
+    }
+
+    static float Ease(float t)
+    {
+        t = Mathf.Clamp01(t);
+        return t * t * (3f - 2f * t);
+    }
+
     // How far the rail sits above the ground at this chainage.
     public static float RailLift(float s)
     {
