@@ -164,6 +164,7 @@ public static class LocoCab
         var screenMap = new Buf();
         var screenList = new Buf();
         var radio = new Buf();
+        var laptop = new Buf();
         var dark = new Buf();
         var steel = new Buf();
         var red = new Buf();
@@ -222,61 +223,68 @@ public static class LocoCab
             dark.Bar(elbow, tip, 0.020f);
         }
 
-        // ---- the desk -------------------------------------------------------------------------
-        float topZ0 = hd - 0.98f, topZ1 = hd - 0.14f;
-        desk.Box(new Vector3(0f, DeskTop, (topZ0 + topZ1) * 0.5f), new Vector3(Width - 0.10f, 0.06f, topZ1 - topZ0), Quaternion.identity, new Vector2(2f, 1f));
-        // The front edge drawn down: a chamfer strip leaning back, so the desk is not a plank end.
-        desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ1 + 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(28f, 0f, 0f), new Vector2(2f, 0.2f));
-        desk.Box(new Vector3(0f, DeskTop - 0.17f, topZ1 - 0.03f), new Vector3(Width - 0.16f, 0.24f, 0.06f), Quaternion.identity, new Vector2(2f, 0.4f));
-        dark.Box(new Vector3(0f, 0.38f, topZ1 - 0.07f), new Vector3(Width - 0.40f, 0.70f, 0.06f), Quaternion.identity, new Vector2(2f, 1f));
-        // The side wings sat proud of the desk and stuck out into the cab like two planks. The desk is
-        // one top with a drawn-down edge instead, which is what his first photograph shows.
+        // ---- the desk, built to his video reference -------------------------------------------
+        // The reference frame shows one desk across the whole cab: a tan laminate top with a raised
+        // lip at the windscreen, an instrument binnacle sitting on its left half, the drive display
+        // and the status display beside each other on that binnacle, a switch strip under them, a red
+        // brake handle in the middle with two black handles to its right, a vigilance box and a
+        // laptop on the right corner, and a panel of round coloured buttons at the front left.
+        float topZ0 = 0.20f, topZ1 = 1.20f;
+        desk.Box(new Vector3(0f, DeskTop, (topZ0 + topZ1) * 0.5f), new Vector3(Width - 0.06f, 0.06f, topZ1 - topZ0),
+                 Quaternion.identity, new Vector2(2.5f, 1.2f));
+        // The raised lip where the desk meets the windscreen, and the drawn-down front edge.
+        desk.Box(new Vector3(0f, DeskTop + 0.05f, topZ1 - 0.02f), new Vector3(Width - 0.06f, 0.10f, 0.06f), Quaternion.identity, new Vector2(2.5f, 0.2f));
+        desk.Box(new Vector3(0f, DeskTop - 0.045f, topZ0 - 0.012f), new Vector3(Width - 0.10f, 0.10f, 0.05f), Quaternion.Euler(-28f, 0f, 0f), new Vector2(2.5f, 0.2f));
+        dark.Box(new Vector3(0f, 0.38f, topZ0 + 0.02f), new Vector3(Width - 0.40f, 0.70f, 0.06f), Quaternion.identity, new Vector2(2f, 1f));
 
-        // ---- the console: two tiers of panels, tilted back toward the glass --------------------
-        var tiltLow = Quaternion.Euler(-20f, 0f, 0f);
-        var lowCentre = new Vector3(0.05f, 1.10f, hd - 0.34f);
-        dark.Box(lowCentre, new Vector3(1.60f, 0.36f, 0.18f), tiltLow, Vector2.one);
-        switches.Plate(lowCentre + tiltLow * new Vector3(-0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.34f, Vector2.one);
-        gauges.Plate(lowCentre + tiltLow * new Vector3(0.42f, 0f, -0.092f), tiltLow, 0.74f, 0.34f, Vector2.one);
+        // The binnacle: a dark cowl across the left half of the desk, its face raked toward the driver.
+        var binTilt = Quaternion.Euler(-24f, 0f, 0f);
+        var binCentre = new Vector3(-0.42f, 1.16f, 0.94f);
+        dark.Box(binCentre, new Vector3(1.62f, 0.44f, 0.24f), binTilt, Vector2.one);
+        // The gauge cluster on the left of it, four dials over four knobs.
+        gauges.Plate(binCentre + binTilt * new Vector3(-0.44f, 0.02f, -0.125f), binTilt, 0.70f, 0.34f, Vector2.one);
+        // The two displays on the right of it: the drive display, then the amber status screen.
+        screenMap.Plate(binCentre + binTilt * new Vector3(0.22f, 0.03f, -0.125f), binTilt, 0.40f, 0.26f, Vector2.one);
+        screenList.Plate(binCentre + binTilt * new Vector3(0.57f, 0.03f, -0.125f), binTilt, 0.26f, 0.26f, Vector2.one);
+        // The switch strip on the desk under the screens.
+        var strip = Quaternion.Euler(-12f, 0f, 0f);
+        switches.Plate(new Vector3(-0.30f, DeskTop + 0.02f, 0.74f), strip, 0.86f, 0.13f, Vector2.one);
 
-        var tiltHigh = Quaternion.Euler(-14f, 0f, 0f);
-        var highCentre = new Vector3(0.05f, 1.39f, hd - 0.22f);
-        dark.Box(highCentre, new Vector3(1.34f, 0.26f, 0.16f), tiltHigh, Vector2.one);
-        screenMap.Plate(highCentre + tiltHigh * new Vector3(-0.28f, 0f, -0.082f), tiltHigh, 0.28f, 0.22f, Vector2.one);
-        screenList.Plate(highCentre + tiltHigh * new Vector3(0.06f, 0f, -0.082f), tiltHigh, 0.28f, 0.22f, Vector2.one);
-        steel.Cylinder(highCentre + tiltHigh * new Vector3(0.52f, -0.02f, -0.05f), 0.075f, 0.04f, Quaternion.Euler(90f, 0f, 0f), 16);
-        dark.Cylinder(highCentre + tiltHigh * new Vector3(0.52f, -0.02f, -0.085f), 0.055f, 0.02f, Quaternion.Euler(90f, 0f, 0f), 16);
+        // ---- the handles: the red brake in the middle, two black ones to its right ------------
+        Handle(dark, steel, red, new Vector3(0.10f, DeskTop + 0.01f, 0.58f), 12f, true);
+        Handle(dark, steel, null, new Vector3(0.46f, DeskTop + 0.01f, 0.58f), 16f, false);
+        Handle(dark, steel, null, new Vector3(0.68f, DeskTop + 0.01f, 0.58f), 16f, false);
+        // The yellow indicator lamp beside the handles.
+        red.Cylinder(new Vector3(0.58f, DeskTop + 0.05f, 0.66f), 0.022f, 0.02f, Quaternion.identity, 10);
 
-        // ---- the handles -----------------------------------------------------------------------
-        // Between the driver and the console, which is where his hand is in the third photograph.
-        Handle(dark, steel, red, new Vector3(-0.30f, DeskTop + 0.02f, hd - 0.92f), 24f, true);
-        Handle(dark, steel, null, new Vector3(0.02f, DeskTop + 0.02f, hd - 0.92f), 20f, false);
-        Handle(dark, steel, null, new Vector3(0.34f, DeskTop + 0.02f, hd - 0.98f), 14f, false);
+        // ---- the right of the desk: the vigilance box and the laptop --------------------------
+        dark.Box(new Vector3(0.92f, DeskTop + 0.05f, 0.72f), new Vector3(0.30f, 0.10f, 0.20f), Quaternion.identity, Vector2.one);
+        red.Cylinder(new Vector3(0.92f, DeskTop + 0.11f, 0.66f), 0.030f, 0.03f, Quaternion.identity, 12);
+        var lap = new Vector3(1.10f, DeskTop + 0.02f, 0.94f);
+        dark.Box(lap, new Vector3(0.34f, 0.03f, 0.24f), Quaternion.identity, Vector2.one);
+        var lapTilt = Quaternion.Euler(-72f, 12f, 0f);
+        dark.Box(lap + lapTilt * new Vector3(0f, 0.13f, 0f), new Vector3(0.34f, 0.26f, 0.02f), lapTilt, Vector2.one);
+        laptop.Plate(lap + lapTilt * new Vector3(0f, 0.13f, -0.012f), lapTilt, 0.31f, 0.23f, Vector2.one);
+        // The black mat with the handwheel on it, between the handles and the laptop.
+        dark.Box(new Vector3(0.92f, DeskTop + 0.012f, 0.40f), new Vector3(0.34f, 0.02f, 0.34f), Quaternion.identity, Vector2.one);
+        dark.Cylinder(new Vector3(0.92f, DeskTop + 0.045f, 0.40f), 0.11f, 0.03f, Quaternion.identity, 20);
+        steel.Cylinder(new Vector3(0.92f, DeskTop + 0.050f, 0.40f), 0.055f, 0.02f, Quaternion.identity, 16);
 
-        // ---- the radio on the right of the desk -----------------------------------------------
-        var radioCentre = new Vector3(0.92f, DeskTop + 0.14f, hd - 0.78f);
-        dark.Box(radioCentre, new Vector3(0.34f, 0.26f, 0.20f), Quaternion.identity, Vector2.one);
-        radio.Plate(radioCentre + new Vector3(0f, 0f, -0.101f), Quaternion.identity, 0.30f, 0.22f, Vector2.one);
-
-        // ---- four coloured push buttons on the left corner of the desk -------------------------
+        // ---- the front left panel of round coloured buttons -----------------------------------
+        dark.Box(new Vector3(-0.94f, DeskTop + 0.02f, 0.52f), new Vector3(0.44f, 0.05f, 0.22f), Quaternion.identity, Vector2.one);
         var buttonColours = new[]
         {
-            new Color(0.95f, 0.80f, 0.20f), new Color(0.30f, 0.55f, 0.90f),
-            new Color(0.92f, 0.92f, 0.88f), new Color(0.85f, 0.25f, 0.20f),
+            new Color(0.30f, 0.55f, 0.90f), new Color(0.95f, 0.80f, 0.20f),
+            new Color(0.30f, 0.55f, 0.90f), new Color(0.95f, 0.80f, 0.20f),
         };
         for (int i = 0; i < buttonColours.Length; i++)
         {
-            var c = new Vector3(-1.02f + i * 0.075f, DeskTop + 0.02f, hd - 0.86f);
-            dark.Cylinder(c + Vector3.up * 0.004f, 0.030f, 0.028f, Quaternion.identity, 12);
+            var c = new Vector3(-1.10f + i * 0.11f, DeskTop + 0.05f, 0.52f);
+            dark.Cylinder(c, 0.032f, 0.024f, Quaternion.identity, 12);
             var b = new Buf();
-            b.Cylinder(c + Vector3.up * 0.020f, 0.024f, 0.022f, Quaternion.identity, 12);
+            b.Cylinder(c + Vector3.up * 0.016f, 0.026f, 0.022f, Quaternion.identity, 12);
             b.ToMesh(rt, "cab button " + i, Plain(buttonColours[i], 0.55f));
         }
-
-        // ---- the handset in its cradle on the left wall -----------------------------------------
-        dark.Box(new Vector3(-hw + 0.06f, 1.30f, -0.10f), new Vector3(0.10f, 0.34f, 0.12f), Quaternion.identity, Vector2.one);
-        dark.Cylinder(new Vector3(-hw + 0.10f, 1.30f, -0.10f), 0.045f, 0.30f, Quaternion.Euler(90f, 0f, 0f), 12);
-        steel.Cylinder(new Vector3(-hw + 0.10f, 1.44f, -0.10f), 0.040f, 0.09f, Quaternion.Euler(90f, 0f, 0f), 12);
 
         // ---- the driver's seat ------------------------------------------------------------------
         var seatBase = new Vector3(-0.62f, 0f, -0.52f);
@@ -311,6 +319,7 @@ public static class LocoCab
         screenMap.ToMesh(rt, "cab screen map", Tex("screen_map", Color.white, 0.65f));
         screenList.ToMesh(rt, "cab screen list", Tex("screen_list", Color.white, 0.65f));
         radio.ToMesh(rt, "cab radio", Tex("radio", Color.white, 0.30f));
+        laptop.ToMesh(rt, "cab laptop", Tex("laptop", Color.white, 0.55f));
         dark.ToMesh(rt, "cab dark", Plain(Black, 0.28f));
         steel.ToMesh(rt, "cab steel", Plain(Steel, 0.55f));
         red.ToMesh(rt, "cab red", Plain(Red, 0.30f));

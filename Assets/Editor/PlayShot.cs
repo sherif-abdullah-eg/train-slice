@@ -1223,6 +1223,13 @@ public static class PlayShot
         //   a  58629: at the seat, eye about 1.28 m, wide, the desk edge low in frame and both screens
         //   b  58628: further back and to the right, higher, the desk filling the lower half
         //   c  58627: low and close at the driver's shoulder, the desk across the lower left
+        // His video reference frame: the camera is above and behind the desk, looking down on it, with
+        // the windscreen filling the top half and the whole desk in the bottom half. This is the angle
+        // he asked to be shown the cab from, so it is the one that gets judged.
+        if (ticks == 526) { CabShot("reference", 0.02f, 1.50f, -0.58f, 0.00f, 1.04f, 1.08f, 62f); }
+        if (ticks == 527) { Capture("play_cab_ref"); Debug.Log("[PLAY] captured the cab from his reference angle"); }
+        if (ticks == 528) { CabShot("reference wide", 0.02f, 1.56f, -0.72f, 0.00f, 1.02f, 1.10f, 68f); }
+        if (ticks == 529) { Capture("play_cab_ref_wide"); LocoCab.ShowExterior(true); Debug.Log("[PLAY] captured the cab from a wider reference angle"); }
         if (ticks == 520) { CabShot("a", -0.62f, 1.28f, -0.35f, 0.10f, 1.12f, 1.20f, 68f); }
         if (ticks == 521) { Capture("play_cmp_a"); Debug.Log("[PLAY] captured the cab for photo a"); }
         if (ticks == 522) { CabShot("b", 0.30f, 1.42f, -0.70f, -0.20f, 1.05f, 1.15f, 62f); }
