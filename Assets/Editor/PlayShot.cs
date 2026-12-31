@@ -1161,6 +1161,28 @@ public static class PlayShot
             }
         }
         if (ticks == 515) { Capture("play_sidi_outside"); Debug.Log("[PLAY] captured Sidi Gaber from outside the shed"); }
+        if (ticks == 516)
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                // The whole station from 110 m up and 85 m out with the shed hidden: the platforms
+                // read as three bands with the pair between them and the train standing on it.
+                var shed = GameObject.Find("Sidi Gaber building");
+                if (shed != null) shed.SetActive(false);
+                cam.fieldOfView = 52f;
+                cam.transform.position = HadraPoint(4520f, 95f, 0f) + Vector3.up * 110f;
+                cam.transform.LookAt(HadraPoint(4450f, 10f, 0f) + Vector3.up * 0f);
+                Debug.Log("[PLAY] Sidi Gaber from high outside, shed hidden: " + (shed != null ? "found" : "NOT FOUND"));
+            }
+        }
+        if (ticks == 517)
+        {
+            Capture("play_sidi_plan");
+            var shed = GameObject.Find("Sidi Gaber building");
+            if (shed != null) shed.SetActive(true);
+            Debug.Log("[PLAY] captured the station as bands with the pair between them");
+        }
         // The cab from inside, at the back corner so the seat is in the frame as well as the desk:
         // the driver's-eye frame shows the desk and the screens but the seat it is sitting on is
         // behind the camera. He asked to see the seat, the desk, the levers, the screens and the
