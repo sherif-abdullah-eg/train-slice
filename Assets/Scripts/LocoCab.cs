@@ -388,6 +388,22 @@ public static class LocoCab
         steel.Box(new Vector3(1.08f, 0.80f, -0.96f), new Vector3(0.40f, 0.03f, 0.38f), Quaternion.identity, Vector2.one);
         steel.Bar(new Vector3(-0.20f, 1.30f, -hd + 0.14f), new Vector3(-0.20f, 1.85f, -hd + 0.14f), 0.022f);
 
+        // ---- the footwell lamp: a warm light low at the front of the cab ---------------------------
+        // Without it everything below the desk is a black wall in the frames, which is what the first
+        // footwell camera photographed. A cab has a lamp there; this one gives the console front and
+        // the floor enough light to be seen, without touching the daylight outside the glass.
+        {
+            var lampGo = new GameObject("cab footwell lamp");
+            lampGo.transform.SetParent(rt, false);
+            lampGo.transform.localPosition = new Vector3(0f, 0.55f, 0.60f);
+            var lamp = lampGo.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.90f, 0.74f);
+            lamp.intensity = 2.2f;
+            lamp.range = 2.6f;
+            lamp.shadows = LightShadows.None;
+        }
+
         // ---- the red dome lamp over the door, and the ceiling lamp housings ---------------------
         red.Cylinder(new Vector3(0.95f, Height - 0.10f, -0.10f), 0.06f, 0.07f, Quaternion.identity, 12);
         dark.Cylinder(new Vector3(0.95f, Height - 0.045f, -0.10f), 0.085f, 0.03f, Quaternion.identity, 12);
