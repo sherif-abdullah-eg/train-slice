@@ -171,8 +171,11 @@ public static class LocoCab
             lamp.transform.localPosition = new Vector3(0f, Height - 0.18f, z);
             var light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
-            light.range = 4.5f;
-            light.intensity = 1.6f;
+            // 1.6 was a guess in the dark and it lit nothing: the pole lights that visibly light a
+            // platform in this scene run at 40, so these are on the same scale. The cab came back
+            // black with the lamps on, which is how this was found.
+            light.range = 5.5f;
+            light.intensity = 30f;
             light.color = new Color(1f, 0.94f, 0.84f);
             light.shadows = LightShadows.None;
         }
