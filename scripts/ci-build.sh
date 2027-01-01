@@ -107,6 +107,9 @@ grep -E "^\[MATS\]" "$LOG_DIR/mats.log" || true
 echo "== build scene =="
 SCENE_METHOD="SceneBuilder.Build"
 if [ "${STATION_SCENE:-}" = "1" ]; then SCENE_METHOD="AlexandriaScene.Build"; fi
+# The farm lives in its own scene beside the train, in the same project: the train scene is parked and
+# untouched, the pipeline, materials and quality work are shared.
+if [ "${FARM_SCENE:-}" = "1" ]; then SCENE_METHOD="FarmScene.Build"; fi
 echo "== scene method: $SCENE_METHOD =="
 "$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod "$SCENE_METHOD" -logFile "$LOG_DIR/scene.log" || {
   echo "scene build failed; tail:"; tail -60 "$LOG_DIR/scene.log"; publish_failure "$LOG_DIR/scene.log" "build scene"; exit 7; }
@@ -174,6 +177,9 @@ echo "== restore the URP pipeline after the built-in capture =="
   echo "URP restore failed; tail:"; tail -20 "$LOG_DIR/urp-restore.log"; }
 grep -E "^\[SETUP\]" "$LOG_DIR/urp-restore.log" || true
 
+if [ "${FARM_SCENE:-}" = "1" ]; then
+echo "== proof frame: the farm's own captures below stand in for the station proof =="
+else
 echo "== proof frame: the scene rendered with the game's own materials =="
 if ! command -v xvfb-run >/dev/null 2>&1; then
   apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa >/dev/null 2>&1 || echo "xvfb install failed"
@@ -188,12 +194,20 @@ if ! grep -q "\[SHOT\] PASS" "$LOG_DIR/shot.log" 2>/dev/null; then
   publish_failure "$LOG_DIR/shot.log" "proof frame"
   exit 9
 fi
+fi   # end of the station proof frame block
 
 echo "== in-app capture: the game's own screen, from play mode =="
+if [ "${FARM_SCENE:-}" = "1" ]; then
+xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
+  -executeMethod FarmShot.Run -force-glcore -logFile "$LOG_DIR/farm-play.log" >/dev/null 2>&1 || true
+grep -E "^\[FARM\]" "$LOG_DIR/farm-play.log" || { echo "no [FARM] lines; tail:"; tail -30 "$LOG_DIR/farm-play.log"; }
+cp "$PROJECT"/renders/play_farm_*.png renders/ 2>/dev/null || echo "no farm captures"
+else
 xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
   -executeMethod PlayShot.Run -force-glcore -logFile "$LOG_DIR/play.log" >/dev/null 2>&1 || true
 grep -E "^\[PLAY\]" "$LOG_DIR/play.log" || { echo "no [PLAY] lines; tail:"; tail -20 "$LOG_DIR/play.log"; }
 cp "$PROJECT"/renders/play_*.png renders/ 2>/dev/null || echo "no in-app captures"
+fi
 
 # The package export is OFF: the build-log branch is public while the repository is, and the package
 # carries his friend's locomotive and its textures. Turn it on only when the repository is private.

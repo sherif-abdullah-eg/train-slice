@@ -67,6 +67,8 @@ jobs:
           # glass, upscaled from 0.6. A realism pass judged on those frames is judged on the wrong
           # picture, so the stills are rendered at HIGH and compared with LOW on the same view.
           PLAY_QUALITY: '2'
+          # The farm scene, in its own scene in the same project. The train scene stays parked.
+          FARM_SCENE: '1'
           # the apk branch exists to produce one APK; the frames are not needed for that
           SKIP_FRAMES: ${{ (github.ref_name == 'apk' || (github.event_name == 'workflow_dispatch' && inputs.frames == false)) && '1' || '' }}
         run: |
@@ -76,7 +78,7 @@ jobs:
             -e STATION_SCENE \
             -e STATION_CLIP \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
-            -e SKIP_APK -e SKIP_FRAMES -e TRAIN_BACKEND -e SIZE_PASS -e PLAY_QUALITY \
+            -e SKIP_APK -e SKIP_FRAMES -e TRAIN_BACKEND -e SIZE_PASS -e PLAY_QUALITY -e FARM_SCENE \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 

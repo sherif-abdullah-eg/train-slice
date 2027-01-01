@@ -32,7 +32,9 @@ public class MainMenu : MonoBehaviour
         if (cameras == null) cameras = FindObjectOfType<TrainCameras>();
         if (hud == null) hud = FindObjectOfType<TrainHud>();
 
-        quality = PlayerPrefs.GetInt("quality", 0);      // low by default: the one that runs
+        // High by default, on his word: «اهم حاجه تكون جرافيك عالي وجوده عاليه». Low stays one button
+        // away for a phone that cannot carry it, and the frame rate is measured and reported either way.
+        quality = PlayerPrefs.GetInt("quality", 2);
         soundOn = PlayerPrefs.GetInt("sound", 1) == 1;
         ApplyQuality(quality);
         ApplySound(soundOn);
