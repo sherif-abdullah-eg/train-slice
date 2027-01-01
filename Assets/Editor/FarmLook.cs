@@ -29,7 +29,7 @@ public static class FarmLook
         RenderSettings.ambientSkyColor = new Color(0.46f, 0.55f, 0.70f);
         RenderSettings.ambientEquatorColor = new Color(0.64f, 0.53f, 0.42f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.29f, 0.24f);
-        RenderSettings.ambientIntensity = 0.85f;
+        RenderSettings.ambientIntensity = 1.05f;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;

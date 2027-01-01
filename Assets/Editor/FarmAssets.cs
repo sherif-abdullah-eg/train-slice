@@ -152,7 +152,7 @@ public static class FarmAssets
         var material = new Material(shader) { name = "farm dawn sky (HDRI)" };
         material.SetTexture("_MainTex", hdri);
         material.SetFloat("_Mapping", 1f);       // latitude-longitude
-        material.SetFloat("_Exposure", 1f);
+        material.SetFloat("_Exposure", 0.62f);
         material.SetFloat("_Rotation", 0f);
         return material;
     }

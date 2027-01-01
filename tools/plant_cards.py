@@ -64,8 +64,8 @@ def wheat(path, seed, stems=22, size=1024, green_base=True):
             blade(d, lx, ly, lx + side * random.uniform(0.06, 0.13) * W, ly - random.uniform(0.10, 0.22) * W,
                   side * 0.03 * W, 0.008 * W, 0.001 * W, lerp((104, 118, 54), (146, 148, 74), random.random()))
         # the ear: grains down both sides of the top fifth, then awns
-        ear_len = random.uniform(0.12, 0.17) * W
-        grains = 20
+        ear_len = random.uniform(0.13, 0.19) * W
+        grains = 26
         for g in range(grains):
             t = g / (grains - 1)
             gx = tipx + (tipx - sx) * 0.02 + random.uniform(-0.004, 0.004) * W
@@ -73,13 +73,13 @@ def wheat(path, seed, stems=22, size=1024, green_base=True):
             for side in (-1, 1):
                 gxp = gx + side * 0.012 * W * (1 - t * 0.35)
                 gy2 = gy + random.uniform(-0.002, 0.002) * W
-                rx, ry = 0.013 * W, 0.019 * W
+                rx, ry = 0.0072 * W, 0.0135 * W
                 shade = lerp((214, 190, 108), (232, 212, 138), random.random())
                 d.ellipse([gxp - rx, gy2 - ry, gxp + rx, gy2 + ry], fill=shade + (255,))
-        for a in range(7):
+        for a in range(12):
             ax = tipx + random.uniform(-0.012, 0.012) * W
             blade(d, ax, tipy + ear_len * 0.6, ax + random.uniform(-0.03, 0.03) * W, tipy - random.uniform(0.02, 0.06) * W,
-                  0, 0.0022 * W, 0.0006 * W, (226, 206, 140))
+                  0, 0.0016 * W, 0.0004 * W, (222, 202, 132))
 
     img = img.resize((size, size), Image.LANCZOS)
     img.save(path)

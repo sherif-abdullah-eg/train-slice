@@ -37,7 +37,7 @@ public static class FarmScene
         var roadMat = FarmAssets.Material("mud", new Vector2(18f, 18f), 0.6f);
         var soilMat = FarmAssets.Material("cracked", new Vector2(10f, 10f), 0.5f);
         var brickMat = FarmAssets.Material("mud", new Vector2(2f, 1.4f), 1.0f, new Color(1f, 0.86f, 0.70f));
-        var roofMat = FarmAssets.Material("drygrass", new Vector2(3f, 2f), 0.4f, new Color(0.95f, 0.88f, 0.72f));
+        var roofMat = Plain(new Color(0.66f, 0.58f, 0.38f), 0.18f);   // reed and palm-thatch, not grass
         var timberMat = MaterialLibrary.Get("Timber", new Vector2(1f, 2f));
         var trunkMat = MaterialLibrary.Get("Timber", new Vector2(1f, 5f));
         var frondMat = Plain(new Color(0.19f, 0.29f, 0.13f), 0.20f);
@@ -149,6 +149,10 @@ public static class FarmScene
         terrain.terrainData = data;
         // URP has its own terrain shader. Without it the terrain draws magenta, which is exactly what
         // the first real-asset build came back with.
+        // A 700 m terrain casting its own shadow with the sun at 24 degrees puts the whole farm in
+        // shade: the ground receives light and shade, it does not cast either.
+        terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        terrain.drawInstanced = true;
         var terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
         if (terrainShader == null) terrainShader = Shader.Find("Nature/Terrain/Standard");
         if (terrainShader != null)
