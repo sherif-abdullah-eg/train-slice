@@ -41,7 +41,7 @@ public static class FarmScene
         var waterMat = Plain(new Color(0.085f, 0.115f, 0.10f), 0.92f, 0.10f);
         var wheatMat = Plain(new Color(0.76f, 0.63f, 0.29f), 0.22f);
         var wheatPaleMat = Plain(new Color(0.82f, 0.74f, 0.44f), 0.20f);
-        var beastMat = Plain(new Color(0.145f, 0.135f, 0.130f), 0.26f);
+        var beastMat = Plain(new Color(0.20f, 0.185f, 0.175f), 0.24f);
         var darkMat = Plain(new Color(0.09f, 0.08f, 0.07f), 0.15f);
 
         BuildGround(root, groundMat, soilMat);
@@ -172,60 +172,50 @@ public static class FarmScene
 
     static void BuildWheat(Transform root, Material wheat, Material pale, System.Random rng)
     {
-        // Wheat in tiles: a tile is the thing he cuts, so it is also the thing that is one renderer,
-        // one shadow caster and one draw call. 220 stalks a tile reads as a field at three metres and
-        // as real stalks at arm's length.
-        const float tileW = 10f, tileD = 12f;
+        // Wheat in tiles, because a tile is what he cuts, what casts one shadow and what draws in one
+        // call. Two bands: dense where he stands and walks, sparse out to the far edge of the field,
+        // which is how a crop stays affordable on a phone without looking thin where it is looked at.
         int tiles = 0;
-        for (float x = FieldWest + 1f; x < FieldEast - 6f; x += tileW)
+        tiles += WheatBand(root, wheat, pale, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 300, 240, tiles);
+        tiles += WheatBand(root, wheat, pale, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 120, 90, tiles);
+        Debug.Log("[FARM] wheat tiles " + tiles);
+    }
+
+    static int WheatBand(Transform root, Material wheat, Material pale, System.Random rng,
+                         float x0, float x1, float z0, float z1, float tileW, float tileD,
+                         int stalks, int leaves, int firstTile)
+    {
+        int made = 0;
+        for (float x = x0; x < x1 - 1f; x += tileW)
         {
-            for (float z = FieldSouth + 2f; z < FieldNorth - 6f; z += tileD)
+            for (float z = z0; z < z1 - 1f; z += tileD)
             {
-                var go = new GameObject("wheat " + tiles);
+                var go = new GameObject("wheat " + (firstTile + made));
                 go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(x + tileW * 0.5f, 0.24f, z + tileD * 0.5f);
                 go.AddComponent<WheatTile>();
 
                 var buf = new Buf();
-                // The first field came back as scattered sticks: too few stalks, too tall, and an ear
-                // the size of a hand. This is ten times the density at half the height, with a low
-                // carpet of leaf under it, which is what makes it read as a crop from any distance.
-                for (int i = 0; i < 260; i++)
+                for (int i = 0; i < stalks; i++)
                 {
-                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.6f);
-                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.6f);
-                    float h = 0.52f + (float)rng.NextDouble() * 0.34f;
+                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.3f);
+                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.3f);
+                    float h = 0.54f + (float)rng.NextDouble() * 0.32f;
                     float lean = ((float)rng.NextDouble() - 0.5f) * 0.16f;
                     Stalk(buf, new Vector3(px, 0f, pz), h, lean, (float)rng.NextDouble());
                 }
-                for (int i = 0; i < 340; i++)
+                for (int i = 0; i < leaves; i++)
                 {
-                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.4f);
-                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.4f);
-                    float h = 0.18f + (float)rng.NextDouble() * 0.16f;
+                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.2f);
+                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.2f);
+                    float h = 0.16f + (float)rng.NextDouble() * 0.18f;
                     Leaf(buf, new Vector3(px, 0f, pz), h, (float)rng.NextDouble() * 360f);
                 }
-                var material = (tiles % 3 == 0) ? pale : wheat;
-                buf.Build(go.transform, "stalks", material);
-                tiles++;
+                buf.Build(go.transform, "stalks", (firstTile + made) % 3 == 0 ? pale : wheat);
+                made++;
             }
         }
-        Debug.Log("[FARM] wheat tiles " + tiles);
-    }
-
-    // One stalk: two crossed blades and a head. Four triangles, so a field of them stays affordable.
-    static void Stalk(Buf buf, Vector3 at, float height, float lean, float phase)
-    {
-        var top = at + new Vector3(lean * height, height, lean * height * 0.6f);
-        float w = 0.035f;
-        var a = new Vector3(1f, 0f, 0f) * w;
-        var b = new Vector3(0f, 0f, 1f) * w;
-        buf.Quad(at - a, at + a, top + a * 0.35f, top - a * 0.35f, new Vector2(1f, 1f));
-        buf.Quad(at - b, at + b, top + b * 0.35f, top - b * 0.35f, new Vector2(1f, 1f));
-        // the ear, hanging slightly as ripe wheat does
-        var headBase = top;
-        var headTip = top + new Vector3(lean * 0.06f + phase * 0.01f, 0.11f, lean * 0.04f);
-        buf.Quad(headBase - a * 1.1f, headBase + a * 1.1f, headTip + a * 0.45f, headTip - a * 0.45f, new Vector2(1f, 1f));
+        return made;
     }
 
     // A leaf: two crossed blades and no ear, for the carpet under the stalks.
@@ -234,9 +224,9 @@ public static class FarmScene
         var dir = Quaternion.Euler(0f, spin, 0f) * Vector3.forward;
         var side = Quaternion.Euler(0f, spin + 90f, 0f) * Vector3.forward;
         var tip = at + dir * (height * 0.45f) + Vector3.up * height;
-        buf.Quad(at - side * 0.022f, at + side * 0.022f, tip + side * 0.010f, tip - side * 0.010f, new Vector2(1f, 1f));
+        buf.Quad(at - side * 0.022f, at + side * 0.022f, tip + side * 0.010f, tip - side * 0.010f, new Vector2(1f, 1f), null, true);
         var tip2 = at - dir * (height * 0.40f) + Vector3.up * (height * 0.85f);
-        buf.Quad(at - side * 0.020f, at + side * 0.020f, tip2 + side * 0.009f, tip2 - side * 0.009f, new Vector2(1f, 1f));
+        buf.Quad(at - side * 0.020f, at + side * 0.020f, tip2 + side * 0.009f, tip2 - side * 0.009f, new Vector2(1f, 1f), null, true);
     }
 
     // ---- the house ------------------------------------------------------------------------------
@@ -287,11 +277,37 @@ public static class FarmScene
         yard.Box(HouseAt + new Vector3(-4.0f, 0.45f, hd + 3.4f), new Vector3(1.6f, 0.9f, 0.4f), Quaternion.identity);
         yard.Build(root, "yard wall", brick);
 
+        // The plinth: the bottom half metre of a mud-brick wall is darker and damper than the rest, and
+        // without it the house reads as a box standing on a lawn.
+        var plinth = new Buf();
+        plinth.Box(HouseAt + new Vector3(0f, 0.22f, 0f), new Vector3(w + 0.12f, 0.44f, d + 0.12f), Quaternion.identity);
+        plinth.Build(root, "house plinth", MaterialLibrary.Get("BrickDark", new Vector2(6f, 1f)));
+
+        // The door frame, the step, the window lintels and the shutters, all in the same rough timber.
+        var frames = new Buf();
+        frames.Box(HouseAt + new Vector3(-hw + 4.0f, 1.10f, hd + 0.16f), new Vector3(1.78f, 0.12f, 0.10f), Quaternion.identity);
+        frames.Box(HouseAt + new Vector3(-hw + 3.16f, 1.10f, hd + 0.16f), new Vector3(0.12f, 2.20f, 0.10f), Quaternion.identity);
+        frames.Box(HouseAt + new Vector3(-hw + 4.84f, 1.10f, hd + 0.16f), new Vector3(0.12f, 2.20f, 0.10f), Quaternion.identity);
+        frames.Box(HouseAt + new Vector3(-hw + 4.0f, 0.06f, hd + 0.42f), new Vector3(1.90f, 0.12f, 0.55f), Quaternion.identity);
+        frames.Box(HouseAt + new Vector3(hw - 2.2f, 2.58f, hd + 0.10f), new Vector3(1.10f, 0.10f, 0.10f), Quaternion.identity);
+        frames.Box(HouseAt + new Vector3(-hw + 1.0f, 2.52f, hd + 0.10f), new Vector3(1.00f, 0.10f, 0.10f), Quaternion.identity);
+        frames.Build(root, "house frames", timber);
+
         var props = new Buf();
         props.Cylinder(HouseAt + new Vector3(3.6f, 0.42f, hd + 2.2f), 0.42f, 0.85f, Quaternion.identity, 12);
+        props.Cylinder(HouseAt + new Vector3(4.4f, 0.30f, hd + 2.9f), 0.30f, 0.60f, Quaternion.identity, 12);
         props.Box(HouseAt + new Vector3(-3.2f, 0.30f, hd + 2.4f), new Vector3(0.9f, 0.6f, 0.7f), Quaternion.Euler(0f, 12f, 0f));
         props.Box(HouseAt + new Vector3(-3.1f, 0.75f, hd + 2.5f), new Vector3(0.7f, 0.3f, 0.6f), Quaternion.Euler(0f, -6f, 0f));
+        // the buffalo's trough, and the straw stack the year's threshing leaves in every yard
+        props.Box(HouseAt + new Vector3(-5.4f, 0.28f, hd + 1.4f), new Vector3(1.7f, 0.56f, 0.7f), Quaternion.identity);
+        props.Cylinder(HouseAt + new Vector3(5.2f, 0.90f, hd + 1.2f), 1.05f, 1.80f, Quaternion.identity, 10);
         props.Build(root, "yard props", roof);
+
+        var roofProps = new Buf();
+        roofProps.Cylinder(HouseAt + new Vector3(-2.6f, h + 0.55f, 1.4f), 0.28f, 0.55f, Quaternion.identity, 10);
+        roofProps.Cylinder(HouseAt + new Vector3(-1.9f, h + 0.48f, 1.9f), 0.22f, 0.40f, Quaternion.identity, 10);
+        roofProps.Box(HouseAt + new Vector3(2.4f, h + 0.60f, -1.2f), new Vector3(1.6f, 0.70f, 1.2f), Quaternion.Euler(0f, 18f, 0f));
+        roofProps.Build(root, "roof props", brick);
     }
 
     // ---- palms and the buffalo ------------------------------------------------------------------
@@ -323,7 +339,7 @@ public static class FarmScene
         // A trunk that leans, and a crown of fronds that hang. Two meshes: the trunk is bark, the
         // fronds are leaf, and they do not share a material.
         var top = at + new Vector3(lean, height, lean * 0.4f);
-        int rings = 9;
+        int rings = 12;
         for (int i = 0; i < rings; i++)
         {
             float t0 = (float)i / rings, t1 = (float)(i + 1) / rings;
@@ -333,7 +349,7 @@ public static class FarmScene
             trunks.Cylinder(Vector3.Lerp(p0, p1, 0.5f), (r0 + r1) * 0.5f, (p1 - p0).magnitude, Quaternion.identity, 7);
         }
 
-        int count = 11;
+        int count = 17;
         for (int i = 0; i < count; i++)
         {
             float a = spin + i * (360f / count);
@@ -343,7 +359,7 @@ public static class FarmScene
             var p1 = start + dir * 1.5f + Vector3.up * 0.75f;
             var p2 = p1 + dir * 1.5f + Vector3.up * 0.10f;
             var p3 = p2 + dir * 1.2f - Vector3.up * 0.85f;
-            float w0 = 0.30f, w1 = 0.34f, w2 = 0.26f, w3 = 0.05f;
+            float w0 = 0.16f, w1 = 0.19f, w2 = 0.14f, w3 = 0.03f;
             var side = Quaternion.Euler(0f, a + 90f, 0f) * Vector3.forward;
             fronds.Quad(start - side * w0, start + side * w0, p1 + side * w1, p1 - side * w1, new Vector2(1f, 1f));
             fronds.Quad(p1 - side * w1, p1 + side * w1, p2 + side * w2, p2 - side * w2, new Vector2(1f, 1f));
@@ -355,45 +371,54 @@ public static class FarmScene
 
     static void BuildBuffalo(Transform root, Material hide, Material dark)
     {
-        // A water buffalo, standing in the shallows by the canal: heavy body, low head, horns swept
-        // back. Built from solids rather than a silhouette, because he will walk round it.
+        // A water buffalo standing by the canal. The first one was boxes and read as a container on
+        // legs, so the barrel of the body, the neck and the legs are round now: a buffalo is mostly
+        // round, and the eye reads that before it reads any detail.
         var at = new Vector3(-33.5f, 0f, 4f);
         var body = new Buf();
         var head = new Buf();
 
-        // body
-        body.Box(at + new Vector3(0f, 1.05f, 0f), new Vector3(2.05f, 1.05f, 0.95f), Quaternion.identity);
-        body.Box(at + new Vector3(-0.95f, 1.05f, 0f), new Vector3(0.35f, 0.95f, 0.88f), Quaternion.identity);
-        body.Box(at + new Vector3(0.95f, 1.08f, 0f), new Vector3(0.35f, 1.0f, 0.90f), Quaternion.identity);
-        // the hump at the shoulders, which is what makes it read as a buffalo and not a cow
-        body.Box(at + new Vector3(0.45f, 1.62f, 0f), new Vector3(0.8f, 0.35f, 0.72f), Quaternion.identity);
+        // body: a barrel lying along Z, with a heavier shoulder end
+        body.Cylinder(at + new Vector3(0f, 1.10f, 0f), 0.54f, 1.75f, Quaternion.Euler(90f, 0f, 0f), 14);
+        body.Cylinder(at + new Vector3(0.02f, 1.12f, 0.55f), 0.50f, 0.55f, Quaternion.Euler(90f, 0f, 0f), 12);
+        // the hump at the shoulders, which is what makes it a buffalo and not a cow
+        body.Cylinder(at + new Vector3(0f, 1.50f, 0.34f), 0.30f, 0.85f, Quaternion.Euler(0f, 0f, 90f), 10);
+        body.Cylinder(at + new Vector3(0f, 1.34f, 0.20f), 0.36f, 0.95f, Quaternion.Euler(0f, 0f, 90f), 10);
 
-        // legs
-        foreach (var off in new[] { new Vector3(0.78f, 0f, 0.32f), new Vector3(0.78f, 0f, -0.32f),
-                                    new Vector3(-0.72f, 0f, 0.32f), new Vector3(-0.72f, 0f, -0.32f) })
+        // legs, with a knee joint and a hoof
+        foreach (var off in new[] { new Vector3(0.30f, 0f, 0.62f), new Vector3(-0.30f, 0f, 0.62f),
+                                    new Vector3(0.30f, 0f, -0.58f), new Vector3(-0.30f, 0f, -0.58f) })
         {
-            body.Cylinder(at + off + new Vector3(0f, 0.52f, 0f), 0.13f, 1.05f, Quaternion.identity, 7);
-            body.Box(at + off + new Vector3(0f, 0.05f, 0.02f), new Vector3(0.24f, 0.11f, 0.30f), Quaternion.identity);
+            body.Cylinder(at + off + new Vector3(0f, 0.80f, 0f), 0.115f, 0.62f, Quaternion.identity, 8);
+            body.Cylinder(at + off + new Vector3(0f, 0.36f, 0f), 0.085f, 0.50f, Quaternion.identity, 8);
+            body.Cylinder(at + off + new Vector3(0f, 0.07f, 0.01f), 0.105f, 0.14f, Quaternion.identity, 8);
         }
-        // tail
-        body.Cylinder(at + new Vector3(-1.10f, 0.95f, 0f), 0.035f, 0.95f, Quaternion.Euler(0f, 0f, 12f), 5);
 
-        // neck and head, carried low and forward
-        body.Box(at + new Vector3(1.20f, 1.30f, 0f), new Vector3(0.55f, 0.62f, 0.55f), Quaternion.Euler(0f, 0f, -28f));
-        head.Box(at + new Vector3(1.62f, 1.02f, 0f), new Vector3(0.72f, 0.46f, 0.42f), Quaternion.Euler(0f, 0f, -10f));
-        head.Box(at + new Vector3(1.95f, 0.92f, 0f), new Vector3(0.26f, 0.30f, 0.34f), Quaternion.identity);
-        // ears
-        head.Box(at + new Vector3(1.55f, 1.18f, 0.26f), new Vector3(0.20f, 0.09f, 0.06f), Quaternion.Euler(0f, 0f, 20f));
-        head.Box(at + new Vector3(1.55f, 1.18f, -0.26f), new Vector3(0.20f, 0.09f, 0.06f), Quaternion.Euler(0f, 0f, 20f));
-        // horns: out, then back and up
+        // tail, with the tuft at the end
+        body.Cylinder(at + new Vector3(0f, 1.05f, -0.92f), 0.030f, 0.95f, Quaternion.Euler(14f, 0f, 0f), 6);
+        body.Cylinder(at + new Vector3(0f, 0.58f, -1.00f), 0.055f, 0.22f, Quaternion.identity, 6);
+
+        // neck sloping down and forward to a low head
+        var neckBase = at + new Vector3(0f, 1.35f, 0.80f);
+        var neckEnd = at + new Vector3(0f, 0.95f, 1.22f);
+        var neckDir = neckEnd - neckBase;
+        body.Cylinder((neckBase + neckEnd) * 0.5f, 0.30f, neckDir.magnitude, Quaternion.FromToRotation(Vector3.up, neckDir.normalized), 10);
+
+        head.Box(at + new Vector3(0f, 0.92f, 1.42f), new Vector3(0.46f, 0.40f, 0.55f), Quaternion.Euler(-12f, 0f, 0f));
+        head.Box(at + new Vector3(0f, 0.80f, 1.72f), new Vector3(0.30f, 0.26f, 0.24f), Quaternion.Euler(-6f, 0f, 0f));
+        // ears, and the horns that sweep out and back
         foreach (int side in new[] { -1, 1 })
         {
-            var a = at + new Vector3(1.55f, 1.22f, side * 0.20f);
-            var b = a + new Vector3(0.10f, 0.16f, side * 0.28f);
-            var c = b + new Vector3(-0.22f, 0.24f, side * 0.20f);
+            head.Box(at + new Vector3(side * 0.26f, 1.04f, 1.36f), new Vector3(0.16f, 0.07f, 0.10f), Quaternion.Euler(0f, side * 18f, side * 16f));
+            var a = at + new Vector3(side * 0.20f, 1.06f, 1.50f);
+            var b = a + new Vector3(side * 0.26f, 0.10f, -0.02f);
+            var c = b + new Vector3(side * 0.16f, 0.26f, -0.16f);
             head.Bar(a, b, 0.055f);
-            head.Bar(b, c, 0.040f);
+            head.Bar(b, c, 0.038f);
         }
+        // eyes
+        head.Box(at + new Vector3(0.21f, 0.98f, 1.60f), new Vector3(0.04f, 0.07f, 0.07f), Quaternion.identity);
+        head.Box(at + new Vector3(-0.21f, 0.98f, 1.60f), new Vector3(0.04f, 0.07f, 0.07f), Quaternion.identity);
 
         body.Build(root, "buffalo body", hide);
         head.Build(root, "buffalo head and horns", dark);
@@ -465,7 +490,8 @@ public static class FarmScene
         // back almost black with only the sky lit: every horizontal face had its normal pointing at the
         // ground, so the sun lit the underside of the world and the camera saw the unlit side of it.
         // A horizontal face now points up, and a face belonging to a solid points away from that solid.
-        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale, Vector3? outwardFrom = null)
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale, Vector3? outwardFrom = null,
+                         bool singleSided = false)
         {
             var n = Vector3.Cross(b - a, c - a).normalized;
             if (outwardFrom.HasValue)
@@ -481,7 +507,10 @@ public static class FarmScene
             uvs.Add(new Vector2(scale.x, scale.y)); uvs.Add(new Vector2(0f, scale.y));
             tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
             tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
-            // both windings, so a surface is lit from either side instead of vanishing
+            // both windings, so a surface is lit from either side instead of vanishing. The crop turns
+            // this off: it is crossed blades, so one of them always faces the camera, and half the
+            // triangles of a field is a field that runs on a phone.
+            if (singleSided) return;
             tris.Add(i); tris.Add(i + 2); tris.Add(i + 1);
             tris.Add(i); tris.Add(i + 3); tris.Add(i + 2);
         }

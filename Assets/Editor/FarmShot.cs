@@ -75,7 +75,7 @@ public static class FarmShot
         // The canal, the buffalo and the palms, with the sun low behind them.
         if (ticks == 52)
         {
-            game.Teleport(new Vector3(-27f, 0f, 12f), 219f, -6f);
+            game.Teleport(new Vector3(-27f, 0f, 6f), 288f, -5f);
             Capture("play_farm_canal");
         }
         // The house and its yard from the field side.
