@@ -75,12 +75,12 @@ public static class FarmScene
         // as worked land rather than a lawn.
         buf.Quad(new Vector3(-400f, 0f, -400f), new Vector3(400f, 0f, -400f),
                  new Vector3(400f, 0f, 400f), new Vector3(-400f, 0f, 400f), new Vector2(1f, 1f));
-        buf.Build(root, "farm ground", ground);
+        buf.Build(root, "farm ground", ground, false);
 
         var shelf = new Buf();
         shelf.Box(new Vector3((FieldWest + FieldEast) * 0.5f, 0.10f, (FieldSouth + FieldNorth) * 0.5f),
                   new Vector3(FieldEast - FieldWest, 0.22f, FieldNorth - FieldSouth), Quaternion.identity);
-        shelf.Build(root, "field shelf", soil);
+        shelf.Build(root, "field shelf", soil, false);
     }
 
     static void BuildRiver(Transform root, Material water, System.Random rng)
@@ -88,13 +88,13 @@ public static class FarmScene
         var buf = new Buf();
         buf.Quad(new Vector3(-320f, -0.75f, -320f), new Vector3(-96f, -0.75f, -320f),
                  new Vector3(-96f, -0.75f, 320f), new Vector3(-320f, -0.75f, 320f), new Vector2(1f, 1f));
-        buf.Build(root, "the nile", water);
+        buf.Build(root, "the nile", water, false);
 
         // The far bank, so the water has an edge to meet instead of running to the horizon.
         var bank = new Buf();
         bank.Quad(new Vector3(-320f, 1.1f, -320f), new Vector3(-300f, 1.1f, -320f),
                   new Vector3(-300f, 1.1f, 320f), new Vector3(-320f, 1.1f, 320f), new Vector2(1f, 1f));
-        bank.Build(root, "far bank", MaterialLibrary.Get("Ground", new Vector2(40f, 40f)));
+        bank.Build(root, "far bank", MaterialLibrary.Get("Ground", new Vector2(40f, 40f)), false);
 
         // Palms on the far bank: the Nile in the distance is a line of them, not empty ground.
         var far = new Buf();
@@ -117,17 +117,17 @@ public static class FarmScene
                  new Vector3(CanalX - halfWidth, -depth, 200f), new Vector3(CanalX - halfWidth - 2.4f, 0.02f, 200f), new Vector2(1f, 1f));
         buf.Quad(new Vector3(CanalX + halfWidth, -depth, -200f), new Vector3(CanalX + halfWidth + 2.4f, 0.02f, -200f),
                  new Vector3(CanalX + halfWidth + 2.4f, 0.02f, 200f), new Vector3(CanalX + halfWidth, -depth, 200f), new Vector2(1f, 1f));
-        buf.Build(root, "canal banks", bank);
+        buf.Build(root, "canal banks", bank, false);
 
         var w = new Buf();
         w.Quad(new Vector3(CanalX - halfWidth, -0.42f, -200f), new Vector3(CanalX + halfWidth, -0.42f, -200f),
                new Vector3(CanalX + halfWidth, -0.42f, 200f), new Vector3(CanalX - halfWidth, -0.42f, 200f), new Vector2(1f, 1f));
-        w.Build(root, "canal water", water);
+        w.Build(root, "canal water", water, false);
 
         // A low earth lip along the field side, where a farmer walks, and the mud the water leaves.
         var lip = new Buf();
         lip.Box(new Vector3(CanalX + halfWidth + 2.6f, 0.06f, 0f), new Vector3(0.5f, 0.14f, 400f), Quaternion.identity);
-        lip.Build(root, "canal lip", soil);
+        lip.Build(root, "canal lip", soil, false);
     }
 
     static void BuildRoad(Transform root, Material road)
@@ -145,7 +145,7 @@ public static class FarmScene
             buf.Quad(new Vector3(RoadX - w0 + o0, 0.03f, z), new Vector3(RoadX + w0 + o0, 0.03f, z),
                      new Vector3(RoadX + w1 + o1, 0.03f, z + 4f), new Vector3(RoadX - w1 + o1, 0.03f, z + 4f), new Vector2(1f, 1f));
         }
-        buf.Build(root, "farm road", road);
+        buf.Build(root, "farm road", road, false);
     }
 
     // ---- the field ------------------------------------------------------------------------------
@@ -169,8 +169,8 @@ public static class FarmScene
             bunds.Box(new Vector3(x + plotW - 0.15f, 0.26f, (FieldSouth + FieldNorth) * 0.5f),
                       new Vector3(0.55f, 0.20f, FieldNorth - FieldSouth), Quaternion.identity);
         }
-        plots.Build(root, "field plots", soil);
-        bunds.Build(root, "field bunds", soil);
+        plots.Build(root, "field plots", soil, false);
+        bunds.Build(root, "field bunds", soil, false);
     }
 
     static void BuildWheat(Transform root, Material wheat, Material pale, System.Random rng)
@@ -179,7 +179,7 @@ public static class FarmScene
         // call. Two bands: dense where he stands and walks, sparse out to the far edge of the field,
         // which is how a crop stays affordable on a phone without looking thin where it is looked at.
         int tiles = 0;
-        tiles += WheatBand(root, wheat, pale, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 300, 240, tiles);
+        tiles += WheatBand(root, wheat, pale, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 360, 220, tiles);
         tiles += WheatBand(root, wheat, pale, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 260, 200, tiles);
         Debug.Log("[FARM] wheat tiles " + tiles);
     }
@@ -214,6 +214,24 @@ public static class FarmScene
                     float h = 0.16f + (float)rng.NextDouble() * 0.18f;
                     Leaf(buf, new Vector3(px, 0f, pz), h, (float)rng.NextDouble() * 360f);
                 }
+                // The canopy: a low, gently uneven surface just under the ears. Without it the soil
+                // shows through between the stalks and a wheat field reads as scattered straw.
+                var canopy = new Buf();
+                const float cell = 1.0f;
+                for (float cx = -tileW * 0.5f; cx < tileW * 0.5f; cx += cell)
+                {
+                    for (float cz = -tileD * 0.5f; cz < tileD * 0.5f; cz += cell)
+                    {
+                        float h0 = 0.40f + (float)rng.NextDouble() * 0.14f;
+                        float h1 = 0.40f + (float)rng.NextDouble() * 0.14f;
+                        float h2 = 0.40f + (float)rng.NextDouble() * 0.14f;
+                        float h3 = 0.40f + (float)rng.NextDouble() * 0.14f;
+                        canopy.Quad(new Vector3(cx, h0, cz), new Vector3(cx + cell, h1, cz),
+                                    new Vector3(cx + cell, h2, cz + cell), new Vector3(cx, h3, cz + cell),
+                                    new Vector2(1f, 1f), null, true);
+                    }
+                }
+                canopy.Build(go.transform, "canopy", (firstTile + made) % 3 == 0 ? pale : wheat, false);
                 buf.Build(go.transform, "stalks", (firstTile + made) % 3 == 0 ? pale : wheat);
                 made++;
             }
@@ -475,7 +493,7 @@ public static class FarmScene
                     Tuft(buf, new Vector3(FieldWest + ((float)rng.NextDouble() - 0.5f) * 1.4f, 0.20f, z),
                          0.18f + (float)rng.NextDouble() * 0.26f, (float)rng.NextDouble() * 360f);
             }
-            buf.Build(root, "weeds " + made, weed);
+            buf.Build(root, "weeds " + made, weed, false);
             made++;
         }
     }
@@ -653,7 +671,7 @@ public static class FarmScene
             Cylinder((a + b) * 0.5f, thickness, d.magnitude, Quaternion.FromToRotation(Vector3.up, d.normalized), 6);
         }
 
-        public void Build(Transform parent, string name, Material material)
+        public void Build(Transform parent, string name, Material material, bool castShadows = true)
         {
             if (verts.Count == 0) return;
             var mesh = new Mesh { name = name };
@@ -670,7 +688,11 @@ public static class FarmScene
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            // A flat ground mesh that casts shadows casts them onto itself: one 800 m quad with its
+            // shadow on was what turned the near ground black in the road frame while the distance
+            // stayed lit. Ground receives light and shade; it does not cast either.
+            renderer.shadowCastingMode = castShadows
+                ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = true;
         }
     }
