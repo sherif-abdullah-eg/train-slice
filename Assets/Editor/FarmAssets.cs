@@ -159,7 +159,9 @@ public static class FarmAssets
 
     public static TerrainLayer Layer(string set, float metresPerTile, Color tint)
     {
-        var layer = ScriptableObject.CreateInstance<TerrainLayer>();
+        // TerrainLayer is not a ScriptableObject in this Unity, so CreateInstance<TerrainLayer>() does
+        // not compile. It has its own constructor.
+        var layer = new TerrainLayer();
         layer.name = "farm layer " + set;
         layer.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(PbrDir + "/" + set + "/Color.jpg");
         var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(PbrDir + "/" + set + "/NormalGL.jpg");
