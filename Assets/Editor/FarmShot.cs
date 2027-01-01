@@ -3,9 +3,11 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Frames of the farm, taken from the game's own camera in play mode, the same way the train's frames
-// are taken: pose and capture in the same tick, so nothing moves between them, and a second capture
-// with the screen so the HUD is in the picture.
+// Frames of the farm, taken from the game's own camera in play mode.
+//
+// The state is on the frame, not only in the log: the money, the store and the countdown on every
+// planted plot are stamped into the captured texture, because Unity's IMGUI HUD does not draw in
+// batch mode and because a single frame has to tell him the loop is working without a word.
 public static class FarmShot
 {
     const string ScenePath = "Assets/Scenes/Farm.unity";
@@ -59,108 +61,69 @@ public static class FarmShot
         var game = Object.FindObjectOfType<FarmGame>();
         if (game == null) return;
 
-        // The first capture of a run comes back wrong, every time. In the build before this one the
-        // palms, the verge and the buffalo were pure white in the first frame and correct in the
-        // frames taken seconds later from the same camera. Whatever settles - the sky's own
-        // reflection, the first shadow cascade, the shader variants - settles after the first render,
-        // so the first capture is thrown away and the real one is taken after it.
+        // The first capture of a run comes back wrong, every time: in an earlier build the palms and
+        // the crop were pure white in the first frame and correct in the frames taken seconds later
+        // from the same camera. Whatever settles, settles after the first render, so the first capture
+        // is thrown away and the real ones come after it.
         if (ticks == 30)
         {
-            game.Teleport(new Vector3(-19f, 0f, 28f), 203f, -4f);
-            Capture("play_farm_warmup");
+            game.CaptureReset();
+            game.CaptureView(new Vector3(6f, 0f, 26f), 55f, 18f, 26f);
+            Capture("play_farm_warmup", game);
         }
 
-        // The road, looking north up it: canal and palms on the left, wheat on the right, the house at
-        // the end. This is the frame that answers whether it reads as a delta village at dawn.
+        // The farm as he opens it: six plots planted, two of them ready, the rest empty and waiting.
+        // The countdown over each planted plot and the money in the corner are the whole argument that
+        // the game works.
         if (ticks == 40)
         {
-            // One frame that answers "is this rural Egypt": the buffalo ahead on the canal bank, the
-            // wheat on the right, the palms and the water on the left, and the village on the horizon.
-            game.Teleport(new Vector3(-19f, 0f, 28f), 203f, -4f);
-            Capture("play_farm_road");
+            game.CaptureReset();
+            game.CapturePlant(0, 44);
+            game.CapturePlant(1, 71);
+            game.CapturePlant(4, 30);
+            game.CapturePlant(5, 96);
+            game.CapturePlant(8, 108);
+            game.CapturePlant(9, 101);
+            game.CaptureView(new Vector3(6f, 0f, 26f), 55f, 18f, 26f);
+            Capture("play_farm_home", game);
+        }
 
-            var sun = Object.FindObjectOfType<Light>();
-            var cam = Camera.main;
-            Debug.Log("[FARM] probe: sun shadows " + (sun != null ? sun.shadows.ToString() : "no light")
-                      + ", intensity " + (sun != null ? sun.intensity.ToString("F2") : "-")
-                      + ", shadowDistance " + QualitySettings.shadowDistance
-                      + ", cascades " + QualitySettings.shadowCascades
-                      + ", quality shadows " + QualitySettings.shadows
-                      + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
-                      + ", fog " + RenderSettings.fogDensity.ToString("F4")
-                      + ", camera at " + (cam != null ? cam.transform.position.ToString("F1") : "-"));
-            if (sun != null)
-            {
-                var keep = sun.shadows;
-                sun.shadows = LightShadows.None;
-                Capture("play_farm_road_noshadow");
-                sun.shadows = keep;
-                Capture("play_farm_road_again");
+        // Close on the plots: one still counting down, one with its ready tag up.
+        if (ticks == 48)
+        {
+            game.CaptureView(new Vector3(4.5f, 0f, 24f), 50f, 12f, 14f);
+            Capture("play_farm_plots", game);
+        }
 
-                // Bisect: if the black near ground is a shadow, one of these stops it. The wheat is
-                // first because it is the largest set of casters anywhere near this camera.
-                var tiles = Object.FindObjectsOfType<WheatTile>();
-                foreach (var tile in tiles)
-                    foreach (var r in tile.GetComponentsInChildren<Renderer>())
-                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                Capture("play_farm_road_nowheatcast");
-                foreach (var tile in tiles)
-                    foreach (var r in tile.GetComponentsInChildren<Renderer>())
-                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            }
-        }
-        // At the field edge, looking down at the wheat: the detail that has to hold at arm's length.
-        if (ticks == 46)
+        // Harvest the ready ones: the store fills.
+        if (ticks == 56)
         {
-            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -26f);
-            Capture("play_farm_field");
+            game.CaptureView(new Vector3(6f, 0f, 26f), 55f, 18f, 26f);
+            game.CaptureHarvestReady();
+            Capture("play_farm_harvest", game);
         }
-        // The field at eye height, looking across it rather than down at it: this is the frame that
-        // says whether the crop reads as wheat standing in a field or as a golden surface.
-        if (ticks == 50)
-        {
-            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -6f);
-            Capture("play_farm_field_eye");
-        }
-        // The canal, the buffalo and the palms, with the sun low behind them.
-        if (ticks == 52)
-        {
-            game.Teleport(new Vector3(-27f, 0f, 6f), 288f, -5f);
-            Capture("play_farm_canal");
-        }
-        // The house and its yard from the field side.
-        if (ticks == 58)
-        {
-            game.Teleport(new Vector3(4f, 0f, -26f), 149f, 1f);
-            Capture("play_farm_house");
-        }
-        // Cut some wheat and show the count: the same view before and after, so the change is visible.
+
+        // Sell: the money goes up and the store empties. That is one turn of the loop, in one frame.
         if (ticks == 64)
         {
-            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -18f);
-            for (int i = 0; i < 6; i++) game.HarvestNearest();
-            Capture("play_farm_harvest", true);
+            game.Sell();
+            Capture("play_farm_sold", game);
         }
-        // Straight up at the dawn, with the palm crowns in it: whether the sky is a photograph or a
-        // white sheet is decided here, and it is the one frame that shows clipping on its own.
-        if (ticks == 70)
-        {
-            game.FreeCam(new Vector3(6f, 1.7f, 12f), new Vector3(14f, 22f, 30f), 60f);
-            Capture("play_farm_sky");
-        }
-        // High and wide, to see the whole layout the way a plan would.
+
+        // High and wide: the whole farm with the field, the house, the palms and the village behind it.
         if (ticks == 72)
         {
-            game.FreeCam(new Vector3(-40f, 22f, 44f), new Vector3(8f, 0f, -8f), 55f);
-            Capture("play_farm_wide");
+            game.CaptureView(new Vector3(4f, 0f, 18f), 62f, 24f, 46f);
+            Capture("play_farm_wide", game);
         }
-        if (ticks == (MinimalRun.On ? 40 : 84)) Finish(0);
+
+        if (ticks == (MinimalRun.On ? 40 : 80)) Finish(0);
         if (ticks > 4000) Finish(1);
     }
 
-    static void Capture(string name, bool withHud = false)
+    static void Capture(string name, FarmGame game)
     {
-        var cam = Camera.main;
+        var cam = game != null && game.cam != null ? game.cam : Camera.main;
         if (cam == null) { Debug.LogError("[FARM] no camera to capture with"); return; }
 
         const int width = 1280;
@@ -176,41 +139,48 @@ public static class FarmShot
         tex.Apply();
         RenderTexture.active = null;
         cam.targetTexture = previous;
-        // The count has to be in the picture, not only in the log. ScreenCapture returns nothing in
-        // batch mode, so the digits are stamped into the captured texture here, in the same 3x5 font
-        // shape the phone draws with IMGUI.
-        if (withHud)
-        {
-            var game = Object.FindObjectOfType<FarmGame>();
-            if (game != null) Stamp(tex, game.wheatCount + "/" + game.wheatSheaves);
-        }
+
+        StampHud(tex, cam, game);
+
         tex.Apply();
         File.WriteAllBytes("renders/" + name + ".png", tex.EncodeToPNG());
         Object.DestroyImmediate(tex);
         Object.DestroyImmediate(rt);
-        Debug.Log("[FARM] wrote renders/" + name + ".png");
-        // The exposure travels with the frame: a frame that is too bright or too dark then answers
-        // itself from the log instead of costing another build to diagnose.
-        var sunLight = Object.FindObjectOfType<Light>();
-        Debug.Log("[FARM] " + name
-                  + ": sun " + (sunLight != null ? sunLight.intensity.ToString("F2") : "-")
-                  + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
-                  + ", camera " + cam.transform.position.ToString("F1"));
 
-        if (!withHud) return;
-        try
+        var sunLight = Object.FindObjectOfType<Light>();
+        Debug.Log("[FARM] wrote renders/" + name + ".png"
+                  + " | sun " + (sunLight != null ? sunLight.intensity.ToString("F2") : "-")
+                  + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
+                  + ", money " + (game != null ? game.money : -1)
+                  + ", store " + (game != null ? game.wheat : -1) + "/" + (game != null ? game.capacity : -1)
+                  + ", plots " + (game != null && game.plots != null ? game.plots.Length : 0)
+                  + ", camera " + cam.transform.position.ToString("F1"));
+    }
+
+    // ---- the state, drawn into the frame -------------------------------------------------------
+
+    static void StampHud(Texture2D tex, Camera cam, FarmGame game)
+    {
+        if (game == null) return;
+        const int big = 7, small = 5;
+
+        // money, top left
+        StampAt(tex, 44, tex.height - 44 - 5 * big, game.money.ToString(), big);
+        // the store, top right
+        string store = game.wheat + "/" + game.capacity;
+        StampAt(tex, tex.width - 44 - store.Length * 4 * big, tex.height - 44 - 5 * big, store, big);
+
+        // the countdown on every planted plot, where the plot is in the frame
+        if (game.plots == null) return;
+        foreach (var plot in game.plots)
         {
-            var screen = ScreenCapture.CaptureScreenshotAsTexture();
-            if (screen != null)
-            {
-                File.WriteAllBytes("renders/" + name + "_screen.png", screen.EncodeToPNG());
-                Object.DestroyImmediate(screen);
-                Debug.Log("[FARM] wrote renders/" + name + "_screen.png with the HUD on it");
-            }
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning("[FARM] screen capture unavailable: " + e.Message);
+            if (plot == null || plot.state == FarmPlot.Empty) continue;
+            var world = plot.transform.position + Vector3.up * 1.9f;
+            var sp = cam.WorldToScreenPoint(world);
+            if (sp.z <= 0f) continue;
+            string label = plot.state == FarmPlot.Ready ? "0" : plot.SecondsLeft(FarmGame.NowTicks()).ToString();
+            StampAt(tex, Mathf.RoundToInt(sp.x) - label.Length * 2 * small,
+                    Mathf.RoundToInt(sp.y) - 2 * small, label, small);
         }
     }
 
@@ -222,11 +192,9 @@ public static class FarmShot
         "111101111101111", "111101111001111",
     };
 
-    static void Stamp(Texture2D tex, string text)
+    static void StampAt(Texture2D tex, int x0, int y0, string text, int scale)
     {
-        const int scale = 7;
         int width = text.Length * 4 * scale;
-        int x0 = 44, y0 = tex.height - 44 - 5 * scale;
         for (int y = y0 - scale; y < y0 + 6 * scale; y++)
             for (int x = x0 - scale; x < x0 + width + scale; x++)
                 if (x >= 0 && y >= 0 && x < tex.width && y < tex.height)
@@ -270,7 +238,8 @@ public static class FarmShot
         var game = Object.FindObjectOfType<FarmGame>();
         Debug.Log("[FARM] summary: frames " + Time.frameCount
                   + ", fps " + (1f / Mathf.Max(0.0001f, Time.smoothDeltaTime)).ToString("F0")
-                  + ", wheat " + (game != null ? game.wheatCount : -1)
+                  + ", money " + (game != null ? game.money : -1)
+                  + ", store " + (game != null ? game.wheat : -1)
                   + ", renderers " + Object.FindObjectsOfType<Renderer>().Length);
         EditorApplication.Exit(code);
     }

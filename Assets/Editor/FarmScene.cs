@@ -22,6 +22,11 @@ public static class FarmScene
     const float FieldSouth = -58f, FieldNorth = 42f;
     static readonly Vector3 HouseAt = new Vector3(16f, 0f, -46f);
 
+    // The plot grid: the part of the farm he taps. Four by three to start, and it grows from here.
+    const int GridCols = 4, GridRows = 3;
+    const float GridCell = 3.6f;
+    static readonly Vector3 GridAt = new Vector3(6f, 0f, 26f);
+
     public static void Build()
     {
         Directory.CreateDirectory("Assets/Scenes");
@@ -72,7 +77,11 @@ public static class FarmScene
         BuildLight();
         var sky = FarmAssets.Sky();
         if (sky != null) { RenderSettings.skybox = sky; Debug.Log("[FARM] HDRI dawn sky set"); }
-        BuildPlayer(root);
+        // the ready tag is bright gold on purpose: it is the one thing in the frame that changes when
+        // a crop finishes, and straw on straw would not read from a high camera
+        var markerMat = Plain(new Color(1.0f, 0.84f, 0.18f), 0.30f);
+        BuildPlots(root, soilMat, cards, markerMat);
+        BuildFarm(root);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -298,6 +307,12 @@ public static class FarmScene
         {
             for (float z = z0; z < z1 - 1f; z += tileD)
             {
+                // Leave the plot grid clear of the backdrop crop: the plots are the part he taps, and
+                // they sit on their own ground rather than inside a field.
+                float gx = x + tileW * 0.5f, gz = z + tileD * 0.5f;
+                if (Mathf.Abs(gx - GridAt.x) < GridCols * GridCell * 0.5f + 2.5f &&
+                    Mathf.Abs(gz - GridAt.z) < GridRows * GridCell * 0.5f + 2.5f) continue;
+
                 var go = new GameObject("wheat " + (firstTile + made));
                 go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(x + tileW * 0.5f, 0.24f, z + tileD * 0.5f);
@@ -658,28 +673,88 @@ public static class FarmScene
         RenderSettings.sun = light;
     }
 
-    static void BuildPlayer(Transform root)
+    static void BuildPlots(Transform root, Material soil, Material[] cards, Material markerMat)
     {
-        var player = new GameObject("Farm player");
-        player.transform.SetParent(root, false);
-        player.transform.position = new Vector3(RoadX, 0f, 30f);
+        var grid = new GameObject("farm plots").transform;
+        grid.SetParent(root, false);
+        int index = 0;
+        for (int row = 0; row < GridRows; row++)
+        {
+            for (int col = 0; col < GridCols; col++)
+            {
+                var at = GridAt + new Vector3((col - (GridCols - 1) * 0.5f) * GridCell, 0f,
+                                              (row - (GridRows - 1) * 0.5f) * GridCell);
+                var plotGo = new GameObject("plot " + index);
+                plotGo.transform.SetParent(grid, false);
+                plotGo.transform.position = at;
 
+                // The tilled square, raised a little over the field so the grid reads as separate
+                // plots from a camera that never comes down to eye height.
+                var soilBuf = new Buf();
+                soilBuf.Box(new Vector3(0f, 0.18f, 0f), new Vector3(GridCell - 0.5f, 0.18f, GridCell - 0.5f), Quaternion.identity);
+                soilBuf.Build(plotGo.transform, "soil", soil, false);
+
+                // The crop: the same drawn wheat as the backdrop field, built at full size in its own
+                // object and scaled by how far it has grown.
+                var cropGo = new GameObject("crop");
+                cropGo.transform.SetParent(plotGo.transform, false);
+                var cropBuf = new Buf();
+                var plotRng = new System.Random(4700 + index);
+                for (int i = 0; i < 9; i++)
+                {
+                    float px = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.2f);
+                    float pz = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.2f);
+                    float scale = 0.85f + (float)plotRng.NextDouble() * 0.35f;
+                    cropBuf.Card(new Vector3(px, 0.26f, pz), 1.05f * scale, 1.00f * scale,
+                                 (float)plotRng.NextDouble() * 360f, ((float)plotRng.NextDouble() - 0.5f) * 6f);
+                }
+                cropBuf.Build(cropGo.transform, "cards", cards[index % cards.Length]);
+
+                // The tag that says "this one is ready". It is the only thing in the frame that
+                // changes when a crop finishes, so it has to be visible from the fixed camera.
+                var markerBuf = new Buf();
+                markerBuf.Box(new Vector3(0f, 2.30f, 0f), new Vector3(0.62f, 0.62f, 0.62f), Quaternion.identity);
+                var markerGo = markerBuf.Build(plotGo.transform, "ready marker", markerMat, false);
+                var marker = markerGo != null ? markerGo.GetComponent<Renderer>() : null;
+
+                var plot = plotGo.AddComponent<FarmPlot>();
+                plot.index = index;
+                plot.crop = cropGo.transform;
+                plot.marker = marker;
+                plot.state = FarmPlot.Empty;
+                cropGo.SetActive(false);
+                if (marker != null) marker.gameObject.SetActive(false);
+                index++;
+            }
+        }
+        Debug.Log("[FARM] plots " + index);
+    }
+
+    static void BuildFarm(Transform root)
+    {
+        // The fixed camera. There is no player: the farm is one view, and everything he does is a tap
+        // on the thing he wants.
         var camGo = new GameObject("Farm camera");
-        camGo.transform.SetParent(player.transform, false);
-        camGo.transform.position = new Vector3(RoadX, 1.66f, 30f);
-        camGo.transform.rotation = Quaternion.Euler(-3f, 180f, 0f);
+        camGo.transform.SetParent(root, false);
+        camGo.transform.position = new Vector3(GridAt.x, 24f, GridAt.z + 18f);
+        camGo.transform.rotation = Quaternion.Euler(55f, 18f, 0f);
         camGo.tag = "MainCamera";
 
         var cam = camGo.AddComponent<Camera>();
-        cam.fieldOfView = 60f;
-        cam.nearClipPlane = 0.1f;
+        cam.fieldOfView = 45f;
+        cam.nearClipPlane = 0.2f;
         cam.farClipPlane = 1400f;
         cam.allowHDR = true;
         cam.allowMSAA = true;
         camGo.AddComponent<AudioListener>();
 
-        var game = player.AddComponent<FarmGame>();
-        game.eye = camGo.transform;
+        var gameGo = new GameObject("Farm game");
+        gameGo.transform.SetParent(root, false);
+        var game = gameGo.AddComponent<FarmGame>();
+        game.cam = cam;
+        var found = Object.FindObjectsOfType<FarmPlot>();
+        System.Array.Sort(found, (a, b) => a.index.CompareTo(b.index));
+        game.plots = found;
     }
 
     // ---- a tiny mesh builder --------------------------------------------------------------------
@@ -804,9 +879,9 @@ public static class FarmScene
             Cylinder((a + b) * 0.5f, thickness, d.magnitude, Quaternion.FromToRotation(Vector3.up, d.normalized), 6);
         }
 
-        public void Build(Transform parent, string name, Material material, bool castShadows = true)
+        public GameObject Build(Transform parent, string name, Material material, bool castShadows = true)
         {
-            if (verts.Count == 0) return;
+            if (verts.Count == 0) return null;
             var mesh = new Mesh { name = name };
             mesh.indexFormat = verts.Count > 65000
                 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
@@ -827,6 +902,7 @@ public static class FarmScene
             renderer.shadowCastingMode = castShadows
                 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = true;
+            return go;
         }
     }
 }
