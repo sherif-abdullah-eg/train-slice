@@ -85,6 +85,17 @@ public static class FarmShot
                 Capture("play_farm_road_noshadow");
                 sun.shadows = keep;
                 Capture("play_farm_road_again");
+
+                // Bisect: if the black near ground is a shadow, one of these stops it. The wheat is
+                // first because it is the largest set of casters anywhere near this camera.
+                var tiles = Object.FindObjectsOfType<WheatTile>();
+                foreach (var tile in tiles)
+                    foreach (var r in tile.GetComponentsInChildren<Renderer>())
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Capture("play_farm_road_nowheatcast");
+                foreach (var tile in tiles)
+                    foreach (var r in tile.GetComponentsInChildren<Renderer>())
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
         }
         // At the field edge, looking down at the wheat: the detail that has to hold at arm's length.

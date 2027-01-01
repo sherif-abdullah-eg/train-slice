@@ -79,7 +79,8 @@ public class FarmGame : MonoBehaviour
         RenderSettings.fogColor = new Color(0.84f, 0.78f, 0.68f);
         RenderSettings.fogDensity = 0.0012f;
 
-        var sky = Shader.Find("Skybox/Procedural");
+        // The scene carries a real HDRI sky; only generate one if it is missing.
+        var sky = RenderSettings.skybox == null ? Shader.Find("Skybox/Procedural") : null;
         if (sky != null)
         {
             var material = new Material(sky) { name = "farm dawn sky" };
@@ -109,12 +110,21 @@ public class FarmGame : MonoBehaviour
         if (cam != null) cam.fieldOfView = fov;
     }
 
+    // The ground is a terrain now, so the player stands on it rather than on a plane at zero.
+    float GroundY(float x, float z)
+    {
+        var terrain = Terrain.activeTerrain;
+        if (terrain == null) return 0f;
+        return terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y;
+    }
+
     void Apply()
     {
-        transform.position = new Vector3(feet.x, 0f, feet.z);
+        float ground = GroundY(feet.x, feet.z);
+        transform.position = new Vector3(feet.x, ground, feet.z);
         if (freeCam) return;
         if (eye == null) return;
-        eye.position = new Vector3(feet.x, eyeHeight, feet.z);
+        eye.position = new Vector3(feet.x, ground + eyeHeight, feet.z);
         eye.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 

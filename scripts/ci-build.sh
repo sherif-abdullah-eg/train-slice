@@ -133,6 +133,16 @@ echo "== look: sky, post, lighting =="
   echo "look setup failed; tail:"; tail -40 "$LOG_DIR/look.log"; }
 grep -E "^\[LOOK\]" "$LOG_DIR/look.log" || true
 
+# The look pass above is the station's: it sets the trainshed's daylight. The farm has its own light -
+# an HDRI sunrise, a low warm sun, dust in the air - and it has to be applied after that pass or the
+# station's daylight replaces it.
+if [ "${FARM_SCENE:-}" = "1" ]; then
+echo "== farm look: HDRI sunrise, low sun, haze =="
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod FarmLook.Apply -logFile "$LOG_DIR/farmlook.log" || {
+  echo "farm look failed; tail:"; tail -30 "$LOG_DIR/farmlook.log"; }
+grep -E "^\[FARMLOOK\]" "$LOG_DIR/farmlook.log" || true
+fi
+
 if [ -n "${SKIP_FRAMES:-}" ]; then
   echo "== frames skipped (SKIP_FRAMES set): going straight to the APK =="
 else

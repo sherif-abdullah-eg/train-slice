@@ -29,11 +29,14 @@ public static class FarmScene
 
         var root = new GameObject("Farm (built by the game)").transform;
         var rng = new System.Random(20270101);
+        FarmAssets.ImportSettings();
 
-        var groundMat = MaterialLibrary.Get("BareGround", new Vector2(150f, 150f));   // dry delta earth, not dark loam
-        var roadMat = MaterialLibrary.Get("BareGround", new Vector2(26f, 26f));
-        var soilMat = Plain(new Color(0.45f, 0.35f, 0.25f), 0.07f);
-        var brickMat = MaterialLibrary.Get("BrickPale", new Vector2(6f, 3f));
+        // Real PBR sets instead of tinted colours: a photographic albedo with its own normal and
+        // roughness, which is the difference between a surface and a shade.
+        var groundMat = FarmAssets.Material("drygrass", new Vector2(90f, 90f), 0.5f);
+        var roadMat = FarmAssets.Material("mud", new Vector2(18f, 18f), 0.6f);
+        var soilMat = FarmAssets.Material("cracked", new Vector2(10f, 10f), 0.5f);
+        var brickMat = FarmAssets.Material("mud", new Vector2(4f, 2f), 0.7f, new Color(0.92f, 0.72f, 0.56f));
         var roofMat = Plain(new Color(0.40f, 0.34f, 0.27f), 0.10f);
         var timberMat = MaterialLibrary.Get("Timber", new Vector2(1f, 2f));
         var trunkMat = MaterialLibrary.Get("Timber", new Vector2(1f, 5f));
@@ -47,18 +50,21 @@ public static class FarmScene
         var darkMat = Plain(new Color(0.09f, 0.08f, 0.07f), 0.15f);
         var weedMat = Plain(new Color(0.22f, 0.26f, 0.13f), 0.12f);
 
+        BuildTerrain(root);
         BuildGround(root, groundMat, soilMat);
         BuildRiver(root, waterMat, rng);
         BuildCanal(root, waterMat, soilMat, roadMat);
         BuildRoad(root, roadMat);
         BuildFields(root, soilMat);
-        BuildWheat(root, wheatMat, wheatPaleMat, rng);
+        BuildWheat(root, wheatMat, wheatPaleMat, canopyMat, paleCanopy, rng);
         BuildHouse(root, brickMat, roofMat, timberMat, darkMat, rng);
         BuildPalms(root, trunkMat, frondMat, rng);
         BuildBuffalo(root, beastMat, darkMat);
         BuildWeeds(root, weedMat, rng);
         BuildDistantVillage(root, brickMat, roofMat, trunkMat, frondMat, rng);
         BuildLight();
+        var sky = FarmAssets.Sky();
+        if (sky != null) { RenderSettings.skybox = sky; Debug.Log("[FARM] HDRI dawn sky set"); }
         BuildPlayer(root);
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -70,13 +76,88 @@ public static class FarmScene
 
     // ---- the ground, the river and the canal ---------------------------------------------------
 
+    // A real terrain, not a plane. The delta is flat, so the relief is gentle - a hand's depth of
+    // undulation between the plots, a shallow rise towards the village - but it is relief, and the
+    // ground is painted with three photographic layers instead of one tiled colour.
+    static void BuildTerrain(Transform root)
+    {
+        const int res = 513;
+        const float size = 700f;
+        var data = new TerrainData();
+        data.heightmapResolution = res;
+        data.size = new Vector3(size, 10f, size);
+        data.alphamapResolution = 512;
+
+        var heights = new float[res, res];
+        var rng = new System.Random(4242);
+        for (int y = 0; y < res; y++)
+        {
+            for (int x = 0; x < res; x++)
+            {
+                float wx = -size * 0.5f + size * x / (res - 1);
+                float wz = -size * 0.5f + size * y / (res - 1);
+                // Flat where the road, the canal and the field are, so the geometry laid on top of it
+                // sits on the ground instead of floating or sinking.
+                float flat = 1f;
+                if (wx > -52f && wx < -14f) flat = 0f;                       // road and canal corridor
+                if (wx > -14f && wx < 54f && wz > -62f && wz < 46f) flat = 0f; // the field
+                float ripple = (Mathf.PerlinNoise(wx * 0.035f + 3f, wz * 0.035f + 7f) - 0.5f) * 0.55f;
+                float broad = (Mathf.PerlinNoise(wx * 0.006f, wz * 0.006f) - 0.5f) * 1.4f;
+                heights[y, x] = Mathf.Max(0f, (0.02f + (ripple + broad) * 0.5f) * flat) / 10f;
+            }
+        }
+        data.SetHeights(0, 0, heights);
+
+        var grass = FarmAssets.Layer("drygrass", 14f, Color.white);
+        var mud = FarmAssets.Layer("mud", 9f, Color.white);
+        var cracked = FarmAssets.Layer("cracked", 7f, Color.white);
+        data.terrainLayers = new[] { grass, mud, cracked };
+
+        var maps = new float[data.alphamapResolution, data.alphamapResolution, 3];
+        for (int y = 0; y < data.alphamapResolution; y++)
+        {
+            for (int x = 0; x < data.alphamapResolution; x++)
+            {
+                float wx = -size * 0.5f + size * x / (data.alphamapResolution - 1f);
+                float wz = -size * 0.5f + size * y / (data.alphamapResolution - 1f);
+                float mudW = 0f, crackedW = 0f;
+                if (wx > -50f && wx < -16f) mudW = 1f;                              // the road corridor
+                if (Mathf.Abs(wx - CanalX) < 7f) mudW = 1f;                          // the canal banks
+                if (wx > FieldWest && wx < FieldEast && wz > FieldSouth && wz < FieldNorth) crackedW = 1f;
+                float house = 1f - Mathf.Clamp01(Vector2.Distance(new Vector2(wx, wz), new Vector2(HouseAt.x, HouseAt.z)) / 22f);
+                mudW = Mathf.Max(mudW, house);
+                crackedW *= 1f - house;
+                float grassW = Mathf.Max(0f, 1f - mudW - crackedW);
+                maps[y, x, 0] = grassW;
+                maps[y, x, 1] = mudW;
+                maps[y, x, 2] = crackedW;
+            }
+        }
+        data.SetAlphamaps(0, 0, maps);
+
+        string path = "Assets/Scenes/FarmTerrain.asset";
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(data, path);
+
+        var go = new GameObject("farm terrain");
+        go.transform.SetParent(root, false);
+        go.transform.position = new Vector3(-size * 0.5f, 0f, -size * 0.5f);
+        var terrain = go.AddComponent<Terrain>();
+        terrain.terrainData = data;
+        var collider = go.AddComponent<TerrainCollider>();
+        collider.terrainData = data;
+        Debug.Log("[FARM] terrain built: " + size + " m, " + res + " height samples, 3 painted layers");
+    }
+
     static void BuildGround(Transform root, Material ground, Material soil)
     {
         var buf = new Buf();
         // One wide plate of dry delta ground, then the field shelf a hand above it so the plots read
         // as worked land rather than a lawn.
-        buf.Quad(new Vector3(-400f, 0f, -400f), new Vector3(400f, 0f, -400f),
-                 new Vector3(400f, 0f, 400f), new Vector3(-400f, 0f, 400f), new Vector2(1f, 1f));
+        // The terrain covers the middle 700 m; this is the far ground beyond it, out to where the
+        // haze takes over, so the horizon is not the edge of the terrain.
+        buf.Quad(new Vector3(-1500f, -0.35f, -1500f), new Vector3(1500f, -0.35f, -1500f),
+                 new Vector3(1500f, -0.35f, 1500f), new Vector3(-1500f, -0.35f, 1500f), new Vector2(1f, 1f));
         buf.Build(root, "farm ground", ground, false);
 
         var shelf = new Buf();
@@ -175,7 +256,7 @@ public static class FarmScene
         bunds.Build(root, "field bunds", soil, false);
     }
 
-    static void BuildWheat(Transform root, Material wheat, Material pale, System.Random rng)
+    static void BuildWheat(Transform root, Material wheat, Material pale, Material canopyMat, Material paleCanopy, System.Random rng)
     {
         // Wheat in tiles, because a tile is what he cuts, what casts one shadow and what draws in one
         // call. Two bands: dense where he stands and walks, sparse out to the far edge of the field,
