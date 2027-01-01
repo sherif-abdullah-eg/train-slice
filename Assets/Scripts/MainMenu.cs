@@ -183,15 +183,26 @@ public class MainMenu : MonoBehaviour
         // The player is lit much harder than the editor render: the same scene that reads properly
         // in a still comes out pale yellow and white on the device. Pull the ambient and the sun
         // back so the colours have somewhere to sit.
-        RenderSettings.ambientIntensity = level == 0 ? 0.78f : 0.9f;
+        // The scene carries five directional lights: the Sun and four station fill lights that were
+        // added so the train shed's shade stays readable. Giving them all the same intensity, which
+        // is what this did, made the fills as bright as the sun. The frame went flat and weightless,
+        // and the sun's shadow map was then one fifth of the light in the picture: a shadow took 20%
+        // off the ground and read as nothing at all. The sun now dominates and the fills only lift
+        // the shade, which is what the frames show the difference between a drawing and a place.
+        RenderSettings.ambientIntensity = level == 0 ? 0.55f : 0.62f;
+        float sunIntensity = level == 0 ? 1.15f : 1.35f;
+        float fillIntensity = level == 0 ? 0.30f : 0.22f;
         int lights = 0;
         foreach (var light in FindObjectsOfType<Light>())
         {
             if (light.type != LightType.Directional) continue;
-            light.intensity = level == 0 ? 1.1f : 1.2f;
+            bool isSun = light.name.ToLowerInvariant().Contains("sun");
+            light.intensity = isSun ? sunIntensity : fillIntensity;
+            if (!isSun) light.shadows = LightShadows.None;
             lights++;
         }
-        Debug.Log("[MENU] lighting: ambient " + RenderSettings.ambientIntensity + ", directional lights " + lights);
+        Debug.Log("[MENU] lighting: ambient " + RenderSettings.ambientIntensity + ", sun " + sunIntensity
+                  + ", fills " + fillIntensity + ", directional lights " + lights);
 
         int postOn = 0;
         foreach (var camera in FindObjectsOfType<Camera>())

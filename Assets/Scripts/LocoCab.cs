@@ -327,7 +327,7 @@ public static class LocoCab
         screenList.Plate(d2 + conTilt * new Vector3(0f, 0f, -0.018f), conTilt, 0.30f, 0.20f, Vector2.one);
         // The round vent at the right end of the housing, and the chin strip of keys below the face.
         dark.Cylinder(face(0.54f, -0.02f, 0.018f), 0.042f, 0.03f, conTilt * Quaternion.Euler(90f, 0f, 0f), 16);
-        switches.Plate(new Vector3(-0.44f, 0.975f, 0.96f), Quaternion.Euler(-10f, 0f, 0f), 1.06f, 0.09f, Vector2.one);
+        dark.Plate(new Vector3(-0.44f, 0.975f, 0.96f), Quaternion.Euler(-10f, 0f, 0f), 1.06f, 0.09f, Vector2.one);
 
         // ---- the plinth with the throttle and the brake, close together -------------------------
         var plinth = new Vector3(-0.30f, DeskTop + 0.045f, 0.66f);
@@ -346,7 +346,7 @@ public static class LocoCab
 
         // ---- the secondman's side: the radio and his own small screen on a bracket ----------------
         dark.Box(new Vector3(0.72f, DeskTop + 0.07f, 0.78f), new Vector3(0.24f, 0.13f, 0.20f), Quaternion.identity, Vector2.one);
-        switches.Plate(new Vector3(0.72f, DeskTop + 0.095f, 0.685f), Quaternion.Euler(-90f, 0f, 0f), 0.20f, 0.11f, Vector2.one);
+        switches.Plate(new Vector3(0.72f, DeskTop + 0.07f, 0.675f), Quaternion.identity, 0.20f, 0.10f, Vector2.one);
         red.Cylinder(new Vector3(0.78f, DeskTop + 0.135f, 0.72f), 0.028f, 0.03f, Quaternion.identity, 12);
         steel.Bar(new Vector3(1.14f, DeskTop + 0.02f, 0.96f), new Vector3(1.14f, 1.16f, 0.98f), 0.03f);
         var secScreen = Quaternion.Euler(-14f, -26f, 0f);
@@ -414,7 +414,7 @@ public static class LocoCab
             var lamp = lampGo.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.90f, 0.74f);
-            lamp.intensity = 2.4f;
+            lamp.intensity = 1.1f;
             lamp.range = 2.4f;
             lamp.shadows = LightShadows.None;
             var lamp2 = new GameObject("cab footwell lamp right").AddComponent<Light>();
@@ -422,7 +422,7 @@ public static class LocoCab
             lamp2.transform.localPosition = new Vector3(0.86f, 0.74f, 0.24f);
             lamp2.type = LightType.Point;
             lamp2.color = new Color(1f, 0.90f, 0.74f);
-            lamp2.intensity = 1.8f;
+            lamp2.intensity = 0.9f;
             lamp2.range = 2.2f;
             lamp2.shadows = LightShadows.None;
         }
@@ -436,7 +436,7 @@ public static class LocoCab
         wall.ToMesh(rt, "cab walls", Plain(Cream, 0.20f));   // smooth cream panels, no tile grid
         ceil.ToMesh(rt, "cab ceiling", Tex("ceiling", Color.white, 0.10f));
         floor.ToMesh(rt, "cab floor", Tex("floor", Color.white, 0.08f));
-        desk.ToMesh(rt, "cab desk", Plain(new Color(0.31f, 0.195f, 0.125f), 0.62f));   // glossy laminate, as in his photos
+        desk.ToMesh(rt, "cab desk", Plain(new Color(0.31f, 0.195f, 0.125f), 0.40f));   // glossy laminate; 0.62 mirrored the sky as a pale patch
         seat.ToMesh(rt, "cab seat", Tex("seat", Color.white, 0.22f));
         gauges.ToMesh(rt, "cab gauges", Tex("gauges", Color.white, 0.35f));
         switches.ToMesh(rt, "cab switches", Tex("switches", Color.white, 0.30f));
