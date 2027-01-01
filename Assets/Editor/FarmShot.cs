@@ -63,38 +63,38 @@ public static class FarmShot
         // the end. This is the frame that answers whether it reads as a delta village at dawn.
         if (ticks == 40)
         {
-            game.Teleport(new Vector3(-22f, 0f, 34f), 178f, -2f);
+            game.Teleport(new Vector3(-20.5f, 0f, 46f), 196f, -5f);
             Capture("play_farm_road");
         }
         // At the field edge, looking down at the wheat: the detail that has to hold at arm's length.
         if (ticks == 46)
         {
-            game.Teleport(new Vector3(-12.5f, 0f, 6f), 92f, -17f);
+            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -18f);
             Capture("play_farm_field");
         }
         // The canal, the buffalo and the palms, with the sun low behind them.
         if (ticks == 52)
         {
-            game.Teleport(new Vector3(-29f, 0f, 15f), 212f, -3f);
+            game.Teleport(new Vector3(-27f, 0f, 12f), 219f, -6f);
             Capture("play_farm_canal");
         }
         // The house and its yard from the field side.
         if (ticks == 58)
         {
-            game.Teleport(new Vector3(2f, 0f, -28f), 18f, 0f);
+            game.Teleport(new Vector3(4f, 0f, -26f), 149f, 1f);
             Capture("play_farm_house");
         }
         // Cut some wheat and show the count: the same view before and after, so the change is visible.
         if (ticks == 64)
         {
-            game.Teleport(new Vector3(-12.5f, 0f, 6f), 92f, -17f);
+            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -18f);
             for (int i = 0; i < 6; i++) game.HarvestNearest();
             Capture("play_farm_harvest", true);
         }
         // High and wide, to see the whole layout the way a plan would.
         if (ticks == 72)
         {
-            game.FreeCam(new Vector3(-46f, 34f, 62f), new Vector3(6f, 0f, -12f), 52f);
+            game.FreeCam(new Vector3(-40f, 22f, 44f), new Vector3(8f, 0f, -8f), 55f);
             Capture("play_farm_wide");
         }
         if (ticks == (MinimalRun.On ? 40 : 84)) Finish(0);

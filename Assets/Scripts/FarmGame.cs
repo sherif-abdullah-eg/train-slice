@@ -54,9 +54,13 @@ public class FarmGame : MonoBehaviour
         foreach (var light in FindObjectsOfType<Light>())
         {
             if (light.type != LightType.Directional) continue;
-            light.transform.rotation = Quaternion.Euler(9f, 262f, 0f);
-            light.color = new Color(1f, 0.72f, 0.46f);
-            light.intensity = 1.95f;
+            // Twenty-four degrees, not nine. Nine is what dawn looks like in a photograph and it is
+            // unplayable: the ground takes a sixth of the light, and the first build came back almost
+            // black with only the sky lit. At twenty-four the sun still runs long shadows across the
+            // field and the road, and everything in the frame can be seen.
+            light.transform.rotation = Quaternion.Euler(24f, 258f, 0f);
+            light.color = new Color(1f, 0.80f, 0.58f);
+            light.intensity = 2.15f;
             light.shadows = LightShadows.Soft;
             light.shadowStrength = 0.92f;
             light.shadowBias = 0.06f;
@@ -65,26 +69,26 @@ public class FarmGame : MonoBehaviour
         }
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.36f, 0.44f, 0.60f);
-        RenderSettings.ambientEquatorColor = new Color(0.54f, 0.43f, 0.34f);
-        RenderSettings.ambientGroundColor = new Color(0.20f, 0.17f, 0.14f);
-        RenderSettings.ambientIntensity = 0.52f;
+        RenderSettings.ambientSkyColor = new Color(0.46f, 0.55f, 0.70f);
+        RenderSettings.ambientEquatorColor = new Color(0.64f, 0.53f, 0.42f);
+        RenderSettings.ambientGroundColor = new Color(0.34f, 0.29f, 0.24f);
+        RenderSettings.ambientIntensity = 0.85f;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogColor = new Color(0.88f, 0.77f, 0.62f);
-        RenderSettings.fogDensity = 0.0032f;
+        RenderSettings.fogColor = new Color(0.84f, 0.78f, 0.68f);
+        RenderSettings.fogDensity = 0.0012f;
 
         var sky = Shader.Find("Skybox/Procedural");
         if (sky != null)
         {
             var material = new Material(sky) { name = "farm dawn sky" };
-            material.SetFloat("_SunSize", 0.048f);
+            material.SetFloat("_SunSize", 0.030f);
             material.SetFloat("_SunSizeConvergence", 3f);
-            material.SetFloat("_AtmosphereThickness", 1.45f);
-            material.SetColor("_SkyTint", new Color(0.52f, 0.52f, 0.60f));
-            material.SetColor("_GroundColor", new Color(0.34f, 0.27f, 0.21f));
-            material.SetFloat("_Exposure", 1.15f);
+            material.SetFloat("_AtmosphereThickness", 1.05f);
+            material.SetColor("_SkyTint", new Color(0.60f, 0.62f, 0.72f));
+            material.SetColor("_GroundColor", new Color(0.40f, 0.33f, 0.26f));
+            material.SetFloat("_Exposure", 1.05f);
             RenderSettings.skybox = material;
         }
         RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Skybox;
@@ -158,7 +162,7 @@ public class FarmGame : MonoBehaviour
     public bool HarvestNearest()
     {
         WheatTile best = null;
-        float bestDist = 4.2f;
+        float bestDist = 6.0f;
         foreach (var t in tiles)
         {
             if (t == null || t.cut) continue;
@@ -246,6 +250,7 @@ public class FarmGame : MonoBehaviour
 public class WheatTile : MonoBehaviour
 {
     public bool cut;
+    public int sheavesLeft = 3;      // a patch gives three armfuls before it is stubble
     Renderer[] parts;
 
     // The closest point of this patch to the player, so "reach the field" means the edge of the crop
@@ -261,8 +266,16 @@ public class WheatTile : MonoBehaviour
     public void Cut()
     {
         if (cut) return;
-        cut = true;
         if (parts == null) parts = GetComponentsInChildren<Renderer>();
+        sheavesLeft--;
+        if (sheavesLeft > 0)
+        {
+            // Cut back but still standing: the crop goes down in stages, so a patch is worth walking to.
+            float h = 0.22f + 0.22f * sheavesLeft;
+            transform.localScale = new Vector3(1f, h, 1f);
+            return;
+        }
+        cut = true;
         transform.localScale = new Vector3(1f, 0.13f, 1f);
         var straw = new Color(0.62f, 0.52f, 0.30f);
         foreach (var r in parts)

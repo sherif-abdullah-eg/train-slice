@@ -30,17 +30,17 @@ public static class FarmScene
         var root = new GameObject("Farm (built by the game)").transform;
         var rng = new System.Random(20270101);
 
-        var groundMat = MaterialLibrary.Get("Ground", new Vector2(140f, 140f));
+        var groundMat = MaterialLibrary.Get("BareGround", new Vector2(150f, 150f));   // dry delta earth, not dark loam
         var roadMat = MaterialLibrary.Get("BareGround", new Vector2(26f, 26f));
-        var soilMat = Plain(new Color(0.34f, 0.26f, 0.19f), 0.06f);
+        var soilMat = Plain(new Color(0.45f, 0.35f, 0.25f), 0.07f);
         var brickMat = MaterialLibrary.Get("BrickPale", new Vector2(6f, 3f));
         var roofMat = Plain(new Color(0.40f, 0.34f, 0.27f), 0.10f);
         var timberMat = MaterialLibrary.Get("Timber", new Vector2(1f, 2f));
         var trunkMat = MaterialLibrary.Get("Timber", new Vector2(1f, 5f));
         var frondMat = Plain(new Color(0.19f, 0.29f, 0.13f), 0.20f);
         var waterMat = Plain(new Color(0.085f, 0.115f, 0.10f), 0.92f, 0.10f);
-        var wheatMat = Plain(new Color(0.70f, 0.58f, 0.26f), 0.22f);
-        var wheatPaleMat = Plain(new Color(0.78f, 0.70f, 0.40f), 0.20f);
+        var wheatMat = Plain(new Color(0.76f, 0.63f, 0.29f), 0.22f);
+        var wheatPaleMat = Plain(new Color(0.82f, 0.74f, 0.44f), 0.20f);
         var beastMat = Plain(new Color(0.145f, 0.135f, 0.130f), 0.26f);
         var darkMat = Plain(new Color(0.09f, 0.08f, 0.07f), 0.15f);
 
@@ -175,7 +175,7 @@ public static class FarmScene
         // Wheat in tiles: a tile is the thing he cuts, so it is also the thing that is one renderer,
         // one shadow caster and one draw call. 220 stalks a tile reads as a field at three metres and
         // as real stalks at arm's length.
-        const float tileW = 13f, tileD = 15f;
+        const float tileW = 10f, tileD = 12f;
         int tiles = 0;
         for (float x = FieldWest + 1f; x < FieldEast - 6f; x += tileW)
         {
@@ -187,13 +187,23 @@ public static class FarmScene
                 go.AddComponent<WheatTile>();
 
                 var buf = new Buf();
-                for (int i = 0; i < 220; i++)
+                // The first field came back as scattered sticks: too few stalks, too tall, and an ear
+                // the size of a hand. This is ten times the density at half the height, with a low
+                // carpet of leaf under it, which is what makes it read as a crop from any distance.
+                for (int i = 0; i < 260; i++)
                 {
-                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 1f);
-                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 1f);
-                    float h = 0.82f + (float)rng.NextDouble() * 0.42f;
-                    float lean = ((float)rng.NextDouble() - 0.5f) * 0.22f;
+                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.6f);
+                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.6f);
+                    float h = 0.52f + (float)rng.NextDouble() * 0.34f;
+                    float lean = ((float)rng.NextDouble() - 0.5f) * 0.16f;
                     Stalk(buf, new Vector3(px, 0f, pz), h, lean, (float)rng.NextDouble());
+                }
+                for (int i = 0; i < 340; i++)
+                {
+                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.4f);
+                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.4f);
+                    float h = 0.18f + (float)rng.NextDouble() * 0.16f;
+                    Leaf(buf, new Vector3(px, 0f, pz), h, (float)rng.NextDouble() * 360f);
                 }
                 var material = (tiles % 3 == 0) ? pale : wheat;
                 buf.Build(go.transform, "stalks", material);
@@ -214,8 +224,19 @@ public static class FarmScene
         buf.Quad(at - b, at + b, top + b * 0.35f, top - b * 0.35f, new Vector2(1f, 1f));
         // the ear, hanging slightly as ripe wheat does
         var headBase = top;
-        var headTip = top + new Vector3(lean * 0.10f + phase * 0.02f, 0.20f, lean * 0.06f);
-        buf.Quad(headBase - a * 1.4f, headBase + a * 1.4f, headTip + a * 0.5f, headTip - a * 0.5f, new Vector2(1f, 1f));
+        var headTip = top + new Vector3(lean * 0.06f + phase * 0.01f, 0.11f, lean * 0.04f);
+        buf.Quad(headBase - a * 1.1f, headBase + a * 1.1f, headTip + a * 0.45f, headTip - a * 0.45f, new Vector2(1f, 1f));
+    }
+
+    // A leaf: two crossed blades and no ear, for the carpet under the stalks.
+    static void Leaf(Buf buf, Vector3 at, float height, float spin)
+    {
+        var dir = Quaternion.Euler(0f, spin, 0f) * Vector3.forward;
+        var side = Quaternion.Euler(0f, spin + 90f, 0f) * Vector3.forward;
+        var tip = at + dir * (height * 0.45f) + Vector3.up * height;
+        buf.Quad(at - side * 0.022f, at + side * 0.022f, tip + side * 0.010f, tip - side * 0.010f, new Vector2(1f, 1f));
+        var tip2 = at - dir * (height * 0.40f) + Vector3.up * (height * 0.85f);
+        buf.Quad(at - side * 0.020f, at + side * 0.020f, tip2 + side * 0.009f, tip2 - side * 0.009f, new Vector2(1f, 1f));
     }
 
     // ---- the house ------------------------------------------------------------------------------
@@ -386,10 +407,11 @@ public static class FarmScene
         var go = new GameObject("Sun");
         var light = go.AddComponent<Light>();
         light.type = LightType.Directional;
-        light.color = new Color(1f, 0.72f, 0.46f);
-        light.intensity = 1.95f;
+        light.color = new Color(1f, 0.80f, 0.58f);
+        light.intensity = 2.15f;
         light.shadows = LightShadows.Soft;
-        go.transform.rotation = Quaternion.Euler(9f, 262f, 0f);
+        light.shadowStrength = 0.92f;
+        go.transform.rotation = Quaternion.Euler(24f, 258f, 0f);
         RenderSettings.sun = light;
     }
 

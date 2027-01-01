@@ -26,6 +26,17 @@ public static class UrpSetup
             pipelineAsset.renderScale = 1f;
             pipelineAsset.shadowDistance = 220f;
             pipelineAsset.maxAdditionalLightsCount = 8;
+            // Shadows are the difference between a place and a drawing, and they were not reaching the
+            // frame at all. Set by name rather than by type, because a property that is missing in this
+            // URP version would be a compile error in the one stage that has to succeed for the whole
+            // build to have a pipeline at all. The log says which of them existed.
+            SetProp(pipelineAsset, "supportsMainLightShadows", true);
+            SetProp(pipelineAsset, "mainLightShadowmapResolution", 2048);
+            SetProp(pipelineAsset, "supportsSoftShadows", true);
+            SetProp(pipelineAsset, "supportsAdditionalLightShadows", true);
+            SetProp(pipelineAsset, "shadowCascadeCount", 2);
+            SetProp(pipelineAsset, "shadowDepthBias", 1.0f);
+            SetProp(pipelineAsset, "shadowNormalBias", 1.0f);
             AssetDatabase.CreateAsset(pipelineAsset, SettingsDir + "/URP-Pipeline.asset");
 
             PlayerSettings.colorSpace = ColorSpace.Linear;
@@ -42,6 +53,19 @@ public static class UrpSetup
         }
 
         EditorApplication.Exit(exitCode);
+    }
+
+    static void SetProp(object target, string name, object value)
+    {
+        var type = target.GetType();
+        var prop = type.GetProperty(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        if (prop == null || !prop.CanWrite)
+        {
+            Debug.LogWarning("[SETUP] this URP has no writable " + name);
+            return;
+        }
+        prop.SetValue(target, value);
+        Debug.Log("[SETUP] URP " + name + " = " + prop.GetValue(target));
     }
 
     // Puts the URP pipeline back after a stage that ran on the built-in pipeline. The capture
