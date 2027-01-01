@@ -98,7 +98,6 @@ public class FarmGame : MonoBehaviour
         RenderSettings.ambientEquatorColor = new Color(0.64f, 0.53f, 0.42f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.29f, 0.24f);
         RenderSettings.ambientIntensity = 1.05f;
-        FarmPost.Ensure();
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
