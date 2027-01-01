@@ -63,7 +63,9 @@ public static class FarmShot
         // the end. This is the frame that answers whether it reads as a delta village at dawn.
         if (ticks == 40)
         {
-            game.Teleport(new Vector3(-20.5f, 0f, 46f), 196f, -5f);
+            // One frame that answers "is this rural Egypt": the buffalo ahead on the canal bank, the
+            // wheat on the right, the palms and the water on the left, and the village on the horizon.
+            game.Teleport(new Vector3(-29f, 0f, 36f), 187f, -4f);
             Capture("play_farm_road");
         }
         // At the field edge, looking down at the wheat: the detail that has to hold at arm's length.
