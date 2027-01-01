@@ -36,8 +36,8 @@ public static class FarmScene
         var groundMat = FarmAssets.Material("drygrass", new Vector2(90f, 90f), 0.5f);
         var roadMat = FarmAssets.Material("mud", new Vector2(18f, 18f), 0.6f);
         var soilMat = FarmAssets.Material("cracked", new Vector2(10f, 10f), 0.5f);
-        var brickMat = FarmAssets.Material("mud", new Vector2(4f, 2f), 0.7f, new Color(0.92f, 0.72f, 0.56f));
-        var roofMat = Plain(new Color(0.40f, 0.34f, 0.27f), 0.10f);
+        var brickMat = FarmAssets.Material("mud", new Vector2(2f, 1.4f), 1.0f, new Color(1f, 0.86f, 0.70f));
+        var roofMat = FarmAssets.Material("drygrass", new Vector2(3f, 2f), 0.4f, new Color(0.95f, 0.88f, 0.72f));
         var timberMat = MaterialLibrary.Get("Timber", new Vector2(1f, 2f));
         var trunkMat = MaterialLibrary.Get("Timber", new Vector2(1f, 5f));
         var frondMat = Plain(new Color(0.19f, 0.29f, 0.13f), 0.20f);
@@ -147,6 +147,16 @@ public static class FarmScene
         go.transform.position = new Vector3(-size * 0.5f, 0f, -size * 0.5f);
         var terrain = go.AddComponent<Terrain>();
         terrain.terrainData = data;
+        // URP has its own terrain shader. Without it the terrain draws magenta, which is exactly what
+        // the first real-asset build came back with.
+        var terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
+        if (terrainShader == null) terrainShader = Shader.Find("Nature/Terrain/Standard");
+        if (terrainShader != null)
+        {
+            var terrainMaterial = new Material(terrainShader) { name = "farm terrain material" };
+            terrain.materialTemplate = terrainMaterial;
+        }
+        else Debug.LogWarning("[FARM] no terrain shader found; the terrain will draw in its default material");
         var collider = go.AddComponent<TerrainCollider>();
         collider.terrainData = data;
         Debug.Log("[FARM] terrain built: " + size + " m, " + res + " height samples, 3 painted layers");
@@ -691,10 +701,11 @@ public static class FarmScene
         // ground, so the sun lit the underside of the world and the camera saw the unlit side of it.
         // A horizontal face now points up, and a face belonging to a solid points away from that solid.
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale, Vector3? outwardFrom = null,
-                         bool singleSided = false)
+                         bool singleSided = false, Vector3? fixedNormal = null)
         {
-            var n = Vector3.Cross(b - a, c - a).normalized;
-            if (outwardFrom.HasValue)
+            var n = fixedNormal.HasValue ? fixedNormal.Value.normalized : Vector3.Cross(b - a, c - a).normalized;
+            if (fixedNormal.HasValue) { }
+            else if (outwardFrom.HasValue)
             {
                 var mid = (a + b + c + d) * 0.25f;
                 if (Vector3.Dot(n, mid - outwardFrom.Value) < 0f) n = -n;
@@ -741,7 +752,10 @@ public static class FarmScene
                 var b = at + side * (width * 0.5f);
                 var c = top + side * (width * 0.5f);
                 var d = top - side * (width * 0.5f);
-                Quad(a, b, c, d, new Vector2(1f, 1f), null, singleSided);
+                // Foliage normals point up: a card lit by its own quad normal goes dark whenever that
+                // quad faces away from the sun, which is what made half the field look burnt.
+                var normal = (Vector3.up + dir * 0.25f).normalized;
+                Quad(a, b, c, d, new Vector2(1f, 1f), null, singleSided, normal);
             }
         }
 
