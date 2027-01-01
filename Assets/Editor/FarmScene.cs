@@ -752,7 +752,7 @@ public static class FarmScene
         gameGo.transform.SetParent(root, false);
         var game = gameGo.AddComponent<FarmGame>();
         game.cam = cam;
-        var found = Object.FindObjectsOfType<FarmPlot>();
+        var found = UnityEngine.Object.FindObjectsOfType<FarmPlot>();
         System.Array.Sort(found, (a, b) => a.index.CompareTo(b.index));
         game.plots = found;
     }
