@@ -40,6 +40,24 @@ public static class PlayShot
             return;
         }
         Directory.CreateDirectory("renders");
+
+        // Which quality level the frames are rendered at. Every frame judged so far came out of the
+        // game's default, LOW: no shadows, no fog, no glass, and the buffer upscaled from 0.6, which
+        // is a different picture from the one the realism work is supposed to produce. PLAY_QUALITY
+        // renders the same run at the level asked for, so a frame can be judged at the level the
+        // phone will run and the two can be compared on the same view.
+        {
+            string q = System.Environment.GetEnvironmentVariable("PLAY_QUALITY");
+            int level;
+            if (int.TryParse(q, out level))
+            {
+                level = Mathf.Clamp(level, 0, 2);
+                PlayerPrefs.SetInt("quality", level);
+                PlayerPrefs.Save();
+                Debug.Log("[PLAY] quality level forced to " + level);
+            }
+        }
+
         EditorSceneManager.OpenScene(ScenePath);
 
         // Entering play mode normally reloads the domain, which would clear the tick counter and

@@ -289,9 +289,11 @@ public static class LocoCab
         dark.Box(new Vector3(pedX, (kick + 0.04f) * 0.5f, (0.58f + conBack) * 0.5f),
                  new Vector3(pedW - 0.16f, kick - 0.04f, conBack - 0.58f), Quaternion.identity, new Vector2(2f, 1f));
         // the two end panels, one at each end of the desk, so the desk is carried and not floating
+        var under = new Buf();
         foreach (float ex in new[] { -1.24f, 1.20f })
-            underMat.Box(new Vector3(ex, (DeskTop - 0.10f + 0.02f) * 0.5f, (0.60f + 1.14f) * 0.5f),
-                         new Vector3(0.14f, DeskTop - 0.12f, 0.54f), Quaternion.identity, Vector2.one);
+            under.Box(new Vector3(ex, (DeskTop - 0.10f + 0.02f) * 0.5f, (0.60f + 1.14f) * 0.5f),
+                      new Vector3(0.14f, DeskTop - 0.12f, 0.54f), Quaternion.identity, Vector2.one);
+        under.ToMesh(rt, "cab desk end panels", underMat);
 
         // ---- the console: a metre-wide raked housing in charcoal, standing on the desk -------------
         var conTilt = Quaternion.Euler(-19f, 0f, 0f);

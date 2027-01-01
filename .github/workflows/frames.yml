@@ -63,6 +63,10 @@ jobs:
           # A 64-bit build is TRAIN_BACKEND=il2cpp; the size pass caps textures for delivery.
           TRAIN_BACKEND: 'il2cpp'
           SIZE_PASS: ''
+          # The frames used to come out at the game's default quality, LOW: no shadows, no fog, no
+          # glass, upscaled from 0.6. A realism pass judged on those frames is judged on the wrong
+          # picture, so the stills are rendered at HIGH and compared with LOW on the same view.
+          PLAY_QUALITY: '2'
           # the apk branch exists to produce one APK; the frames are not needed for that
           SKIP_FRAMES: ${{ (github.ref_name == 'apk' || (github.event_name == 'workflow_dispatch' && inputs.frames == false)) && '1' || '' }}
         run: |
@@ -72,7 +76,7 @@ jobs:
             -e STATION_SCENE \
             -e STATION_CLIP \
             -e ANDROID_KEYSTORE_PATH -e ANDROID_KEYSTORE_PASS -e ANDROID_KEYALIAS_NAME -e ANDROID_KEYALIAS_PASS \
-            -e SKIP_APK -e SKIP_FRAMES -e TRAIN_BACKEND -e SIZE_PASS \
+            -e SKIP_APK -e SKIP_FRAMES -e TRAIN_BACKEND -e SIZE_PASS -e PLAY_QUALITY \
             unityci/editor:ubuntu-6000.7.0f1-android-4.0.0 \
             bash -c "bash scripts/ci-build.sh"
 
