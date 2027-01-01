@@ -96,6 +96,49 @@ public static class FarmAssets
         return material;
     }
 
+    // A plant card material: the drawn plant with its own alpha, cut out rather than blended, and
+    // double sided so a crossed card is lit from whichever side the camera is on.
+    public static Material Card(string name, bool doubleSided = true)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var material = new Material(shader) { name = "farm card " + name };
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/plants/" + name + ".png");
+        if (texture == null) Debug.LogWarning("[ASSETS] no plant card " + name);
+        if (texture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
+        }
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.12f);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        if (material.HasProperty("_AlphaClip")) material.SetFloat("_AlphaClip", 1f);
+        if (material.HasProperty("_Cutoff")) material.SetFloat("_Cutoff", 0.42f);
+        if (material.HasProperty("_Cull")) material.SetFloat("_Cull", doubleSided ? 0f : 2f);
+        material.EnableKeyword("_ALPHATEST_ON");
+        material.renderQueue = 2450;
+        return material;
+    }
+
+    // Import settings for the cards: alpha is transparency, and the colour is sRGB.
+    public static void CardImportSettings()
+    {
+        foreach (var name in new[] { "wheat_a", "wheat_b", "wheat_c", "grass_a", "grass_b", "frond_a" })
+        {
+            var importer = AssetImporter.GetAtPath("Assets/Textures/plants/" + name + ".png") as TextureImporter;
+            if (importer == null) { Debug.LogWarning("[ASSETS] no plant card " + name); continue; }
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaIsTransparency = true;
+            importer.sRGBTexture = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.mipmapEnabled = true;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.maxTextureSize = 1024;
+            importer.SaveAndReimport();
+        }
+    }
+
     // The dawn sky: a real photograph of a sunrise over open fields, mapped as a latlong panorama.
     public static Material Sky()
     {

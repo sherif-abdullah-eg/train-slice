@@ -56,11 +56,14 @@ public static class FarmScene
         BuildCanal(root, waterMat, soilMat, roadMat);
         BuildRoad(root, roadMat);
         BuildFields(root, soilMat);
-        BuildWheat(root, wheatMat, wheatPaleMat, canopyMat, paleCanopy, rng);
+        var cards = new[] { FarmAssets.Card("wheat_a"), FarmAssets.Card("wheat_b"), FarmAssets.Card("wheat_c") };
+        FarmAssets.CardImportSettings();
+        BuildWheat(root, cards, canopyMat, paleCanopy, rng);
         BuildHouse(root, brickMat, roofMat, timberMat, darkMat, rng);
         BuildPalms(root, trunkMat, frondMat, rng);
         BuildBuffalo(root, beastMat, darkMat);
-        BuildWeeds(root, weedMat, rng);
+        var grassCards = new[] { FarmAssets.Card("grass_a"), FarmAssets.Card("grass_b") };
+        BuildWeeds(root, grassCards, rng);
         BuildDistantVillage(root, brickMat, roofMat, trunkMat, frondMat, rng);
         BuildLight();
         var sky = FarmAssets.Sky();
@@ -256,20 +259,21 @@ public static class FarmScene
         bunds.Build(root, "field bunds", soil, false);
     }
 
-    static void BuildWheat(Transform root, Material wheat, Material pale, Material canopyMat, Material paleCanopy, System.Random rng)
+    static void BuildWheat(Transform root, Material[] cards, Material canopyMat, Material paleCanopy, System.Random rng)
     {
         // Wheat in tiles, because a tile is what he cuts, what casts one shadow and what draws in one
-        // call. Two bands: dense where he stands and walks, sparse out to the far edge of the field,
-        // which is how a crop stays affordable on a phone without looking thin where it is looked at.
+        // call. Two bands: dense where he stands and walks, thinner out to the far edge.
         int tiles = 0;
-        tiles += WheatBand(root, wheat, pale, canopyMat, paleCanopy, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 360, 220, tiles);
-        tiles += WheatBand(root, wheat, pale, canopyMat, paleCanopy, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 260, 200, tiles);
+        tiles += WheatBand(root, cards, canopyMat, paleCanopy, rng,
+                           FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 300, 0, tiles);
+        tiles += WheatBand(root, cards, canopyMat, paleCanopy, rng,
+                           8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 420, 1, tiles);
         Debug.Log("[FARM] wheat tiles " + tiles);
     }
 
-    static int WheatBand(Transform root, Material wheat, Material pale, Material canopyMat, Material paleCanopy, System.Random rng,
+    static int WheatBand(Transform root, Material[] cards, Material canopyMat, Material paleCanopy, System.Random rng,
                          float x0, float x1, float z0, float z1, float tileW, float tileD,
-                         int stalks, int leaves, int firstTile)
+                         int clumps, int variant, int firstTile)
     {
         int made = 0;
         for (float x = x0; x < x1 - 1f; x += tileW)
@@ -281,41 +285,35 @@ public static class FarmScene
                 go.transform.position = new Vector3(x + tileW * 0.5f, 0.24f, z + tileD * 0.5f);
                 go.AddComponent<WheatTile>();
 
-                var buf = new Buf();
-                for (int i = 0; i < stalks; i++)
-                {
-                    float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.3f);
-                    float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.3f);
-                    float h = 0.54f + (float)rng.NextDouble() * 0.32f;
-                    float lean = ((float)rng.NextDouble() - 0.5f) * 0.16f;
-                    Stalk(buf, new Vector3(px, 0f, pz), h, lean, (float)rng.NextDouble());
-                }
-                for (int i = 0; i < leaves; i++)
+                // The crop is drawn plant cards, not sticks: each clump is three quads of a drawn
+                // wheat plant, at its own rotation, size and lean. Cards are what makes a field dense
+                // enough to read as a crop on a phone.
+                var clumpBuf = new Buf();
+                for (int i = 0; i < clumps; i++)
                 {
                     float px = ((float)rng.NextDouble() - 0.5f) * (tileW - 0.2f);
                     float pz = ((float)rng.NextDouble() - 0.5f) * (tileD - 0.2f);
-                    float h = 0.16f + (float)rng.NextDouble() * 0.18f;
-                    Leaf(buf, new Vector3(px, 0f, pz), h, (float)rng.NextDouble() * 360f);
+                    float scale = 0.80f + (float)rng.NextDouble() * 0.45f;
+                    clumpBuf.Card(new Vector3(px, 0f, pz), 1.15f * scale, 1.10f * scale,
+                               (float)rng.NextDouble() * 360f, ((float)rng.NextDouble() - 0.5f) * 7f);
                 }
-                // The canopy: a low, gently uneven surface just under the ears. Without it the soil
-                // shows through between the stalks and a wheat field reads as scattered straw.
+                var cardMat = cards[(variant + made) % cards.Length];
+                clumpBuf.Build(go.transform, "cards", cardMat);
+
+                // A low dark canopy under the cards, so the soil does not show between the clumps.
                 var canopy = new Buf();
-                const float cell = 1.0f;
+                const float cell = 1.2f;
                 for (float cx = -tileW * 0.5f; cx < tileW * 0.5f; cx += cell)
                 {
                     for (float cz = -tileD * 0.5f; cz < tileD * 0.5f; cz += cell)
                     {
-                        float h0 = 0.40f + (float)rng.NextDouble() * 0.14f;
-                        float h1 = 0.40f + (float)rng.NextDouble() * 0.14f;
-                        float h2 = 0.40f + (float)rng.NextDouble() * 0.14f;
-                        float h3 = 0.40f + (float)rng.NextDouble() * 0.14f;
-                        canopy.Quad(new Vector3(cx, h0, cz), new Vector3(cx + cell, h1, cz),
-                                    new Vector3(cx + cell, h2, cz + cell), new Vector3(cx, h3, cz + cell),
+                        float h = 0.30f + (float)rng.NextDouble() * 0.10f;
+                        canopy.Quad(new Vector3(cx, h, cz), new Vector3(cx + cell, h, cz),
+                                    new Vector3(cx + cell, h, cz + cell), new Vector3(cx, h, cz + cell),
                                     new Vector2(1f, 1f), null, true);
                     }
                 }
                 canopy.Build(go.transform, "canopy", (firstTile + made) % 3 == 0 ? paleCanopy : canopyMat, false);
-                buf.Build(go.transform, "stalks", (firstTile + made) % 3 == 0 ? pale : wheat);
                 made++;
             }
         }
@@ -554,7 +552,7 @@ public static class FarmScene
     // Weeds along the road edge, the canal lip and the field bunds. Empty ground next to a road is
     // the single clearest sign of a scene that was built rather than lived in, and this costs a few
     // thousand triangles.
-    static void BuildWeeds(Transform root, Material weed, System.Random rng)
+    static void BuildWeeds(Transform root, Material[] grassCards, System.Random rng)
     {
         int made = 0;
         for (float z0 = -160f; z0 < 160f; z0 += 40f)
@@ -576,23 +574,16 @@ public static class FarmScene
                     Tuft(buf, new Vector3(FieldWest + ((float)rng.NextDouble() - 0.5f) * 1.4f, 0.20f, z),
                          0.18f + (float)rng.NextDouble() * 0.26f, (float)rng.NextDouble() * 360f);
             }
-            buf.Build(root, "weeds " + made, weed, false);
+            buf.Build(root, "weeds " + made, grassCards[made % grassCards.Length], false);
             made++;
         }
     }
 
     static void Tuft(Buf buf, Vector3 at, float height, float spin)
     {
-        for (int b = 0; b < 3; b++)
-        {
-            float a = spin + b * 47f;
-            var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-            var side = Quaternion.Euler(0f, a + 90f, 0f) * Vector3.forward;
-            float h = height * (0.7f + 0.3f * b);
-            var tip = at + dir * (h * 0.35f) + Vector3.up * h;
-            buf.Quad(at - side * 0.030f, at + side * 0.030f, tip + side * 0.008f, tip - side * 0.008f,
-                     new Vector2(1f, 1f), null, true);
-        }
+        // A drawn grass card rather than three quads pretending to be blades.
+        float scale = height / 0.30f;
+        buf.Card(at, 0.55f * scale, 0.34f * scale, spin, ((spin % 17f) - 8f) * 0.5f);
     }
 
     // The village at the end of the fields. Without it the horizon is a bare line, which is what makes
@@ -734,6 +725,24 @@ public static class FarmScene
             Quad(P(1, -1, 1), P(1, 1, 1), P(1, 1, -1), P(1, -1, -1), new Vector2(size.z, size.y), centre);
             Quad(P(-1, -1, 1), P(-1, 1, 1), P(1, 1, 1), P(1, -1, 1), new Vector2(size.x, size.y), centre);
             Quad(P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, -1), new Vector2(size.x, size.y), centre);
+        }
+
+        // A plant card: three quads through one vertical axis, so the plant has volume from any angle.
+        public void Card(Vector3 at, float width, float height, float yawDeg, float leanDeg, bool singleSided = true)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                float yaw = yawDeg + k * 60f;
+                var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                var side = Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward;
+                var lean = Quaternion.Euler(leanDeg, yaw, 0f) * Vector3.up;
+                var top = at + lean * height;
+                var a = at - side * (width * 0.5f);
+                var b = at + side * (width * 0.5f);
+                var c = top + side * (width * 0.5f);
+                var d = top - side * (width * 0.5f);
+                Quad(a, b, c, d, new Vector2(1f, 1f), null, singleSided);
+            }
         }
 
         public void Cylinder(Vector3 centre, float radius, float height, Quaternion rot, int segments)
