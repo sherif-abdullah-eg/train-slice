@@ -67,11 +67,30 @@ public static class FarmShot
             // wheat on the right, the palms and the water on the left, and the village on the horizon.
             game.Teleport(new Vector3(-19f, 0f, 28f), 203f, -4f);
             Capture("play_farm_road");
+
+            var sun = Object.FindObjectOfType<Light>();
+            var cam = Camera.main;
+            Debug.Log("[FARM] probe: sun shadows " + (sun != null ? sun.shadows.ToString() : "no light")
+                      + ", intensity " + (sun != null ? sun.intensity.ToString("F2") : "-")
+                      + ", shadowDistance " + QualitySettings.shadowDistance
+                      + ", cascades " + QualitySettings.shadowCascades
+                      + ", quality shadows " + QualitySettings.shadows
+                      + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
+                      + ", fog " + RenderSettings.fogDensity.ToString("F4")
+                      + ", camera at " + (cam != null ? cam.transform.position.ToString("F1") : "-"));
+            if (sun != null)
+            {
+                var keep = sun.shadows;
+                sun.shadows = LightShadows.None;
+                Capture("play_farm_road_noshadow");
+                sun.shadows = keep;
+                Capture("play_farm_road_again");
+            }
         }
         // At the field edge, looking down at the wheat: the detail that has to hold at arm's length.
         if (ticks == 46)
         {
-            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -18f);
+            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -26f);
             Capture("play_farm_field");
         }
         // The canal, the buffalo and the palms, with the sun low behind them.

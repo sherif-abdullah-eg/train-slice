@@ -41,6 +41,8 @@ public static class FarmScene
         var waterMat = Plain(new Color(0.085f, 0.115f, 0.10f), 0.92f, 0.10f);
         var wheatMat = Plain(new Color(0.76f, 0.63f, 0.29f), 0.22f);
         var wheatPaleMat = Plain(new Color(0.82f, 0.74f, 0.44f), 0.20f);
+        var canopyMat = Plain(new Color(0.66f, 0.54f, 0.24f), 0.16f);
+        var paleCanopy = Plain(new Color(0.74f, 0.66f, 0.36f), 0.16f);
         var beastMat = Plain(new Color(0.20f, 0.185f, 0.175f), 0.24f);
         var darkMat = Plain(new Color(0.09f, 0.08f, 0.07f), 0.15f);
         var weedMat = Plain(new Color(0.22f, 0.26f, 0.13f), 0.12f);
@@ -179,12 +181,12 @@ public static class FarmScene
         // call. Two bands: dense where he stands and walks, sparse out to the far edge of the field,
         // which is how a crop stays affordable on a phone without looking thin where it is looked at.
         int tiles = 0;
-        tiles += WheatBand(root, wheat, pale, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 360, 220, tiles);
-        tiles += WheatBand(root, wheat, pale, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 260, 200, tiles);
+        tiles += WheatBand(root, wheat, pale, canopyMat, paleCanopy, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 360, 220, tiles);
+        tiles += WheatBand(root, wheat, pale, canopyMat, paleCanopy, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 260, 200, tiles);
         Debug.Log("[FARM] wheat tiles " + tiles);
     }
 
-    static int WheatBand(Transform root, Material wheat, Material pale, System.Random rng,
+    static int WheatBand(Transform root, Material wheat, Material pale, Material canopyMat, Material paleCanopy, System.Random rng,
                          float x0, float x1, float z0, float z1, float tileW, float tileD,
                          int stalks, int leaves, int firstTile)
     {
@@ -231,7 +233,7 @@ public static class FarmScene
                                     new Vector2(1f, 1f), null, true);
                     }
                 }
-                canopy.Build(go.transform, "canopy", (firstTile + made) % 3 == 0 ? pale : wheat, false);
+                canopy.Build(go.transform, "canopy", (firstTile + made) % 3 == 0 ? paleCanopy : canopyMat, false);
                 buf.Build(go.transform, "stalks", (firstTile + made) % 3 == 0 ? pale : wheat);
                 made++;
             }
@@ -525,8 +527,10 @@ public static class FarmScene
             float w = 7f + (float)rng.NextDouble() * 9f;
             float d = 6f + (float)rng.NextDouble() * 8f;
             float h = 3.2f + (float)rng.NextDouble() * 3.4f;
-            walls.Box(new Vector3(x, h * 0.5f, z), new Vector3(w, h, d), Quaternion.Euler(0f, (float)rng.NextDouble() * 20f, 0f));
-            roofs.Box(new Vector3(x, h + 0.15f, z), new Vector3(w + 0.5f, 0.3f, d + 0.5f), Quaternion.Euler(0f, (float)rng.NextDouble() * 20f, 0f));
+            var turn = Quaternion.Euler(0f, (float)rng.NextDouble() * 20f, 0f);
+            walls.Box(new Vector3(x, 0.35f, z), new Vector3(w + 0.2f, 0.7f, d + 0.2f), turn);
+            walls.Box(new Vector3(x, h * 0.5f, z), new Vector3(w, h, d), turn);
+            roofs.Box(new Vector3(x, h + 0.15f, z), new Vector3(w + 0.5f, 0.3f, d + 0.5f), turn);
         }
         // the minaret, which every skyline here has
         walls.Box(new Vector3(-6f, 5.0f, -186f), new Vector3(2.4f, 10f, 2.4f), Quaternion.identity);
