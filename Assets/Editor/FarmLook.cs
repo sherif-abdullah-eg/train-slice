@@ -29,7 +29,7 @@ public static class FarmLook
         RenderSettings.ambientSkyColor = new Color(0.46f, 0.55f, 0.70f);
         RenderSettings.ambientEquatorColor = new Color(0.64f, 0.53f, 0.42f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.29f, 0.24f);
-        RenderSettings.ambientIntensity = 0.60f;
+        RenderSettings.ambientIntensity = 1.05f;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
@@ -45,16 +45,21 @@ public static class FarmLook
             if (light.type != LightType.Directional) continue;
             light.transform.rotation = Quaternion.Euler(24f, 258f, 0f);
             light.color = new Color(1f, 0.80f, 0.58f);
-            light.intensity = 1.25f;
+            light.intensity = 2.15f;
             light.shadows = LightShadows.Soft;
             light.shadowStrength = 0.92f;
             RenderSettings.sun = light;
             suns++;
         }
-        // Tone mapping. Without it the frame has nowhere to put a bright surface: the palms and the
-        // crop came back pure white in the build before this one, because 1.25 of sun plus a bright
-        // HDRI is more than 1.0 and the display simply clips. ACES rolls the highlights off instead.
-        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/PostVolume.asset");
+        // Tone mapping, from the farm's own profile. The station's profile carries a +1.5 post
+        // exposure and a vignette; applied here it turned every light surface white. This one is
+        // ACES and a little bloom, with the exposure left where the light put it.
+        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(FarmPost.Path);
+        if (profile == null)
+        {
+            FarmPost.Create();
+            profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(FarmPost.Path);
+        }
         if (profile != null)
         {
             var volumeGo = new GameObject("farm post");
@@ -62,9 +67,9 @@ public static class FarmLook
             volume.isGlobal = true;
             volume.priority = 10f;
             volume.profile = profile;
-            Debug.Log("[FARMLOOK] post volume applied: " + profile.name);
+            Debug.Log("[FARMLOOK] post volume applied: " + profile.name + " on " + volumeGo.name);
         }
-        else Debug.LogWarning("[FARMLOOK] no PostVolume.asset to apply; the frame will clip its highlights");
+        else Debug.LogWarning("[FARMLOOK] no farm post profile; the frame will clip its highlights");
 
         Debug.Log("[FARMLOOK] sun " + suns + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
                   + ", fog " + RenderSettings.fogDensity.ToString("F4")

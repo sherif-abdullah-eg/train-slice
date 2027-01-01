@@ -60,7 +60,7 @@ public class FarmGame : MonoBehaviour
             // field and the road, and everything in the frame can be seen.
             light.transform.rotation = Quaternion.Euler(24f, 258f, 0f);
             light.color = new Color(1f, 0.80f, 0.58f);
-            light.intensity = 1.25f;
+            light.intensity = 2.15f;
             light.shadows = LightShadows.Soft;
             light.shadowStrength = 0.92f;
             light.shadowBias = 0.06f;
@@ -72,7 +72,7 @@ public class FarmGame : MonoBehaviour
         RenderSettings.ambientSkyColor = new Color(0.46f, 0.55f, 0.70f);
         RenderSettings.ambientEquatorColor = new Color(0.64f, 0.53f, 0.42f);
         RenderSettings.ambientGroundColor = new Color(0.34f, 0.29f, 0.24f);
-        RenderSettings.ambientIntensity = 0.60f;
+        RenderSettings.ambientIntensity = 1.05f;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;

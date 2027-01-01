@@ -147,8 +147,10 @@ def main():
     wheat(os.path.join(OUT, "wheat_a.png"), seed=11)
     wheat(os.path.join(OUT, "wheat_b.png"), seed=27, stems=10)
     wheat(os.path.join(OUT, "wheat_c.png"), seed=53, stems=16)
-    grass(os.path.join(OUT, "grass_a.png"), seed=5)
-    grass(os.path.join(OUT, "grass_b.png"), seed=9, blades=34, dry=0.75)
+    # dry is the share of straw in the tuft. At 0.5 and 0.75 the verge came out straw next to a
+    # green bank, which reads as dead grass in a country where the banks are grazed green.
+    grass(os.path.join(OUT, "grass_a.png"), seed=5, dry=0.32)
+    grass(os.path.join(OUT, "grass_b.png"), seed=9, blades=34, dry=0.45)
     palm_frond(os.path.join(OUT, "frond_a.png"), seed=3)
 
 

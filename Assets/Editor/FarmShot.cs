@@ -59,6 +59,17 @@ public static class FarmShot
         var game = Object.FindObjectOfType<FarmGame>();
         if (game == null) return;
 
+        // The first capture of a run comes back wrong, every time. In the build before this one the
+        // palms, the verge and the buffalo were pure white in the first frame and correct in the
+        // frames taken seconds later from the same camera. Whatever settles - the sky's own
+        // reflection, the first shadow cascade, the shader variants - settles after the first render,
+        // so the first capture is thrown away and the real one is taken after it.
+        if (ticks == 30)
+        {
+            game.Teleport(new Vector3(-19f, 0f, 28f), 203f, -4f);
+            Capture("play_farm_warmup");
+        }
+
         // The road, looking north up it: canal and palms on the left, wheat on the right, the house at
         // the end. This is the frame that answers whether it reads as a delta village at dawn.
         if (ticks == 40)
@@ -104,6 +115,13 @@ public static class FarmShot
             game.Teleport(new Vector3(6f, 0f, 12f), 262f, -26f);
             Capture("play_farm_field");
         }
+        // The field at eye height, looking across it rather than down at it: this is the frame that
+        // says whether the crop reads as wheat standing in a field or as a golden surface.
+        if (ticks == 50)
+        {
+            game.Teleport(new Vector3(6f, 0f, 12f), 262f, -6f);
+            Capture("play_farm_field_eye");
+        }
         // The canal, the buffalo and the palms, with the sun low behind them.
         if (ticks == 52)
         {
@@ -122,6 +140,13 @@ public static class FarmShot
             game.Teleport(new Vector3(6f, 0f, 12f), 262f, -18f);
             for (int i = 0; i < 6; i++) game.HarvestNearest();
             Capture("play_farm_harvest", true);
+        }
+        // Straight up at the dawn, with the palm crowns in it: whether the sky is a photograph or a
+        // white sheet is decided here, and it is the one frame that shows clipping on its own.
+        if (ticks == 70)
+        {
+            game.FreeCam(new Vector3(6f, 1.7f, 12f), new Vector3(14f, 22f, 30f), 60f);
+            Capture("play_farm_sky");
         }
         // High and wide, to see the whole layout the way a plan would.
         if (ticks == 72)
@@ -164,6 +189,15 @@ public static class FarmShot
         Object.DestroyImmediate(tex);
         Object.DestroyImmediate(rt);
         Debug.Log("[FARM] wrote renders/" + name + ".png");
+        // The exposure travels with the frame: a frame that is too bright or too dark then answers
+        // itself from the log instead of costing another build to diagnose.
+        var sunLight = Object.FindObjectOfType<Light>();
+        var volume = Object.FindObjectOfType<UnityEngine.Rendering.Volume>();
+        Debug.Log("[FARM] " + name
+                  + ": sun " + (sunLight != null ? sunLight.intensity.ToString("F2") : "-")
+                  + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
+                  + ", post " + (volume != null && volume.profile != null ? volume.profile.name : "none")
+                  + ", camera " + cam.transform.position.ToString("F1"));
 
         if (!withHud) return;
         try

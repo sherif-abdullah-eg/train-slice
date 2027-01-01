@@ -40,8 +40,12 @@ public static class FarmScene
         var roofMat = Plain(new Color(0.66f, 0.58f, 0.38f), 0.18f);   // reed and palm-thatch, not grass
         var timberMat = MaterialLibrary.Get("Timber", new Vector2(1f, 2f));
         var trunkMat = MaterialLibrary.Get("Timber", new Vector2(1f, 5f));
-        var frondMat = Plain(new Color(0.19f, 0.29f, 0.13f), 0.20f);
-        var waterMat = Plain(new Color(0.085f, 0.115f, 0.10f), 0.92f, 0.10f);
+        // The fronds are the drawn frond card, not flat blades: seventeen thin quads around a point
+        // read as a firework, and a palm crown is the first thing the eye judges in a delta frame.
+        var frondCard = FarmAssets.Card("frond_a");
+        // Water that is smooth enough to mirror the sky reads as a pale sheet, not as a canal:
+        // the sky is brighter than the water, so the reflection wins. Rougher and darker.
+        var waterMat = Plain(new Color(0.050f, 0.078f, 0.070f), 0.50f, 0.0f);
         var wheatMat = Plain(new Color(0.76f, 0.63f, 0.29f), 0.22f);
         var wheatPaleMat = Plain(new Color(0.82f, 0.74f, 0.44f), 0.20f);
         var canopyMat = Plain(new Color(0.66f, 0.54f, 0.24f), 0.16f);
@@ -60,11 +64,11 @@ public static class FarmScene
         FarmAssets.CardImportSettings();
         BuildWheat(root, cards, canopyMat, paleCanopy, rng);
         BuildHouse(root, brickMat, roofMat, timberMat, darkMat, rng);
-        BuildPalms(root, trunkMat, frondMat, rng);
+        BuildPalms(root, trunkMat, frondCard, rng);
         BuildBuffalo(root, beastMat, darkMat);
         var grassCards = new[] { FarmAssets.Card("grass_a"), FarmAssets.Card("grass_b") };
         BuildWeeds(root, grassCards, rng);
-        BuildDistantVillage(root, brickMat, roofMat, trunkMat, frondMat, rng);
+        BuildDistantVillage(root, brickMat, roofMat, trunkMat, frondCard, rng);
         BuildLight();
         var sky = FarmAssets.Sky();
         if (sky != null) { RenderSettings.skybox = sky; Debug.Log("[FARM] HDRI dawn sky set"); }
@@ -474,37 +478,34 @@ public static class FarmScene
 
     static void Palm(Buf trunks, Buf fronds, Vector3 at, float height, float lean, float spin)
     {
-        // A trunk that leans, and a crown of fronds that hang. Two meshes: the trunk is bark, the
-        // fronds are leaf, and they do not share a material.
+        // A date palm is a tapered column with a ring scar at every leaf base, a flare where it meets
+        // the ground, and a crown of thirty-odd fronds: the old ones hanging, the young ones upright.
         var top = at + new Vector3(lean, height, lean * 0.4f);
-        int rings = 12;
+        int rings = 14;
         for (int i = 0; i < rings; i++)
         {
             float t0 = (float)i / rings, t1 = (float)(i + 1) / rings;
             var p0 = Vector3.Lerp(at, top, t0);
             var p1 = Vector3.Lerp(at, top, t1);
-            float r0 = Mathf.Lerp(0.30f, 0.17f, t0), r1 = Mathf.Lerp(0.30f, 0.17f, t1);
+            float scar = 1f + 0.055f * Mathf.Sin(t0 * 52f);
+            float r0 = Mathf.Lerp(0.34f, 0.145f, Mathf.Pow(t0, 0.70f)) * scar;
+            float r1 = Mathf.Lerp(0.34f, 0.145f, Mathf.Pow(t1, 0.70f)) * scar;
             trunks.Cylinder(Vector3.Lerp(p0, p1, 0.5f), (r0 + r1) * 0.5f, (p1 - p0).magnitude, Quaternion.identity, 7);
         }
+        // the fibrous boot at the foot, where the trunk is widest
+        trunks.Cylinder(at + Vector3.up * 0.30f, 0.52f, 0.60f, Quaternion.identity, 9);
 
-        int count = 17;
+        int count = 26;
         for (int i = 0; i < count; i++)
         {
-            float a = spin + i * (360f / count);
-            var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-            var start = top + dir * 0.15f + Vector3.up * 0.1f;
-            // Fronds rise then bend over and hang: three segments, each steeper than the last.
-            var p1 = start + dir * 1.5f + Vector3.up * 0.75f;
-            var p2 = p1 + dir * 1.5f + Vector3.up * 0.10f;
-            var p3 = p2 + dir * 1.2f - Vector3.up * 0.85f;
-            float w0 = 0.16f, w1 = 0.19f, w2 = 0.14f, w3 = 0.03f;
-            var side = Quaternion.Euler(0f, a + 90f, 0f) * Vector3.forward;
-            fronds.Quad(start - side * w0, start + side * w0, p1 + side * w1, p1 - side * w1, new Vector2(1f, 1f));
-            fronds.Quad(p1 - side * w1, p1 + side * w1, p2 + side * w2, p2 - side * w2, new Vector2(1f, 1f));
-            fronds.Quad(p2 - side * w2, p2 + side * w2, p3 + side * w3, p3 - side * w3, new Vector2(1f, 1f));
+            float a = spin + i * (360f / count) + (i % 3) * 5f;
+            // the young fronds stand up in the middle of the crown, the old ones hang past horizontal
+            bool young = i % 5 == 0;
+            float leanDeg = young ? 30f + (i % 3) * 6f : 62f + (i % 4) * 7f;
+            float w = (young ? 1.05f : 1.35f) + (i % 3) * 0.16f;
+            float h = (young ? 2.7f : 3.2f) + (i % 4) * 0.22f;
+            fronds.Frond(top + Vector3.up * 0.04f, w, h, a, leanDeg);
         }
-        // the crown where the fronds meet the trunk
-        fronds.Cylinder(top, 0.34f, 0.35f, Quaternion.identity, 8);
     }
 
     static void BuildBuffalo(Transform root, Material hide, Material dark)
@@ -614,7 +615,9 @@ public static class FarmScene
             float d = 6f + (float)rng.NextDouble() * 8f;
             float h = 3.2f + (float)rng.NextDouble() * 3.4f;
             var turn = Quaternion.Euler(0f, (float)rng.NextDouble() * 20f, 0f);
-            walls.Box(new Vector3(x, 0.35f, z), new Vector3(w + 0.2f, 0.7f, d + 0.2f), turn);
+            // The base runs well below ground: the village sits on ground that rolls, and a flat
+            // box on a rolling surface floats or sinks at 200 m depending on which way it rolls.
+            walls.Box(new Vector3(x, -0.20f, z), new Vector3(w + 0.2f, 1.7f, d + 0.2f), turn);
             walls.Box(new Vector3(x, h * 0.5f, z), new Vector3(w, h, d), turn);
             roofs.Box(new Vector3(x, h + 0.15f, z), new Vector3(w + 0.5f, 0.3f, d + 0.5f), turn);
         }
@@ -633,7 +636,8 @@ public static class FarmScene
             float z = -150f - (float)rng.NextDouble() * 90f;
             float h = 7f + (float)rng.NextDouble() * 4f;
             palms.Cylinder(new Vector3(x, h * 0.5f, z), 0.22f, h, Quaternion.identity, 6);
-            crowns.Cylinder(new Vector3(x, h + 0.2f, z), 1.5f, 1.0f, Quaternion.identity, 8);
+            for (int k = 0; k < 8; k++)
+                crowns.Frond(new Vector3(x, h + 0.1f, z), 1.5f, 2.4f, k * 45f + i * 17f, 50f + (k % 3) * 9f);
         }
         palms.Build(root, "village palm trunks", trunk);
         crowns.Build(root, "village palm crowns", frond);
@@ -761,6 +765,23 @@ public static class FarmScene
                 var normal = (Vector3.up + dir * 0.25f).normalized;
                 Quad(a, b, c, d, new Vector2(1f, 1f), null, singleSided, normal);
             }
+        }
+
+        // One quad of a drawn frond, pivoted where it leaves the crown. The drawing already droops
+        // at the tip, so a single card at the right angle is a whole frond, and twenty of them at
+        // twenty angles is a palm crown that reads from the ground.
+        public void Frond(Vector3 at, float width, float height, float yawDeg, float leanDeg)
+        {
+            var dir = Quaternion.Euler(0f, yawDeg, 0f) * Vector3.forward;
+            var side = Quaternion.Euler(0f, yawDeg + 90f, 0f) * Vector3.forward;
+            var lean = Quaternion.Euler(leanDeg, yawDeg, 0f) * Vector3.up;
+            var top = at + lean * height;
+            var a = at - side * (width * 0.5f);
+            var b = at + side * (width * 0.5f);
+            var c = top + side * (width * 0.5f);
+            var d = top - side * (width * 0.5f);
+            var normal = (Vector3.up + dir * 0.35f).normalized;
+            Quad(a, b, c, d, new Vector2(1f, 1f), null, false, normal);
         }
 
         public void Cylinder(Vector3 centre, float radius, float height, Quaternion rot, int segments)
