@@ -461,9 +461,19 @@ public static class FarmScene
         readonly List<Vector2> uvs = new List<Vector2>();
         readonly List<int> tris = new List<int>();
 
-        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale)
+        // The normal is the whole reason this takes an outward reference. The first two farm builds came
+        // back almost black with only the sky lit: every horizontal face had its normal pointing at the
+        // ground, so the sun lit the underside of the world and the camera saw the unlit side of it.
+        // A horizontal face now points up, and a face belonging to a solid points away from that solid.
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 scale, Vector3? outwardFrom = null)
         {
             var n = Vector3.Cross(b - a, c - a).normalized;
+            if (outwardFrom.HasValue)
+            {
+                var mid = (a + b + c + d) * 0.25f;
+                if (Vector3.Dot(n, mid - outwardFrom.Value) < 0f) n = -n;
+            }
+            else if (n.y < 0f) n = -n;
             int i = verts.Count;
             verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
             for (int k = 0; k < 4; k++) norms.Add(n);
@@ -480,12 +490,12 @@ public static class FarmScene
         {
             var h = size * 0.5f;
             Vector3 P(float x, float y, float z) { return centre + rot * new Vector3(x * h.x, y * h.y, z * h.z); }
-            Quad(P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1), new Vector2(size.x, size.z));
-            Quad(P(-1, -1, 1), P(1, -1, 1), P(1, -1, -1), P(-1, -1, -1), new Vector2(size.x, size.z));
-            Quad(P(-1, -1, -1), P(-1, 1, -1), P(-1, 1, 1), P(-1, -1, 1), new Vector2(size.z, size.y));
-            Quad(P(1, -1, 1), P(1, 1, 1), P(1, 1, -1), P(1, -1, -1), new Vector2(size.z, size.y));
-            Quad(P(-1, -1, 1), P(-1, 1, 1), P(1, 1, 1), P(1, -1, 1), new Vector2(size.x, size.y));
-            Quad(P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, -1), new Vector2(size.x, size.y));
+            Quad(P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1), new Vector2(size.x, size.z), centre);
+            Quad(P(-1, -1, 1), P(1, -1, 1), P(1, -1, -1), P(-1, -1, -1), new Vector2(size.x, size.z), centre);
+            Quad(P(-1, -1, -1), P(-1, 1, -1), P(-1, 1, 1), P(-1, -1, 1), new Vector2(size.z, size.y), centre);
+            Quad(P(1, -1, 1), P(1, 1, 1), P(1, 1, -1), P(1, -1, -1), new Vector2(size.z, size.y), centre);
+            Quad(P(-1, -1, 1), P(-1, 1, 1), P(1, 1, 1), P(1, -1, 1), new Vector2(size.x, size.y), centre);
+            Quad(P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, -1), new Vector2(size.x, size.y), centre);
         }
 
         public void Cylinder(Vector3 centre, float radius, float height, Quaternion rot, int segments)
@@ -497,7 +507,7 @@ public static class FarmScene
                 float a0 = i * Mathf.PI * 2f / segments, a1 = (i + 1) * Mathf.PI * 2f / segments;
                 var d0 = rot * new Vector3(Mathf.Cos(a0) * radius, 0f, Mathf.Sin(a0) * radius);
                 var d1 = rot * new Vector3(Mathf.Cos(a1) * radius, 0f, Mathf.Sin(a1) * radius);
-                Quad(bottom + d0, bottom + d1, bottom + d1 + up * height, bottom + d0 + up * height, new Vector2(1f, 1f));
+                Quad(bottom + d0, bottom + d1, bottom + d1 + up * height, bottom + d0 + up * height, new Vector2(1f, 1f), centre);
             }
         }
 
