@@ -43,6 +43,7 @@ public static class FarmScene
         var wheatPaleMat = Plain(new Color(0.82f, 0.74f, 0.44f), 0.20f);
         var beastMat = Plain(new Color(0.20f, 0.185f, 0.175f), 0.24f);
         var darkMat = Plain(new Color(0.09f, 0.08f, 0.07f), 0.15f);
+        var weedMat = Plain(new Color(0.22f, 0.26f, 0.13f), 0.12f);
 
         BuildGround(root, groundMat, soilMat);
         BuildRiver(root, waterMat, rng);
@@ -53,6 +54,8 @@ public static class FarmScene
         BuildHouse(root, brickMat, roofMat, timberMat, darkMat, rng);
         BuildPalms(root, trunkMat, frondMat, rng);
         BuildBuffalo(root, beastMat, darkMat);
+        BuildWeeds(root, weedMat, rng);
+        BuildDistantVillage(root, brickMat, roofMat, trunkMat, frondMat, rng);
         BuildLight();
         BuildPlayer(root);
 
@@ -216,6 +219,28 @@ public static class FarmScene
             }
         }
         return made;
+    }
+
+    // One stalk: two thin crossed blades and an ear of three small grains. The first field read as a
+    // field of arrows because the ear was one tapering quad the size of a hand.
+    static void Stalk(Buf buf, Vector3 at, float height, float lean, float phase)
+    {
+        var top = at + new Vector3(lean * height, height, lean * height * 0.6f);
+        float w = 0.016f;
+        var a = new Vector3(1f, 0f, 0f) * w;
+        var b = new Vector3(0f, 0f, 1f) * w;
+        buf.Quad(at - a, at + a, top + a * 0.3f, top - a * 0.3f, new Vector2(1f, 1f), null, true);
+        buf.Quad(at - b, at + b, top + b * 0.3f, top - b * 0.3f, new Vector2(1f, 1f), null, true);
+        var spine = new Vector3(lean * 0.05f, 1f, lean * 0.03f).normalized;
+        for (int g = 0; g < 3; g++)
+        {
+            float t = 0.30f + g * 0.26f;
+            var g0 = top + spine * (0.02f + t * 0.13f) - a * 0.9f;
+            var g1 = top + spine * (0.02f + t * 0.13f) + a * 0.9f;
+            var g2 = top + spine * (0.07f + t * 0.13f) + a * 1.5f;
+            var g3 = top + spine * (0.07f + t * 0.13f) - a * 1.5f;
+            buf.Quad(g0, g1, g2, g3, new Vector2(1f, 1f), null, true);
+        }
     }
 
     // A leaf: two crossed blades and no ear, for the carpet under the stalks.
@@ -423,6 +448,87 @@ public static class FarmScene
         body.Build(root, "buffalo body", hide);
         head.Build(root, "buffalo head and horns", dark);
         Debug.Log("[FARM] buffalo at " + at.ToString("F1"));
+    }
+
+    // Weeds along the road edge, the canal lip and the field bunds. Empty ground next to a road is
+    // the single clearest sign of a scene that was built rather than lived in, and this costs a few
+    // thousand triangles.
+    static void BuildWeeds(Transform root, Material weed, System.Random rng)
+    {
+        int made = 0;
+        for (float z0 = -160f; z0 < 160f; z0 += 40f)
+        {
+            var buf = new Buf();
+            for (float z = z0; z < z0 + 40f; z += 1.6f)
+            {
+                foreach (int side in new[] { -1, 1 })
+                {
+                    float x = RoadX + side * (2.3f + (float)rng.NextDouble() * 1.1f);
+                    for (int k = 0; k < 3; k++)
+                        Tuft(buf, new Vector3(x + ((float)rng.NextDouble() - 0.5f) * 0.5f, 0.02f, z + (float)rng.NextDouble()),
+                             0.16f + (float)rng.NextDouble() * 0.22f, (float)rng.NextDouble() * 360f);
+                }
+                if (rng.NextDouble() < 0.7)
+                    Tuft(buf, new Vector3(CanalX + 6.0f + ((float)rng.NextDouble() - 0.5f) * 1.2f, 0.10f, z),
+                         0.20f + (float)rng.NextDouble() * 0.28f, (float)rng.NextDouble() * 360f);
+                if (rng.NextDouble() < 0.5)
+                    Tuft(buf, new Vector3(FieldWest + ((float)rng.NextDouble() - 0.5f) * 1.4f, 0.20f, z),
+                         0.18f + (float)rng.NextDouble() * 0.26f, (float)rng.NextDouble() * 360f);
+            }
+            buf.Build(root, "weeds " + made, weed);
+            made++;
+        }
+    }
+
+    static void Tuft(Buf buf, Vector3 at, float height, float spin)
+    {
+        for (int b = 0; b < 3; b++)
+        {
+            float a = spin + b * 47f;
+            var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+            var side = Quaternion.Euler(0f, a + 90f, 0f) * Vector3.forward;
+            float h = height * (0.7f + 0.3f * b);
+            var tip = at + dir * (h * 0.35f) + Vector3.up * h;
+            buf.Quad(at - side * 0.030f, at + side * 0.030f, tip + side * 0.008f, tip - side * 0.008f,
+                     new Vector2(1f, 1f), null, true);
+        }
+    }
+
+    // The village at the end of the fields. Without it the horizon is a bare line, which is what makes
+    // a landscape read as empty even when the ground in front of it is full.
+    static void BuildDistantVillage(Transform root, Material brick, Material roof, Material trunk, Material frond, System.Random rng)
+    {
+        var walls = new Buf();
+        var roofs = new Buf();
+        for (int i = 0; i < 22; i++)
+        {
+            float x = -80f + (float)rng.NextDouble() * 150f;
+            float z = -175f - (float)rng.NextDouble() * 55f;
+            float w = 7f + (float)rng.NextDouble() * 9f;
+            float d = 6f + (float)rng.NextDouble() * 8f;
+            float h = 3.2f + (float)rng.NextDouble() * 3.4f;
+            walls.Box(new Vector3(x, h * 0.5f, z), new Vector3(w, h, d), Quaternion.Euler(0f, (float)rng.NextDouble() * 20f, 0f));
+            roofs.Box(new Vector3(x, h + 0.15f, z), new Vector3(w + 0.5f, 0.3f, d + 0.5f), Quaternion.Euler(0f, (float)rng.NextDouble() * 20f, 0f));
+        }
+        // the minaret, which every skyline here has
+        walls.Box(new Vector3(-6f, 5.0f, -186f), new Vector3(2.4f, 10f, 2.4f), Quaternion.identity);
+        walls.Cylinder(new Vector3(-6f, 10.4f, -186f), 1.5f, 0.8f, Quaternion.identity, 10);
+        roofs.Cylinder(new Vector3(-6f, 11.1f, -186f), 1.2f, 1.6f, Quaternion.identity, 10);
+        walls.Build(root, "village houses", brick);
+        roofs.Build(root, "village roofs", roof);
+
+        var palms = new Buf();
+        var crowns = new Buf();
+        for (int i = 0; i < 30; i++)
+        {
+            float x = -90f + (float)rng.NextDouble() * 170f;
+            float z = -150f - (float)rng.NextDouble() * 90f;
+            float h = 7f + (float)rng.NextDouble() * 4f;
+            palms.Cylinder(new Vector3(x, h * 0.5f, z), 0.22f, h, Quaternion.identity, 6);
+            crowns.Cylinder(new Vector3(x, h + 0.2f, z), 1.5f, 1.0f, Quaternion.identity, 8);
+        }
+        palms.Build(root, "village palm trunks", trunk);
+        crowns.Build(root, "village palm crowns", frond);
     }
 
     // ---- light and the player -------------------------------------------------------------------
