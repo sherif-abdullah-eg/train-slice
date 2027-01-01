@@ -48,7 +48,7 @@ GetFiles GetDirectories Combine GetFileName GetExtension GetFileNameWithoutExten
 ImportAsset Refresh CreateFolder TryGetValue AddRange ForEach Find FindAll Exists TrueForAll
 GetEnumerator MoveNext Dispose BeginFrameRendering endCameraRendering
 Render BeginRender Submit CommandBuffer Blit SetRenderTarget
-Bounds Phase Range Gradient GradientAlphaKey GradientColorKey GUIContent SerializedObject MaterialPropertyBlock
+Bounds Phase Range Gradient Vector2Int Vector3Int GradientAlphaKey GradientColorKey GUIContent SerializedObject MaterialPropertyBlock
 InvalidOperationException ArgumentException NotSupportedException FileInfo DirectoryInfo EditorBuildSettingsScene
 EditorBuildSettings AssetImporter TextureImporter ModelImporter AnimationClip Avatar Bone TransformAccessArray
 

@@ -65,7 +65,7 @@ public static class FarmShot
         {
             // One frame that answers "is this rural Egypt": the buffalo ahead on the canal bank, the
             // wheat on the right, the palms and the water on the left, and the village on the horizon.
-            game.Teleport(new Vector3(-29f, 0f, 36f), 187f, -4f);
+            game.Teleport(new Vector3(-19f, 0f, 28f), 203f, -4f);
             Capture("play_farm_road");
         }
         // At the field edge, looking down at the wheat: the detail that has to hold at arm's length.
@@ -121,6 +121,15 @@ public static class FarmShot
         tex.Apply();
         RenderTexture.active = null;
         cam.targetTexture = previous;
+        // The count has to be in the picture, not only in the log. ScreenCapture returns nothing in
+        // batch mode, so the digits are stamped into the captured texture here, in the same 3x5 font
+        // shape the phone draws with IMGUI.
+        if (withHud)
+        {
+            var game = Object.FindObjectOfType<FarmGame>();
+            if (game != null) Stamp(tex, game.wheatCount + "/" + game.wheatSheaves);
+        }
+        tex.Apply();
         File.WriteAllBytes("renders/" + name + ".png", tex.EncodeToPNG());
         Object.DestroyImmediate(tex);
         Object.DestroyImmediate(rt);
@@ -141,6 +150,55 @@ public static class FarmShot
         {
             Debug.LogWarning("[FARM] screen capture unavailable: " + e.Message);
         }
+    }
+
+    // 3x5 digits, drawn into the captured frame.
+    static readonly string[] Glyphs =
+    {
+        "111101101101111", "010110010010111", "111001111100111", "111001111001111",
+        "101101111001001", "111100111001111", "111100111101111", "111001001001001",
+        "111101111101111", "111101111001111",
+    };
+
+    static void Stamp(Texture2D tex, string text)
+    {
+        const int scale = 7;
+        int width = text.Length * 4 * scale;
+        int x0 = 44, y0 = tex.height - 44 - 5 * scale;
+        for (int y = y0 - scale; y < y0 + 6 * scale; y++)
+            for (int x = x0 - scale; x < x0 + width + scale; x++)
+                if (x >= 0 && y >= 0 && x < tex.width && y < tex.height)
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0.55f));
+
+        int cx = x0;
+        foreach (char c in text)
+        {
+            if (c == '/')
+            {
+                foreach (var p in new[] { new Vector2Int(1, 4), new Vector2Int(1, 3), new Vector2Int(1, 2), new Vector2Int(0, 1), new Vector2Int(0, 0) })
+                    Block(tex, cx + p.x * scale, y0 + (4 - p.y) * scale, scale);
+                cx += 4 * scale;
+                continue;
+            }
+            if (c < '0' || c > '9') { cx += 4 * scale; continue; }
+            var g = Glyphs[c - '0'];
+            for (int row = 0; row < 5; row++)
+                for (int col = 0; col < 3; col++)
+                    if (g[row * 3 + col] == '1')
+                        Block(tex, cx + col * scale, y0 + (4 - row) * scale, scale);
+            cx += 4 * scale;
+        }
+    }
+
+    static void Block(Texture2D tex, int x, int y, int size)
+    {
+        for (int dy = 0; dy < size; dy++)
+            for (int dx = 0; dx < size; dx++)
+            {
+                int px = x + dx, py = y + dy;
+                if (px >= 0 && py >= 0 && px < tex.width && py < tex.height)
+                    tex.SetPixel(px, py, new Color(1f, 0.97f, 0.90f));
+            }
     }
 
     static void Finish(int code)

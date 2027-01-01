@@ -180,7 +180,7 @@ public static class FarmScene
         // which is how a crop stays affordable on a phone without looking thin where it is looked at.
         int tiles = 0;
         tiles += WheatBand(root, wheat, pale, rng, FieldWest + 1f, 8f, FieldSouth + 2f, FieldNorth - 6f, 6f, 8f, 300, 240, tiles);
-        tiles += WheatBand(root, wheat, pale, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 120, 90, tiles);
+        tiles += WheatBand(root, wheat, pale, rng, 8f, FieldEast - 4f, FieldSouth + 2f, FieldNorth - 6f, 12f, 16f, 260, 200, tiles);
         Debug.Log("[FARM] wheat tiles " + tiles);
     }
 
