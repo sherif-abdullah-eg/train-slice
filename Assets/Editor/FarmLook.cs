@@ -51,26 +51,6 @@ public static class FarmLook
             RenderSettings.sun = light;
             suns++;
         }
-        // Tone mapping, from the farm's own profile. The station's profile carries a +1.5 post
-        // exposure and a vignette; applied here it turned every light surface white. This one is
-        // ACES and a little bloom, with the exposure left where the light put it.
-        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(FarmPost.Path);
-        if (profile == null)
-        {
-            FarmPost.Create();
-            profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(FarmPost.Path);
-        }
-        if (profile != null)
-        {
-            var volumeGo = new GameObject("farm post");
-            var volume = volumeGo.AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.priority = 10f;
-            volume.profile = profile;
-            Debug.Log("[FARMLOOK] post volume applied: " + profile.name + " on " + volumeGo.name);
-        }
-        else Debug.LogWarning("[FARMLOOK] no farm post profile; the frame will clip its highlights");
-
         Debug.Log("[FARMLOOK] sun " + suns + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
                   + ", fog " + RenderSettings.fogDensity.ToString("F4")
                   + ", sky " + (RenderSettings.skybox != null ? RenderSettings.skybox.name : "none"));

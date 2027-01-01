@@ -192,11 +192,9 @@ public static class FarmShot
         // The exposure travels with the frame: a frame that is too bright or too dark then answers
         // itself from the log instead of costing another build to diagnose.
         var sunLight = Object.FindObjectOfType<Light>();
-        var volume = Object.FindObjectOfType<UnityEngine.Rendering.Volume>();
         Debug.Log("[FARM] " + name
                   + ": sun " + (sunLight != null ? sunLight.intensity.ToString("F2") : "-")
                   + ", ambient " + RenderSettings.ambientIntensity.ToString("F2")
-                  + ", post " + (volume != null && volume.profile != null ? volume.profile.name : "none")
                   + ", camera " + cam.transform.position.ToString("F1"));
 
         if (!withHud) return;
