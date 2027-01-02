@@ -20,7 +20,7 @@ on:
   push:
     # farm is the frames-only branch for the farm: a push there renders the captures and builds no
     # APK, which is the difference between a twenty-minute answer and a two-and-a-half-hour one.
-    branches: [main, stock-contract, apk, farm]
+    branches: [main, stock-contract, apk, farm, train]
 
 # One frames build at a time: a newer push cancels the older run rather than queueing a
 # second twenty-minute Unity build behind it.
@@ -69,10 +69,11 @@ jobs:
           # glass, upscaled from 0.6. A realism pass judged on those frames is judged on the wrong
           # picture, so the stills are rendered at HIGH and compared with LOW on the same view.
           PLAY_QUALITY: '2'
-          # The farm scene, in its own scene in the same project. The train scene stays parked.
-          FARM_SCENE: '1'
+          # The farm is parked: its scene and its code stay in the repository, unbuilt, until he asks
+          # for it again. The train scene is the one this pipeline builds now.
+          FARM_SCENE: ''
           # the apk branch exists to produce one APK; the frames are not needed for that
-          SKIP_FRAMES: ${{ (github.ref_name == 'apk' || github.ref_name == 'farm' || (github.event_name == 'workflow_dispatch' && inputs.frames == false)) && '1' || '' }}
+          SKIP_FRAMES: ${{ (github.ref_name == 'apk' || github.ref_name == 'farm' || github.ref_name == 'train' || (github.event_name == 'workflow_dispatch' && inputs.frames == false)) && '1' || '' }}
         run: |
           docker run --rm --ipc=host --shm-size=4096m \
             -v "$PWD":/work -w /work \

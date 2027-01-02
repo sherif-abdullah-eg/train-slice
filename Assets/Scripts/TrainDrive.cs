@@ -185,6 +185,17 @@ public class TrainDrive : MonoBehaviour
     // to work out which block is occupied, so it is the same number the train itself is placed from.
     public float Chainage { get { return startS + distance; } }
 
+    // Put the consist at a chainage on the real line, which is what the still of a station needs:
+    // the frames are taken where the station actually is, not where the train happened to start.
+    public void PlaceAt(float chainage)
+    {
+        distance = chainage - startS;
+        speed = 0f;
+        notch = 0;
+        Apply();
+        Debug.Log("[DRIVE] placed at chainage " + chainage.ToString("F0") + " m (distance " + distance.ToString("F0") + " m)");
+    }
+
     void Apply()
     {
         float s = startS + distance;

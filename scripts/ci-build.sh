@@ -213,6 +213,17 @@ if ! grep -q "\[SHOT\] PASS" "$LOG_DIR/shot.log" 2>/dev/null; then
 fi
 fi   # end of the station proof frame block
 
+echo "== real map frame: the train at a real station with the network map =="
+if ! command -v xvfb-run >/dev/null 2>&1; then
+  apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa >/dev/null 2>&1 || echo "xvfb install failed"
+fi
+xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \
+  -executeMethod RealMapShot.Run -force-glcore -logFile "$LOG_DIR/realmap.log" >/dev/null 2>&1 || true
+grep -E "^\[REALMAP\]" "$LOG_DIR/realmap.log" || { echo "no [REALMAP] lines; tail:"; tail -30 "$LOG_DIR/realmap.log"; }
+mkdir -p renders
+cp "$PROJECT"/renders/real_map_*.png renders/ 2>/dev/null || echo "no real map frame to copy"
+ls -l renders/real_map_*.png 2>/dev/null || true
+
 echo "== in-app capture: the game's own screen, from play mode =="
 if [ "${FARM_SCENE:-}" = "1" ]; then
 xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY_BIN" -batchmode -projectPath "$PROJECT" \

@@ -867,3 +867,13 @@ All CC0, downloaded from ambientCG and Poly Haven, and kept at 1024 px for the p
 - `Assets/Textures/concrete_color.jpg` - ambientCG Concrete034 (CC0)
 - `Assets/Textures/plaster_color.jpg` - ambientCG PaintedPlaster017 (CC0)
 - `Assets/Textures/sky_1k.hdr` - Poly Haven kloofendal_48d_partly_cloudy_puresky (CC0)
+
+## Real railway network map (2 Jan 2027)
+
+`Assets/Textures/ui/realmap_overlay.png` is drawn from OpenStreetMap data: every `railway=rail` way
+in Egypt (4,148 ways) and every station or halt node (684), fetched from the Overpass API on
+2 Jan 2027 and rendered by `tools/network_map.py`. The map is a derived work of OpenStreetMap and is
+used under the Open Database Licence (ODbL) 1.0; the overlay carries "© OpenStreetMap contributors"
+on its face, which is the attribution the licence asks for. The raw extract is not committed: it is
+re-fetched by `scripts/fetch-network.sh`, so the repository carries the drawing and the query, not
+4 MB of someone else's data.
