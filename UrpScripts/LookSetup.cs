@@ -79,10 +79,23 @@ public static class LookSetup
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
     }
 
+    // The sky folder is Assets/Textures/sky in the repository and this pass asked for
+    // Assets/Textures/Sky. On Linux, which is the build machine, those are two different paths, so
+    // the HDRI was skipped without a word and every frame since has been lit by the procedural sky:
+    // a flat gradient with nothing in it to reflect, which is why the station reads as grey card.
+    static string FindSkyDir()
+    {
+        if (!Directory.Exists("Assets/Textures")) return null;
+        foreach (var candidate in Directory.GetDirectories("Assets/Textures"))
+            if (Path.GetFileName(candidate).ToLowerInvariant() == "sky")
+                return candidate.Replace('\\', '/');
+        return null;
+    }
+
     static bool TryApplyHdriSky()
     {
-        string dir = "Assets/Textures/Sky";
-        if (!Directory.Exists(dir)) return false;
+        string dir = FindSkyDir();
+        if (dir == null) return false;
 
         string[] files = Directory.GetFiles(dir, "*.hdr");
         if (files.Length == 0) return false;
