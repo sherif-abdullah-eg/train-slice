@@ -157,15 +157,29 @@ public static class RealMapShot
             }
             if (labelAt != null)
             {
+                // Labels are placed on their trains and then pushed apart: two trains on adjacent roads
+                // project to almost the same height, and two labels on top of each other cannot be read.
+                var placed = new System.Collections.Generic.List<Rect>();
                 for (int i = 0; i < LabelPaths.Length && i < labelAt.Length; i++)
                 {
                     var label = LoadReadable(LabelPaths[i]);
                     if (label == null) continue;
-                    // Stacked a little by index: two labels at nearly the same height on adjacent
-                    // roads overlap and neither can be read.
                     if (labelAt[i].z > 0f)
-                        Blit(frame, label, Mathf.RoundToInt(labelAt[i].x) - label.width / 2,
-                             Mathf.RoundToInt(labelAt[i].y) + 4 + i * 14);
+                    {
+                        var rect = new Rect(Mathf.RoundToInt(labelAt[i].x) - label.width / 2,
+                                            Mathf.RoundToInt(labelAt[i].y) + 4,
+                                            label.width, label.height);
+                        for (int guard = 0; guard < 12; guard++)
+                        {
+                            bool clash = false;
+                            foreach (var other in placed)
+                                if (rect.Overlaps(other)) { clash = true; break; }
+                            if (!clash) break;
+                            rect.y += rect.height + 3f;
+                        }
+                        placed.Add(rect);
+                        Blit(frame, label, Mathf.RoundToInt(rect.x), Mathf.RoundToInt(rect.y));
+                    }
                     Object.DestroyImmediate(label);
                 }
             }

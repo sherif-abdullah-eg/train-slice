@@ -224,6 +224,14 @@ public static class AlexandriaScene
                 Phase("clearance audit");
             }
 
+            // The town around the station, from OpenStreetMap: real buildings and roads at their real
+            // positions, which is what turns the station from an object in a field into a place.
+            if (!minimal)
+            {
+                OsmTown.Build(root.transform);
+                Phase("town from OSM");
+            }
+
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
             Phase("save");
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

@@ -784,7 +784,9 @@ public static class FarmScene
         return m;
     }
 
-    class Buf
+    // Public so the town builder can use the same mesh builder. It is a plain vertex/index
+    // accumulator with nothing farm-specific in it.
+    public class Buf
     {
         readonly List<Vector3> verts = new List<Vector3>();
         readonly List<Vector3> norms = new List<Vector3>();
