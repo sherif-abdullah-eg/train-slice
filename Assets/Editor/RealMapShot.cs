@@ -14,7 +14,12 @@ using UnityEngine;
 public static class RealMapShot
 {
     const string ScenePath = "Assets/Scenes/Alexandria.unity";
-    const string OverlayPath = "Assets/Textures/ui/realmap_overlay.png";
+    const string OverlayPath = "Assets/Textures/ui/overlay_station.png";
+    static readonly string[] LabelPaths =
+    {
+        "Assets/Textures/ui/label_1.png", "Assets/Textures/ui/label_2.png",
+        "Assets/Textures/ui/label_3.png", "Assets/Textures/ui/label_4.png",
+    };
     const int Width = 1280;
     const int Height = 720;
 
@@ -75,29 +80,42 @@ public static class RealMapShot
             if (cameras.drive == null) cameras.drive = drive;
             if (cameras.cam == null) cameras.cam = rig;
 
-            // The consist starts at the station, which is where this frame wants it. The camera is
-            // placed here rather than taken from the rig's platform view: that view sits three hundred
-            // metres back and the train came out as a black speck in the middle of a grey apron.
-            // Three quarters on, from the sun side, with the trainshed behind the locomotive.
+            // The consist starts 270 m along the line, which is out in the throat past the platforms.
+            // For an overview of the station it has to be standing in it, so it is placed at the
+            // middle of the platform roads, where the real station's roads run from z 22 to z 144.
+            drive.PlaceAt(96f);
+
             var consist = drive.consist;
             var forward = consist.forward; forward.y = 0f; forward.Normalize();
             var across = Vector3.Cross(Vector3.up, forward).normalized;
-            var sunward = Vector3.zero;
-            if (RenderSettings.sun != null)
+
+            // More trains, standing on the station's own roads. The seven road centrelines are in the
+            // station's README: -38.60, -23.35, -10.85, -6.25, +6.25, +10.85, +23.35. The consist
+            // stands on +6.25, so copies go on the neighbouring roads, each a little further along so
+            // they do not line up like a row of books. Copies only: nothing in the scene changes.
+            var trains = new System.Collections.Generic.List<Transform> { consist };
+            float[] roadX = { -6.25f, -10.85f, 10.85f };
+            float[] along = { 12f, -26f, 34f };
+            for (int i = 0; i < roadX.Length; i++)
             {
-                sunward = -RenderSettings.sun.transform.forward;
-                sunward.y = 0f;
-                if (sunward.sqrMagnitude > 0.001f) sunward.Normalize();
+                var copy = UnityEngine.Object.Instantiate(consist.gameObject);
+                copy.name = "standing train " + (i + 1);
+                float shift = roadX[i] - consist.position.x;
+                copy.transform.position = consist.position + across * shift + forward * along[i];
+                copy.transform.rotation = consist.rotation;
+                trains.Add(copy.transform);
             }
-            // Aimed a little high, at the locomotive's cab, so the trainshed roof is in the frame
-            // rather than cut off at the top edge.
-            var lookAt = consist.position + Vector3.up * 6.2f;
-            var camPos = consist.position + forward * 27f + across * 17f + sunward * 9f + Vector3.up * 10.5f;
+            Debug.Log("[REALMAP] trains standing: " + trains.Count + ", consist at " + consist.position.ToString("F1"));
+
+            // High and three quarters on, over the platform roads and the trainshed: the view the
+            // reference is shot from, and low enough that a coach is not a speck.
+            var lookAt = new Vector3(-2f, 4f, 86f);
+            var camPos = new Vector3(104f, 58f, 176f);
             rig.transform.position = camPos;
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
-            rig.fieldOfView = 45f;
-            Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, consist at "
-                      + consist.position.ToString("F1") + ", camera at " + camPos.ToString("F1"));
+            rig.fieldOfView = 40f;
+            Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, camera at "
+                      + camPos.ToString("F1"));
 
             Directory.CreateDirectory("renders");
 
@@ -111,6 +129,14 @@ public static class RealMapShot
             var frame = new Texture2D(Width, Height, TextureFormat.RGB24, false);
             frame.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
             frame.Apply();
+
+            // Where each train is in the frame. This has to be asked while the frame is still the
+            // camera's target, or the answer comes back in screen pixels and every label lands in
+            // the wrong place.
+            var labelAt = new Vector2[trains.Count];
+            for (int i = 0; i < trains.Count; i++)
+                labelAt[i] = rig.WorldToScreenPoint(trains[i].position + Vector3.up * 3.6f);
+
             RenderTexture.active = null;
             rig.targetTexture = previous;
 
@@ -124,6 +150,18 @@ public static class RealMapShot
             {
                 covered = Composite(frame, overlay);
             }
+            // one label per train, sitting just above it
+            for (int i = 0; i < LabelPaths.Length && i < labelAt.Length; i++)
+            {
+                var label = LoadReadable(LabelPaths[i]);
+                if (label == null) continue;
+                if (labelAt[i].z <= 0f) continue;
+                int lx = Mathf.RoundToInt(labelAt[i].x) - label.width / 2;
+                int ly = Mathf.RoundToInt(labelAt[i].y) + 8;
+                Blit(frame, label, lx, ly);
+                UnityEngine.Object.DestroyImmediate(label);
+            }
+
             frame.Apply();
             File.WriteAllBytes("renders/real_map_station.png", frame.EncodeToPNG());
 
@@ -182,6 +220,33 @@ public static class RealMapShot
             Debug.Log("[REALMAP] overlay is " + texture.width + "x" + texture.height
                       + ", frame is " + Width + "x" + Height);
         return texture;
+    }
+
+    // A small sprite over the frame at a pixel position, alpha blended, clipped at the edges.
+    static void Blit(Texture2D frame, Texture2D sprite, int atX, int atY)
+    {
+        var src = sprite.GetPixels32();
+        var dst = frame.GetPixels32();
+        for (int y = 0; y < sprite.height; y++)
+        {
+            int fy = atY + y;
+            if (fy < 0 || fy >= frame.height) continue;
+            for (int x = 0; x < sprite.width; x++)
+            {
+                int fx = atX + x;
+                if (fx < 0 || fx >= frame.width) continue;
+                var s = src[y * sprite.width + x];
+                if (s.a == 0) continue;
+                float a = s.a / 255f;
+                int d = fy * frame.width + fx;
+                dst[d] = new Color32(
+                    (byte)(s.r * a + dst[d].r * (1f - a)),
+                    (byte)(s.g * a + dst[d].g * (1f - a)),
+                    (byte)(s.b * a + dst[d].b * (1f - a)),
+                    255);
+            }
+        }
+        frame.SetPixels32(dst);
     }
 
     // Alpha over the frame, pixel for pixel: both are the same size, so the overlay lands where it was
