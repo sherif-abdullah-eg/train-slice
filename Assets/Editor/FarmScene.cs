@@ -25,7 +25,10 @@ public static class FarmScene
     // The plot grid: the part of the farm he taps. Four by three to start, and it grows from here.
     const int GridCols = 4, GridRows = 3;
     const float GridCell = 3.6f;
-    static readonly Vector3 GridAt = new Vector3(6f, 0f, 26f);
+    // The plots sit on the yard in front of the house, not out in the middle of the field: with the
+    // grid inside the wheat, every camera angle is a wall of wheat with the farm behind it, and the
+    // frame stops reading as his farm at all.
+    static readonly Vector3 GridAt = new Vector3(14f, 0f, -30f);
 
     public static void Build()
     {

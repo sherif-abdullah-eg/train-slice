@@ -32,10 +32,10 @@ public class FarmGame : MonoBehaviour
     // Looking north up the field, so the house, the palms and the village stand behind the plots
     // instead of behind the camera. At yaw 18 the camera faced south and the frame was a wall of
     // wheat with the farm behind it.
-    public Vector3 focus = new Vector3(6f, 0f, 20f);
-    public float pitch = 40f;
+    public Vector3 focus = new Vector3(14f, 0f, -26f);
+    public float pitch = 38f;
     public float yaw = 198f;
-    public float distance = 32f;
+    public float distance = 34f;
     public float minDistance = 10f;
     public float maxDistance = 58f;
 
@@ -142,7 +142,7 @@ public class FarmGame : MonoBehaviour
         float scale = distance * 0.0019f;
         focus -= (right * screenDelta.x + forward * screenDelta.y) * scale;
         focus.x = Mathf.Clamp(focus.x, -34f, 46f);
-        focus.z = Mathf.Clamp(focus.z, -14f, 44f);
+        focus.z = Mathf.Clamp(focus.z, -70f, 30f);
         ApplyCamera();
     }
 
