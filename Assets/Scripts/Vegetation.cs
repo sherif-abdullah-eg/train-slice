@@ -13,11 +13,13 @@ using System.Collections.Generic;
 public static class Vegetation
 {
     const float MinOffset = 8.5f;
-    const float MaxOffset = 34f;
+    // Out into the fields as well as along the wall: from the cab the delta is planted to the
+    // horizon, and 578 trees over 26.9 km left the corridor bare.
+    const float MaxOffset = 62f;
     // His photographs of the line: trees and palms stand close together along the wall, not one
     // every thirty metres. The gaps come down and the count roughly doubles.
-    const float MinGap = 6f;
-    const float MaxGap = 16f;
+    const float MinGap = 3.5f;
+    const float MaxGap = 9f;
 
     // Past this the line runs through the fields he asked for at 02:38, and the planting there is
     // kept to the broadleaf trees: the palms go out with the farmland build, not before it.
