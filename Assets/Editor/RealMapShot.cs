@@ -74,10 +74,10 @@ public static class RealMapShot
                 if (sunward.sqrMagnitude > 0.001f) sunward.Normalize();
             }
             var lookAt = consist.position + Vector3.up * 3.4f;
-            var camPos = consist.position + forward * 44f + across * 24f + sunward * 26f + Vector3.up * 13f;
+            var camPos = consist.position + forward * 26f + across * 17f + sunward * 9f + Vector3.up * 9.5f;
             rig.transform.position = camPos;
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
-            rig.fieldOfView = 45f;
+            rig.fieldOfView = 42f;
             Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, consist at "
                       + consist.position.ToString("F1") + ", camera at " + camPos.ToString("F1"));
 

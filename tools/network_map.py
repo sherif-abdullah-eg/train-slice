@@ -18,8 +18,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 FRAME_W, FRAME_H = 1280, 720
-PANEL = (28, 200, 588, 700)          # left, top, right, bottom of the map panel
-PAD = 20
+PANEL = (26, 372, 386, 700)          # left, top, right, bottom of the map panel
+PAD = 12
 
 # the corridor the game runs on, as the real line runs it: Cairo, Tanta, Damanhour, Alexandria.
 # A straight line between the two ends is not the railway: the line bows north through Tanta by
@@ -124,7 +124,7 @@ def main():
     for way in ways:
         points = [project(lat, lon) for lat, lon in way]
         if near_corridor(way):
-            draw.line(points, fill=HOT, width=3, joint="curve")
+            draw.line(points, fill=HOT, width=5, joint="curve")
             hot += 1
         else:
             draw.line(points, fill=DIM, width=1, joint="curve")
@@ -138,23 +138,22 @@ def main():
     draw.ellipse((sx - 9, sy - 9, sx + 9, sy + 9), outline=(255, 210, 90, 230), width=2)
     draw.ellipse((sx - 4, sy - 4, sx + 4, sy + 4), fill=(255, 210, 90, 255))
 
-    name_font = ImageFont.truetype(FONT_DIR + "DejaVuSans-Bold.ttf", 56)
-    line_font = ImageFont.truetype(FONT_DIR + "DejaVuSans.ttf", 20)
-    tiny = ImageFont.truetype(FONT_DIR + "DejaVuSans.ttf", 14)
+    name_font = ImageFont.truetype(FONT_DIR + "DejaVuSans-Bold.ttf", 46)
+    line_font = ImageFont.truetype(FONT_DIR + "DejaVuSans.ttf", 17)
+    tiny = ImageFont.truetype(FONT_DIR + "DejaVuSans.ttf", 12)
 
     # the station name, on its own plate at the top left
     name_box = draw.textbbox((0, 0), STATION_NAME, font=name_font)
     line_box = draw.textbbox((0, 0), STATION_LINE, font=line_font)
-    plate_w = max(name_box[2], line_box[2]) + 44
-    plate_h = 56 + (name_box[3] - name_box[1]) + 12 + (line_box[3] - line_box[1]) + 30
-    draw.rounded_rectangle((28, 26, 28 + plate_w, 26 + plate_h), radius=12,
+    plate_w = max(name_box[2], line_box[2]) + 38
+    plate_h = 46 + (name_box[3] - name_box[1]) + 10 + (line_box[3] - line_box[1]) + 26
+    draw.rounded_rectangle((26, 24, 26 + plate_w, 24 + plate_h), radius=12,
                            fill=(8, 12, 18, 190), outline=(255, 255, 255, 30), width=1)
-    draw.text((50, 40), STATION_NAME, font=name_font, fill=INK)
-    draw.text((52, 40 + (name_box[3] - name_box[1]) + 12), STATION_LINE, font=line_font, fill=(210, 200, 180, 235))
+    draw.text((44, 36), STATION_NAME, font=name_font, fill=INK)
+    draw.text((46, 36 + (name_box[3] - name_box[1]) + 10), STATION_LINE, font=line_font, fill=(210, 200, 180, 235))
 
-    draw.text((PANEL[0] + PAD, PANEL[3] - 26), "© OpenStreetMap contributors · ODbL", font=tiny,
+    draw.text((PANEL[0] + 14, PANEL[3] - 22), "© OpenStreetMap contributors · ODbL", font=tiny,
               fill=(170, 180, 190, 200))
-    draw.text((PANEL[2] - PAD - 108, PANEL[1] + 10), "REAL NETWORK", font=tiny, fill=(255, 170, 60, 220))
 
     image.save(out_path)
     print("wrote %s: %d ways (%d on the corridor), %d stations" % (out_path, len(ways), hot, len(stations)))
