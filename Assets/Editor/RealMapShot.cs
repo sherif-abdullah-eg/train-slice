@@ -181,8 +181,12 @@ public static class RealMapShot
                         // A leader from the label down to the train it names. Without it a stack of
                         // pushed-apart labels says which trains are in the station but not which is
                         // which, and the label floats over the shed roof pointing at nothing.
-                        Line(frame, Mathf.RoundToInt(rect.center.x), Mathf.RoundToInt(rect.y),
-                             Mathf.RoundToInt(labelAt[i].x), Mathf.RoundToInt(labelAt[i].y));
+                        int lx0 = Mathf.RoundToInt(rect.center.x), ly0 = Mathf.RoundToInt(rect.y);
+                        int lx1 = Mathf.RoundToInt(labelAt[i].x), ly1 = Mathf.RoundToInt(labelAt[i].y);
+                        // dark under, amber over: a hairline has to be readable on the dark shed and on
+                        // the pale ground, and one colour cannot do both
+                        Line(frame, lx0, ly0, lx1, ly1, new Color32(18, 22, 28, 255), 3);
+                        Line(frame, lx0, ly0, lx1, ly1, new Color32(240, 186, 74, 255), 1);
                         Blit(frame, label, Mathf.RoundToInt(rect.x), Mathf.RoundToInt(rect.y));
                     }
                     Object.DestroyImmediate(label);
@@ -209,24 +213,27 @@ public static class RealMapShot
         Object.DestroyImmediate(rt);
     }
 
-    // One hairline and a dot, in the label's own ink, from a label to the point it names.
-    static void Line(Texture2D frame, int x0, int y0, int x1, int y1)
+    // A leader from a label to the point it names, drawn `width` pixels thick.
+    static void Line(Texture2D frame, int x0, int y0, int x1, int y1, Color32 ink, int width)
     {
-        var ink = new Color32(24, 28, 34, 255);
         int dx = Mathf.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
         int dy = -Mathf.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
         int err = dx + dy;
+        int half = width / 2;
         for (int guard = 0; guard < 4096; guard++)
         {
-            Dot(frame, x0, y0, ink);
+            for (int oy = -half; oy <= half; oy++)
+                for (int ox = -half; ox <= half; ox++)
+                    Dot(frame, x0 + ox, y0 + oy, ink);
             if (x0 == x1 && y0 == y1) break;
             int e2 = 2 * err;
             if (e2 >= dy) { err += dy; x0 += sx; }
             if (e2 <= dx) { err += dx; y0 += sy; }
         }
-        for (int oy = -2; oy <= 2; oy++)
-            for (int ox = -2; ox <= 2; ox++)
-                Dot(frame, x1 + ox, y1 + oy, ink);
+        int r = 2 + half;
+        for (int oy = -r; oy <= r; oy++)
+            for (int ox = -r; ox <= r; ox++)
+                if (ox * ox + oy * oy <= r * r) Dot(frame, x1 + ox, y1 + oy, ink);
     }
 
     static void Dot(Texture2D frame, int x, int y, Color32 c)
