@@ -45,6 +45,22 @@ public static class RealMapShot
 
             EditorSceneManager.OpenScene(ScenePath);
 
+            // Quality first. The project is created fresh in the pipeline, so the quality level is
+            // whatever Unity ships as default - and at the default level the shadows are off and the
+            // shadow distance is short, which is why the station came out as flat grey paving with no
+            // shadow under the train at all. This is the same trap the farm frames fell into.
+            int top = QualitySettings.names.Length - 1;
+            QualitySettings.SetQualityLevel(top, true);
+            QualitySettings.shadows = ShadowQuality.All;
+            QualitySettings.shadowDistance = 180f;
+            QualitySettings.shadowCascades = 2;
+            QualitySettings.shadowResolution = ShadowResolution.High;
+            QualitySettings.antiAliasing = 4;
+            Debug.Log("[REALMAP] quality " + QualitySettings.names[QualitySettings.GetQualityLevel()]
+                      + " (" + QualitySettings.GetQualityLevel() + " of " + top + "), shadows "
+                      + QualitySettings.shadows + ", shadow distance " + QualitySettings.shadowDistance
+                      + ", cascades " + QualitySettings.shadowCascades);
+
             var rig = Camera.main;
             if (rig == null)
                 foreach (var candidate in UnityEngine.Object.FindObjectsOfType<Camera>()) { rig = candidate; break; }
@@ -73,11 +89,13 @@ public static class RealMapShot
                 sunward.y = 0f;
                 if (sunward.sqrMagnitude > 0.001f) sunward.Normalize();
             }
-            var lookAt = consist.position + Vector3.up * 3.4f;
-            var camPos = consist.position + forward * 26f + across * 17f + sunward * 9f + Vector3.up * 9.5f;
+            // Aimed a little high, at the locomotive's cab, so the trainshed roof is in the frame
+            // rather than cut off at the top edge.
+            var lookAt = consist.position + Vector3.up * 6.2f;
+            var camPos = consist.position + forward * 27f + across * 17f + sunward * 9f + Vector3.up * 10.5f;
             rig.transform.position = camPos;
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
-            rig.fieldOfView = 42f;
+            rig.fieldOfView = 45f;
             Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, consist at "
                       + consist.position.ToString("F1") + ", camera at " + camPos.ToString("F1"));
 
