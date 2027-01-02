@@ -59,12 +59,27 @@ public static class RealMapShot
             if (cameras.drive == null) cameras.drive = drive;
             if (cameras.cam == null) cameras.cam = rig;
 
-            // The consist starts at the station, which is where this frame wants it: the platform
-            // view looks along the train from the platform it is standing at.
-            cameras.view = 0;
-            cameras.Place();
-            Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, view "
-                      + cameras.ViewName + ", camera at " + rig.transform.position.ToString("F1"));
+            // The consist starts at the station, which is where this frame wants it. The camera is
+            // placed here rather than taken from the rig's platform view: that view sits three hundred
+            // metres back and the train came out as a black speck in the middle of a grey apron.
+            // Three quarters on, from the sun side, with the trainshed behind the locomotive.
+            var consist = drive.consist;
+            var forward = consist.forward; forward.y = 0f; forward.Normalize();
+            var across = Vector3.Cross(Vector3.up, forward).normalized;
+            var sunward = Vector3.zero;
+            if (RenderSettings.sun != null)
+            {
+                sunward = -RenderSettings.sun.transform.forward;
+                sunward.y = 0f;
+                if (sunward.sqrMagnitude > 0.001f) sunward.Normalize();
+            }
+            var lookAt = consist.position + Vector3.up * 3.4f;
+            var camPos = consist.position + forward * 44f + across * 24f + sunward * 26f + Vector3.up * 13f;
+            rig.transform.position = camPos;
+            rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
+            rig.fieldOfView = 45f;
+            Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, consist at "
+                      + consist.position.ToString("F1") + ", camera at " + camPos.ToString("F1"));
 
             Directory.CreateDirectory("renders");
 
@@ -128,15 +143,27 @@ public static class RealMapShot
             Debug.LogWarning("[REALMAP] no importer for " + path);
             return null;
         }
-        if (!importer.isReadable)
+        // The overlay has to arrive at exactly the frame's size. Unity's default import scales a
+        // 1280x720 image down to the nearest power of two, which came out 1024x512 and refused to
+        // composite at all.
+        if (!importer.isReadable || importer.npotScale != TextureImporterNPOTScale.None
+            || importer.maxTextureSize < 2048 || importer.mipmapEnabled)
         {
             importer.isReadable = true;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 2048;
+            importer.mipmapEnabled = false;
+            importer.textureType = TextureImporterType.Default;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.alphaIsTransparency = true;
             importer.SaveAndReimport();
-            Debug.Log("[REALMAP] imported " + path + " readable");
+            Debug.Log("[REALMAP] imported " + path + " readable, unscaled, no mipmaps");
         }
-        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (texture != null)
+            Debug.Log("[REALMAP] overlay is " + texture.width + "x" + texture.height
+                      + ", frame is " + Width + "x" + Height);
+        return texture;
     }
 
     // Alpha over the frame, pixel for pixel: both are the same size, so the overlay lands where it was
