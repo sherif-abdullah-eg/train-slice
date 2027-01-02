@@ -363,8 +363,12 @@ public static class AlexandriaScene
         // photographs it, hanging over the edge of the world.
         // 20 km, so the far edge is ten kilometres out and the haze eats it long before anyone can
         // see a line where the world stops. At 7 km the edge was still a hard seam under the sky.
-        ground.transform.localScale = new Vector3(2000f, 1f, 2000f);   // 20 km, 10 m per unit
-        ground.transform.position = new Vector3(-2000f, -0.6f, 2400f);   // x -12000..8000, z -7600..12400
+        // The line runs 26.9 km to Kafr El-Dauwar, and the ground stopped at z 12,400: the Kafr
+        // frame came back with the station floating over a hole of sky where the ground was not.
+        // The plane now reaches past the end of the line: 20 km across and 38 km along, x
+        // -12000..8000, z -8000..30000.
+        ground.transform.localScale = new Vector3(2000f, 1f, 3800f);    // 20 km by 38 km, 10 m a unit
+        ground.transform.position = new Vector3(-2000f, -0.6f, 11000f);
         // A plain neutral site: the first attempt came out almost black, which reads as a hole
         // in the world behind the station. The colour is set explicitly and printed, so the frame
         // can never surprise us about this surface again.
