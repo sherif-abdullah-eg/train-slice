@@ -115,8 +115,8 @@ public static class RealMapShot
             // On the station's own axis, not off to the east: from the side the shed's wall hides every
             // train inside it, and the labels end up hanging in the air with nothing under them. The
             // shed's open end faces +z, so the camera stands there and looks back down the roads.
-            var lookAt = new Vector3(0f, 7f, 92f);
-            var camPos = new Vector3(12f, 24f, 226f);
+            var lookAt = new Vector3(0f, 8f, 100f);
+            var camPos = new Vector3(10f, 21f, 204f);
             rig.transform.position = camPos;
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
             rig.fieldOfView = 42f;
@@ -128,7 +128,7 @@ public static class RealMapShot
             RenderSettings.ambientSkyColor = new Color(0.58f, 0.65f, 0.75f);
             RenderSettings.ambientEquatorColor = new Color(0.52f, 0.50f, 0.46f);
             RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.24f);
-            RenderSettings.ambientIntensity = 1.45f;
+            RenderSettings.ambientIntensity = 2.0f;
             RenderSettings.fog = false;
             DynamicGI.UpdateEnvironment();
 
@@ -137,7 +137,7 @@ public static class RealMapShot
             foreach (var light in UnityEngine.Object.FindObjectsOfType<Light>())
             {
                 if (light.type != LightType.Directional) continue;
-                light.intensity = 1.8f;
+                light.intensity = 2.0f;
                 light.color = new Color(1f, 0.95f, 0.88f);
                 light.shadows = LightShadows.Soft;
                 RenderSettings.sun = light;
