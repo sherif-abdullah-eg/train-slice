@@ -458,15 +458,22 @@ public static class AlexandriaScene
     // it exactly instead of being a second grey.
     static Material PlatformPaving(Transform parent)
     {
+        // The model carries both paving and paving_red, and the first one found was the red brick:
+        // the platforms came out maroon against the model's own grey. Take the plain paving first.
+        Material paving = null, red = null;
         foreach (var renderer in parent.GetComponentsInChildren<Renderer>(true))
         {
             foreach (var material in renderer.sharedMaterials)
             {
                 if (material == null) continue;
                 string name = material.name.ToLowerInvariant();
-                if (name.Contains("paving")) return material;
+                if (name == "paving") return material;
+                if (paving == null && name.Contains("paving") && !name.Contains("red")) paving = material;
+                if (red == null && name.Contains("paving")) red = material;
             }
         }
+        if (paving != null) return paving;
+        if (red != null) return red;
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var fallback = new Material(shader) { name = "platform paving fallback" };

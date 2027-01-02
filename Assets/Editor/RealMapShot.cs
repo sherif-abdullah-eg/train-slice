@@ -110,11 +110,14 @@ public static class RealMapShot
             }
 
             // High and three quarters on, from the open end, looking back along the platform roads.
-            var lookAt = new Vector3(-2f, 7f, 88f);
-            var camPos = new Vector3(56f, 25f, 214f);
+            // Pulled back to z 520 and set at 50 m so the whole 338 m of platform is in the frame
+            // with a 288 m train on it: at the old stand the platform's north end and the trains on
+            // it were behind the camera.
+            var lookAt = new Vector3(-8f, 8f, 160f);
+            var camPos = new Vector3(200f, 50f, 520f);
             cam.transform.position = camPos;
             cam.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
-            cam.fieldOfView = 42f;
+            cam.fieldOfView = 34f;
             Debug.Log("[REALMAP] trains " + trains.Count + ", consist at " + consist.position.ToString("F1")
                       + ", camera at " + camPos.ToString("F1"));
 
