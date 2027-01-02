@@ -16,7 +16,10 @@ public static class RealMapShot
     const string OverlayPath = "Assets/Textures/ui/overlay_station.png";
     const int Width = 1280;
     const int Height = 720;
-    const float StationChainage = 96f;
+    // The train is 288 m: a 22.89 m locomotive and ten coaches at 26.48 m pitch. The platforms run
+    // from z 22 to z 360, so the consist stands with its tail just past the head building and its
+    // locomotive near the far end of the platform, and every vehicle is beside a platform edge.
+    const float StationChainage = 300f;
 
     static readonly string[] LabelPaths =
     {
@@ -90,9 +93,10 @@ public static class RealMapShot
             // so they do not line up like books on a shelf. Copies only: the scene is not changed.
             var trains = new System.Collections.Generic.List<Transform> { consist };
             float[] roadX = { -6.25f, -10.85f, 10.85f };
-            // Spread along the platforms, not bunched at the same chainage: three trains at the same
-            // spot put three labels on top of each other in the frame.
-            float[] along = { 46f, -34f, 18f };
+            // Staggered a little along the platform, and only northward: the platform starts at z 22
+            // and a 288 m train only just fits, so anything placed further back puts the last coach
+            // off the end of the platform, which is the fault he pointed at.
+            float[] along = { 20f, 40f, 8f };
             for (int i = 0; i < roadX.Length; i++)
             {
                 var copy = Object.Instantiate(consist.gameObject);

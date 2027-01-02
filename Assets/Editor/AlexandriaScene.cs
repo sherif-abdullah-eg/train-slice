@@ -30,7 +30,10 @@ public static class AlexandriaScene
     // the train sat two metres off that centre and 0.75 m from the platform edge, which is what he
     // saw as the train running into the platform.
     const float RoadX = 6.25f;
-    const float ConsistZ = 270f;               // where the locomotive stands on the line
+    // Where the locomotive stands on the line. The train is 288 m long and the platforms now run
+    // from z 22, so at 270 the last coach stood 28 m short of the platform; 300 puts the whole
+    // train beside a platform edge.
+    const float ConsistZ = 300f;
     const float LocoZ = 0f;                     // the consist origin is the locomotive centre
     const float CoachZ = -24.985f;              // first coach behind it: 11.445 + 12.94 + 0.6 m of coupler
     const float CoachPitch = -26.48f;           // 25.88 m coach plus 0.6 m of coupler
@@ -123,6 +126,7 @@ public static class AlexandriaScene
             BuildGround(root.transform);
             Phase("ground");
             if (!minimal) BuildStation(root.transform);
+            if (!minimal) BuildPlatformExtensions(root.transform);
             Phase("station");
             BuildTrackStub(root.transform);
             Phase("track stub");
@@ -409,6 +413,68 @@ public static class AlexandriaScene
     // All five keep the monolith's own frame: metres, Y up, +Z along the tracks away from the
     // forecourt, origin at the centre of the entrance facade at ground level. So they seat at the
     // same transform the monolith sat at, with no rotation of our own and nothing to guess.
+    // The model's platforms are 122 m long, from z 22 to z 144, and the train is 288 m: ten coaches
+    // at 26.48 m pitch behind a 22.89 m locomotive. So the train could never stand at the platform,
+    // which is what he saw, the locomotive of the Tanta train sitting out on the ballast past the
+    // end. The platforms are carried on north to z 360 as plain slabs at the platform height and in
+    // the platform's own paving, so the whole train stands at a platform edge. Their south end
+    // starts at z 140, four metres inside the model's own platform ends, so the joint is hidden.
+    const float PlatformTopZ = 0.95f;          // the model's platform surface, from its README
+    const float ExtensionFromZ = 140f;
+    const float ExtensionToZ = 360f;
+    static readonly float[,] PlatformEdges =
+    {
+        { -36.5f, -26.5f }, { -21.6f, -13.2f }, { -4.5f, 3.9f }, { 12.6f, 21.0f },
+    };
+
+    static void BuildPlatformExtensions(Transform parent)
+    {
+        var buf = new FarmScene.Buf();
+        float midZ = (ExtensionFromZ + ExtensionToZ) * 0.5f;
+        float depth = ExtensionToZ - ExtensionFromZ;
+        for (int i = 0; i < PlatformEdges.GetLength(0); i++)
+        {
+            float west = PlatformEdges[i, 0], east = PlatformEdges[i, 1];
+            float width = east - west;
+            buf.Box(new Vector3((west + east) * 0.5f, PlatformTopZ * 0.5f, midZ),
+                    new Vector3(width, PlatformTopZ, depth), Quaternion.identity);
+            // The white edge line the model paints down its own platforms, so the extension reads as
+            // the same platform and not as a slab bolted on.
+            for (int side = 0; side < 2; side++)
+            {
+                float x = side == 0 ? west + 0.75f : east - 0.75f;
+                buf.Box(new Vector3(x, PlatformTopZ + 0.005f, midZ),
+                        new Vector3(0.12f, 0.01f, depth), Quaternion.identity);
+            }
+        }
+        var material = PlatformPaving(parent);
+        buf.Build(parent, "platform extensions", material, false);
+        Debug.Log("[ALEX] platforms carried on from z " + ExtensionFromZ.ToString("F0") + " to "
+                  + ExtensionToZ.ToString("F0") + ": " + (ExtensionToZ - 22f).ToString("F0")
+                  + " m of platform against a 288 m train");
+    }
+
+    // The model's own paving, taken off the platform piece it came in with, so the extension matches
+    // it exactly instead of being a second grey.
+    static Material PlatformPaving(Transform parent)
+    {
+        foreach (var renderer in parent.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (var material in renderer.sharedMaterials)
+            {
+                if (material == null) continue;
+                string name = material.name.ToLowerInvariant();
+                if (name.Contains("paving")) return material;
+            }
+        }
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        var fallback = new Material(shader) { name = "platform paving fallback" };
+        fallback.color = new Color(0.62f, 0.61f, 0.58f);
+        if (fallback.HasProperty("_BaseColor")) fallback.SetColor("_BaseColor", new Color(0.62f, 0.61f, 0.58f));
+        return fallback;
+    }
+
     const string ModelDir = "Assets/Models/alexandria";
     const string StationObjOpen = ModelDir + "/alexandria_misr_station_open.obj";
     static readonly string[] StationPieces = { "building", "platform_1", "platform_2", "platform_3", "platform_4" };
