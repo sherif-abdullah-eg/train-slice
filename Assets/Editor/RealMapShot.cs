@@ -135,6 +135,16 @@ public static class RealMapShot
             cam.transform.rotation = Quaternion.LookRotation((closeLook - closeAt).normalized, Vector3.up);
             cam.fieldOfView = 50f;
             Capture("real_map_platform", cam, drive, null, null);
+
+            // Kafr El-Dauwar, the first station past Sidi Gaber, where the line has run since the
+            // path was extended but nothing stood. Shot from the field on the east side.
+            float railY = AlexandriaScene.RailTopStation + AlexandriaPath.RailLift(26900f);
+            var kafrAt = AlexandriaPath.At(26900f, 0f, railY + 4f);
+            var kafrCam = AlexandriaPath.At(26760f, 78f, railY + 42f);
+            cam.transform.position = kafrCam;
+            cam.transform.rotation = Quaternion.LookRotation((kafrAt - kafrCam).normalized, Vector3.up);
+            cam.fieldOfView = 40f;
+            Capture("real_map_kafr", cam, drive, null, null);
         }
 
         if (ticks == (MinimalRun.On ? 50 : 62)) Finish(0);
