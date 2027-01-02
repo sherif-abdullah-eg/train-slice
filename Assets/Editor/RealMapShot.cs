@@ -121,44 +121,11 @@ public static class RealMapShot
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
             rig.fieldOfView = 42f;
 
-            // The sky panorama's lower half is brown ground, and with the environment as the ambient
-            // source that brown lights the whole scene: the frame came back a sepia wash. The skybox
-            // stays for the reflections; the ambient is set by hand instead.
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.58f, 0.65f, 0.75f);
-            RenderSettings.ambientEquatorColor = new Color(0.52f, 0.50f, 0.46f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.24f);
-            RenderSettings.ambientIntensity = 2.0f;
-            RenderSettings.fog = false;
-            DynamicGI.UpdateEnvironment();
-
-            // A trainshed is a roofed box: the sun never reaches the platforms, and ambient light alone
-            // leaves the trains as black shapes on black decks. A real shed is lit from its own lamps,
-            // so it gets a run of them down the middle of the roof. No shadows: these are fill.
-            for (int i = 0; i < 5; i++)
-            {
-                var lampGo = new GameObject("shed lamp " + i);
-                lampGo.transform.position = new Vector3(0f, 13f, 34f + i * 28f);
-                var lamp = lampGo.AddComponent<Light>();
-                lamp.type = LightType.Point;
-                lamp.range = 52f;
-                lamp.intensity = 5f;
-                lamp.color = new Color(1f, 0.94f, 0.84f);
-                lamp.shadows = LightShadows.None;
-            }
-            Debug.Log("[REALMAP] shed lamps 5, ambient " + RenderSettings.ambientIntensity.ToString("F2"));
-
-            // The station itself was reading almost black: one directional light at 1.35 with a hand-set
-            // ambient is dimmer than the environment-driven ambient it replaced.
-            foreach (var light in UnityEngine.Object.FindObjectsOfType<Light>())
-            {
-                if (light.type != LightType.Directional) continue;
-                light.intensity = 2.0f;
-                light.color = new Color(1f, 0.95f, 0.88f);
-                light.shadows = LightShadows.Soft;
-                RenderSettings.sun = light;
-                break;
-            }
+            // The lighting is the scene's own, and it is not touched here. LookSetup already builds a
+            // rig for this station: the sun, four shadowless fills across the platforms, point lights
+            // down the shed and a reflection probe. Overriding the ambient and the first directional
+            // light here was what left the platforms black for three builds - the "first directional"
+            // the loop found was one of the fills, not the sun.
             Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, camera at "
                       + camPos.ToString("F1"));
 
