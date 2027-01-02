@@ -90,7 +90,9 @@ public static class RealMapShot
             // so they do not line up like books on a shelf. Copies only: the scene is not changed.
             var trains = new System.Collections.Generic.List<Transform> { consist };
             float[] roadX = { -6.25f, -10.85f, 10.85f };
-            float[] along = { 10f, -24f, 30f };
+            // Spread along the platforms, not bunched at the same chainage: three trains at the same
+            // spot put three labels on top of each other in the frame.
+            float[] along = { 46f, -34f, 18f };
             for (int i = 0; i < roadX.Length; i++)
             {
                 var copy = Object.Instantiate(consist.gameObject);
@@ -104,8 +106,8 @@ public static class RealMapShot
             }
 
             // High and three quarters on, from the open end, looking back along the platform roads.
-            var lookAt = new Vector3(0f, 6f, 96f);
-            var camPos = new Vector3(58f, 26f, 218f);
+            var lookAt = new Vector3(4f, 6f, 92f);
+            var camPos = new Vector3(48f, 22f, 196f);
             cam.transform.position = camPos;
             cam.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
             cam.fieldOfView = 42f;
@@ -159,9 +161,11 @@ public static class RealMapShot
                 {
                     var label = LoadReadable(LabelPaths[i]);
                     if (label == null) continue;
+                    // Stacked a little by index: two labels at nearly the same height on adjacent
+                    // roads overlap and neither can be read.
                     if (labelAt[i].z > 0f)
                         Blit(frame, label, Mathf.RoundToInt(labelAt[i].x) - label.width / 2,
-                             Mathf.RoundToInt(labelAt[i].y) + 8);
+                             Mathf.RoundToInt(labelAt[i].y) + 8 + i * 26);
                     Object.DestroyImmediate(label);
                 }
             }
