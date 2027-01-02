@@ -57,7 +57,7 @@ public static class AlexandriaScene
     // laid this much higher and the whole consist is raised with them. Both sides read this one
     // number, so the wheels cannot end up off the rail.
     const float StationLift = 0.22f;
-    const float RailTopStation = RailTop + StationLift;
+    public const float RailTopStation = RailTop + StationLift;
     // How far the station's platform pieces are raised so their walking surface sits about a metre
     // above the rail head, which is what a real platform is and what he says is missing.
     const float MisrPlatformLift = 0.52f;
@@ -152,6 +152,7 @@ public static class AlexandriaScene
             if (!minimal)
             {
                 BuildSidiGaber(root.transform);
+                KafrStation.Build(root.transform);
                 CorridorDetails.Build(root.transform);
                 Poles.Build(root.transform);
                 PlatformLights.Build(root.transform);
