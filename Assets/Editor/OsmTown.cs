@@ -18,6 +18,7 @@ public static class OsmTown
         var wallsC = new FarmScene.Buf();
         var wallsD = new FarmScene.Buf();
         var roofs = new FarmScene.Buf();
+        var roofStuff = new FarmScene.Buf();
         var roads = new FarmScene.Buf();
 
         var b = OsmTownData.Buildings;
@@ -37,6 +38,7 @@ public static class OsmTown
             }
             // a flat roof with a lip, which is what these blocks have: concrete slab, water tanks on top
             roofs.Box(new Vector3(cx, h + 0.18f, cz), new Vector3(w + 0.5f, 0.36f, d + 0.5f), rot);
+            RoofFurniture(roofStuff, cx, cz, w, d, h, rot, placed);
             placed++;
         }
 
@@ -75,8 +77,71 @@ public static class OsmTown
         wallsC.Build(root, "osm town walls c", wallC, false);
         wallsD.Build(root, "osm town walls d", wallD, false);
         roofs.Build(root, "osm town roofs", roofMat, false);
+        roofStuff.Build(root, "osm town roof tanks", Surface("town roof tanks", null,
+            new Color(0.30f, 0.29f, 0.27f), Vector2.one), false);
         roads.Build(root, "osm town roads", roadMat, false);
         Debug.Log("[TOWN] buildings " + placed + ", road segments " + segments);
+    }
+
+    // What stands on an Egyptian block's roof: the black water tanks every building has, and a
+    // stair bulkhead where the stairs come up. From a camera 100 m over the district a field of
+    // bare slabs reads as cardboard, and this is the cheapest thing that makes it read as a city.
+    // The numbers are seeded off the building's index, so the same building always gets the same
+    // tanks and the frames stay comparable.
+    static void RoofFurniture(FarmScene.Buf buf, float cx, float cz, float w, float d, float h,
+                              Quaternion rot, int seed)
+    {
+        uint state = (uint)(seed * 2654435761u) | 1u;
+        float Next() { state = state * 1664525u + 1013904223u; return (state >> 8) / 16777216f; }
+
+        float roof = h + 0.36f;
+        // the stair bulkhead: a third of the blocks have one, against one long side
+        if (Next() < 0.45f && w > 7f && d > 7f)
+        {
+            float bw = 2.6f + Next() * 1.6f, bd = 2.2f + Next() * 1.2f, bh = 2.2f + Next() * 0.8f;
+            float ox = (Next() - 0.5f) * (w - bw - 1.2f);
+            float oz = (d * 0.5f - bd * 0.5f - 0.9f) * (Next() < 0.5f ? -1f : 1f);
+            buf.Box(new Vector3(cx, roof + bh * 0.5f, cz) + rot * new Vector3(ox, 0f, oz),
+                    new Vector3(bw, bh, bd), rot);
+        }
+
+        // one to three tanks, standing anywhere on the slab
+        int tanks = 1 + (int)(Next() * 3f);
+        for (int t = 0; t < tanks; t++)
+        {
+            if (w < 5f || d < 5f) break;
+            float ox = (Next() - 0.5f) * (w - 2.4f);
+            float oz = (Next() - 0.5f) * (d - 2.4f);
+            float r = 0.55f + Next() * 0.35f, tall = 0.9f + Next() * 0.6f;
+            Cylinder(buf, new Vector3(cx, roof, cz) + rot * new Vector3(ox, 0f, oz), r, tall, rot, 8);
+        }
+    }
+
+    // A tank: an eight-sided drum, since the box builder has no round parts and a drum reads as a
+    // drum from the air where a box reads as another box.
+    static void Cylinder(FarmScene.Buf buf, Vector3 foot, float radius, float height, Quaternion rot, int sides)
+    {
+        var ring = new Vector3[sides];
+        for (int i = 0; i < sides; i++)
+        {
+            float a = i * Mathf.PI * 2f / sides;
+            ring[i] = rot * new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
+        }
+        var up = Vector3.up * height;
+        for (int i = 0; i < sides; i++)
+        {
+            var a = ring[i];
+            var b = ring[(i + 1) % sides];
+            buf.Quad(foot + a, foot + b, foot + b + up, foot + a + up,
+                     new Vector2(1f, 1f), null, false, Vector3.up);
+        }
+        // the lid, as a fan of triangles through the centre
+        for (int i = 0; i < sides; i++)
+        {
+            var a = foot + ring[i] + up;
+            var b = foot + ring[(i + 1) % sides] + up;
+            buf.Quad(foot + up, a, b, foot + up, new Vector2(1f, 1f), null, false, Vector3.up);
+        }
     }
 
     // What the ground between the buildings is. The order is the class code tools/osm_town.py writes:
