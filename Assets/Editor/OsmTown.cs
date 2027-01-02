@@ -15,6 +15,8 @@ public static class OsmTown
     {
         var walls = new FarmScene.Buf();
         var wallsB = new FarmScene.Buf();
+        var wallsC = new FarmScene.Buf();
+        var wallsD = new FarmScene.Buf();
         var roofs = new FarmScene.Buf();
         var roads = new FarmScene.Buf();
 
@@ -26,8 +28,13 @@ public static class OsmTown
             var rot = Quaternion.Euler(0f, angle, 0f);
             var centre = new Vector3(cx, h * 0.5f, cz);
             var size = new Vector3(w, h, d);
-            if ((placed & 1) == 0) walls.Box(centre, size, rot);
-            else wallsB.Box(centre, size, rot);
+            switch (placed & 3)
+            {
+                case 0: walls.Box(centre, size, rot); break;
+                case 1: wallsB.Box(centre, size, rot); break;
+                case 2: wallsC.Box(centre, size, rot); break;
+                default: wallsD.Box(centre, size, rot); break;
+            }
             // a flat roof with a lip, which is what these blocks have: concrete slab, water tanks on top
             roofs.Box(new Vector3(cx, h + 0.18f, cz), new Vector3(w + 0.5f, 0.36f, d + 0.5f), rot);
             placed++;
@@ -50,16 +57,31 @@ public static class OsmTown
             segments++;
         }
 
-        var wallA = Surface("town plaster", "Assets/Textures/plaster_color.jpg", new Color(0.86f, 0.80f, 0.70f), new Vector2(6f, 6f));
-        var wallB = Surface("town brick", "Assets/Textures/concrete_color.jpg", new Color(0.78f, 0.70f, 0.60f), new Vector2(6f, 6f));
+        // Facades, not flat plaster. The four tiles are single cells cut out of the Egyptian apartment
+        // facade atlas: a window, a balcony, an air-conditioning unit, a satellite dish. One tile is one
+        // bay by one storey, which is 3.5 m by 3.0 m on these blocks, so the wall UVs (which are in
+        // metres) are scaled to that and every building gets windows at the right size.
+        var wallA = Facade("town facade 1", "Assets/Textures/town/facade_tile_1.png");
+        var wallB = Facade("town facade 2", "Assets/Textures/town/facade_tile_2.png");
+        var wallC = Facade("town facade 3", "Assets/Textures/town/facade_tile_3.png");
+        var wallD = Facade("town facade 4", "Assets/Textures/town/facade_tile_4.png");
         var roofMat = Surface("town roof", null, new Color(0.62f, 0.60f, 0.56f), Vector2.one);
         var roadMat = Surface("town asphalt", null, new Color(0.20f, 0.20f, 0.21f), Vector2.one);
 
         walls.Build(root, "osm town walls a", wallA, false);
         wallsB.Build(root, "osm town walls b", wallB, false);
+        wallsC.Build(root, "osm town walls c", wallC, false);
+        wallsD.Build(root, "osm town walls d", wallD, false);
         roofs.Build(root, "osm town roofs", roofMat, false);
         roads.Build(root, "osm town roads", roadMat, false);
         Debug.Log("[TOWN] buildings " + placed + ", road segments " + segments);
+    }
+
+    // One facade tile repeated once per bay and per storey.
+    static Material Facade(string name, string texturePath)
+    {
+        const float bay = 3.5f, storey = 3.0f;
+        return Surface(name, texturePath, Color.white, new Vector2(1f / bay, 1f / storey));
     }
 
     static Material Surface(string name, string texturePath, Color colour, Vector2 tiling)
