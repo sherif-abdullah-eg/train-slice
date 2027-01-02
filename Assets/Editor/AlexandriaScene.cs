@@ -429,36 +429,52 @@ public static class AlexandriaScene
 
     static void BuildPlatformExtensions(Transform parent)
     {
-        var buf = new FarmScene.Buf();
+        // Two materials, read off the model: the deck is one material and the faces you see from
+        // the track are another. In the model's own platform file the deck is stone, 1,366 m2 with
+        // its face up, and paving_red is 1,293 m2 with no upward face at all, which is the red-pink
+        // you see along the platform edge. Both are taken by geometry, never by name.
+        Material deckMaterial;
+        Material faceMaterial;
+        PlatformMaterials(parent, out deckMaterial, out faceMaterial);
+
+        var deckBuf = new FarmScene.Buf();
+        var faceBuf = new FarmScene.Buf();
+        const float foot = -0.45f;                  // the model's platform goes down to here
         float midZ = (ExtensionFromZ + ExtensionToZ) * 0.5f;
         float depth = ExtensionToZ - ExtensionFromZ;
         for (int i = 0; i < PlatformEdges.GetLength(0); i++)
         {
             float west = PlatformEdges[i, 0], east = PlatformEdges[i, 1];
             float width = east - west;
-            buf.Box(new Vector3((west + east) * 0.5f, PlatformTopZ * 0.5f, midZ),
-                    new Vector3(width, PlatformTopZ, depth), Quaternion.identity);
-            // The white edge line the model paints down its own platforms, so the extension reads as
-            // the same platform and not as a slab bolted on.
-            for (int side = 0; side < 2; side++)
-            {
-                float x = side == 0 ? west + 0.75f : east - 0.75f;
-                buf.Box(new Vector3(x, PlatformTopZ + 0.005f, midZ),
-                        new Vector3(0.12f, 0.01f, depth), Quaternion.identity);
-            }
+            var a = new Vector3(west, PlatformTopZ, ExtensionFromZ);
+            var b = new Vector3(east, PlatformTopZ, ExtensionFromZ);
+            var c = new Vector3(east, PlatformTopZ, ExtensionToZ);
+            var d = new Vector3(west, PlatformTopZ, ExtensionToZ);
+            deckBuf.Quad(a, b, c, d, new Vector2(width, depth), null, false, Vector3.up);
+            // the two long faces, which is what the red-pink is on the model
+            var drop = new Vector3(0f, PlatformTopZ - foot, 0f);
+            faceBuf.Quad(new Vector3(west, PlatformTopZ, ExtensionToZ), new Vector3(east, PlatformTopZ, ExtensionToZ),
+                         new Vector3(east, PlatformTopZ, ExtensionToZ) - drop, new Vector3(west, PlatformTopZ, ExtensionToZ) - drop,
+                         new Vector2(width, 1.4f), null, false, Vector3.up);
+            faceBuf.Quad(new Vector3(east, PlatformTopZ, ExtensionFromZ), new Vector3(west, PlatformTopZ, ExtensionFromZ),
+                         new Vector3(west, PlatformTopZ, ExtensionFromZ) - drop, new Vector3(east, PlatformTopZ, ExtensionFromZ) - drop,
+                         new Vector2(width, 1.4f), null, false, Vector3.up);
         }
-        var material = PlatformPaving(parent);
-        buf.Build(parent, "platform extensions", material, false);
+        deckBuf.Build(parent, "platform extension decks", deckMaterial, false);
+        faceBuf.Build(parent, "platform extension faces", faceMaterial, false);
         Debug.Log("[ALEX] platforms carried on from z " + ExtensionFromZ.ToString("F0") + " to "
                   + ExtensionToZ.ToString("F0") + ": " + (ExtensionToZ - 22f).ToString("F0")
                   + " m of platform against a 288 m train");
     }
 
-    // The model's own platform paving, read off the platform piece itself. Nothing is chosen by
-    // name: the biggest upward-facing surface on the piece is the deck, and whichever submesh those
-    // triangles belong to is the paving the model gave its platforms, whatever it is called.
-    static Material PlatformPaving(Transform parent)
+    // The model's own platform materials, read off the platform piece itself. Nothing is chosen by
+    // name: the biggest surface with its face up on the piece is the deck, and the biggest surface
+    // standing vertical is the platform face, and whichever submesh each belongs to is the material
+    // the model gave that surface, whatever it is called.
+    static void PlatformMaterials(Transform parent, out Material deck, out Material face)
     {
+        deck = null;
+        face = null;
         Transform piece = null;
         foreach (var t in parent.GetComponentsInChildren<Transform>(true))
         {
@@ -466,9 +482,8 @@ public static class AlexandriaScene
         }
         if (piece != null)
         {
-            double best = 0.0;
-            Material bestMaterial = null;
-            string bestWhere = "none";
+            double bestUp = 0.0, bestSide = 0.0;
+            string whereUp = "none", whereSide = "none";
             foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
             {
                 var mesh = filter.sharedMesh;
@@ -479,7 +494,7 @@ public static class AlexandriaScene
                 for (int slot = 0; slot < mesh.subMeshCount && slot < renderer.sharedMaterials.Length; slot++)
                 {
                     var tris = mesh.GetTriangles(slot);
-                    double area = 0.0;
+                    double upArea = 0.0, sideArea = 0.0;
                     for (int i = 0; i + 2 < tris.Length; i += 3)
                     {
                         var a = matrix.MultiplyPoint3x4(verts[tris[i]]);
@@ -488,33 +503,46 @@ public static class AlexandriaScene
                         var cross = Vector3.Cross(b - a, c - a);
                         if (cross.sqrMagnitude < 1e-8f) continue;
                         var n = cross.normalized;
-                        if (n.y < 0.85f) continue;             // not a surface you walk on
-                        area += cross.magnitude * 0.5;
+                        float area = cross.magnitude * 0.5f;
+                        if (n.y > 0.85f) upArea += area;
+                        else if (Mathf.Abs(n.y) < 0.2f) sideArea += area;
                     }
-                    if (area > best)
+                    if (upArea > bestUp)
                     {
-                        best = area;
-                        bestMaterial = renderer.sharedMaterials[slot];
-                        bestWhere = filter.name + " slot " + slot;
+                        bestUp = upArea;
+                        deck = renderer.sharedMaterials[slot];
+                        whereUp = filter.name + " slot " + slot;
+                    }
+                    if (sideArea > bestSide)
+                    {
+                        bestSide = sideArea;
+                        face = renderer.sharedMaterials[slot];
+                        whereSide = filter.name + " slot " + slot;
                     }
                 }
             }
-            if (bestMaterial != null)
-            {
-                Debug.Log("[ALEX] platform extension takes the model's own paving: " + bestMaterial.name
-                          + " (" + best.ToString("F0") + " m2 of deck, " + bestWhere + ")");
-                return bestMaterial;
-            }
-            Debug.LogWarning("[ALEX] could not read a deck surface off the platform piece");
+            if (deck != null)
+                Debug.Log("[ALEX] platform extension deck: " + deck.name + " (" + bestUp.ToString("F0")
+                          + " m2 facing up, " + whereUp + ")");
+            if (face != null)
+                Debug.Log("[ALEX] platform extension face: " + face.name + " (" + bestSide.ToString("F0")
+                          + " m2 vertical, " + whereSide + ")");
         }
 
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
-        var fallback = new Material(shader) { name = "platform paving fallback" };
-        fallback.color = new Color(0.62f, 0.61f, 0.58f);
-        if (fallback.HasProperty("_BaseColor")) fallback.SetColor("_BaseColor", new Color(0.62f, 0.61f, 0.58f));
-        Debug.LogWarning("[ALEX] platform extension is falling back to a plain grey");
-        return fallback;
+        if (deck == null)
+        {
+            deck = new Material(shader) { name = "platform deck fallback" };
+            deck.color = new Color(0.62f, 0.61f, 0.58f);
+            if (deck.HasProperty("_BaseColor")) deck.SetColor("_BaseColor", new Color(0.62f, 0.61f, 0.58f));
+            Debug.LogWarning("[ALEX] no deck material found on the platform piece; using a plain grey");
+        }
+        if (face == null)
+        {
+            face = deck;
+            Debug.LogWarning("[ALEX] no platform face material found; the faces take the deck material");
+        }
     }
 
     const string ModelDir = "Assets/Models/alexandria";
