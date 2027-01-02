@@ -113,15 +113,25 @@ public static class RealMapShot
             // Pulled back to z 520 and set at 50 m so the whole 338 m of platform is in the frame
             // with a 288 m train on it: at the old stand the platform's north end and the trains on
             // it were behind the camera.
-            var lookAt = new Vector3(-8f, 8f, 160f);
-            var camPos = new Vector3(200f, 50f, 520f);
+            var lookAt = new Vector3(-20f, 6f, 210f);
+            var camPos = new Vector3(100f, 100f, 500f);
             cam.transform.position = camPos;
             cam.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
-            cam.fieldOfView = 34f;
+            cam.fieldOfView = 46f;
             Debug.Log("[REALMAP] trains " + trains.Count + ", consist at " + consist.position.ToString("F1")
                       + ", camera at " + camPos.ToString("F1"));
 
             Capture("real_map_station", cam, drive, trains, null);
+
+            // A second frame, low and along the platform. The overview cannot answer the question he
+            // actually asked, which is whether a coach or a locomotive stands clear of the end of the
+            // platform; from nine metres up the platform runs away past the trains and that reads.
+            var closeAt = new Vector3(34f, 9f, 430f);
+            var closeLook = new Vector3(2f, 3f, 250f);
+            cam.transform.position = closeAt;
+            cam.transform.rotation = Quaternion.LookRotation((closeLook - closeAt).normalized, Vector3.up);
+            cam.fieldOfView = 50f;
+            Capture("real_map_platform", cam, drive, null, null);
         }
 
         if (ticks == (MinimalRun.On ? 50 : 62)) Finish(0);

@@ -466,14 +466,27 @@ public static class AlexandriaScene
             foreach (var material in renderer.sharedMaterials)
             {
                 if (material == null) continue;
+                // Unity appends " (Instance)" to the name of a material made at runtime, so the
+                // comparison is on the start of the name, not on the whole of it.
                 string name = material.name.ToLowerInvariant();
-                if (name == "paving") return material;
-                if (paving == null && name.Contains("paving") && !name.Contains("red")) paving = material;
-                if (red == null && name.Contains("paving")) red = material;
+                if (name.StartsWith("paving") && !name.Contains("red"))
+                {
+                    if (paving == null) paving = material;
+                }
+                else if (name.StartsWith("paving") && red == null) red = material;
             }
         }
-        if (paving != null) return paving;
-        if (red != null) return red;
+        if (paving != null)
+        {
+            Debug.Log("[ALEX] platform extension takes the model's paving: " + paving.name);
+            return paving;
+        }
+        if (red != null)
+        {
+            Debug.LogWarning("[ALEX] platform extension only found red paving: " + red.name);
+            return red;
+        }
+        Debug.LogWarning("[ALEX] platform extension found no paving material at all, using a plain grey");
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var fallback = new Material(shader) { name = "platform paving fallback" };
