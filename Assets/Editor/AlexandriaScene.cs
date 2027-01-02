@@ -454,44 +454,66 @@ public static class AlexandriaScene
                   + " m of platform against a 288 m train");
     }
 
-    // The model's own paving, taken off the platform piece it came in with, so the extension matches
-    // it exactly instead of being a second grey.
+    // The model's own platform paving, read off the platform piece itself. Nothing is chosen by
+    // name: the biggest upward-facing surface on the piece is the deck, and whichever submesh those
+    // triangles belong to is the paving the model gave its platforms, whatever it is called.
     static Material PlatformPaving(Transform parent)
     {
-        // The model carries both paving and paving_red, and the first one found was the red brick:
-        // the platforms came out maroon against the model's own grey. Take the plain paving first.
-        Material paving = null, red = null;
-        foreach (var renderer in parent.GetComponentsInChildren<Renderer>(true))
+        Transform piece = null;
+        foreach (var t in parent.GetComponentsInChildren<Transform>(true))
         {
-            foreach (var material in renderer.sharedMaterials)
+            if (t.name != null && t.name.StartsWith("Alexandria Masr platform 1")) { piece = t; break; }
+        }
+        if (piece != null)
+        {
+            double best = 0.0;
+            Material bestMaterial = null;
+            string bestWhere = "none";
+            foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (material == null) continue;
-                // Unity appends " (Instance)" to the name of a material made at runtime, so the
-                // comparison is on the start of the name, not on the whole of it.
-                string name = material.name.ToLowerInvariant();
-                if (name.StartsWith("paving") && !name.Contains("red"))
+                var mesh = filter.sharedMesh;
+                var renderer = filter.GetComponent<Renderer>();
+                if (mesh == null || renderer == null || renderer.sharedMaterials.Length == 0) continue;
+                var verts = mesh.vertices;
+                var matrix = filter.transform.localToWorldMatrix;
+                for (int slot = 0; slot < mesh.subMeshCount && slot < renderer.sharedMaterials.Length; slot++)
                 {
-                    if (paving == null) paving = material;
+                    var tris = mesh.GetTriangles(slot);
+                    double area = 0.0;
+                    for (int i = 0; i + 2 < tris.Length; i += 3)
+                    {
+                        var a = matrix.MultiplyPoint3x4(verts[tris[i]]);
+                        var b = matrix.MultiplyPoint3x4(verts[tris[i + 1]]);
+                        var c = matrix.MultiplyPoint3x4(verts[tris[i + 2]]);
+                        var cross = Vector3.Cross(b - a, c - a);
+                        if (cross.sqrMagnitude < 1e-8f) continue;
+                        var n = cross.normalized;
+                        if (n.y < 0.85f) continue;             // not a surface you walk on
+                        area += cross.magnitude * 0.5;
+                    }
+                    if (area > best)
+                    {
+                        best = area;
+                        bestMaterial = renderer.sharedMaterials[slot];
+                        bestWhere = filter.name + " slot " + slot;
+                    }
                 }
-                else if (name.StartsWith("paving") && red == null) red = material;
             }
+            if (bestMaterial != null)
+            {
+                Debug.Log("[ALEX] platform extension takes the model's own paving: " + bestMaterial.name
+                          + " (" + best.ToString("F0") + " m2 of deck, " + bestWhere + ")");
+                return bestMaterial;
+            }
+            Debug.LogWarning("[ALEX] could not read a deck surface off the platform piece");
         }
-        if (paving != null)
-        {
-            Debug.Log("[ALEX] platform extension takes the model's paving: " + paving.name);
-            return paving;
-        }
-        if (red != null)
-        {
-            Debug.LogWarning("[ALEX] platform extension only found red paving: " + red.name);
-            return red;
-        }
-        Debug.LogWarning("[ALEX] platform extension found no paving material at all, using a plain grey");
+
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var fallback = new Material(shader) { name = "platform paving fallback" };
         fallback.color = new Color(0.62f, 0.61f, 0.58f);
         if (fallback.HasProperty("_BaseColor")) fallback.SetColor("_BaseColor", new Color(0.62f, 0.61f, 0.58f));
+        Debug.LogWarning("[ALEX] platform extension is falling back to a plain grey");
         return fallback;
     }
 
