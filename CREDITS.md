@@ -44,13 +44,12 @@ archive the user sent, so the locomotive has no running gear yet.
 The user says hossam hassan is a friend of his, so permission to use the locomotive rests on the
 user's assertion, not on any document held here. Same basis as the coach.
 
-## Full inventory of the supplied asset archives
+## The supplied asset archives
 
-`CREDITS-ASSETS.md` lists every asset in the archives the user supplied on 26 December 2026:
-850 entries with kuid, asset name, author and the licence line exactly as the asset's own
-`config.txt` carries it. 476 of them carry a licence line; 374 carry none at all. The file is
-generated from the configs, not written by hand, so it can be regenerated if more archives
-arrive. Where an asset is used in the scene, its row is still the record of its terms.
+The full inventory of the archives the user supplied on 26 December 2026 - every entry with its
+kuid, author and the licence line from the asset's own `config.txt` - is kept with the project's
+private notes and is not part of this repository. The rights in those assets are the user's to
+settle with their authors, as he has said; this repository does not publish that record.
 
 ## What is our own work
 
