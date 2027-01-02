@@ -94,7 +94,9 @@ public static class RealMapShot
             // stands on +6.25, so copies go on the neighbouring roads, each a little further along so
             // they do not line up like a row of books. Copies only: nothing in the scene changes.
             var trains = new System.Collections.Generic.List<Transform> { consist };
-            float[] roadX = { -6.25f, -10.85f, 10.85f };
+            // The outside roads, not the ones under the trainshed: from any camera above the roof,
+            // a train standing inside the shed is a train nobody can see.
+            float[] roadX = { -23.35f, -38.60f, 23.35f };
             float[] along = { 12f, -26f, 34f };
             for (int i = 0; i < roadX.Length; i++)
             {
@@ -107,13 +109,25 @@ public static class RealMapShot
             }
             Debug.Log("[REALMAP] trains standing: " + trains.Count + ", consist at " + consist.position.ToString("F1"));
 
-            // High and three quarters on, over the platform roads and the trainshed: the view the
-            // reference is shot from, and low enough that a coach is not a speck.
-            var lookAt = new Vector3(-2f, 4f, 86f);
-            var camPos = new Vector3(104f, 58f, 176f);
+            // From the throat end, looking back into the station along the platform roads: the shed's
+            // open end faces this way, so the sight line passes under the roof and the trains stand in
+            // it. The first attempt looked down at 58 m and all it showed was the roof.
+            var lookAt = new Vector3(0f, 6f, 84f);
+            var camPos = new Vector3(78f, 32f, 238f);
             rig.transform.position = camPos;
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
-            rig.fieldOfView = 40f;
+            rig.fieldOfView = 42f;
+
+            // The sky panorama's lower half is brown ground, and with the environment as the ambient
+            // source that brown lights the whole scene: the frame came back a sepia wash. The skybox
+            // stays for the reflections; the ambient is set by hand instead.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.58f, 0.65f, 0.75f);
+            RenderSettings.ambientEquatorColor = new Color(0.52f, 0.50f, 0.46f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.24f);
+            RenderSettings.ambientIntensity = 1.0f;
+            RenderSettings.fog = false;
+            DynamicGI.UpdateEnvironment();
             Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, camera at "
                       + camPos.ToString("F1"));
 

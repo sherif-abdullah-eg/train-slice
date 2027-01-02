@@ -176,15 +176,15 @@ def main():
 
     # ---- one label per train, drawn over the train in the frame ----
     for index, text in enumerate(LABELS, start=1):
-        label_font = font("DejaVuSans-Bold.ttf", 17)
+        label_font = font("DejaVuSans-Bold.ttf", 15)
         box = ImageDraw.Draw(Image.new("RGBA", (1, 1))).textbbox((0, 0), text, font=label_font)
-        width, height = box[2] + 26, 30
-        plate = Image.new("RGBA", (width * 2, height * 2), (0, 0, 0, 0))
+        width, height = box[2] + 22, 24
+        plate = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         pdraw = ImageDraw.Draw(plate, "RGBA")
-        pdraw.rounded_rectangle((0, 0, width * 2 - 1, height * 2 - 1), radius=8,
+        pdraw.rounded_rectangle((0, 0, width - 1, height - 1), radius=5,
                                 fill=(10, 15, 22, 205), outline=(255, 255, 255, 40), width=1)
-        pdraw.rectangle((0, 0, 8, height * 2 - 1), fill=(255, 170, 60, 235))
-        pdraw.text((16, (height * 2 - box[3] - box[1]) // 2 - box[1]), text, font=font("DejaVuSans-Bold.ttf", 34), fill=INK)
+        pdraw.rectangle((0, 0, 5, height - 1), fill=(255, 170, 60, 235))
+        pdraw.text((11, (height - box[3] - box[1]) // 2 - box[1]), text, font=label_font, fill=INK)
         path = os.path.join(out_dir, "label_%d.png" % index)
         plate.save(path)
         print("wrote", path)
