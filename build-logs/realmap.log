@@ -1,0 +1,1377 @@
+Unity Editor version:    6000.7.0f1 (ea2b73bb28cf)
+Branch:                  6000.7/respin/6000.7.0f1-b7846be941b4
+Build type:              Release
+IsHeadless:              NO
+Batch mode:              YES
+System name:             Linux
+Distro version:          #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026
+Kernel version:          7.0.0-1024-azure
+Architecture:            x86_64
+Available memory:        15982 MB
+Date:                    2027-01-02T20:56:13Z
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 6359)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 6363)
+VBCSCompiler prewarm took 15.50 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-root doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 6372)
+Selected window backend: (null) 
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root" at "2027-01-02T20:56:13.956951Z"
+[SignatureVerifier] Application signature verification not supported on this platform.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              3460f947c7764059a7bcd64aaed6b160
+  Correlation Id:          b7235da08307d9c7eb037743a68cfad7
+  External correlation Id: 3220434624751304258
+  Machine Id:              D7nTUnjNAmtsUMcnoyrqkgIbYdM=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-root" (connect: 0.11s, validation: 0.01s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-root-notifications" at "2027-01-02T20:56:13.965877Z"
+[Licensing::Module] Connected to LicensingClient (PId: 6372, launch time: 0.00, total connection time: 0.12s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: F4-D6AF-UFA8-DZC6-FQR3-XXXX
+  Product: Unity Personal
+  Type: ULF
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.15s
+Desktop is 1280 x 720 @ 60 Hz
+Initialize udev device monitor.
+
+COMMAND LINE ARGUMENTS:
+/opt/unity/Editor/Unity
+-batchmode
+-projectPath
+/tmp/TrainSlice
+-executeMethod
+RealMapShot.Run
+-force-glcore
+-logFile
+/work/build-logs/realmap.log
+Successfully changed project path to: /tmp/TrainSlice
+/tmp/TrainSlice
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-entities-archetype-allocator-budget=16777216"
+    "memorysetup-entities-query-allocator-budget=16777216"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [140334716942784]  Target information:
+
+Player connection [140334716942784]  * "[IP] 172.17.0.2 [Port] 55504 [Flags] 2 [Guid] 2715757744 [EditorId] 2715757744 [Version] 1048832 [Id] LinuxEditor(16,172.17.0.2) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+
+Player connection [140334716942784] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [140334716942784] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: c7c0d5258d090ca0a4d246da9e3b20ec
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052624
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+[Package Manager] Connected to IPC stream "Upm-6352" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - /opt/unity/Editor/Data/Tools/Unity.DataStore 
+Unity Data Store artifact dir = Library/DataStore, working dir = /tmp/TrainSliceUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /opt/unity/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /tmp/TrainSlice/Assets
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeNonThreaded is not supported on OpenGL Core. Reverting to kGfxThreadingModeDirect instead.
+GfxDevice: creating device client; kGfxThreadingModeDirect
+GLX Extensions: GLX_ARB_context_flush_control GLX_ARB_create_context GLX_ARB_create_context_no_error GLX_ARB_create_context_profile GLX_ARB_fbconfig_float GLX_ARB_framebuffer_sRGB GLX_ARB_get_proc_address GLX_ARB_multisample GLX_EXT_create_context_es2_profile GLX_EXT_create_context_es_profile GLX_EXT_fbconfig_packed_float GLX_EXT_framebuffer_sRGB GLX_EXT_no_config_context GLX_EXT_texture_from_pixmap GLX_EXT_visual_info GLX_EXT_visual_rating GLX_MESA_copy_sub_buffer GLX_MESA_gl_interop GLX_MESA_query_renderer GLX_SGIS_multisample GLX_SGIX_fbconfig GLX_SGIX_pbuffer GLX_SGIX_visual_select_group GLX_SGI_make_current_read 
+Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_A
+RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
+_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
+_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle -1613508384
+Initialize mono
+Mono path[0] = '/opt/unity/Editor/Data/Managed'
+Mono path[1] = '/opt/unity/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = '/opt/unity/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
+Mono config path = '/opt/unity/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56352
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Register platform support module: /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
+Registered in 0.004836 seconds.
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-TrainSlice
+Package Manager log level set to [2]
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+[Licensing::Client] Successfully resolved entitlement details
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.824 seconds
+Domain Reload Profiling: 2716ms
+	BeginReloadAssembly (152ms)
+	RebuildCommonClasses (9ms)
+	RebuildNativeTypeToScriptingClass (23ms)
+	initialDomainReloadingComplete (113ms)
+	LoadAllAssembliesAndSetupDomain (594ms)
+		LoadAssemblies (149ms)
+		TypeCache.Refresh (372ms)
+			TypeCache.ScanAssembly (351ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1825ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (19ms)
+			BeforeProcessingInitializeOnLoad (413ms)
+			ProcessInitializeOnLoadAttributes (125ms)
+			ProcessInitializeOnLoadMethodAttributes (761ms)
+	Serialization: 80ms
+		Read: 80ms, 14424494 bytes
+		Write: 0ms, 0 bytes
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 56 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ide.rider@3.0.38 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ide.rider@1f60b3138684)
+    com.unity.ide.visualstudio@2.0.29 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ide.visualstudio@42af3a235209)
+    com.unity.searcher@4.9.5 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.searcher@a463122f2c00)
+    com.unity.nuget.mono-cecil@1.11.6 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.nuget.mono-cecil@ecb9724e46ff)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.universal@6c8d2aa8a6b9)
+    com.unity.modules.accessibility@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.jsonserialize)
+    com.unity.modules.localizationruntime@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.localizationruntime)
+    com.unity.modules.particlesystem@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.screencapture)
+    com.unity.modules.smartstrings@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.smartstrings)
+    com.unity.modules.spritemask@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.spritemask)
+    com.unity.modules.terrain@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.modules.hierarchycore)
+    com.unity.render-pipelines.core@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.core@4a18a24fbb56)
+    com.unity.shadergraph@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.shadergraph@5a9ad9879e83)
+    com.unity.render-pipelines.universal-config@17.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.render-pipelines.universal-config@b8074c4d6c48)
+    com.unity.ext.nunit@2.1.1 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.ext.nunit@34629c509049)
+    com.unity.graph-authoring@1.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.graph-authoring@f8926ccf2c8f)
+    com.unity.burst@2.0.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.burst@c3ed5b778d56)
+    com.unity.collections@6.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.collections@ee2dd6563e4e)
+    com.unity.profiling.core@1.0.3 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.profiling.core@d5d9b57c3f5b)
+    com.unity.test-framework@1.9.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.test-framework@b7c73d0e2d13)
+    com.unity.test-framework.performance@6.7.0 (location: /tmp/TrainSlice/Library/PackageCache/com.unity.test-framework.performance@8442aba91180)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+The following files have the same name as another file, but only differ in casing and will be ignored:
+	Assets/Textures/Sky
+	Assets/Textures/sky
+Case sensitive file systems are not fully supported, please move or rename these files.
+A meta data file (.meta) exists but its folder 'Assets/Textures/sky' can't be found, and has been created. Empty directories cannot be stored in version control, so it's assumed that the meta data file is for an empty directory in version control. When moving or deleting folders outside of Unity, please ensure that the corresponding .meta file is moved or deleted along with it.
+Starting: /opt/unity/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2400b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /tmp/TrainSlice
+ExitCode: 0 Duration: 0s293ms
+[434/543    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.24 seconds), 1 items updated, 543 evaluated
+DisplayProgressbar: Compiling Scripts
+Total cache size 16099508
+Total cache size after purge 16099508, took 00:00:00.0309447
+AssetDatabase: script compilation time: 1.136853s
+The following files have the same name as another file, but only differ in casing and will be ignored:
+	Assets/Textures/sky
+	Assets/Textures/Sky
+Case sensitive file systems are not fully supported, please move or rename these files.
+A meta data file (.meta) exists but its folder 'Assets/Textures/sky' can't be found, and has been created. Empty directories cannot be stored in version control, so it's assumed that the meta data file is for an empty directory in version control. When moving or deleting folders outside of Unity, please ensure that the corresponding .meta file is moved or deleted along with it.
+Begin MonoManager ReloadAssembly
+Out-of-process importers: 'AudioImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ComputeShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'FBXImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'Mesh3DSImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'NativeFormatImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'PrefabImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'RayTracingShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextScriptImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextureImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TrueTypeFontImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VideoClipImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VisualEffectImporter' will import out-of-process when Parallel Import is enabled
+ADB: OOP importers: queue -1003 composition: TextureImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1001 composition: ComputeShaderImporter, RayTracingShaderImporter, ShaderImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1000 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 2 composition: TrueTypeFontImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 100 composition: FBXImporter, Mesh3DSImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 150 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 198 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 199 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 200 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1050 composition: TextScriptImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1100 composition: AudioImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1500 composition: PrefabImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1700 composition: VideoClipImporter (only the named importers above run OOP; the rest stay in-process)
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+The following files have the same name as another file, but only differ in casing and will be ignored:
+	Assets/Textures/sky
+	Assets/Textures/Sky
+Case sensitive file systems are not fully supported, please move or rename these files.
+A meta data file (.meta) exists but its folder 'Assets/Textures/sky' can't be found, and has been created. Empty directories cannot be stored in version control, so it's assumed that the meta data file is for an empty directory in version control. When moving or deleting folders outside of Unity, please ensure that the corresponding .meta file is moved or deleted along with it.
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Native extension for LinuxStandalone target not found
+Native extension for Android target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.327 seconds
+Domain Reload Profiling: 2671ms
+	BeginReloadAssembly (310ms)
+		DisableScriptedObjects (13ms)
+		CreateAndSetChildDomain (90ms)
+	RebuildCommonClasses (19ms)
+	RebuildNativeTypeToScriptingClass (22ms)
+	initialDomainReloadingComplete (132ms)
+	LoadAllAssembliesAndSetupDomain (862ms)
+		LoadAssemblies (349ms)
+		TypeCache.Refresh (103ms)
+			TypeCache.ScanAssembly (85ms)
+		AnalyzeDomain (58ms)
+			BuildScriptInfoCaches (53ms)
+			ResolveRequiredComponents (4ms)
+	FinalizeReload (1328ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (7ms)
+			InitializePlatformSupportModulesInManaged (12ms)
+			BeforeProcessingInitializeOnLoad (178ms)
+			ProcessInitializeOnLoadAttributes (178ms)
+			ProcessInitializeOnLoadMethodAttributes (231ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (34ms)
+	Serialization: 326ms
+		Read: 280ms, 9831399 bytes
+		Write: 45ms, 218745 bytes
+The following files have the same name as another file, but only differ in casing and will be ignored:
+	Assets/Textures/Sky
+	Assets/Textures/sky
+Case sensitive file systems are not fully supported, please move or rename these files.
+A meta data file (.meta) exists but its folder 'Assets/Textures/sky' can't be found, and has been created. Empty directories cannot be stored in version control, so it's assumed that the meta data file is for an empty directory in version control. When moving or deleting folders outside of Unity, please ensure that the corresponding .meta file is moved or deleted along with it.
+The following files have the same name as another file, but only differ in casing and will be ignored:
+	Assets/Textures/sky
+	Assets/Textures/Sky
+Case sensitive file systems are not fully supported, please move or rename these files.
+A meta data file (.meta) exists but its folder 'Assets/Textures/sky' can't be found, and has been created. Empty directories cannot be stored in version control, so it's assumed that the meta data file is for an empty directory in version control. When moving or deleting folders outside of Unity, please ensure that the corresponding .meta file is moved or deleted along with it.
+Starting new worker id: 0 with log in /tmp/TrainSlice/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=1d4f2bfa76b7ec50bbc3185c48b7db29): Total: 4.790 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2130 ms
+		Asset DB Callback time: managed=137 ms, native=7 ms
+		Scripting: domain reloads=1, domain reload time=1374 ms, compile time=1140 ms, other=0 ms
+		Serialization: total=358.768 ms / 10129.7 KB (read=285.627 ms / 9760.4 KB, write=73.142 ms / 369.3 KB)
+		Project Asset Count: scripts=771, non-scripts=1878
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 1
+	InvokePackagesCallback: 8.455ms
+	ApplyChangesToAssetFolders: 0.586ms
+	Scan: 403.105ms
+	Collect global state as custom dependencies: 29.049ms
+	CategorizeScriptCompilationAssets: 32.764ms
+	ProcessAssetsWithTransientArtifactChanges: 71.973ms
+	CategorizeAssets: 67.867ms
+	CompileScripts: 1139.759ms
+	ImportOutOfDateAssets: 1399.024ms (1330.231ms without children)
+		ReloadNativeAssets: 0.051ms
+		UnloadImportedAssets: 1.498ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.707ms
+		ImportSchedulerStart: 66.532ms
+	PostProcessAllAssets: 137.715ms
+		MonoPostProcessAllAssets: 137.603ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 86.164ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 4.674ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 3.546ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.036ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.978ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.579ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.403ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.392ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.326ms
+			SyncVS.PostprocessSyncProject 0.079ms
+	UnloadStreamsBegin: 2.987ms
+	PersistCurrentRevisions: 0.142ms
+	GenerateScriptTypeHashes: 2.456ms
+	GenerateScriptTypeSerializationHashes: 4.522ms
+	Untracked: 1492.098ms
+
+Application.AssetDatabase Initial Refresh End
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Launched and connected shader compiler UnityShaderCompiler after 0.03 seconds
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 0.172ms
+Initializing Unity extensions:
+UpdateMenuTitleForLanguage: 10
+Unloading 59 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3002 unused Assets / (6.8 MB). Loaded Objects now: 4036.
+Memory consumption went from 178.0 MB to 171.2 MB.
+Total: 16.642856 ms (FindLiveObjects: 0.572316 ms CreateObjectMapping: 0.379324 ms MarkObjects: 11.534557 ms  DeleteObjects: 3.978398 ms)
+
+Serialization during EditorStartup: 483.83 ms / 33744.6 KB (read 410.68 ms / 33375.2 KB, write 73.14 ms / 369.3 KB)
+	DomainReload: 406.72 ms / 23901.0 KB (read 361.67 ms / 23687.4 KB, write 45.05 ms / 213.6 KB)
+Opening scene 'Assets/Scenes/Alexandria.unity'
+Worker ready: AssetImportWorkerHW0 0
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/Alexandria.unity'
+	Deserialize:            2138.044 ms
+	Integration:            104.033 ms
+	Integration of assets:  114.034 ms
+	Thread Wait Time:       -80.169 ms
+	Total Operation Time:   2275.943 ms
+Unloading 2 unused Assets / (7.5 KB). Loaded Objects now: 11395.
+Memory consumption went from 383.5 MB to 383.5 MB.
+Total: 18.361770 ms (FindLiveObjects: 1.567042 ms CreateObjectMapping: 0.362396 ms MarkObjects: 16.083478 ms  DeleteObjects: 0.104587 ms)
+
+[REALMAP] entering play mode
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Run () (at Assets/Editor/RealMapShot.cs:58)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 58)
+
+[Project] Loading completed in 11.671 seconds
+	Project init time: 				8.592 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.341 seconds
+		Asset Database init time: 		0.114 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			2.772 seconds
+		Unity extensions init time: 	0.021 seconds
+		Asset Database refresh time: 	4.791 seconds
+	Scene opening time: 			2.726 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1798923385488,"processId":6352,"projectLoad":11.670743787,"projectInit":8.592267053,"templateInit":0.0,"packageManagerInit":0.341340837,"assetDatabaseInit":0.113837271,"globalIlluminationInit":0.002266842,"assembliesLoad":2.772215572,"unityExtensionsInit":0.02052595,"assetDatabaseRefresh":4.790524715,"sceneOpening":2.726159137}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1798923385488,"processId":6352,"editorVersion":"6000.7.0f1 (ea2b73bb28cf)","branch":"6000.7/respin/6000.7.0f1-b7846be941b4","buildType":"Release","platform":"Linux"}
+Entering Playmode with Reload Domain disabled.
+If you experience any issues, please disable "Enter Play Mode Options" in Editor Settings
+[CAM] removing a light that came in with a model: Fill across platforms
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CameraGuard:Awake () (at Assets/Scripts/CameraGuard.cs:34)
+
+(Filename: Assets/Scripts/CameraGuard.cs Line: 34)
+
+[CAM] removing a light that came in with a model: Fill from open end
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CameraGuard:Awake () (at Assets/Scripts/CameraGuard.cs:34)
+
+(Filename: Assets/Scripts/CameraGuard.cs Line: 34)
+
+[CAM] removing a light that came in with a model: Skylight fill (down)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CameraGuard:Awake () (at Assets/Scripts/CameraGuard.cs:34)
+
+(Filename: Assets/Scripts/CameraGuard.cs Line: 34)
+
+[CAM] removing a light that came in with a model: Fill from facade end
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CameraGuard:Awake () (at Assets/Scripts/CameraGuard.cs:34)
+
+(Filename: Assets/Scripts/CameraGuard.cs Line: 34)
+
+[CAM] lights removed on start: 4
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CameraGuard:Awake () (at Assets/Scripts/CameraGuard.cs:38)
+
+(Filename: Assets/Scripts/CameraGuard.cs Line: 38)
+
+[LIGHT] lens 0 at world (7.22, 4.81, 291.89) scale (0.27, 0.27, 0.27) shader Unlit/Color colour n/a
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:BuildLampFaces () (at Assets/Scripts/NightMode.cs:314)
+NightMode:BuildHeadlights () (at Assets/Scripts/NightMode.cs:246)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:139)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 314)
+
+[LIGHT] lens 1 at world (5.28, 4.81, 291.89) scale (0.27, 0.27, 0.27) shader Unlit/Color colour n/a
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:BuildLampFaces () (at Assets/Scripts/NightMode.cs:314)
+NightMode:BuildHeadlights () (at Assets/Scripts/NightMode.cs:246)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:139)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 314)
+
+[LIGHT] 4 headlights in the locomotive's own 2 lamp recesses: (-0.97, 3.03, 4.51), beam 30 deg over 520 m at 5200, near fan 58 deg over 130 m at 430, 2 lit lamp lenses
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:BuildHeadlights () (at Assets/Scripts/NightMode.cs:247)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:139)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 247)
+
+[NIGHT] environment reflections off on 0 of 645 materials, night False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:SetNight (bool) (at Assets/Scripts/NightMode.cs:662)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:140)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 662)
+
+[NIGHT] rail steel matte on 0 renderers, night False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:SetNight (bool) (at Assets/Scripts/NightMode.cs:753)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:140)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 753)
+
+[NIGHT] day: sun intensity 1.35, ambient RGBA(0.44, 0.53, 0.66, 1.00), pole lights 39, headlight off
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:SetNight (bool) (at Assets/Scripts/NightMode.cs:776)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:140)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 776)
+
+[NIGHT] day and night ready: one sun Sun, 39 pole lights, 1 lamp materials, 2 tube materials, 2 deck materials, 4 headlights built
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+NightMode:Awake () (at Assets/Scripts/NightMode.cs:141)
+
+(Filename: Assets/Scripts/NightMode.cs Line: 141)
+
+[SOUND] coach bed coach_roll at volume 1.00, rail joints joint, engine 0.26
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrainAudio:Awake () (at Assets/Scripts/TrainAudio.cs:65)
+
+(Filename: Assets/Scripts/TrainAudio.cs Line: 65)
+
+[SOUND] recorded set: 8/8 notches, ramps 14/14, horn True, rolling True, joints True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrainAudio:Awake () (at Assets/Scripts/TrainAudio.cs:69)
+
+(Filename: Assets/Scripts/TrainAudio.cs Line: 69)
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            314.662 ms
+	Integration:            253.868 ms
+	Integration of assets:  109.618 ms
+	Thread Wait Time:       -42.592 ms
+	Total Operation Time:   635.555 ms
+[SIGNALS] the gantry at 2565 m stands inside block 1 and repeats that block's aspect: it is a repeater, not a signal protecting a block of its own
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Signals:GantryHeads () (at Assets/Scripts/Signals.cs:403)
+Signals:Start () (at Assets/Scripts/Signals.cs:133)
+
+(Filename: Assets/Scripts/Signals.cs Line: 403)
+
+[SIGNALS] blocks: 300 to 1527 (1227 m); 1527 to 2754 (1227 m); 2754 to 3981 (1227 m); 3981 to 5208 (1227 m); 5208 to 26940 (21732 m); shortest block 1227 m, longest 26640 m of line
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Signals:LogBlocks () (at Assets/Scripts/Signals.cs:529)
+Signals:Start () (at Assets/Scripts/Signals.cs:142)
+
+(Filename: Assets/Scripts/Signals.cs Line: 529)
+
+[SIGNALS] 18 signals on 5 blocks and 2 roads; the game's train runs on road 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Signals:Start () (at Assets/Scripts/Signals.cs:144)
+
+(Filename: Assets/Scripts/Signals.cs Line: 144)
+
+[DRIVE] forward limit 26560 m, reverse limit -6 m, from start 300
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrainDrive:Start () (at Assets/Scripts/TrainDrive.cs:68)
+
+(Filename: Assets/Scripts/TrainDrive.cs Line: 68)
+
+[DRIVE] consist ready: 11 vehicles, start z=300.0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrainDrive:Start () (at Assets/Scripts/TrainDrive.cs:79)
+
+(Filename: Assets/Scripts/TrainDrive.cs Line: 79)
+
+[MENU] directional light 1: Fill across platforms intensity 2.6 parent none position (0, 0, 0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:112)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 112)
+
+[MENU] directional light 2: Fill from open end intensity 2.8 parent none position (0, 0, 0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:112)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 112)
+
+[MENU] directional light 3: Sun intensity 1.35 parent none position (0, 0, 0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:112)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 112)
+
+[MENU] directional light 4: Skylight fill (down) intensity 4.2 parent none position (0, 0, 0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:112)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 112)
+
+[MENU] directional light 5: Fill from facade end intensity 2.2 parent none position (0, 0, 0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:112)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 112)
+
+[MENU] lighting: ambient 0.62, sun 1.35, fills 0.22, directional lights 5
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyVisualBudget (int) (at Assets/Scripts/MainMenu.cs:206)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:116)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 206)
+
+[MENU] post processing enabled on 1 cameras
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyVisualBudget (int) (at Assets/Scripts/MainMenu.cs:219)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:116)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 219)
+
+[MENU] visual budget HIGH: fog True, far plane 4000, glass slots 19 left clear on
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyVisualBudget (int) (at Assets/Scripts/MainMenu.cs:222)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:116)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 222)
+
+[MENU] quality HIGH: shadows Soft at 120 m, cascades 2, msaa 2, render scale 1, directional lights set 5, urp asset True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MainMenu:ApplyQuality (int) (at Assets/Scripts/MainMenu.cs:118)
+MainMenu:Start () (at Assets/Scripts/MainMenu.cs:39)
+
+(Filename: Assets/Scripts/MainMenu.cs Line: 118)
+
+[SOUND] sources placed on the train: engine and horn on the locomotive, coach bed and rail joints on the coaches, 3D with a 5 to 80 m rolloff
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrainAudio:PlaceOnTheTrain () (at Assets/Scripts/TrainAudio.cs:188)
+TrainAudio:Start () (at Assets/Scripts/TrainAudio.cs:146)
+
+(Filename: Assets/Scripts/TrainAudio.cs Line: 188)
+
+[TRACK] our own rails and sleepers are off: his swept section is the running pair; the station roads, the yards and the sidings are still ours to lay
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:754)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 754)
+
+[TRACK] station surfaces: bed top 0.380 m, road ballast top 0.490 m, sleeper top 0.380 m, rail top 0.477 m, lift 0.220
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:795)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 795)
+
+[TRACK] laid 7 station roads at rail top 0.257 from z=0 to z=300 on one bed 71.0 m wide
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:799)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 799)
+
+[TRACK] turnout -38.6 -> -23.4 over 62 m, shift 15.3 m, tightest radius 1 m, heading at the start 0.00 degrees, at the join 0.00 degrees
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayJoin (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,single,single,single,single) (at Assets/Scripts/TrackGuard.cs:562)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:803)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 562)
+
+[TRACK] turnout -23.4 -> -10.9 over 56 m, shift 12.5 m, tightest radius 1 m, heading at the start 0.00 degrees, at the join 0.00 degrees
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayJoin (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,single,single,single,single) (at Assets/Scripts/TrackGuard.cs:562)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:804)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 562)
+
+[TRACK] turnout -10.9 -> -6.3 over 48 m, shift 4.6 m, tightest radius 2 m, heading at the start 0.00 degrees, at the join 0.00 degrees
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayJoin (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,single,single,single,single) (at Assets/Scripts/TrackGuard.cs:562)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:805)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 562)
+
+[TRACK] turnout 23.4 -> 10.9 over 84 m, shift -12.5 m, tightest radius 2 m, heading at the start 0.00 degrees, at the join 0.00 degrees
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayJoin (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,single,single,single,single) (at Assets/Scripts/TrackGuard.cs:562)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:806)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 562)
+
+[TRACK] station throat: 4 turnouts joining the other roads into the running pair
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:807)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 807)
+
+[TRACK] yard behind the station: 5 roads from z=-320 to z=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:817)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 817)
+
+[TRACK] workshop siding laid: 54 segments out to 46 m on the right, from 1940 m to 2210 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayWorkshopSiding (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:633)
+TrackGuard:LayCorridor (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:380)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:821)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 633)
+
+[TRACK] Al-Hadra yard laid: 40 segments, a siding each side out to 9.0 m from the centre, from 2352 m to 2552 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayAlHadraYard (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:692)
+TrackGuard:LayCorridor (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:381)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:821)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 692)
+
+[TRACK] yard past Sidi Gaber: 3 roads from 4720 m to 5070 m, 210 pieces, the first joined to the running road by a curved turnout from 4760 m over 140 m, and the pair eased 15 m right under it
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayKafrYard (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:463)
+TrackGuard:LayCorridor (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:383)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:821)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 463)
+
+[TRACK] corridor laid to Sidi Gaber: 0 segments, 0 sleepers, 26940 m of alignment, offset x 10.41
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:LayCorridor (System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<UnityEngine.Vector3>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>,System.Collections.Generic.List`1<int>) (at Assets/Scripts/TrackGuard.cs:385)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:821)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 385)
+
+[TRACK] chunk -2: 13024 vertices, sleepers 19440, rails 60, bounds (-43, 0, -320) .. (28, 0, -250)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk -1: 46552 vertices, sleepers 69408, rails 240, bounds (-43, 0, -320) .. (28, 0, 0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 0: 61808 vertices, sleepers 89634, rails 1980, bounds (-43, 0, 0) .. (28, 0, 300)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 1: 19584 vertices, sleepers 25530, rails 2544, bounds (-43, 0, 247) .. (28, 0, 300)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 7: 3552 vertices, sleepers 3984, rails 888, bounds (26, 0, 1935) .. (46, 0, 2004)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 8: 12016 vertices, sleepers 13512, rails 3000, bounds (14, 0, 1998) .. (57, 0, 2214)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 9: 19924 vertices, sleepers 21786, rails 5391, bounds (-167, 0, 2330) .. (-72, 0, 2502)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 10: 1388 vertices, sleepers 1506, rails 369, bounds (-171, 0, 2498) .. (-150, 0, 2514)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 17: 21485 vertices, sleepers 0, rails 0, bounds (-1287, 0, 4366) .. (-1233, 2, 4503)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] chunk 18: 34545 vertices, sleepers 0, rails 0, bounds (-1338, 1, 4497) .. (-1268, 4, 4710)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:916)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 916)
+
+[TRACK] built 10 chunks of 250 m, 233878 vertices in total, largest 61808, each carrying sleepers and rails, so a headlight can light the rails it points at
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:BuildOwnTrack () (at Assets/Scripts/TrackGuard.cs:920)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:103)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 920)
+
+[TRACK] imported 0 renderers, 0 of them visible with real bounds; laid the game's own track instead
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrackGuard:Start () (at Assets/Scripts/TrackGuard.cs:104)
+
+(Filename: Assets/Scripts/TrackGuard.cs Line: 104)
+
+[EXHAUST] diesel exhaust attached with the saved material
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Exhaust:Start () (at Assets/Scripts/Exhaust.cs:85)
+
+(Filename: Assets/Scripts/Exhaust.cs Line: 85)
+
+[SIGNALS] locomotive nose at 305 m, block 0; aspects RGGGGGGGGGGGRGGGGG; RRGGGGGGG / GGGGGGGGG consistent
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Signals:Update () (at Assets/Scripts/Signals.cs:575)
+
+(Filename: Assets/Scripts/Signals.cs Line: 575)
+
+Serialization during EnterPlayMode: 531.50 ms / 441082.6 KB (read 300.45 ms / 275210.7 KB, write 231.05 ms / 165872.0 KB)
+[Licensing::Client] Successfully resolved entitlement details
+Start Indexing on Editor startup
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <21daea6087954b7d883ce7692298da90>:0 
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:354 
+  at System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) [0x00045] in <b4b308bbf397499db258ee85e1dcdc8d>:0 
+  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) [0x00000] in <b4b308bbf397499db258ee85e1dcdc8d>:0 
+  at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () [0x00000] in /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:328 
+  at UnityEditor.Search.SearchInit.IndexationOnStartup () [0x0000a] in /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109 
+  at UnityEditor.EditorApplication.Internal_CallDelayFunctions () [0x00029] in /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:525 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:50)
+
+(Filename: /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs Line: 354)
+
+Created GICache directory at /root/.cache/unity3d/GiCache. Took: 0.013s, timestamps: [19.946 - 19.959]
+[REALMAP] wrote renders/play_realmap_warmup.png: magenta 0.0%, clipped 0.0%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:238)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:75)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 238)
+
+[REALMAP] quality Ultra
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:82)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 82)
+
+[DRIVE] placed at chainage 300 m (distance 0 m)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TrainDrive:PlaceAt (single) (at Assets/Scripts/TrainDrive.cs:196)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:84)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Scripts/TrainDrive.cs Line: 196)
+
+[REALMAP] trains 4, consist at (6.3, 0.5, 300.0), camera at (100.0, 100.0, 500.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:121)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 121)
+
+Importing 'GUID: e5c66576a6cfbef9d9bc7176c706de5f - Path: Assets/Textures/ui/overlay_station.png' with importer (TextureImporter)
+Imported 'GUID: e5c66576a6cfbef9d9bc7176c706de5f' -> (Import Result ID: 'd2c9bc8cc56041c41ae0bfabb2121bc5') in 0.050 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=cf0875fb65526c6672bc3d8ee325a266 DependenciesID=310d260240d8c1991e11b0537d8d264a StaticDependenciesID=ce74f04f4b72a0748eaa1eaa45e7c8bb 
+Asset Pipeline Refresh (id=e0a11abfa124a0b73ae5a24965651ff5): Total: 0.286 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Destroying assets is not permitted to avoid data loss.
+If you really want to remove an asset use DestroyImmediate (theObject, true);
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object,bool)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:759)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:186)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:124)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+[Assets/Editor/RealMapShot.cs line 186]
+
+Importing 'GUID: f8c802c9a8d0e72998f5d3a31a38cafd - Path: Assets/Textures/ui/label_1.png' with importer (TextureImporter)
+Imported 'GUID: f8c802c9a8d0e72998f5d3a31a38cafd' -> (Import Result ID: '3a28475b2b922cc48d2ffe6f9dfbfa9e') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8c3d7a0e13f32f644ddfda78112d6e72 DependenciesID=a58385f2d4c7dfc18fa1ba28cf295594 StaticDependenciesID=0da36a45335f87ba52b2a662ce299772 
+Asset Pipeline Refresh (id=69cd68f2134bb3f458f917e48f47c59a): Total: 0.048 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Destroying assets is not permitted to avoid data loss.
+If you really want to remove an asset use DestroyImmediate (theObject, true);
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object,bool)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:759)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:222)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:124)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+[Assets/Editor/RealMapShot.cs line 222]
+
+Importing 'GUID: f282077461f600528adb115f0a99b1e4 - Path: Assets/Textures/ui/label_2.png' with importer (TextureImporter)
+Imported 'GUID: f282077461f600528adb115f0a99b1e4' -> (Import Result ID: 'cc8a25fd4454adbf60ec5b8b91824e16') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d78a53082e1ec07177424330e36aeef1 DependenciesID=a345613de7c2e59077969b1af4c8a936 StaticDependenciesID=995ea22850860fe9669142ca21c1ae5b 
+Asset Pipeline Refresh (id=4c9994db6d3517d73b7c8fe95ba66ef0): Total: 0.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Destroying assets is not permitted to avoid data loss.
+If you really want to remove an asset use DestroyImmediate (theObject, true);
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object,bool)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:759)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:222)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:124)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+[Assets/Editor/RealMapShot.cs line 222]
+
+Importing 'GUID: c11fce888c742beab875236d43206744 - Path: Assets/Textures/ui/label_3.png' with importer (TextureImporter)
+Imported 'GUID: c11fce888c742beab875236d43206744' -> (Import Result ID: '018cbf9bfbd86a6892d34a9e2dc10fae') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=98ca86254791f839dcdb0e7ca82f1ea6 DependenciesID=459528217d8b7ea5ec6e568f219c8013 StaticDependenciesID=f5ab83978bd2798b9ef7080204fb1fea 
+Asset Pipeline Refresh (id=af8071fe87effbc0e9bc8140718e813c): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Destroying assets is not permitted to avoid data loss.
+If you really want to remove an asset use DestroyImmediate (theObject, true);
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object,bool)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:759)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:222)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:124)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+[Assets/Editor/RealMapShot.cs line 222]
+
+Importing 'GUID: 7bf7dfba701ed479aa07583dccfa6172 - Path: Assets/Textures/ui/label_4.png' with importer (TextureImporter)
+Imported 'GUID: 7bf7dfba701ed479aa07583dccfa6172' -> (Import Result ID: 'f29e52461db7b9d87c6b8e881013129e') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5a430f96d5d5f0648e5dbdf13730b0ca DependenciesID=34dae2932977a87ac499328ca439b3e6 StaticDependenciesID=d18d86f7847868037ea49ce3cf50813c 
+Asset Pipeline Refresh (id=a83aac68219a7c60c999ca459207c715): Total: 0.043 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Destroying assets is not permitted to avoid data loss.
+If you really want to remove an asset use DestroyImmediate (theObject, true);
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object,bool)
+UnityEngine.Object:DestroyImmediate (UnityEngine.Object) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:759)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:222)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:124)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+[Assets/Editor/RealMapShot.cs line 222]
+
+[REALMAP] wrote renders/real_map_station.png: magenta 0.0%, clipped 2.2%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:238)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:124)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 238)
+
+[REALMAP] wrote renders/real_map_platform.png: magenta 0.0%, clipped 11.4%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:238)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:137)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 238)
+
+[REALMAP] wrote renders/real_map_kafr.png: magenta 0.0%, clipped 0.0%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Capture (string,UnityEngine.Camera,TrainDrive,System.Collections.Generic.List`1<UnityEngine.Transform>,string) (at Assets/Editor/RealMapShot.cs:238)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:147)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 238)
+
+[EXHAUST] diesel exhaust attached with the saved material
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Exhaust:Start () (at Assets/Scripts/Exhaust.cs:85)
+
+(Filename: Assets/Scripts/Exhaust.cs Line: 85)
+
+[EXHAUST] diesel exhaust attached with the saved material
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Exhaust:Start () (at Assets/Scripts/Exhaust.cs:85)
+
+(Filename: Assets/Scripts/Exhaust.cs Line: 85)
+
+[EXHAUST] diesel exhaust attached with the saved material
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Exhaust:Start () (at Assets/Scripts/Exhaust.cs:85)
+
+(Filename: Assets/Scripts/Exhaust.cs Line: 85)
+
+TrimDiskCacheJob: Current cache size 0mb
+[REALMAP] done
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RealMapShot:Finish (int) (at Assets/Editor/RealMapShot.cs:351)
+RealMapShot:Tick () (at Assets/Editor/RealMapShot.cs:150)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:510)
+
+(Filename: Assets/Editor/RealMapShot.cs Line: 351)
+
+MonoPathRemapper: Attempts to remap: 3656; Successful remaps: 0
+Serialized file version minimum: 0, current 26
+Killing ADB server in 0.073183 seconds.
+Importing 'GUID: 7c3f4adfcd8dad17387a3020315aa1f5 - Path: Assets/UniversalRenderPipelineGlobalSettings.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7c3f4adfcd8dad17387a3020315aa1f5' -> (Import Result ID: '966045f5937afdebd554754d95999dcf') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=2a76c93aa69c434a9bf62b01617c1abe DependenciesID=6a425331665eff04f403f6c5b1d13c85 StaticDependenciesID=021480547a587370d9ad8007dd2390f3 
+Asset Pipeline Refresh (id=477594ce3d5e01eabaeb7843dd8163df): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-root-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-root channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+Shut down UDS service system complete
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+debugger-agent: Unable to listen on 51
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1798923438315,"processId":6352,"allocatedMemory":10593772,"memoryLabels":[{"Default":221133},{"Permanent":16160},{"Thread":1052256},{"Manager":808778},{"VertexData":8},{"Geometry":416},{"Texture":24},{"Shader":97746},{"Material":132},{"GfxDevice":37016},{"Animation":1048},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":469857},{"Input":64416},{"JobScheduler":264},{"TextLib":400},{"Mono":80},{"MonoCode":192},{"ScriptingNativeRuntime":155096},{"BaseObject":89928},{"Resource":1268},{"Renderer":2496},{"Transform":4757},{"File":7481},{"WebCam":80},{"Culling":32},{"Terrain":11346},{"Wind":24},{"String":589981},{"StaticString":3808},{"Utility":2672848},{"Curl":2648},{"PoolAlloc":2248},{"AI":80},{"TypeTree":506374},{"ScriptManager":12384},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7408},{"Director":8264},{"CloudService":8000},{"WebRequest":10726},{"VR":53530},{"SceneManager":672},{"Video":64},{"LazyScriptCache":32},{"Tilemap":16},{"Camera":729},{"Secure":10161},{"SerializationCache":9256},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":592},{"Hierarchy":1436},{"UIElements":72},{"CoreStats":15784},{"Identifiers":7776},{"EntityIdStore":33088},{"Gui":160},{"EditorUtility":210295},{"VersionControl":8},{"Undo":971},{"AssetDatabase":2986544},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":43016},{"Upm":1760},{"UpmDiagnostics":8},{"AssetPackage":2376},{"AssetCompliance":160},{"DrivenProperties":72},{"HubClient":784},{"LocalIPC":196},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2445},{"Windowing":480},{"Licensing":12812},{"AssetReference":32},{"IPCStream":32}]}
