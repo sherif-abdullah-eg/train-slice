@@ -68,7 +68,7 @@ public static class FarmShot
         if (ticks == 30)
         {
             game.CaptureReset();
-            game.CaptureView(new Vector3(6f, 0f, 26f), 55f, 18f, 26f);
+            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 18f, 32f);
             Capture("play_farm_warmup", game);
         }
 
@@ -84,21 +84,21 @@ public static class FarmShot
             game.CapturePlant(5, 96);
             game.CapturePlant(8, 108);
             game.CapturePlant(9, 101);
-            game.CaptureView(new Vector3(6f, 0f, 26f), 55f, 18f, 26f);
+            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 18f, 32f);
             Capture("play_farm_home", game);
         }
 
         // Close on the plots: one still counting down, one with its ready tag up.
         if (ticks == 48)
         {
-            game.CaptureView(new Vector3(4.5f, 0f, 24f), 50f, 12f, 14f);
+            game.CaptureView(new Vector3(6f, 0f, 25f), 46f, 14f, 15f);
             Capture("play_farm_plots", game);
         }
 
         // Harvest the ready ones: the store fills.
         if (ticks == 56)
         {
-            game.CaptureView(new Vector3(6f, 0f, 26f), 55f, 18f, 26f);
+            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 18f, 32f);
             game.CaptureHarvestReady();
             Capture("play_farm_harvest", game);
         }
@@ -113,7 +113,7 @@ public static class FarmShot
         // High and wide: the whole farm with the field, the house, the palms and the village behind it.
         if (ticks == 72)
         {
-            game.CaptureView(new Vector3(4f, 0f, 18f), 62f, 24f, 46f);
+            game.CaptureView(new Vector3(6f, 0f, 4f), 40f, 16f, 78f);
             Capture("play_farm_wide", game);
         }
 
@@ -137,10 +137,14 @@ public static class FarmShot
         var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
         tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
         tex.Apply();
+
+        // The labels are placed from WorldToScreenPoint, which answers in the camera's CURRENT target
+        // size. That has to be the frame being captured, not the screen, or every label lands in the
+        // wrong place: the first build squeezed all of them into the left edge for exactly this.
+        StampHud(tex, cam, game);
+
         RenderTexture.active = null;
         cam.targetTexture = previous;
-
-        StampHud(tex, cam, game);
 
         tex.Apply();
         File.WriteAllBytes("renders/" + name + ".png", tex.EncodeToPNG());

@@ -145,7 +145,7 @@ grep -E "^\[FARMLOOK\]" "$LOG_DIR/farmlook.log" || true
 # Tone mapping has to be attached by a script that is compiled after URP is installed, so it runs as
 # its own stage here rather than from FarmLook, which is compiled before URP exists.
 echo "== farm post: ACES tone mapping on the farm scene =="
-"$UNITY_BIN" -batchmode -quit -projectPath "$PROJECT" -executeMethod FarmPost.Attach -logFile "$LOG_DIR/farm-post.log" || {
+"$UNITY_BIN" -batchmode -quit -nographics -projectPath "$PROJECT" -executeMethod FarmPost.Attach -logFile "$LOG_DIR/farm-post.log" || {
   echo "farm post failed; tail:"; tail -20 "$LOG_DIR/farm-post.log"; }
 grep -E "^\[FARMPOST\]" "$LOG_DIR/farm-post.log" || true
 fi

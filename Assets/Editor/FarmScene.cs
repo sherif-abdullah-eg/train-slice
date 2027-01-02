@@ -675,6 +675,7 @@ public static class FarmScene
 
     static void BuildPlots(Transform root, Material soil, Material[] cards, Material markerMat)
     {
+        var rim = Plain(new Color(0.62f, 0.50f, 0.34f), 0.22f);
         var grid = new GameObject("farm plots").transform;
         grid.SetParent(root, false);
         int index = 0;
@@ -688,10 +689,16 @@ public static class FarmScene
                 plotGo.transform.SetParent(grid, false);
                 plotGo.transform.position = at;
 
-                // The tilled square, raised a little over the field so the grid reads as separate
-                // plots from a camera that never comes down to eye height.
+                // A plot is a dark tilled square inside a pale earth rim. The rim is the whole reason
+                // the grid reads as twelve plots and not as one dark field: from a camera that never
+                // comes down to eye height, an edge is the only thing that separates one square from
+                // the next, and the first build's grid was invisible without it.
+                var rimBuf = new Buf();
+                rimBuf.Box(new Vector3(0f, 0.12f, 0f), new Vector3(GridCell - 0.32f, 0.22f, GridCell - 0.32f), Quaternion.identity);
+                rimBuf.Build(plotGo.transform, "rim", rim, false);
+
                 var soilBuf = new Buf();
-                soilBuf.Box(new Vector3(0f, 0.18f, 0f), new Vector3(GridCell - 0.5f, 0.18f, GridCell - 0.5f), Quaternion.identity);
+                soilBuf.Box(new Vector3(0f, 0.23f, 0f), new Vector3(GridCell - 0.95f, 0.14f, GridCell - 0.95f), Quaternion.identity);
                 soilBuf.Build(plotGo.transform, "soil", soil, false);
 
                 // The crop: the same drawn wheat as the backdrop field, built at full size in its own
@@ -700,12 +707,14 @@ public static class FarmScene
                 cropGo.transform.SetParent(plotGo.transform, false);
                 var cropBuf = new Buf();
                 var plotRng = new System.Random(4700 + index);
-                for (int i = 0; i < 9; i++)
+                // Eighteen clumps, not nine: nine on a three metre plot is a tuft, and a plot that is
+                // ready has to look like a stand of wheat filling its square.
+                for (int i = 0; i < 18; i++)
                 {
-                    float px = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.2f);
-                    float pz = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.2f);
+                    float px = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.0f);
+                    float pz = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.0f);
                     float scale = 0.85f + (float)plotRng.NextDouble() * 0.35f;
-                    cropBuf.Card(new Vector3(px, 0.26f, pz), 1.05f * scale, 1.00f * scale,
+                    cropBuf.Card(new Vector3(px, 0.30f, pz), 1.25f * scale, 1.30f * scale,
                                  (float)plotRng.NextDouble() * 360f, ((float)plotRng.NextDouble() - 0.5f) * 6f);
                 }
                 cropBuf.Build(cropGo.transform, "cards", cards[index % cards.Length]);
