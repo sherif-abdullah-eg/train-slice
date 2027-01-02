@@ -310,8 +310,8 @@ public static class FarmScene
                 // Leave the plot grid clear of the backdrop crop: the plots are the part he taps, and
                 // they sit on their own ground rather than inside a field.
                 float gx = x + tileW * 0.5f, gz = z + tileD * 0.5f;
-                if (Mathf.Abs(gx - GridAt.x) < GridCols * GridCell * 0.5f + 2.5f &&
-                    Mathf.Abs(gz - GridAt.z) < GridRows * GridCell * 0.5f + 2.5f) continue;
+                if (Mathf.Abs(gx - GridAt.x) < GridCols * GridCell * 0.5f + 1.2f &&
+                    Mathf.Abs(gz - GridAt.z) < GridRows * GridCell * 0.5f + 1.2f) continue;
 
                 var go = new GameObject("wheat " + (firstTile + made));
                 go.transform.SetParent(root, false);
@@ -675,7 +675,7 @@ public static class FarmScene
 
     static void BuildPlots(Transform root, Material soil, Material[] cards, Material markerMat)
     {
-        var rim = Plain(new Color(0.62f, 0.50f, 0.34f), 0.22f);
+        var rim = Plain(new Color(0.72f, 0.60f, 0.42f), 0.24f);
         var grid = new GameObject("farm plots").transform;
         grid.SetParent(root, false);
         int index = 0;
@@ -694,11 +694,11 @@ public static class FarmScene
                 // comes down to eye height, an edge is the only thing that separates one square from
                 // the next, and the first build's grid was invisible without it.
                 var rimBuf = new Buf();
-                rimBuf.Box(new Vector3(0f, 0.12f, 0f), new Vector3(GridCell - 0.32f, 0.22f, GridCell - 0.32f), Quaternion.identity);
+                rimBuf.Box(new Vector3(0f, 0.13f, 0f), new Vector3(GridCell - 0.10f, 0.26f, GridCell - 0.10f), Quaternion.identity);
                 rimBuf.Build(plotGo.transform, "rim", rim, false);
 
                 var soilBuf = new Buf();
-                soilBuf.Box(new Vector3(0f, 0.23f, 0f), new Vector3(GridCell - 0.95f, 0.14f, GridCell - 0.95f), Quaternion.identity);
+                soilBuf.Box(new Vector3(0f, 0.26f, 0f), new Vector3(GridCell - 1.10f, 0.16f, GridCell - 1.10f), Quaternion.identity);
                 soilBuf.Build(plotGo.transform, "soil", soil, false);
 
                 // The crop: the same drawn wheat as the backdrop field, built at full size in its own
@@ -709,12 +709,12 @@ public static class FarmScene
                 var plotRng = new System.Random(4700 + index);
                 // Eighteen clumps, not nine: nine on a three metre plot is a tuft, and a plot that is
                 // ready has to look like a stand of wheat filling its square.
-                for (int i = 0; i < 18; i++)
+                for (int i = 0; i < 26; i++)
                 {
                     float px = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.0f);
                     float pz = ((float)plotRng.NextDouble() - 0.5f) * (GridCell - 1.0f);
                     float scale = 0.85f + (float)plotRng.NextDouble() * 0.35f;
-                    cropBuf.Card(new Vector3(px, 0.30f, pz), 1.25f * scale, 1.30f * scale,
+                    cropBuf.Card(new Vector3(px, 0.34f, pz), 1.35f * scale, 1.40f * scale,
                                  (float)plotRng.NextDouble() * 360f, ((float)plotRng.NextDouble() - 0.5f) * 6f);
                 }
                 cropBuf.Build(cropGo.transform, "cards", cards[index % cards.Length]);

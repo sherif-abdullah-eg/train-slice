@@ -68,7 +68,7 @@ public static class FarmShot
         if (ticks == 30)
         {
             game.CaptureReset();
-            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 18f, 32f);
+            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 198f, 32f);
             Capture("play_farm_warmup", game);
         }
 
@@ -84,21 +84,21 @@ public static class FarmShot
             game.CapturePlant(5, 96);
             game.CapturePlant(8, 108);
             game.CapturePlant(9, 101);
-            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 18f, 32f);
+            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 198f, 32f);
             Capture("play_farm_home", game);
         }
 
         // Close on the plots: one still counting down, one with its ready tag up.
         if (ticks == 48)
         {
-            game.CaptureView(new Vector3(6f, 0f, 25f), 46f, 14f, 15f);
+            game.CaptureView(new Vector3(6f, 0f, 25f), 46f, 194f, 15f);
             Capture("play_farm_plots", game);
         }
 
         // Harvest the ready ones: the store fills.
         if (ticks == 56)
         {
-            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 18f, 32f);
+            game.CaptureView(new Vector3(6f, 0f, 20f), 40f, 198f, 32f);
             game.CaptureHarvestReady();
             Capture("play_farm_harvest", game);
         }
@@ -113,7 +113,7 @@ public static class FarmShot
         // High and wide: the whole farm with the field, the house, the palms and the village behind it.
         if (ticks == 72)
         {
-            game.CaptureView(new Vector3(6f, 0f, 4f), 40f, 16f, 78f);
+            game.CaptureView(new Vector3(6f, 0f, 4f), 38f, 198f, 78f);
             Capture("play_farm_wide", game);
         }
 

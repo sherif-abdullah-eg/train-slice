@@ -29,10 +29,13 @@ public class FarmGame : MonoBehaviour
 
     // The fixed camera. He never moves it himself beyond dragging and zooming, so these are the
     // numbers that decide what the game looks like.
-    public Vector3 focus = new Vector3(6f, 0f, 26f);
-    public float pitch = 55f;
-    public float yaw = 18f;
-    public float distance = 26f;
+    // Looking north up the field, so the house, the palms and the village stand behind the plots
+    // instead of behind the camera. At yaw 18 the camera faced south and the frame was a wall of
+    // wheat with the farm behind it.
+    public Vector3 focus = new Vector3(6f, 0f, 20f);
+    public float pitch = 40f;
+    public float yaw = 198f;
+    public float distance = 32f;
     public float minDistance = 10f;
     public float maxDistance = 58f;
 
