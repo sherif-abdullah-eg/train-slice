@@ -432,6 +432,60 @@ public static class AlexandriaScene
         { -36.5f, -26.5f }, { -21.6f, -13.2f }, { -4.5f, 3.9f }, { 12.6f, 21.0f },
     };
 
+    // The model's platform carries a paving layer at y 0.96, one centimetre above the stone deck, and
+    // every one of its 1,293 m2 faces down: the whole red surface of the platform is there and none of
+    // it renders, which is why the platforms came out cream when he says they are red. A submesh that
+    // is all horizontal and all facing down, sitting above the deck, is that layer, and its triangles
+    // are turned round and its normals set up, so the paving he designed shows.
+    static void FlipDownFacingPlanes(GameObject piece, string name)
+    {
+        int flipped = 0;
+        foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
+        {
+            var mesh = filter.sharedMesh;
+            if (mesh == null || !mesh.isReadable) continue;
+            var verts = mesh.vertices;
+            var matrix = filter.transform.localToWorldMatrix;
+            var normals = mesh.normals;
+            bool normalsChanged = false;
+            for (int slot = 0; slot < mesh.subMeshCount; slot++)
+            {
+                var tris = mesh.GetTriangles(slot);
+                int up = 0, down = 0, other = 0;
+                float highest = float.MinValue;
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    var a = matrix.MultiplyPoint3x4(verts[tris[i]]);
+                    var b = matrix.MultiplyPoint3x4(verts[tris[i + 1]]);
+                    var c = matrix.MultiplyPoint3x4(verts[tris[i + 2]]);
+                    var cross = Vector3.Cross(b - a, c - a);
+                    if (cross.sqrMagnitude < 1e-8f) { other++; continue; }
+                    float ny = cross.normalized.y;
+                    if (ny > 0.85f) { up++; highest = Mathf.Max(highest, a.y); }
+                    else if (ny < -0.85f) { down++; highest = Mathf.Max(highest, a.y); }
+                    else other++;
+                }
+                if (down == 0 || up > 0 || other > 0) continue;
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    int swap = tris[i + 1]; tris[i + 1] = tris[i + 2]; tris[i + 2] = swap;
+                }
+                mesh.SetTriangles(tris, slot);
+                if (normals != null && normals.Length == verts.Length)
+                {
+                    for (int i = 0; i < tris.Length; i++)
+                        if (tris[i] >= 0 && tris[i] < normals.Length) normals[tris[i]] = Vector3.up;
+                    normalsChanged = true;
+                }
+                flipped++;
+                Debug.Log("[ALEX] " + name + " slot " + slot + ": a horizontal surface at y "
+                          + highest.ToString("F2") + " faced down; turned it up so it renders");
+            }
+            if (normalsChanged) mesh.normals = normals;
+        }
+        if (flipped == 0) Debug.Log("[ALEX] " + name + ": no down-facing surface found to turn up");
+    }
+
     static void BuildPlatformExtensions(Transform parent)
     {
         // Two materials, read off the model: the deck is one material and the faces you see from
@@ -488,6 +542,7 @@ public static class AlexandriaScene
         if (piece != null)
         {
             double bestUp = 0.0, bestSide = 0.0;
+            float bestDeckY = float.MinValue;
             string whereUp = "none", whereSide = "none";
             foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
             {
@@ -500,6 +555,7 @@ public static class AlexandriaScene
                 {
                     var tris = mesh.GetTriangles(slot);
                     double upArea = 0.0, sideArea = 0.0;
+                    float highest = float.MinValue;
                     for (int i = 0; i + 2 < tris.Length; i += 3)
                     {
                         var a = matrix.MultiplyPoint3x4(verts[tris[i]]);
@@ -509,12 +565,20 @@ public static class AlexandriaScene
                         if (cross.sqrMagnitude < 1e-8f) continue;
                         var n = cross.normalized;
                         float area = cross.magnitude * 0.5f;
-                        if (n.y > 0.85f) upArea += area;
+                        // the deck is a horizontal surface, and the model's paving layer faces down
+                        // until FlipDownFacingPlanes turns it up, so both directions count here
+                        if (Mathf.Abs(n.y) > 0.85f)
+                        {
+                            upArea += area;
+                            float avgY = (a.y + b.y + c.y) / 3f;
+                            if (avgY > highest) highest = avgY;
+                        }
                         else if (Mathf.Abs(n.y) < 0.2f) sideArea += area;
                     }
-                    if (upArea > bestUp)
+                    if (upArea > 0.0 && highest > bestDeckY)
                     {
                         bestUp = upArea;
+                        bestDeckY = highest;
                         deck = renderer.sharedMaterials[slot];
                         whereUp = filter.name + " slot " + slot;
                     }
@@ -608,6 +672,7 @@ public static class AlexandriaScene
 
         Unmirror(go);
         AlexandriaMaterials.Apply(go, path, ModelDir + "/alexandria_misr_station.mtl");
+        if (piece.StartsWith("platform")) FlipDownFacingPlanes(go, piece);
 
         int triangles = 0;
         foreach (var filter in go.GetComponentsInChildren<MeshFilter>(true))
