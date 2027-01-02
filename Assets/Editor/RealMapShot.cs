@@ -106,8 +106,8 @@ public static class RealMapShot
             }
 
             // High and three quarters on, from the open end, looking back along the platform roads.
-            var lookAt = new Vector3(4f, 6f, 92f);
-            var camPos = new Vector3(48f, 22f, 196f);
+            var lookAt = new Vector3(-2f, 7f, 88f);
+            var camPos = new Vector3(56f, 25f, 214f);
             cam.transform.position = camPos;
             cam.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
             cam.fieldOfView = 42f;
@@ -141,7 +141,7 @@ public static class RealMapShot
         {
             labelAt = new Vector3[trains.Count];
             for (int i = 0; i < trains.Count; i++)
-                labelAt[i] = cam.WorldToScreenPoint(trains[i].position + Vector3.up * 3.6f);
+                labelAt[i] = cam.WorldToScreenPoint(trains[i].position + Vector3.up * 2.6f);
         }
 
         RenderTexture.active = null;
@@ -165,7 +165,7 @@ public static class RealMapShot
                     // roads overlap and neither can be read.
                     if (labelAt[i].z > 0f)
                         Blit(frame, label, Mathf.RoundToInt(labelAt[i].x) - label.width / 2,
-                             Mathf.RoundToInt(labelAt[i].y) + 8 + i * 26);
+                             Mathf.RoundToInt(labelAt[i].y) + 4 + i * 14);
                     Object.DestroyImmediate(label);
                 }
             }
