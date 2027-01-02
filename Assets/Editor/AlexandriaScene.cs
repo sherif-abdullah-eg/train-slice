@@ -543,6 +543,10 @@ public static class AlexandriaScene
         {
             double bestUp = 0.0, bestSide = 0.0;
             float bestDeckY = float.MinValue;
+            double biggestHorizontal = 0.0;
+            var candidates = new System.Collections.Generic.List<Material>();
+            var candidateArea = new System.Collections.Generic.List<double>();
+            var candidateY = new System.Collections.Generic.List<float>();
             string whereUp = "none", whereSide = "none";
             foreach (var filter in piece.GetComponentsInChildren<MeshFilter>(true))
             {
@@ -575,12 +579,13 @@ public static class AlexandriaScene
                         }
                         else if (Mathf.Abs(n.y) < 0.2f) sideArea += area;
                     }
-                    if (upArea > 0.0 && highest > bestDeckY)
+                    if (upArea > 0.0)
                     {
-                        bestUp = upArea;
-                        bestDeckY = highest;
-                        deck = renderer.sharedMaterials[slot];
-                        whereUp = filter.name + " slot " + slot;
+                        if (upArea > biggestHorizontal) biggestHorizontal = upArea;
+                        candidates.Add(renderer.sharedMaterials[slot]);
+                        candidateArea.Add(upArea);
+                        candidateY.Add(highest);
+                        if (filter != null) whereUp = filter.name + " slot " + slot;
                     }
                     if (sideArea > bestSide)
                     {
@@ -589,6 +594,17 @@ public static class AlexandriaScene
                         whereSide = filter.name + " slot " + slot;
                     }
                 }
+            }
+            // The deck is the topmost of the big horizontal surfaces: the model has a paving layer a
+            // centimetre over the stone slab, and small horizontal faces up on the canopy brackets
+            // that are higher but are not the deck.
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (candidateArea[i] < biggestHorizontal * 0.25) continue;
+                if (candidateY[i] <= bestDeckY) continue;
+                bestDeckY = candidateY[i];
+                bestUp = candidateArea[i];
+                deck = candidates[i];
             }
             if (deck != null)
                 Debug.Log("[ALEX] platform extension deck: " + deck.name + " (" + bestUp.ToString("F0")

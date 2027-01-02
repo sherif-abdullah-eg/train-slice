@@ -18,7 +18,9 @@ public static class Farmland
     // Where the fields begin: past the bridge at 4,900 m and past the old end of the surveyed line.
     public const float From = 4960f;
     // How far out the fields run. Past this the ground plane and the haze take over.
-    const float OuterEdge = 470f;
+    // The delta does not stop at half a kilometre: past 470 m the plots ended and the bare site
+    // ground showed through, which from 42 m up at Kafr El-Dauwar read as a blue-grey plain.
+    const float OuterEdge = 900f;
     // The verge is green out to 40 m; the fields start outside it so the two never fight for the
     // same surface.
     const float InnerEdge = 44f;
