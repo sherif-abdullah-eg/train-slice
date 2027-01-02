@@ -399,8 +399,13 @@ public static class AlexandriaScene
         {
             material.SetColor("_BaseColor", new Color(0.34f, 0.34f, 0.24f));
         }
-        material.SetFloat("_Smoothness", 0.08f);
+        // A flat plane seen at a grazing angle reflects the sky even at low smoothness, and the delta
+        // out beyond the fields came back as a blue-grey plain that was the sky in the ground. The
+        // site ground is fully rough and takes no specular highlight at all.
+        material.SetFloat("_Smoothness", 0f);
         material.SetFloat("_Metallic", 0f);
+        if (material.HasProperty("_SpecularHighlights")) material.SetFloat("_SpecularHighlights", 0f);
+        if (material.HasProperty("_EnvironmentReflections")) material.SetFloat("_EnvironmentReflections", 0f);
         if (renderer != null) renderer.sharedMaterial = material;
         Debug.Log("[ALEX] ground material: " + material.name + ", colour " + material.GetColor("_BaseColor").ToString("F3")
                   + ", texture " + (material.GetTexture("_BaseMap") != null ? material.GetTexture("_BaseMap").name : "none"));
