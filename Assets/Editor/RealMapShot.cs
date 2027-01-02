@@ -112,8 +112,11 @@ public static class RealMapShot
             // From the throat end, looking back into the station along the platform roads: the shed's
             // open end faces this way, so the sight line passes under the roof and the trains stand in
             // it. The first attempt looked down at 58 m and all it showed was the roof.
-            var lookAt = new Vector3(0f, 6f, 84f);
-            var camPos = new Vector3(78f, 32f, 238f);
+            // On the station's own axis, not off to the east: from the side the shed's wall hides every
+            // train inside it, and the labels end up hanging in the air with nothing under them. The
+            // shed's open end faces +z, so the camera stands there and looks back down the roads.
+            var lookAt = new Vector3(0f, 7f, 92f);
+            var camPos = new Vector3(12f, 24f, 226f);
             rig.transform.position = camPos;
             rig.transform.rotation = Quaternion.LookRotation((lookAt - camPos).normalized, Vector3.up);
             rig.fieldOfView = 42f;
@@ -125,9 +128,21 @@ public static class RealMapShot
             RenderSettings.ambientSkyColor = new Color(0.58f, 0.65f, 0.75f);
             RenderSettings.ambientEquatorColor = new Color(0.52f, 0.50f, 0.46f);
             RenderSettings.ambientGroundColor = new Color(0.30f, 0.28f, 0.24f);
-            RenderSettings.ambientIntensity = 1.0f;
+            RenderSettings.ambientIntensity = 1.45f;
             RenderSettings.fog = false;
             DynamicGI.UpdateEnvironment();
+
+            // The station itself was reading almost black: one directional light at 1.35 with a hand-set
+            // ambient is dimmer than the environment-driven ambient it replaced.
+            foreach (var light in UnityEngine.Object.FindObjectsOfType<Light>())
+            {
+                if (light.type != LightType.Directional) continue;
+                light.intensity = 1.8f;
+                light.color = new Color(1f, 0.95f, 0.88f);
+                light.shadows = LightShadows.Soft;
+                RenderSettings.sun = light;
+                break;
+            }
             Debug.Log("[REALMAP] chainage " + drive.Chainage.ToString("F0") + " m on the OSM running line, camera at "
                       + camPos.ToString("F1"));
 
