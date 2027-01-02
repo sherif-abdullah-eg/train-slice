@@ -178,6 +178,11 @@ public static class RealMapShot
                             rect.y += rect.height + 3f;
                         }
                         placed.Add(rect);
+                        // A leader from the label down to the train it names. Without it a stack of
+                        // pushed-apart labels says which trains are in the station but not which is
+                        // which, and the label floats over the shed roof pointing at nothing.
+                        Line(frame, Mathf.RoundToInt(rect.center.x), Mathf.RoundToInt(rect.y),
+                             Mathf.RoundToInt(labelAt[i].x), Mathf.RoundToInt(labelAt[i].y));
                         Blit(frame, label, Mathf.RoundToInt(rect.x), Mathf.RoundToInt(rect.y));
                     }
                     Object.DestroyImmediate(label);
@@ -202,6 +207,32 @@ public static class RealMapShot
 
         Object.DestroyImmediate(frame);
         Object.DestroyImmediate(rt);
+    }
+
+    // One hairline and a dot, in the label's own ink, from a label to the point it names.
+    static void Line(Texture2D frame, int x0, int y0, int x1, int y1)
+    {
+        var ink = new Color32(24, 28, 34, 255);
+        int dx = Mathf.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+        int dy = -Mathf.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+        int err = dx + dy;
+        for (int guard = 0; guard < 4096; guard++)
+        {
+            Dot(frame, x0, y0, ink);
+            if (x0 == x1 && y0 == y1) break;
+            int e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x0 += sx; }
+            if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+        for (int oy = -2; oy <= 2; oy++)
+            for (int ox = -2; ox <= 2; ox++)
+                Dot(frame, x1 + ox, y1 + oy, ink);
+    }
+
+    static void Dot(Texture2D frame, int x, int y, Color32 c)
+    {
+        if (x < 0 || y < 0 || x >= frame.width || y >= frame.height) return;
+        frame.SetPixel(x, y, c);
     }
 
     static Texture2D LoadReadable(string path)

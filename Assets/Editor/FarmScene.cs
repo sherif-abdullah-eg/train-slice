@@ -829,10 +829,14 @@ public static class FarmScene
             Vector3 P(float x, float y, float z) { return centre + rot * new Vector3(x * h.x, y * h.y, z * h.z); }
             Quad(P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1), new Vector2(size.x, size.z), centre);
             Quad(P(-1, -1, 1), P(1, -1, 1), P(1, -1, -1), P(-1, -1, -1), new Vector2(size.x, size.z), centre);
-            Quad(P(-1, -1, -1), P(-1, 1, -1), P(-1, 1, 1), P(-1, -1, 1), new Vector2(size.z, size.y), centre);
-            Quad(P(1, -1, 1), P(1, 1, 1), P(1, 1, -1), P(1, -1, -1), new Vector2(size.z, size.y), centre);
-            Quad(P(-1, -1, 1), P(-1, 1, 1), P(1, 1, 1), P(1, -1, 1), new Vector2(size.x, size.y), centre);
-            Quad(P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, -1), new Vector2(size.x, size.y), centre);
+            // The four walls walk along the wall first and then up it. Quad puts u on the a->b edge
+            // and v on b->c, so the first corner has to be the bottom of one end and the second the
+            // bottom of the other end: with the up edge first, every facade texture lands on the wall
+            // turned a quarter turn, and a window reads as a slot lying on its side.
+            Quad(P(-1, -1, -1), P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), new Vector2(size.z, size.y), centre);
+            Quad(P(1, -1, 1), P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), new Vector2(size.z, size.y), centre);
+            Quad(P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), new Vector2(size.x, size.y), centre);
+            Quad(P(1, -1, -1), P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), new Vector2(size.x, size.y), centre);
         }
 
         // A plant card: three quads through one vertical axis, so the plant has volume from any angle.
