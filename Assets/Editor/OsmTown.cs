@@ -68,6 +68,8 @@ public static class OsmTown
         var roofMat = Surface("town roof", null, new Color(0.62f, 0.60f, 0.56f), Vector2.one);
         var roadMat = Surface("town asphalt", null, new Color(0.20f, 0.20f, 0.21f), Vector2.one);
 
+        BuildGround(root);
+
         walls.Build(root, "osm town walls a", wallA, false);
         wallsB.Build(root, "osm town walls b", wallB, false);
         wallsC.Build(root, "osm town walls c", wallC, false);
@@ -75,6 +77,86 @@ public static class OsmTown
         roofs.Build(root, "osm town roofs", roofMat, false);
         roads.Build(root, "osm town roads", roadMat, false);
         Debug.Log("[TOWN] buildings " + placed + ", road segments " + segments);
+    }
+
+    // What the ground between the buildings is. The order is the class code tools/osm_town.py writes:
+    // built-up, meadow, park, sand, water, sports, parking, cemetery, industrial.
+    static readonly Color[] GroundColours =
+    {
+        new Color(0.58f, 0.55f, 0.50f),   // 0  residential, commercial, the blocks themselves
+        new Color(0.42f, 0.45f, 0.29f),   // 1  meadow, grass, farmland
+        new Color(0.26f, 0.37f, 0.22f),   // 2  park, garden, wood
+        new Color(0.78f, 0.72f, 0.57f),   // 3  sand
+        new Color(0.19f, 0.29f, 0.33f),   // 4  water
+        new Color(0.33f, 0.42f, 0.25f),   // 5  pitch, track, sports ground
+        new Color(0.28f, 0.28f, 0.29f),   // 6  parking
+        new Color(0.55f, 0.57f, 0.50f),   // 7  cemetery
+        new Color(0.45f, 0.43f, 0.39f),   // 8  industrial, the railway yard
+    };
+
+    // OSM's land use, laid on the base ground as flat polygons. Without this the town is a set of
+    // boxes standing on one flat colour, and a district reads as a field with buildings dropped on it.
+    static void BuildGround(Transform root)
+    {
+        var points = OsmTownData.GroundPoints;
+        var areas = OsmTownData.GroundAreas;
+        var verts = new System.Collections.Generic.List<Vector3>[GroundColours.Length];
+        var tris = new System.Collections.Generic.List<int>[GroundColours.Length];
+        for (int i = 0; i < GroundColours.Length; i++)
+        {
+            verts[i] = new System.Collections.Generic.List<Vector3>();
+            tris[i] = new System.Collections.Generic.List<int>();
+        }
+
+        int drawn = 0;
+        for (int i = 0; i + 2 < areas.Length; i += 3)
+        {
+            int start = areas[i], count = areas[i + 1], cls = areas[i + 2];
+            if (count < 3 || cls < 0 || cls >= GroundColours.Length) continue;
+            if ((start + count) * 2 > points.Length) continue;
+            var v = verts[cls];
+            var t = tris[cls];
+            int first = v.Count;
+            // Each class sits a few millimetres above the one below it, so two overlapping areas do
+            // not fight over the same depth.
+            float y = -0.55f + cls * 0.004f;
+            for (int k = 0; k < count; k++)
+                v.Add(new Vector3(points[(start + k) * 2], y, points[(start + k) * 2 + 1]));
+            for (int k = 1; k + 1 < count; k++)
+            {
+                t.Add(first); t.Add(first + k); t.Add(first + k + 1);
+                // both windings: a ring can come out of OSM either way round, and a patch that
+                // vanishes from one side is worse than a patch with a few spare triangles
+                t.Add(first); t.Add(first + k + 1); t.Add(first + k);
+            }
+            drawn++;
+        }
+
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        for (int cls = 0; cls < GroundColours.Length; cls++)
+        {
+            if (verts[cls].Count == 0) continue;
+            var mesh = new Mesh { name = "ground " + cls };
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(verts[cls]);
+            mesh.SetTriangles(tris[cls], 0);
+            var normals = new Vector3[verts[cls].Count];
+            for (int k = 0; k < normals.Length; k++) normals[k] = Vector3.up;
+            mesh.normals = normals;
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("osm ground " + cls);
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var material = new Material(shader) { name = "osm ground " + cls };
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", GroundColours[cls]);
+            material.color = GroundColours[cls];
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.1f);
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+        }
+        Debug.Log("[TOWN] ground areas " + drawn + " in " + GroundColours.Length + " classes");
     }
 
     // One facade tile repeated once per bay and per storey.
