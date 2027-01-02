@@ -1,8 +1,10 @@
 # Third-party assets
 
 The repository is public while this game is being built, so every asset brought in from outside is
-recorded here with its source and its licence. Everything below is CC0 (public domain): no
-attribution is required, and nothing here restricts commercial use or redistribution.
+recorded here with its source and its licence. The textures, the sky and the facade tiles are CC0
+(public domain): no attribution is required, and nothing restricts commercial use or redistribution.
+The map data is different: OpenStreetMap is under the ODbL, and its attribution has to stay with
+anything published from it.
 
 ## Textures — ambientCG (https://ambientcg.com), CC0
 
@@ -21,6 +23,18 @@ ambientCG's licence text: https://ambientcg.com/license — all assets are CC0 1
 | `Assets/Textures/sky/dawn_field.hdr` | Poly Haven HDRI `bloem_field_sunrise` (1K HDR) — https://polyhaven.com/a/bloem_field_sunrise | CC0 |
 
 Poly Haven's licence text: https://polyhaven.com/license — all assets are CC0.
+
+## Map data — OpenStreetMap (https://www.openstreetmap.org), ODbL 1.0
+
+The railway alignment (`Assets/Editor/OsmPath.cs`), the station district (`Assets/Editor/OsmTownData.cs`
+— 718 buildings, 4,610 road segments, and the land use polygons) and the network map on the frame
+(`Assets/Textures/ui/overlay_station.png`, via `tools/network_map.py`) are all derived from
+OpenStreetMap data, fetched through the Overpass API (https://overpass-api.de). They are a Derivative
+Database of OSM, © OpenStreetMap contributors, available under the Open Database Licence 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The attribution "© OpenStreetMap contributors · ODbL" is printed on the network map in every frame.
+Any published render or build that shows the town or the map must keep it.
 
 ## Previously in the project
 
