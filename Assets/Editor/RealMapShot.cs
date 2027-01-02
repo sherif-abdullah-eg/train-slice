@@ -133,7 +133,7 @@ public static class RealMapShot
             // Where each train is in the frame. This has to be asked while the frame is still the
             // camera's target, or the answer comes back in screen pixels and every label lands in
             // the wrong place.
-            var labelAt = new Vector2[trains.Count];
+            var labelAt = new Vector3[trains.Count];
             for (int i = 0; i < trains.Count; i++)
                 labelAt[i] = rig.WorldToScreenPoint(trains[i].position + Vector3.up * 3.6f);
 
