@@ -126,8 +126,11 @@ public static class RealMapShot
             // A second frame, low and along the platform. The overview cannot answer the question he
             // actually asked, which is whether a coach or a locomotive stands clear of the end of the
             // platform; from nine metres up the platform runs away past the trains and that reads.
-            var closeAt = new Vector3(34f, 9f, 430f);
-            var closeLook = new Vector3(2f, 3f, 250f);
+            // Standing on the third island platform near its north end, looking back down the
+            // platform. The first try was off the platform in the trees, which is what the frame
+            // came back as: the platform is 12.6 to 21.0 in x, and this stands inside that.
+            var closeAt = new Vector3(17f, 7f, 345f);
+            var closeLook = new Vector3(4f, 3f, 170f);
             cam.transform.position = closeAt;
             cam.transform.rotation = Quaternion.LookRotation((closeLook - closeAt).normalized, Vector3.up);
             cam.fieldOfView = 50f;
