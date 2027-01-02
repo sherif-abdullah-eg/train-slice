@@ -132,6 +132,22 @@ public static class RealMapShot
             RenderSettings.fog = false;
             DynamicGI.UpdateEnvironment();
 
+            // A trainshed is a roofed box: the sun never reaches the platforms, and ambient light alone
+            // leaves the trains as black shapes on black decks. A real shed is lit from its own lamps,
+            // so it gets a run of them down the middle of the roof. No shadows: these are fill.
+            for (int i = 0; i < 5; i++)
+            {
+                var lampGo = new GameObject("shed lamp " + i);
+                lampGo.transform.position = new Vector3(0f, 13f, 34f + i * 28f);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.range = 52f;
+                lamp.intensity = 5f;
+                lamp.color = new Color(1f, 0.94f, 0.84f);
+                lamp.shadows = LightShadows.None;
+            }
+            Debug.Log("[REALMAP] shed lamps 5, ambient " + RenderSettings.ambientIntensity.ToString("F2"));
+
             // The station itself was reading almost black: one directional light at 1.35 with a hand-set
             // ambient is dimmer than the environment-driven ambient it replaced.
             foreach (var light in UnityEngine.Object.FindObjectsOfType<Light>())
